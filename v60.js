@@ -607,3 +607,9 @@ const shPowOK=id=>{const D=CARDS[id];if(!D||!D.fx)return false;try{return /\.(hi
 {const _rs=rollShiny;rollShiny=function(c){const r=_rs.apply(this,arguments);try{if(c&&c.sh==="pow"&&!shPowOK(c.id))c.sh="draw"}catch(e){}return r}}
 {const _sc619=startCombat;startCombat=function(){try{if(S&&S.deck)S.deck.forEach(c=>{if(c&&c.sh==="pow"&&!shPowOK(c.id))c.sh="draw"})}catch(e){}return _sc619.apply(this,arguments)}}
 try{const m=TMAILS.find(x=>x.id==="m616pai");if(m)m.body.push("【6.1.9】闪卡「效果 +4」现在写清楚是「伤害、护盾 +4」，只会出现在能打伤害或给护盾的牌上；以前刷在抽牌、上毒这类牌上的，会自动换成「打出后抽 1」。")}catch(e){}
+
+/* ===================== 6.1.10：排行榜封顶修正 =====================
+   B站排行榜最多收 16,777,215。以前按 9999 万封顶，1677 万以上的分全被平台拒收，
+   「最痛一击」打得越高反而越上不了榜。现在超过的按 16,777,215 上榜；以前没交上去的最好成绩补交一次。 */
+try{if(typeof M!=="undefined"&&M&&!M.lbFix610){M.lbFix610=1;M.lbSync={};if(M.lbPend)for(const k in M.lbPend)M.lbPend[k]=Math.min(LB.CAP,M.lbPend[k]);saveMeta()}}catch(e){}
+try{const m=TMAILS.find(x=>x.id==="m616pai");if(m)m.body.push("【6.1.10】修好排行榜「最痛一击」：B站排行榜最多只能记到 16,777,215，以前超过这个数的分会被平台直接拒收。现在打得更高的，按 16,777,215 封顶上榜，之前没交上去的最好成绩会自动补交。")}catch(e){}
