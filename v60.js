@@ -610,6 +610,6 @@ try{const m=TMAILS.find(x=>x.id==="m616pai");if(m)m.body.push("【6.1.9】闪卡
 
 /* ===================== 6.1.10：排行榜封顶修正 =====================
    B站排行榜最多收 16,777,215。以前按 9999 万封顶，1677 万以上的分全被平台拒收，
-   「最痛一击」打得越高反而越上不了榜。现在超过的按 16,777,215 上榜；以前没交上去的最好成绩补交一次。 */
-try{if(typeof M!=="undefined"&&M&&!M.lbFix610){M.lbFix610=1;M.lbSync={};if(M.lbPend)for(const k in M.lbPend)M.lbPend[k]=Math.min(LB.CAP,M.lbPend[k]);saveMeta()}}catch(e){}
-try{const m=TMAILS.find(x=>x.id==="m616pai");if(m)m.body.push("【6.1.10】修好排行榜「最痛一击」：B站排行榜最多只能记到 16,777,215，以前超过这个数的分会被平台直接拒收。现在打得更高的，按 16,777,215 封顶上榜，之前没交上去的最好成绩会自动补交。")}catch(e){}
+   「最痛一击」打得越高反而越上不了榜。现在 1600 万以上的部分按「万」记；以前没交上去的最好成绩补交一次。 */
+try{if(typeof M!=="undefined"&&M&&!M.lbFix610){M.lbFix610=1;M.lbSync={};saveMeta()}}catch(e){}
+try{const m=TMAILS.find(x=>x.id==="m616pai");if(m)m.body.push("【6.1.10】修好排行榜「最痛一击」：B站排行榜最多只能记到 16,777,215，以前超过这个数的分会被平台直接拒收。现在 1600 万以内照实记，超过的部分按「万」记（最多约 78 亿），名次照样按大小排；之前没交上去的最好成绩会自动补交。")}catch(e){}

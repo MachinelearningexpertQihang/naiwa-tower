@@ -3328,3 +3328,5 @@ html.lite .fnum{-webkit-text-stroke-width:6px}
 .card .ds{align-items:safe center}
 .card .ds.l1 span{font-size:.7em}.card .ds.l2 span{font-size:.63em;line-height:1.28}.card .ds.l3 span{font-size:.56em;line-height:1.24}
 #ov .modal{max-height:calc(100% - 16px);overflow-y:auto}
+.lbNote{display:block;max-width:620px;margin:3px auto 0;font-size:12px;line-height:1.45;white-space:normal;opacity:.8;color:#fff;text-shadow:0 1px 2px #000}
+.lbNote2{margin:10px 12px 4px;font-size:12px;line-height:1.5;color:#777;text-align:center}
