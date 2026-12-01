@@ -15,3 +15,5 @@ try{TMAILS.unshift({id:"m62",t:"6.2 · 功夫、暴击、蛊师、吸血鬼大�
 /* ---------- 特级遗物在商店里很贵（约 2.2 倍） ---------- */
 {const _ss=shopScreen;shopScreen=function(mode){const fresh=!!(S&&S.cur&&!S.cur.shop);const r=_ss.apply(this,arguments);
  try{if(fresh&&S.cur.shop&&S.cur.shop.relics){let ch=0;S.cur.shop.relics.forEach(x=>{if(/^x62_/.test(x.id)&&!x.x62){x.p=Math.round(x.p*2.2);x.x62=1;ch=1}});if(ch)_ss.apply(this,arguments)}}catch(e){console.warn(e)}return r}}
+/* 6.2.1：黑骑士朝向翻过来；事件选完马上点「继续前进」不会再被防连点吞掉 */
+try{const m=TMAILS.find(x=>x.id==="m62");if(m)m.body.splice(m.body.length-1,0,"【6.2.1】黑骑士皮肤朝向改对了；事件里选完马上点「继续前进」，一下就能走（以前要点两次）。")}catch(e){}

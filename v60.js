@@ -570,7 +570,7 @@ try{const s=document.createElement("style");s.textContent=`#title .logo::after{c
 // 其他只能选一次的地方：同一组选项里，点了一个以后 0.7 秒内不再接受第二次点击；同一个按钮 1 秒内不重复触发
 {const ONE=[["#ov",".evo"],["#event",".evo"],["#ov .pickRow",".card"],["#reward .foot",".btn"],["#reward",".chestBig"]];
  document.addEventListener("click",e=>{try{const t=e.target;if(!t||!t.closest)return;if(t.closest("#battle,#hand,#top"))return;const now=Date.now();
-  for(const [cs,is] of ONE){const it=t.closest(is);const c=it&&it.closest(cs);if(!c)continue;if(c._nwLock&&now-c._nwLock<700&&c._nwLockEl!==undefined){e.stopImmediatePropagation();e.preventDefault();return}c._nwLock=now;c._nwLockEl=it;break}
+  for(const [cs,is] of ONE){const it=t.closest(is);const c=it&&it.closest(cs);if(!c)continue;if(c._nwLock&&now-c._nwLock<700&&c._nwLockEl&&c._nwLockEl!==it&&c._nwLockEl.isConnected&&!it.matches("#evGo")){e.stopImmediatePropagation();e.preventDefault();return}c._nwLock=now;c._nwLockEl=it;break}
   const b=t.closest("button,.btn");if(b&&!b.closest("#map")){if(b._nwT&&now-b._nwT<1000){e.stopImmediatePropagation();e.preventDefault();return}b._nwT=now}}catch(x){}},true)}
 // 2) 喇叭
 try{const s=document.createElement("style");s.textContent="#dqHorn{pointer-events:auto!important;cursor:pointer}";document.head.appendChild(s)}catch(e){}
