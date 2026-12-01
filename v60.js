@@ -598,3 +598,12 @@ Object.assign(RELICS,{
 {const _etE=endTurn;endTurn=function(){const was=B&&B.myTurn&&!B.over;const r=_etE.apply(this,arguments);try{if(was&&B&&!B.myTurn&&!B.over&&!PREV&&isGu()&&has("qz_gu_echo")){let any=0;
   B.alive().forEach(e=>{const ks=GU_KEYS.filter(k=>(e[k]||0)>0);if(!ks.length)return;ks.sort((a,b)=>e[a]-e[b]);B.apply(e,ks[0],3);any=1});if(any){relicPulse("qz_gu_echo");renderBattle()}}}catch(e){console.warn(e)}return r}}
 try{const m=TMAILS.find(x=>x.id==="m616pai");if(m)m.body.push("【6.1.8】蛊师加强：蛊牌一次上的层数约多一半（寒蛊冻伤 6、火蛊烫伤 10、毒蛊中毒 9、血蛊流血 9……），麻蛊、魇蛊、软骨蛊小幅加强；蛊家族三连、天赋「先下手」、遗物「蛊母罐」都从 3 层变 5 层；每种蛊最多 30 层（原来 20）；新的蛊师奇招遗物「子母蛊」「蛊鸣」。")}catch(e){}
+
+/* ===================== 6.1.9：闪卡「效果 +4」 =====================
+   「效果 +4」只加在伤害和护盾上；以前会刷到只抽牌 / 上毒之类的牌上，等于没用。
+   现在只有能打伤害或给护盾的牌才会刷出它；旧存档里放错地方的，进战斗时换成「打出后抽 1」。 */
+SHINY.pow="伤害、护盾 +4";
+const shPowOK=id=>{const D=CARDS[id];if(!D||!D.fx)return false;try{return /\.(hit|block|spell)\(/.test(String(D.fx))}catch(e){return false}};
+{const _rs=rollShiny;rollShiny=function(c){const r=_rs.apply(this,arguments);try{if(c&&c.sh==="pow"&&!shPowOK(c.id))c.sh="draw"}catch(e){}return r}}
+{const _sc619=startCombat;startCombat=function(){try{if(S&&S.deck)S.deck.forEach(c=>{if(c&&c.sh==="pow"&&!shPowOK(c.id))c.sh="draw"})}catch(e){}return _sc619.apply(this,arguments)}}
+try{const m=TMAILS.find(x=>x.id==="m616pai");if(m)m.body.push("【6.1.9】闪卡「效果 +4」现在写清楚是「伤害、护盾 +4」，只会出现在能打伤害或给护盾的牌上；以前刷在抽牌、上毒这类牌上的，会自动换成「打出后抽 1」。")}catch(e){}
