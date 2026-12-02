@@ -12,13 +12,13 @@ Object.assign(CARDS,{
   fx:(B,u,t)=>{const x=guT(B,t);if(!x)return;GU_KEYS.forEach(k=>{const v=x[k]||0;if(v>0)B.apply(x,k,v)});if(!PREV)fxSay(x,"蛊变 ×2")}}),
  g62_burst:GU_CARD({n:"万蛊噬心",cost:1,type:"atk",r:"R",tgt:1,exh:1,d:u=>`引爆一个敌人身上所有的蛊：每 1 层造成 ${u?3:2} 伤害，然后这些蛊全部清掉。消耗`,
   fx:(B,u,t)=>{const x=guT(B,t);if(!x)return;const all=guAll(x);if(!PREV){GU_KEYS.forEach(k=>{x[k]=0});x.poisonT=0}B.hit(x,all*(u?3:2),1,1)}}),
- g62_mother:GU_CARD({n:"蛊母觉醒",cost:2,cu:1,type:"pow",r:"E",d:u=>`每回合你第一次给敌人下蛊时，它身上那种蛊的层数翻倍`,
+ g62_mother:GU_CARD({n:"蛊母觉醒",cost:2,cu:1,type:"pow",r:"E",d:u=>`每回合你第一次给敌人下蛊时，它身上那种蛊的层数翻倍（每个敌人的每种蛊只能被翻倍一次）`,
   fx:(B,u)=>{PW(B,"gumom",1)}})});
 POOL_HERO.push("g62_double","g62_burst","g62_mother");
 // 蛊母觉醒：每回合第一次下蛊 → 那种蛊翻倍
 {const _ap=API.apply;API.apply=function(t,s,v){const r=_ap.apply(this,arguments);
- try{if(!PREV&&isGu()&&this.p&&this.p.pw2&&this.p.pw2.gumom&&t&&t!==this.p&&GU_KEYS.includes(s)&&v>0&&this.myTurn&&this.gmT!==this.turn){
-  this.gmT=this.turn;const b=t[s]||0,nv=b*2;if(nv>b){t[s]=nv;fxSay(t,"蛊母觉醒 ×2")}}}catch(e){}return r}}
+ try{if(!PREV&&isGu()&&this.p&&this.p.pw2&&this.p.pw2.gumom&&t&&t!==this.p&&GU_KEYS.includes(s)&&v>0&&this.myTurn&&this.gmT!==this.turn&&!(t.gmDone&&t.gmDone[s])){
+  this.gmT=this.turn;t.gmDone=t.gmDone||{};t.gmDone[s]=1;const b=t[s]||0,nv=b*2;if(nv>b){t[s]=nv;fxSay(t,"蛊母觉醒 ×2")}}}catch(e){}return r}}
 
 /* ---------- 2. 吸血鬼：扣自己的血换输出 ---------- */
 Object.assign(CARDS,{

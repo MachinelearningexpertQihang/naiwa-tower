@@ -2,26 +2,30 @@
    1. 专属牌重新分类：没有家族的专属牌一张张看过——
       · 离不开角色机制的（内伤、魔力、流血/吸血、梦魇、蛊、暴击、闪避回报）→ 补上角色家族，能进奶蛙池、能三连
       · 谁拿都能用的 → 移进通用牌池，所有角色都能在常规流程里拿到
-   2. 奇招：满级（11 级）固定给一次奇招三选一；决战前一张奇招都没拿到的话，再保底一次。奇招牌显示为「传说」
+   2. 奇招：升到 9 级固定给一次奇招三选一；决战前一张奇招都没拿到的话，再保底一次。奇招牌显示为「传说」
    3. 图鉴：新增「初始与诅咒」「小怪」两页
    4. 奥术乱流：每一下也吃一半魔力
    5. 蛊师：取消蛊的层数上限；回合结束蛊发作后每种蛊自己再长 1 层；噬心、万蛊噬心更快更狠；中蛊的敌人死了会把蛊传染给其他敌人 */
 try{VER="6.3"}catch(e){}
 
 /* ---------- 1. 专属牌重新分类 ---------- */
-const C63_MOVE=["m_regen","m_notes","n_bellydrum","k_finisher","m_bubble","n_yawn","n_pillow","n_round","k_kick","k_stance","k_flurry","v_dodge","v_pact","n_holdbreath","n_onecut","n_hotbelly","k_shoryu","k_ironshirt","k_afterimage","m_stoneskin","k_lightfoot","v_wingcover","v_nightfog","k6_cicada","k6_lingbo","k6_stick","k6_after","v62_frenzy"];
+// 移进通用牌池，并配上通用家族（14 张，挑最通用的）
+const C63_MOVE={k6_cicada:"cat",k_afterimage:"cat",v_wingcover:"cat",v_nightfog:"cat",k_ironshirt:"horse",k_stance:"horse",k6_after:"horse",m_stoneskin:"horse",k_kick:"chick",v62_frenzy:"chick",m_bubble:"frog",n_holdbreath:"frog",n_pillow:"frog",n_yawn:"egg"};
 const C63_FAM={m_mend:"magic",m_rune:"magic",m_resonance:"magic",m_ward:"magic",m_focus:"magic",m_circle:"magic",m_starcat:"magic",m_overload:"magic",
  v_fang:"blood",v_feast:"blood",v_night:"blood",v_wing:"blood",v_moon:"blood",v_rebel:"blood",v_ring:"blood",v_whisper:"blood",v_moonshade:"blood",v_toxicblood:"blood",
  k_inchpunch:"kungfu",k_dragontail:"kungfu",k_softhard:"kungfu",k_huajin:"kungfu",k_borrow:"kungfu",k_redirect:"kungfu",k_qi:"kungfu",k_neigong:"kungfu",k6_quake:"kungfu",k6_ox:"kungfu",
- n6_aim:"frog",n6_keeneye:"frog",g62_double:"gu",g62_burst:"gu",g62_mother:"gu"};
+ n6_aim:"frog",n6_keeneye:"frog",g62_double:"gu",g62_burst:"gu",g62_mother:"gu",
+ // 留作专属、补上角色家族
+ k_lightfoot:"kungfu",k6_lingbo:"kungfu",k6_stick:"kungfu",k_finisher:"kungfu",k_flurry:"kungfu",k_shoryu:"kungfu",m_notes:"magic",m_regen:"magic",
+ n_bellydrum:"frog",n_hotbelly:"frog",n_onecut:"frog",n_round:"frog",v_pact:"blood",v_dodge:"blood"};
 try{
- C63_MOVE.forEach(k=>{const D=CARDS[k];if(!D)return;D.wasHero=D.hero;delete D.hero;if(!POOL_HERO.includes(k))POOL_HERO.push(k)});
+ for(const k in C63_MOVE){const D=CARDS[k];if(!D)continue;D.wasHero=D.hero;delete D.hero;D.fam=C63_MOVE[k];if(!POOL_HERO.includes(k))POOL_HERO.push(k)}
  for(const k in C63_FAM){if(CARDS[k])CARDS[k].fam=C63_FAM[k]}
  if(CARDS.k_redirect)CARDS.k_redirect.n="借力反打";   // 和能力牌「借力打力」同名，改个名
 }catch(e){console.warn(e)}
 
 /* ---------- 2. 奇招：显示为传说 + 保底 ---------- */
-try{RN.Q="传说"}catch(e){}
+try{RARN.Q="传说";if(typeof RSTAR!=="undefined")RSTAR.Q=RSTAR.L||5}catch(e){}
 (function(){const st=document.createElement("style");st.textContent=`.card.r-Q{--fc:#ffcd4a;--fc2:#ff9a1f}.card.r-Q .cf{background:linear-gradient(115deg,#ffe58a,#ffb02e 30%,#ff7a4a 50%,#ffd23f 70%,#ffb02e);background-size:240% 100%;animation:leg 3s linear infinite}
 .qzPick{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(8,4,14,.86)}
 .qzPick h2{font-size:54px;color:#ffd23f;text-shadow:0 4px 0 #7a4a00}.qzPick p{font-size:24px;color:#fff;opacity:.85}
@@ -36,14 +40,14 @@ function qzOptions(){const h=S.hero;const cs=Object.keys(CARDS).filter(k=>isQ(k)
 function qzPick(title,sub){return new Promise(res=>{const opts=qzOptions();if(!opts.length)return res();sfx("relic");
  const d=document.createElement("div");d.className="qzPick";d.innerHTML=`<h2>${title}</h2><p>${sub}</p><div class="qzRow">${opts.map((o,i)=>o.t==="card"?`<button class="qzOpt" data-i="${i}">${cardHTML(mk(o.k,0),"mid")}</button>`:`<button class="qzOpt" data-i="${i}">${relicHTML(o.k)}<b>${RELICS[o.k].n}</b><span>${RELICS[o.k].d}</span></button>`).join("")}</div>`;
  d.onclick=e=>{const b=e.target.closest(".qzOpt");if(!b)return;const o=opts[+b.dataset.i];if(o.t==="card"){addCard(mk(o.k,0));toast(`获得奇招 <b>${CARDS[o.k].n}</b>`)}else gainRelic(o.k);S.qzGot=1;saveRun();d.remove();res()};$("#stage").appendChild(d)})}
-// 满级保底
-{const _lu=levelUp;levelUp=async function(t){const r=await _lu.apply(this,arguments);try{if(S&&S.lv>=LV_XP.length-1&&!S.qz11){S.qz11=1;await qzPick("满级奖励：奇招","升到 11 级，挑一个奇招带走")}}catch(e){console.warn(e)}return r}}
+// 9 级保底
+{const _lu=levelUp;levelUp=async function(t){const r=await _lu.apply(this,arguments);try{if(S&&S.lv>=9&&!S.qz11){S.qz11=1;await qzPick("9 级奖励：奇招","升到 9 级，挑一个奇招带走")}}catch(e){console.warn(e)}return r}}
 // 决战前保底
-{const _sc=startCombat;startCombat=function(kind){try{if(S&&(kind==="F"||kind==="C")&&!S.qzGot&&!S.qzFinal&&!S.noSave){S.qzFinal=1;qzPick("决战前：奇招保底","这一局还没拿到奇招，挑一个再上").then(()=>_sc.call(this,kind));return}}catch(e){console.warn(e)}return _sc.apply(this,arguments)}}
+{const _sc=startCombat;startCombat=function(kind){try{if(S&&(kind==="F"||kind==="C")&&!S.qzGot&&!S.qz11&&!S.qzFinal&&!S.noSave){S.qzFinal=1;qzPick("决战前：奇招保底","这一局还没拿到奇招，挑一个再上").then(()=>_sc.call(this,kind));return}}catch(e){console.warn(e)}return _sc.apply(this,arguments)}}
 
 /* ---------- 3. 图鉴：初始与诅咒、小怪 ---------- */
 {const _me=mkEnemy;mkEnemy=function(id){try{M.mob=M.mob||{};if(!M.mob[id]&&!PREV){M.mob[id]=1;saveMeta()}}catch(e){}return _me.apply(this,arguments)}}
-function mobIntents(id){const E=ENEMY[id];const out=[];try{const fake={hp:1,max:1,str:0,block:0,id};for(let t=0;t<4;t++){const m=E.ai(fake,t,B||{});if(!m)continue;const s=m.k==="atk"?`攻击 ${m.v}${m.x?" ×"+m.x:""}`:m.k==="def"?`护盾 ${m.v}`:m.k==="atkdef"?`攻击 ${m.v} + 护盾 ${m.b||m.v}`:m.k==="buff"?`强化（${(STAT[m.s]||{}).n||m.s} +${m.v}）`:m.k==="debuff"?`给你上${(STAT[m.s]||{}).n||m.s} ${m.v}`:m.k==="heal"?`回血 ${m.v}`:m.k==="summon"?"召唤帮手":m.k==="charge"?"蓄力":"特殊行动";if(!out.includes(s))out.push(s)}}catch(e){}return out}
+function mobIntents(id){const E=ENEMY[id];const out=[];try{const fake={hp:1,max:1,str:0,block:0,id,seed:0,turn:0};for(let t=0;t<6;t++){const m=E.ai(fake,t,B||{});if(!m)continue;const s=m.k==="atk"?`攻击 ${m.v}${m.x?" ×"+m.x:""}`:m.k==="def"?`护盾 ${m.v}`:m.k==="atkdef"?`攻击 ${m.v} + 护盾 ${m.b||m.v}`:m.k==="buff"?`强化（${(STAT[m.s]||{}).n||m.s} +${m.v}）`:m.k==="debuff"?`给你上${(STAT[m.s]||{}).n||m.s} ${m.v}`:m.k==="heal"?`回血 ${m.v}`:m.k==="summon"?"召唤帮手":m.k==="charge"?"蓄力":"特殊行动";if(!out.includes(s))out.push(s)}}catch(e){}return out}
 function mobCodex(back){const ids=Object.keys(ENEMY).filter(k=>!ENEMY[k].boss&&!ENEMY[k].hide);const rec=M.mob||{};const got=ids.filter(k=>rec[k]).length;
  ov(`<div class="bcx"><div class="mgHead"><span class="ribbon b">小怪图鉴</span><small>见过 ${got} / ${ids.length}　在塔里遇到过才会显示</small></div><div class="bcxRow"><div class="bcxGrid">${ids.map(id=>{const k=rec[id];return`<button class="bcxC mobC ${k?"":"lock"}" data-id="${id}"><img src="${IMG(ENEMY[id].img)}"><span>${k?ENEMY[id].n:"？？？"}</span>${ENEMY[id].elite?'<small class="mobT">精英</small>':""}</button>`}).join("")}</div><div class="bcxD" id="bcxD"><p class="bcxHint">点左边的小怪看看</p></div></div><div class="ovFoot"><button class="btn" id="bcxX">返回图鉴</button></div></div>`);
  $$(".bcxC").forEach(b=>b.onclick=()=>{$$(".bcxC").forEach(x=>x.classList.remove("on"));b.classList.add("on");const id=b.dataset.id,E=ENEMY[id],k=rec[id];sfx("click");
@@ -80,11 +84,11 @@ try{
 {const _et2=endTurn;endTurn=function(){const was=B&&B.myTurn&&!B.over;const pre=was&&isGu()&&!PREV?B.enemies.map(e=>[e,e.hp>0?guKinds(e):0]):null;const r=_et2.apply(this,arguments);try{if(pre&&B)pre.forEach(([e,n])=>{if(n>0&&e.hp>0)dealEnemy(e,n)})}catch(e){}return r}}
 
 /* ---------- 信箱 ---------- */
-try{MAILS.unshift({id:"m63",t:"6.3 · 牌池整理、奇招保底、蛊师加强",date:"12月2日",body:[
- "<b>专属牌重新分类</b>：没有家族的专属牌我们一张张看了一遍——离不开角色机制的（内伤、魔力、流血吸血、梦魇、蛊、暴击、闪避）补上了家族，现在能进奶蛙池、能三连；谁拿都能用的 28 张（蝉蜕步、狂血、铁布衫、马步、魔法笔记……）移进了通用牌池，所有角色都能拿到。",
- "<b>法师</b>：原本的法术牌本来就算「魔法」家族；冥想、魔力过载、星光小猫这些不是法术的魔力牌，现在也补上了魔法家族。",
- "<b>奇招保底</b>：升到满级 11 级，固定给一次奇招三选一；决战前要是一张奇招都没拿到，再保底给一次。奇招牌显示为「传说」。",
+try{TMAILS.unshift({id:"m63",t:"6.3 · 牌池整理、奇招保底、蛊师加强",date:"12月2日",body:[
+ "<b>专属牌重新分类</b>：没有家族的专属牌我们一张张看了一遍——和角色玩法绑得紧的都补上了角色家族，现在能进奶蛙池、能三连；最通用的 14 张（蝉蜕步、残影步、铁布衫、马步、狂血、夜雾、蝠翼遮蔽、泡泡结界……）移进了通用牌池并配上了奶猫、奶马、奶鸡、奶蛙、奶蛋家族，所有角色都能拿到。",
+ "<b>法师</b>：法术牌本来就算「魔法」家族；冥想、魔力过载、星光小猫、魔法笔记这些不是法术的牌，现在也补上了魔法家族。",
+ "<b>奇招保底</b>：升到 9 级，固定给一次奇招三选一；决战前要是一张奇招都没拿到，再保底给一次。奇招牌显示为「传说」，掉率不变。",
  "<b>图鉴</b>：新增「初始与诅咒」和「小怪」两页，小怪遇到过才会显示，能看到它会做什么。",
  "<b>奥术乱流</b>：每一下也吃一半魔力，魔力 5 时一共 35 伤害。",
- "<b>蛊师</b>：蛊不再有层数上限；回合结束蛊发作后，每种蛊自己再长 1 层，发作伤害也更高；噬心降到 1 费、每层伤害更高；万蛊噬心不再消耗；蛊变 1 费且不封顶；中蛊的敌人死了，会把一半的蛊传染给它的同伴。",
+ "<b>蛊师</b>：蛊不再有层数上限；回合结束蛊发作后，每种蛊自己再长 1 层，发作伤害也更高；噬心降到 1 费、每层伤害更高；万蛊噬心不再消耗；蛊变 1 费且不封顶；蛊母觉醒改成每个敌人的每种蛊只能被它翻倍一次（鼓励换着下不同的蛊）；中蛊的敌人死了，会把一半的蛊传染给它的同伴。",
  "「借力打力」技能牌和能力牌同名，技能牌改叫「借力反打」。"]})}catch(e){}
