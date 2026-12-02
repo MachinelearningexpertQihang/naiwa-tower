@@ -110,7 +110,7 @@ const isGu=()=>S&&S.hero==="gushi";
 function guKinds(e){return GU_KEYS.filter(k=>(e[k]||0)>0).length}
 function guAll(e){return GU_KEYS.reduce((s,k)=>s+(e[k]||0),0)}
 // 层数上限 12（只在蛊师这一局）
-{const _ap=API.apply;API.apply=function(t,s,v){const r=_ap.apply(this,arguments);try{if(isGu()&&t!==this.p&&GU_KEYS.includes(s)&&t[s]>30)t[s]=30}catch(e){}return r}}
+/* 6.3：取消层数上限 */
 // 养蛊：回合结束时发作
 {const _et=endTurn;endTurn=function(){const was=B&&B.myTurn&&!B.over;const r=_et.apply(this,arguments);try{if(was&&B&&!B.myTurn&&isGu()&&!PREV){B.enemies.forEach(e=>{if(e.hp<=0)return;const n=guKinds(e);if(n>0){const per=3+(S.act||0)+(has("qz_gu_heart")?2:0);dealEnemy(e,per*n);fxSay(e,`蛊发作 ×${n}`)}});renderBattle()}}catch(e){console.warn(e)}return r}}
 
