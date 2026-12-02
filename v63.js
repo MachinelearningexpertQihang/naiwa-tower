@@ -92,3 +92,18 @@ try{TMAILS.unshift({id:"m63",t:"6.3 · 牌池整理、奇招保底、蛊师加�
  "<b>奥术乱流</b>：每一下也吃一半魔力，魔力 5 时一共 35 伤害。",
  "<b>蛊师</b>：蛊不再有层数上限；回合结束蛊发作后，每种蛊自己再长 1 层，发作伤害也更高；噬心降到 1 费、每层伤害更高；万蛊噬心不再消耗；蛊变 1 费且不封顶；蛊母觉醒改成每个敌人的每种蛊只能被它翻倍一次（鼓励换着下不同的蛊）；中蛊的敌人死了，会把一半的蛊传染给它的同伴。",
  "「借力打力」技能牌和能力牌同名，技能牌改叫「借力反打」。"]})}catch(e){}
+
+/* ===================== 6.3.1 · 信：第四部《数字门 · 奶蛙军团》已发布（附 记忆碎片 ×10） ===================== */
+try{VER="6.3.1"}catch(e){}
+try{TMAILS.unshift({id:"m631gates",t:"奶蛙工作室的第四部作品《数字门 · 奶蛙军团》已发布！",date:"12月2日",body:[
+ "爬塔的各位，好久不见！奶蛙工作室的第四部作品<b>《数字门 · 奶蛙军团》</b>已经发布啦！",
+ "你是不是也被那种「穿过数字门、队伍越滚越大」的广告骗过？点进去发现根本不是那么回事。这次我们自己把它做出来了——真的能玩的那种。",
+ "选门、带着奶蛙军团一路壮大、撞飞小怪和首领，一千只奶蛙还会合体成一只超大的奶蛙。",
+ "纯粹的 28 个关卡，每关的地形和天气都不一样；通过第二关后开放无尽模式，可以冲排行榜。",
+ "在 B站 搜「数字门 奶蛙军团」就能玩到。",
+ "——奶蛙工作室 · 龙井茉莉 & 乔乔",
+ `<span class="gGiftW"></span>`]})}catch(e){}
+{const GN=10;const paint=()=>{const w=document.querySelector(".gGiftW");if(!w||w.dataset.ok)return;w.dataset.ok=1;const got=!!M.gGift;
+  w.innerHTML=`<button class="btn" id="gGift" ${got?"disabled":""}>${got?"已领取 · 记忆碎片 ×"+GN:"领取 · 记忆碎片 ×"+GN}</button>`;
+  w.querySelector("#gGift").onclick=()=>{if(M.gGift)return;M.gGift=1;M.shards=(M.shards||0)+GN;M.shardsAll=(M.shardsAll||0)+GN;saveMeta();try{sfx("gold")}catch(e){}const b=w.querySelector("#gGift");b.disabled=true;b.textContent="已领取 · 记忆碎片 ×"+GN}};
+ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})}
