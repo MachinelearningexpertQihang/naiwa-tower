@@ -6,7 +6,7 @@
 | 奶蛙牌 | pai-233-v2.7.3.zip | pai-taptap-v2.7.2.zip |
 | 数字门 · 奶蛙军团 | gates-233-v1.3.1.zip | gates-taptap-v1.3.0.zip |
 | 抓奶蛙 | zhua-233-v2026.12.03.zip | zhua-taptap-v12.2.0.zip |
-| 奶蛙推币机 | pusher-233-v1.2.1.zip | pusher-taptap-v1.2.0.zip |
+| 奶蛙推币机 | pusher-233-v1.3.zip | pusher-taptap-v1.3.0.zip |
 
 **233 包**：四个老游戏是完整版买断（派对币）+ 看激励视频复活 + 「赞助支持我们」；推币机是看激励视频补奶蛙币（每次 20 枚，每天 10 次）+ 「赞助支持我们」。没有任何 B站 痕迹。
 
