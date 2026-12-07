@@ -1,0 +1,71 @@
+/* ============ 主流程 ============
+   主页 → 第 1 战（开场字卡）→ 击倒 → 结算 → 三选一 → 第 2 战 → 通关
+   死了：茶杯头式进度条，可以重打这一战（样章方便试手感），也可以回主页 */
+const STAGES={
+ sea:{place:"风暴海",boss:"深海守卫",init(mod){stageReset();B=newBoss(mod)},update:dt=>bossUpdate(dt),back(){stageDrawBack()},mid(){dockDraw()},bossD(){bossDraw()},front(){seaDraw()},rain:1,music:152},
+ ink:{place:"水墨山河",boss:"雷霆奶蛙",init(mod){inkReset();B=newBoss2(mod)},update:dt=>inkUpdate(dt),back(){inkBack()},mid(){inkGround()},bossD(){inkBossDraw()},front(){inkFront()},rain:0,music:140}};
+const MODS={wind:{n:"狂风（子弹会被吹偏）"},rage:{n:"暴怒（Boss 更快更硬）"},fog:{n:"浓雾（看不太远）"}};
+const DEAD_LINES=["别灰心，粉色的可以拍飞哦","差一点点！","奶蛙从不认输","深呼吸，再来一次","看准预警线再动"];
+let R=null;
+function newRunState(){MAP.at="camp";MAP.sel="sea";MAP.best={};R={fight:1,cur:"sea",cleared:{},order:["sea","ink"],mods:{},maxhp:3,weps:["pea"],ex0:0,coins:0,total:0,parry:0,quip:pick(QUIPS),deadLine:"",last:null,picks:[]};
+ // 第二战随机带一个塔况（肉鸽味）
+ R.fmods=[null,pick(["wind","rage","fog"]),pick(["wind","rage","fog"])]}
+function startFight(key){key=key||R.cur;R.cur=key;const S=STAGES[key];PB.length=0;EB.length=0;FX.length=0;S.init(R.fmods[Math.min(R.fight-1,2)]);P=newPlayer(R);P.x=70;P.y=FLOOR;R.ex0=0;R.quip=pick(QUIPS);
+ G.mode="intro";G.mt=0;G.fightT=0;MUS.bpm=S.music;MUS.set("fight",1);MENU.i=0}
+function playerDie(){G.mode="dead";G.mt=0;R.deadLine=pick(DEAD_LINES);SFX.die();MUS.set("none");MENU.i=0;slowmo(.3,.6)}
+function winFight(){const st=P.stats,time=G.fightT,gr=gradeOf(st,time,P.hp);const coins=10+gr.pts*4;R.coins+=coins;R.total+=time;R.parry+=st.parry;
+ R.last={stage:R.cur,time,hp:P.hp,st,gr,coins};R.cleared[R.cur]=1;const ob=MAP.best[R.cur];const rank=x=>["C","B","B+","A","A+","S"].indexOf(x);if(!ob||rank(gr.gr)>rank(ob))MAP.best[R.cur]=gr.gr;G.mode="result";G.mt=0;MENU.i=0;MUS.set("camp");vox("laugh1",.9)}
+function go(mode){G.mode=mode;G.mt=0;MENU.i=0}
+
+/* ---------- 每个逻辑步 ---------- */
+function step(dt){G.mt+=dt;
+ switch(G.mode){
+  case"title":{const r=menuInput();if(r===0){newRunState();mapEnter();vox("andi",.8)}else if(r===1)go("help");break}
+  case"map":mapStep(dt);break;
+  case"help":if(PR.jump||PR.start||TAP){TAP=null;consume("jump");go("title")}break;
+  case"intro":{STAGES[B.id].update(dt);playerUpdate(dt);fxUpdate(dt);if(G.mt>1.6&&!G.rd){G.rd=1;SFX.ready()}if(G.mt>2.4&&!G.gd){G.gd=1;SFX.go();shake(4)}if(G.mt>3.1){G.rd=G.gd=0;G.mode="fight";B.state="fight";B.t=0}break}
+  case"fight":{G.fightT+=dt;if(PR.back){go("pause");break}STAGES[B.id].update(dt);playerUpdate(dt);bulletsUpdate(dt);fxUpdate(dt);break}
+  case"ko":{STAGES[B.id].update(dt);playerUpdate(dt);fxUpdate(dt);if(G.mt>3.2)winFight();break}
+  case"dead":{fxUpdate(dt);if(G.mt>.8){const r=menuInput();if(r===0)startFight();else if(r===1)mapEnter()}break}
+  case"pause":{const r=menuInput();if(r===0||PR.back)G.mode="fight";else if(r===1)startFight();else if(r===2)mapEnter();break}
+  case"result":{if(G.mt>1.9){const r=menuInput();if(r===0){if(!R.order.every(k=>R.cleared[k])){R.picks=rollPicks();go("pick");MENU.i=1}else{go("clear");SFX.bell();vox("andi",.9)}}}break}
+  case"pick":{const r=pickInput();if(r>=0){const p=R.picks[r];p.f(R);SFX.pick();toast2("拿到：「"+p.n+"」");R.fight++;MAP.sel=R.order.find(k=>!R.cleared[k])||"camp";mapEnter()}break}
+  case"clear":{const r=G.mt>1?menuInput():-1;if(r===0){newRunState();mapEnter()}else if(r===1){go("title");MUS.set("title")}break}}
+ TAP=null}
+
+/* ---------- 画面 ---------- */
+function render(){const m=G.mode;g.save();
+ if(m==="title"){titleDraw(G.mt);g.restore();return}
+ if(m==="help"){titleDraw(G.mt);helpDraw();g.restore();return}
+ if(m==="map"){mapDraw();g.restore();return}
+ if(m==="clear"&&!B){g.restore();return}
+ const S=STAGES[B.id];
+ // 震屏
+ const sh=G.shake;g.translate(Math.round(rnd(-sh,sh)),Math.round(rnd(-sh,sh)));
+ S.back();if(S.rain)rainDraw(1/60,B.wind||0,B.phase===3?1:.6);else if(B.mod==="wind")rainDraw(1/60,B.wind||0,.25);
+ S.bossD();S.mid();drawBullets();drawPlayer();fxDraw();S.front();
+ if(B.mod==="fog"&&P){const gr=g.createRadialGradient(P.x,P.y-14,40,P.x,P.y-14,200);gr.addColorStop(0,"rgba(200,205,215,0)");gr.addColorStop(1,"rgba(200,205,215,.88)");g.fillStyle=gr;g.fillRect(-10,-10,VW+20,VH+20)}
+ g.restore();
+ // 胶片感：暗角 + 轻微扫描线（像素风下很淡）
+ g.fillStyle=VIG;g.fillRect(0,0,VW,VH);
+ if(G.flash>0){g.globalAlpha=Math.min(1,G.flash);rect(0,0,VW,VH,G.flashC);g.globalAlpha=1}
+ if(m==="fight"||m==="intro"||m==="ko")hud();
+ if(m==="intro")introDraw(G.mt);if(m==="ko")koDraw(G.mt);if(m==="dead")deadDraw();if(m==="pause")pauseDraw();if(m==="result")resultDraw(G.mt);if(m==="pick")pickDraw(G.mt);if(m==="clear")clearDraw(G.mt);
+ if(B&&B.state!=="intro"&&(m==="fight"||m==="ko")&&B.hp<B.max&&DEBUG)txt(Math.round(B.hp)+"/"+B.max,VW-6,20,{align:"right",c:"#fff"})}
+const DEBUG=/debug/.test(location.search);
+const VIG=(()=>{const v=g.createRadialGradient(VW/2,VH/2,VH*.45,VW/2,VH/2,VH*.95);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(10,6,16,.45)");return v})();
+
+/* ---------- 主循环：固定步长 + 顿帧 + 慢动作 ---------- */
+let acc=0,last=0;
+function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,(now-last)/1000||0);last=now;pollInput();
+ if(G.stop>0){G.stop-=raw;render();return}
+ if(G.slowT>0){G.slowT-=raw;if(G.slowT<=0)G.slow=1}
+ acc+=raw*G.slow;let n=0;while(acc>=STEP&&n<8){step(STEP);G.t+=STEP;acc-=STEP;n++;PR.jump=PR.shoot=PR.dash=PR.ex=PR.swap=PR.l=PR.r=PR.u=PR.d=PR.start=PR.back=false}
+ G.shake=Math.max(0,G.shake-raw*30);G.flash=Math.max(0,G.flash-raw*2.5);render()}
+
+/* ---------- 启动 ---------- */
+(async()=>{G.mode="boot";g.fillStyle="#000";g.fillRect(0,0,VW,VH);
+ await loadSprites([["hero","assets/sp/hero.png"],["boss","assets/sp/boss.png"],["boss_noshield","assets/sp/boss_noshield.png"],["shield","assets/sp/shield.png"],["boss2","assets/sp/boss2.png"],["storm","assets/bg/storm.png"],["ink","assets/bg/ink.png"]]);
+ try{await document.fonts.load(`12px ${FONT}`,"奶蛙生死斗开打击倒准备")}catch(e){}
+ setupTouch();go("title");requestAnimationFrame(frame);
+ window.__G={G,get P(){return P},get B(){return B},get R(){return R},step,startFight,newRunState,IN,TOUCH}})();

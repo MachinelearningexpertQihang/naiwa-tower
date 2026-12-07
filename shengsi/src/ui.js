@@ -1,0 +1,110 @@
+/* ============ 界面：血量 / EX 卡、开场字卡、击倒、死亡进度、结算、三选一、主页、暂停、手机按键 ============
+   配色参考和田三造《配色事典》：墨黑、象牙、胭脂红、山吹黄、孔雀蓝、珊瑚粉 */
+const PAL={ink:"#1d1a22",ivory:"#f3ead6",red:"#c8323a",gold:"#e9b44c",teal:"#2d6e74",rose:"#e58aa0",mist:"#9aa3ad",deep:"#2b2433"};
+function panel(x,y,w,h,fill=PAL.ivory,ink=PAL.ink){rect(x-2,y,w+4,h,ink);rect(x,y-2,w,h+4,ink);rect(x,y,w,h,fill);rect(x+2,y+h,w,2,"rgba(0,0,0,.35)")}
+
+/* ---------- 战斗中的 HUD（左下角，和茶杯头一样） ---------- */
+function hud(){if(!P)return;const x=8,y=VH-22;
+ const low=P.hp<=1;panel(x,y,36,15,low&&Math.floor(G.t*6)%2?PAL.red:PAL.ivory);txt("HP "+P.hp,x+18,y+2,{c:low?"#fff":PAL.ink,align:"center",shadow:false});
+ for(let i=0;i<5;i++){const cx=x+44+i*12,full=P.ex>=(i+1)*CARD,part=clamp((P.ex-i*CARD)/CARD,0,1);
+  rect(cx-1,y-1,11,17,PAL.ink);if(full){const fl=P.ex>=MAXEX&&Math.floor(G.t*8)%2;rect(cx,y,9,15,fl?"#fff":PAL.gold);rect(cx+2,y+2,5,11,fl?PAL.gold:"#f7d98a");rect(cx+3,y+5,3,5,PAL.red)}
+  else{rect(cx,y,9,15,"#3a3342");if(part>0)rect(cx,y+15-15*part,9,15*part,"#8a7a52")}}
+ txt(WEAP[P.wep[P.wi]].n,x+108,y+2,{c:PAL.ivory,size:12});
+ if(P.ex>=MAXEX&&Math.floor(G.t*4)%2)txt("超必杀就绪！按大招键",x+44,y-15,{c:PAL.gold});
+ if(B&&B.mod){const m=MODS[B.mod];txt("塔况："+m.n,VW-8,6,{c:PAL.mist,align:"right"})}}
+
+/* ---------- 开场字卡 ---------- */
+const QUIPS=["今天天气真好，适合打一架！","奶蛙从不后退，最多往后跳一下。","输了？那就再来一次嘛。","深呼吸……然后冲！","别眨眼，粉色的可以拍飞！"];
+function introDraw(t){const s=STAGES[R.cur];
+ if(t<1.6){const k=easeOB(t/.35);g.globalAlpha=clamp(1.6-t,0,1)*2>1?1:clamp((1.6-t)*2,0,1);
+  rect(0,VH/2-36,VW,72,"rgba(29,26,34,.82)");txt(`第 ${R.fight} 战 · ${s.place}`,VW/2,VH/2-30,{c:PAL.gold,align:"center",size:12});
+  g.save();g.translate(VW/2,VH/2+4);g.scale(k,k);txt(s.boss,0,-10,{c:PAL.ivory,align:"center",size:24,thick:true});g.restore();
+  txt(R.quip,VW/2,VH/2+20,{c:PAL.mist,align:"center"});g.globalAlpha=1}
+ else if(t<2.4){const k=easeOB((t-1.6)/.3);g.save();g.translate(VW/2,VH/2);g.scale(k,k);txt("准备……",0,-12,{c:PAL.ivory,align:"center",size:24,thick:true});g.restore()}
+ else if(t<3.1){const k=easeOB((t-2.4)/.22);g.save();g.translate(VW/2,VH/2);g.rotate(-.06);g.scale(k*1.1,k*1.1);txt("开 打 ！",0,-18,{c:PAL.gold,align:"center",size:36,thick:true});g.restore()}}
+function koDraw(t){if(t<.3)return;const k=easeOB((t-.3)/.3);g.save();g.translate(VW/2,VH/2-10);g.rotate(-.08);g.scale(k*1.2,k*1.2);rect(-110,-26,220,52,PAL.ink);rect(-106,-22,212,44,PAL.red);txt("击 倒 ！",0,-18,{c:PAL.ivory,align:"center",size:36,thick:true});g.restore()}
+
+/* ---------- 死亡：茶杯头那条进度条 ---------- */
+function deadDraw(){const s=STAGES[R.cur];rect(0,0,VW,VH,"rgba(20,16,26,.72)");
+ const w=300,h=150,x=VW/2-w/2,y=VH/2-h/2-6;panel(x,y,w,h);txt("你被打倒了！",VW/2,y+10,{c:PAL.red,align:"center",size:24,shadow:false});
+ txt(pick2(R.deadLine),VW/2,y+40,{c:PAL.deep,align:"center",shadow:false});
+ const bx=x+24,bw=w-48,by=y+70;rect(bx,by,bw,4,PAL.ink);[.34,.70].forEach(f=>{rect(bx+bw*f-1,by-4,2,12,PAL.ink)});
+ const prog=clamp(1-B.hp/B.max,0,1);rect(bx,by,bw*prog,4,PAL.red);
+ spr(SP.hero,bx+bw*prog,by-1,{sx:.6,sy:.6});spr(B.id==="sea"?SP.boss:SP.boss2,bx+bw,by+6,{sx:.16,sy:.16});
+ txt(`打掉了 ${Math.round(prog*100)}%`,VW/2,by+12,{c:PAL.deep,align:"center",shadow:false});
+ menuDraw(["重打这一战","回地图"],VW/2,y+108,true)}
+function pick2(a){return a}
+
+/* ---------- 菜单（键盘上下 + 跳/确认；触屏直接点） ---------- */
+const MENU={i:0,items:[],rects:[]};
+function menuDraw(items,cx,y,light){MENU.items=items;MENU.rects=[];items.forEach((s,i)=>{const on=i===MENU.i,w=120,h=16,x=cx-w/2,yy=y+i*20;MENU.rects.push({x,y:yy,w,h,i});
+ if(on){rect(x,yy,w,h,light?PAL.ink:PAL.gold);txt(s,cx,yy+2,{c:light?PAL.gold:PAL.ink,align:"center",shadow:false})}else txt(s,cx,yy+2,{c:light?PAL.deep:PAL.ivory,align:"center",shadow:!light})})}
+function menuInput(){const n=MENU.items.length;if(!n)return-1;if(PR.u){MENU.i=(MENU.i+n-1)%n;SFX.ui()}if(PR.d){MENU.i=(MENU.i+1)%n;SFX.ui()}
+ if(PR.jump||PR.start||PR.shoot&&!TOUCH.on){SFX.pick();const r=MENU.i;consume("jump");consume("start");return r}
+ if(TAP){const t=TAP;TAP=null;for(const r of MENU.rects)if(t.x>=r.x&&t.x<=r.x+r.w&&t.y>=r.y-2&&t.y<=r.y+r.h+2){MENU.i=r.i;SFX.pick();return r.i}}return-1}
+
+/* ---------- 结算 ---------- */
+function gradeOf(st,time,hp){let pts=0;pts+=time<100?2:time<150?1:0;pts+=Math.min(3,hp);pts+=Math.min(3,st.parry);pts+=Math.min(3,st.ex+st.sup*2);const max=11;
+ const gr=pts>=11?"S":pts>=10?"A+":pts>=8?"A":pts>=6?"B+":pts>=4?"B":"C";return{gr,pts,max}}
+function resultDraw(t){const r=R.last;rect(0,0,VW,VH,"rgba(20,16,26,.8)");const w=320,h=190,x=VW/2-w/2,y=VH/2-h/2-4;panel(x,y,w,h);
+ txt("胜 利 ！",VW/2,y+8,{c:PAL.red,align:"center",size:24,shadow:false});txt(STAGES[r.stage].boss+" 被打败了",VW/2,y+34,{c:PAL.deep,align:"center",shadow:false});
+ const rows=[["用时",fmtT(r.time)],["剩余生命",r.hp+" / "+R.maxhp],["弹反",r.st.parry+" 次"],["EX / 超必杀",r.st.ex+" / "+r.st.sup],["奶蛙币","+"+r.coins]];
+ rows.forEach(([a,b],i)=>{const k=clamp((t-.3-i*.18)/.2,0,1);if(k<=0)return;g.globalAlpha=k;txt(a,x+26,y+56+i*17,{c:PAL.deep,shadow:false});txt(b,x+w-26,y+56+i*17,{c:PAL.ink,align:"right",shadow:false});rect(x+26,y+69+i*17,w-52,1,"#d8cdb4");g.globalAlpha=1});
+ if(t>1.4){const k=easeOB((t-1.4)/.3);g.save();g.translate(x+w-60,y+40);g.rotate(-.18);g.scale(k*1.6,k*1.6);rect(-22,-16,44,32,PAL.red);rect(-20,-14,40,28,PAL.ivory);txt(r.gr.gr,0,-12,{c:PAL.red,align:"center",size:24,shadow:false});g.restore()}
+ if(t>1.9)menuDraw([R.order.every(k=>R.cleared[k])?"完成这一局":"挑一个强化，回地图"],VW/2,y+h-26,true)}
+function fmtT(s){s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+
+/* ---------- 三选一（肉鸽） ---------- */
+const PICKS=[
+ {k:"heart",n:"多一颗心",d:"生命上限 +1",f:R=>{R.maxhp++}},
+ {k:"dbl",n:"二段跳",d:"空中还能再跳一次",f:R=>R.mods.dbl=1,once:1},
+ {k:"dashInv",n:"烟雾冲刺",d:"冲刺时无敌",f:R=>R.mods.dashInv=1,once:1},
+ {k:"magnet",n:"弹反磁铁",d:"弹反判定变大",f:R=>R.mods.magnet=1,once:1},
+ {k:"fastEX",n:"能量饮料",d:"EX 能量涨得快 40%",f:R=>R.mods.fastEX=1,once:1},
+ {k:"smile",n:"笑一笑",d:"受伤时 25% 机率笑着躲开",f:R=>R.mods.smile=1,once:1},
+ {k:"dmgUp",n:"辣椒奶",d:"所有伤害 +20%",f:R=>R.mods.dmgUp=1,once:1},
+ {k:"parryHeal",n:"弹反回血",d:"每弹反 3 次回 1 颗心",f:R=>R.mods.parryHeal=1,once:1},
+ {k:"w_spread",n:"散弹蛙",d:"新武器：近距离扇形散射",f:R=>R.weps.push("spread"),wep:"spread"},
+ {k:"w_homing",n:"追踪泡泡",d:"新武器：自动追着打",f:R=>R.weps.push("homing"),wep:"homing"},
+ {k:"w_bottle",n:"回旋奶瓶",d:"新武器：飞出去再飞回来",f:R=>R.weps.push("bottle"),wep:"bottle"},
+ {k:"ex1",n:"一张 EX 卡",d:"下一战开场就有 2 张卡",f:R=>R.ex0=200}];
+function rollPicks(){const pool=PICKS.filter(p=>!(p.once&&R.mods[p.k])&&!(p.wep&&R.weps.includes(p.wep)));const out=[];while(out.length<3&&pool.length)out.push(pool.splice(ri(0,pool.length-1),1)[0]);return out}
+function pickDraw(t){rect(0,0,VW,VH,"rgba(20,16,26,.78)");txt("挑一个带进下一战",VW/2,22,{c:PAL.gold,align:"center",size:24,thick:true});txt("左右选择 · 跳 / 回车确认（手机直接点）",VW/2,50,{c:PAL.mist,align:"center"});
+ MENU.rects=[];R.picks.forEach((p,i)=>{const w=124,h=150,x=VW/2-((w+12)*3-12)/2+i*(w+12),k=easeOB(clamp((t-i*.08)/.3,0,1)),on=i===MENU.i;const y=78+(1-k)*60-(on?6:0);g.globalAlpha=clamp(k,0,1);
+  panel(x,y,w,h,on?"#fff8e6":PAL.ivory,on?PAL.red:PAL.ink);rect(x+8,y+8,w-16,52,p.wep?PAL.teal:p.k==="heart"?PAL.red:PAL.deep);
+  if(p.wep){g.save();g.translate(x+w/2,y+34);g.scale(2,2);if(p.wep==="spread")[-6,0,6].forEach(d=>pball(d*1.4,d*.4,2,"#ffe27a"));else if(p.wep==="homing")pball(0,0,4,"#a9e6ff");else{rect(-3,-6,6,12,"#f4f1e6");rect(-3,-6,6,3,"#ff8fc8")}g.restore()}
+  else spr(SP.hero,x+w/2,y+56,{sx:1.3,sy:1.3});
+  txt(p.n,x+w/2,y+68,{c:PAL.ink,align:"center",shadow:false});const words=wrap(p.d,9);words.forEach((l,j)=>txt(l,x+w/2,y+88+j*14,{c:PAL.deep,align:"center",shadow:false}));
+  MENU.rects.push({x,y,w,h,i});g.globalAlpha=1})}
+function wrap(s,n){const o=[];for(let i=0;i<s.length;i+=n)o.push(s.slice(i,i+n));return o}
+function pickInput(){if(PR.l){MENU.i=(MENU.i+2)%3;SFX.ui()}if(PR.r){MENU.i=(MENU.i+1)%3;SFX.ui()}
+ if(PR.jump||PR.start){consume("jump");return MENU.i}if(TAP){const t=TAP;TAP=null;for(const r of MENU.rects)if(t.x>=r.x&&t.x<=r.x+r.w&&t.y>=r.y&&t.y<=r.y+r.h){if(MENU.i===r.i||TOUCH.on)return r.i;MENU.i=r.i;SFX.ui()}}return-1}
+
+/* ---------- 主页 ---------- */
+function titleDraw(t){g.drawImage(SP.storm,0,0,VW,VH);rect(0,0,VW,VH,"rgba(20,16,26,.45)");rainDraw(1/60,0,.7);
+ if(Math.random()<.01){SEA.boltT=.15;SEA.boltX=rnd(40,VW-40)}if(SEA.boltT>0){SEA.boltT-=1/60;g.globalAlpha=SEA.boltT*3;rect(0,0,VW,VH,"#dfe8ff");g.globalAlpha=1}
+ spr(SP.boss,VW-110,VH+20,{sx:1.1,sy:1.1,alpha:.95});spr(SP.hero,230,236+Math.sin(t*3)*2,{sx:2,sy:2});
+ const k=easeOB(clamp(t/.6,0,1));g.save();g.translate(150,70);g.rotate(-.05);g.scale(k,k);txt("奶蛙",-58,-34,{c:PAL.ivory,size:24,thick:true});txt("生死斗",-58,-8,{c:PAL.gold,size:36,thick:true});g.restore();
+ txt("—— 像素 Boss 车轮战 · 样章 ——",150,106,{c:PAL.mist,align:"center"});
+ menuDraw(["开始一局","操作说明"],150,140,false);
+ txt("键盘：方向键移动 Z跳 X射 C冲刺 V大招 Q换枪",VW/2,VH-16,{c:PAL.mist,align:"center"})}
+function helpDraw(){rect(0,0,VW,VH,"rgba(20,16,26,.9)");const L=[["移动 / 瞄准","方向键（手机：左边摇杆）"],["跳","Z / 空格"],["射击","X（手机默认自动连射）"],["冲刺","C / Shift（冲刺时可以穿过子弹要靠护符）"],["蹲","下（躲高处的攻击）"],["弹反","空中碰到粉色东西时再按一次跳"],["EX","V：用 1 张卡放大招"],["超必杀","5 张卡全满时按 V"],["换枪","Q"],["锁定原地瞄准","E"]];
+ txt("操作说明",VW/2,14,{c:PAL.gold,align:"center",size:24,thick:true});L.forEach(([a,b],i)=>{txt(a,90,52+i*18,{c:PAL.ivory});txt(b,190,52+i*18,{c:PAL.mist})});txt("按跳 / 点屏幕返回",VW/2,VH-20,{c:PAL.gold,align:"center"})}
+function pauseDraw(){rect(0,0,VW,VH,"rgba(20,16,26,.75)");txt("暂停",VW/2,70,{c:PAL.gold,align:"center",size:24,thick:true});menuDraw(["继续","重打这一战","回地图"],VW/2,112,false)}
+function clearDraw(t){rect(0,0,VW,VH,"rgba(20,16,26,.85)");const k=easeOB(clamp(t/.5,0,1));g.save();g.translate(VW/2,64);g.scale(k,k);txt("这一局通关了！",0,-14,{c:PAL.gold,align:"center",size:24,thick:true});g.restore();
+ txt(`一共用时 ${fmtT(R.total)} · 弹反 ${R.parry} 次 · 奶蛙币 +${R.coins}`,VW/2,96,{c:PAL.ivory,align:"center"});
+ txt("样章就到这里，后面的 Boss 正在做～",VW/2,118,{c:PAL.mist,align:"center"});spr(SP.hero,VW/2,190+Math.sin(t*6)*3,{sx:2.2,sy:2.2});menuDraw(["再来一局","回主页"],VW/2,206,false)}
+
+/* ---------- 手机按键 ---------- */
+let TAP=null;
+function setupTouch(){const box=document.getElementById("touch");
+ const tapAt=(cx,cy)=>{const r=cv.getBoundingClientRect();return{x:(cx-r.left)/r.width*VW,y:(cy-r.top)/r.height*VH}};
+ cv.addEventListener("pointerdown",e=>{AU.unlock();TAP=tapAt(e.clientX,e.clientY)});
+ const isTouch="ontouchstart"in window||navigator.maxTouchPoints>0;if(!isTouch){box.style.display="none";return}TOUCH.on=true;document.body.classList.add("touch");
+ const stick=document.getElementById("stick"),knob=stick.querySelector("i");let sid=null,c0=null;
+ const setDir=(dx,dy)=>{const m=Math.hypot(dx,dy),dz=12;TOUCH.l=dx<-dz&&Math.abs(dx)>Math.abs(dy)*.45;TOUCH.r=dx>dz&&Math.abs(dx)>Math.abs(dy)*.45;TOUCH.u=dy<-dz*1.6&&Math.abs(dy)>Math.abs(dx)*.45;TOUCH.d=dy>dz*1.6&&Math.abs(dy)>Math.abs(dx)*.45;const k=Math.min(1,46/(m||1));knob.style.transform=`translate(${dx*k}px,${dy*k}px)`};
+ stick.addEventListener("pointerdown",e=>{e.preventDefault();sid=e.pointerId;stick.setPointerCapture(sid);const r=stick.getBoundingClientRect();c0={x:r.left+r.width/2,y:r.top+r.height/2};setDir(e.clientX-c0.x,e.clientY-c0.y);AU.unlock()});
+ stick.addEventListener("pointermove",e=>{if(e.pointerId===sid)setDir(e.clientX-c0.x,e.clientY-c0.y)});
+ const end=e=>{if(e.pointerId!==sid)return;sid=null;setDir(0,0);knob.style.transform=""};stick.addEventListener("pointerup",end);stick.addEventListener("pointercancel",end);
+ for(const b of box.querySelectorAll("[data-k]")){const k=b.dataset.k;b.addEventListener("pointerdown",e=>{e.preventDefault();AU.unlock();b.setPointerCapture(e.pointerId);b.classList.add("on");if(k==="auto"){autoFire=!autoFire;b.classList.toggle("off",!autoFire);return}TOUCH[k]=1});
+  const up=e=>{b.classList.remove("on");if(k!=="auto")TOUCH[k]=0};b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up)}}
