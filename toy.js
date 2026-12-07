@@ -88,12 +88,12 @@ const LB={cache:{},
  score(win){if(!S)return 0;const fl=(S.act||0)*(ROWS+1)+Math.max(0,S.row)+1;const mul={easy:.5,normal:1,hard:1.6}[S.diff||"normal"]||1;return Math.round((fl*10+(S.stats.endb||0)*50+(win?300:0)+(S.endKey==="true"?500:0))*mul+asc()*80)},
  trueScore(){if(!S)return 0;const mul={easy:.5,normal:1,hard:1.6}[S.diff||"normal"]||1;return Math.round(1000*mul+asc()*150+Math.max(0,400-((S.stats&&S.stats.turns)||0))+Math.round(300*Math.max(0,S.hp)/Math.max(1,S.max)))},
  CAP:16777215, // B站 submitScore 的上限（-16777216 ~ 16777215），超过会被直接拒收
- /* 大分换算：B站排行榜单个分数最多 16,777,215。伤害榜 1600 万以内照实记，超过的部分按「万」记（最多约 78 亿），名次照样按大小排 */
- BIG:{2:1},T:16000000,
- enc(b,v){v=Math.max(0,Math.floor(+v||0));if(!this.BIG[b]||v<=this.T)return Math.min(16777215,v);return Math.min(16777215,this.T+Math.floor((v-this.T)/10000))},
- dec(b,e){e=+e||0;if(!this.BIG[b]||e<=this.T)return e;return this.T+(e-this.T)*10000},
+ /* 大分换算：B站排行榜单个分数最多 16,777,215。1600 万以内照实记，超过的按对数压缩（最高约 2000 万亿，误差万分之一以内），名次照样按大小排；16777215 是旧版按「万」记的满分 77.88 亿 */
+ BIG:{2:1},T:16000000,S:95370,
+ enc(b,v){v=Math.max(0,Math.floor(+v||0));if(v<=this.T)return v;return Math.min(16777214,this.T+Math.round(this.S*Math.log10(v/this.T)))},
+ dec(b,e){e=Math.floor(+e||0);if(e<=this.T)return e;if(e>=16777215)return this.BIG[b]?7788150000:e;return Math.round(this.T*Math.pow(10,(e-this.T)/this.S))},
  fmt(v){v=+v||0;return v>=1e8?(Math.floor(v/1e6)/100).toFixed(2)+" 亿":v.toLocaleString()},
- NOTE:"小字：B站排行榜单个分数最多只能记到 1677 万（平台上限）。伤害超过 1600 万的部分按「万」记，所以榜上的大分精确到万位。",
+ NOTE:"小字：B站排行榜单个分数最多只能存到 1677 万（平台上限）。超过 1600 万的分数按比例压缩存，榜上的大分和实际差万分之一以内。以前最多只能记到 77.88 亿，现在没这个限制了，打出新纪录会自动更新。",
 
  submit(b,score){score=Math.floor(+score||0);if(!isFinite(score))score=Number.MAX_SAFE_INTEGER;score=Math.min(Number.MAX_SAFE_INTEGER,score);if(score<=0)return false;M.lbBest=M.lbBest||{};let rec=false;if(score>(M.lbBest[b]||0)){rec=true;M.lbBest[b]=score;M.lbHero=M.lbHero||{};try{M.lbHero[b]=S&&S.hero}catch(e){}saveMeta()}if(!this.ok())return rec;this.send(b,score,0);return rec},
  send(b,score,n){score=Math.floor(+score||0);M.lbPend=M.lbPend||{};if(score>(M.lbPend[b]||0))M.lbPend[b]=score;saveMeta();TOY.timeout(toy.submitScore({board:b,score:this.enc(b,score)}),10000).then(()=>{M.lbLog=M.lbLog||{};M.lbLog[b]={ok:1,s:score,t:Date.now()};if(M.lbPend&&M.lbPend[b]<=score){delete M.lbPend[b]}saveMeta();for(const k in this.cache)if(k.indexOf(b+"|")===0)delete this.cache[k]}).catch(e=>{try{M.lbLog=M.lbLog||{};M.lbLog[b]={ok:0,s:score,t:Date.now(),e:String((e&&(e.code||e.message))||e).slice(0,60)};saveMeta()}catch(x){}if(n<3)setTimeout(()=>this.send(b,score,n+1),[5000,20000,60000][n])})},

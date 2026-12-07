@@ -756,7 +756,9 @@ const LITE={on:false,auto:false};
 function liteSet(on,auto){LITE.on=!!on;document.documentElement.classList.toggle("lite",LITE.on);try{M.lite=on?(auto?"auto":"on"):"off";saveMeta()}catch(e){}}
 try{if(M.lite==="on"||M.lite==="auto")liteSet(true,M.lite==="auto")}catch(e){}
 /* 每 4 秒看一次帧率：页面在前台、不在过场、连续两次低于 38 帧，就自动切省电 */
-{let fr=[],last=0,low=0;const tick=t=>{if(last)fr.push(t-last);last=t;requestAnimationFrame(tick)};requestAnimationFrame(tick);
+/* 6.4 省电：以前这里一直挂着一个每帧都跑的测帧率循环，让手机永远在 60 帧满负荷画画面。改成每 12 秒只测 2 秒 */
+{let fr=[],last=0,low=0,on=0;const tick=t=>{if(!on)return;if(last)fr.push(t-last);last=t;requestAnimationFrame(tick)};
+ setInterval(()=>{if(document.hidden)return;on=1;last=0;requestAnimationFrame(tick);setTimeout(()=>{on=0},2000)},12000);
  setInterval(()=>{const f=fr;fr=[];last=0;if(document.hidden||LITE.on||(M&&M.lite==="off")||f.length<20)return;const fps=1000*f.length/f.reduce((a,b)=>a+b,0);if(fps<38)low++;else low=0;if(low>=2){low=0;liteSet(true,true);try{toast("画面有点卡，已经自动切到<b>流畅模式</b>（少放一些特效）。设置里可以关掉")}catch(e){}}},4000)}
 {const _set=settings;settings=function(){const r=_set.apply(this,arguments);try{const box=document.querySelector("#ov .modal .row");if(box&&!document.getElementById("sLite")){const b=document.createElement("button");b.className="btn sm ghost";b.id="sLite";b.style.minWidth="240px";const lab=()=>b.textContent=LITE.on?"省电模式：开（少放特效）":"省电模式：关";lab();b.onclick=()=>{liteSet(!LITE.on,false);if(!LITE.on)M.lite="off";saveMeta();lab();sfx("click")};box.insertBefore(b,box.firstChild)}}catch(e){}return r}}
 

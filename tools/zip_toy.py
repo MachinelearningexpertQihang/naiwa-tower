@@ -3,7 +3,7 @@
 import os, sys, shutil, zipfile, re, tempfile
 ROOT=os.path.dirname(os.path.abspath(__file__)); DIST=os.path.join(ROOT,"dist")
 out=sys.argv[1]
-SDK='<script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>'
+SDK='<script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>'   # 6.4：async，不挡首屏（toy.js 会等 window.toy）
 tmp=tempfile.mkdtemp(); shutil.copytree(DIST,os.path.join(tmp,"p")); P=os.path.join(tmp,"p")
 ip=os.path.join(P,"index.html"); h=open(ip,encoding="utf8").read()
 if SDK not in h:

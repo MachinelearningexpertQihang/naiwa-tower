@@ -1,50 +1,58 @@
-/* ===================== 关注作者才能玩（B站 Toy） =====================
-   和排行榜、云存档一样走 Toy SDK：toy.getAuthorRelation() 查当前用户有没有关注作者。
-   - 已关注 / 作者本人：直接玩
-   - 没关注：盖一层，点「去关注」跳到作者主页，关注完回来自动放行
-   - 不在 B站 里、没登录、接口出错：不拦（免得网络一抖就进不去）
-   SDK 不能替用户点关注，只能查状态 + 跳转。 */
+/* ===================== 关注 UP 主 → 复活一次（B站 Toy） =====================
+   以前是「关注才能玩」，现在改成：谁都能直接玩；第一次死掉的时候弹一个框：
+   - 还没关注：「关注 UP 主，免费复活一次」→ 去关注 → 回来点「我关注好了」→ 复活
+   - 已经关注了：直接「感谢关注！送你一次复活」
+   - 不想关注：点「不用了」照常结算
+   每局只弹一次。不在 B站 里（或 SDK 不可用）就不弹，照常结算。
+   用法：FOLLOW_REV.offer({ok:复活函数, no:不复活函数, what:"复活"})  → 返回 true 表示弹了框（游戏先暂停等结果） */
 (function(){
  var MID=""; // 作者 UID；留空就按作者昵称搜索
- var box=null,busy=false,nick="",avatar="",okOnce=false;
- function inToy(){try{return !!document.querySelector('script[src*="toy-sdk"]')||/(^|\.)(bilibili|bilibilitoy)\.com$/.test(location.hostname)}catch(e){return false}}
- function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+ var box=null,busy=false,nick="",avatar="",cb=null,state="";
+ function inToy(){try{return !!(window.toy&&typeof toy.getAuthorRelation==="function")}catch(e){return false}}
  function tmo(p,ms){return Promise.race([p,new Promise(function(_,j){setTimeout(function(){j(new Error("timeout"))},ms)})])}
- function getToy(n){if(window.toy)return Promise.resolve(window.toy);if(n<=0)return Promise.resolve(null);return wait(250).then(function(){return getToy(n-1)})}
- // "pass" 放行，"block" 拦住
- function check(){return getToy(40).then(function(t){if(!t||typeof t.getAuthorRelation!=="function")return "pass";
-  return tmo(t.getAuthorRelation(),8000).then(function(r){if(!r||r.status!=="ok"||!r.data)return "pass";return (r.data.isFollowing||r.data.isAuthor)?"pass":"block"},function(){return "pass"})})}
- function loadAuthor(){var t=window.toy;if(!t||typeof t.getAuthorProfile!=="function")return;
-  tmo(t.getAuthorProfile(),8000).then(function(r){if(r&&r.status==="ok"&&r.data){nick=r.data.nickname||"";avatar=r.data.avatar||"";paint()}},function(){})}
+ // "yes" 已关注 / "no" 没关注 / "?" 查不到
+ function rel(){if(!inToy())return Promise.resolve("?");
+  return tmo(toy.getAuthorRelation(),6000).then(function(r){if(!r||r.status!=="ok"||!r.data)return "?";return (r.data.isFollowing||r.data.isAuthor)?"yes":"no"},function(){return "?"})}
+ function loadAuthor(){var t=window.toy;if(!t||typeof t.getAuthorProfile!=="function"||nick)return;
+  tmo(t.getAuthorProfile(),6000).then(function(r){if(r&&r.status==="ok"&&r.data){nick=r.data.nickname||"";avatar=r.data.avatar||"";paint()}},function(){})}
  function esc(s){return String(s||"").replace(/[<>&"]/g,"")}
- function css(){if(document.getElementById("fgCss"))return;var s=document.createElement("style");s.id="fgCss";s.textContent=
-  "#fgOv{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(10,6,10,.86);font-family:inherit;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}"+
-  "#fgOv .fgB{width:min(86vw,420px);padding:26px 22px 22px;border-radius:18px;background:#2a2026;box-shadow:0 0 0 3px #ffd86a,0 12px 40px rgba(0,0,0,.6);text-align:center}"+
-  "#fgOv .fgAv{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;overflow:hidden;background:#ffd86a;box-shadow:0 0 0 3px #fff;display:flex;align-items:center;justify-content:center;font-size:40px;color:#2a2026}"+
-  "#fgOv .fgAv img{width:100%;height:100%;object-fit:cover}"+
-  "#fgOv h3{margin:4px 0 6px;font-size:24px;color:#ffd86a}#fgOv p{margin:0 0 16px;font-size:16px;line-height:1.55;opacity:.9}"+
-  "#fgOv button{display:block;width:100%;margin:10px 0 0;padding:12px 0;border:0;border-radius:12px;font:inherit;font-size:19px;cursor:pointer}"+
-  "#fgOv .fgGo{background:#fb7299;color:#fff;box-shadow:0 4px 0 #c9456e}#fgOv .fgOk{background:#4a3c44;color:#fff}"+
-  "#fgOv .fgMsg{min-height:20px;margin:10px 0 0;font-size:14px;color:#ffb3c6}";
+ function css(){if(document.getElementById("frCss"))return;var s=document.createElement("style");s.id="frCss";s.textContent=
+  "#frOv{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(10,6,10,.82);font-family:inherit;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none;animation:frIn .25s ease-out}"+
+  "@keyframes frIn{from{opacity:0}to{opacity:1}}"+
+  "#frOv .frB{width:min(86vw,400px);padding:24px 20px 18px;border-radius:18px;background:#2a2026;box-shadow:0 0 0 3px #ffd86a,0 12px 40px rgba(0,0,0,.6);text-align:center}"+
+  "#frOv .frAv{width:80px;height:80px;margin:0 auto 10px;border-radius:50%;overflow:hidden;background:#ffd86a;box-shadow:0 0 0 3px #fff;display:flex;align-items:center;justify-content:center;font-size:38px;color:#2a2026}"+
+  "#frOv .frAv img{width:100%;height:100%;object-fit:cover}"+
+  "#frOv h3{margin:4px 0 6px;font-size:23px;color:#ffd86a}#frOv p{margin:0 0 14px;font-size:15px;line-height:1.55;opacity:.9}"+
+  "#frOv button{display:block;width:100%;margin:9px 0 0;padding:12px 0;border:0;border-radius:12px;font:inherit;font-size:18px;cursor:pointer}"+
+  "#frOv .frGo{background:#fb7299;color:#fff;box-shadow:0 4px 0 #c9456e}#frOv .frOk{background:#ffd86a;color:#2a2026;box-shadow:0 4px 0 #c9a23a}#frOv .frNo{background:transparent;color:#bbb;font-size:15px;padding:8px 0}"+
+  "#frOv .frMsg{min-height:18px;margin:8px 0 0;font-size:14px;color:#ffb3c6}";
   (document.head||document.documentElement).appendChild(s)}
- function paint(){if(!box)return;var av=avatar?String(avatar).replace(/^\/\//,"https://"):"";
-  box.innerHTML='<div class="fgB"><div class="fgAv">'+(av?'<img referrerpolicy="no-referrer" src="'+esc(av)+'">':'蛙')+'</div>'+
-  '<h3>关注'+(nick?' '+esc(nick)+' ':'作者')+'就能玩</h3><p>点个关注，游戏马上开。<br>关注完回到这里，会自动进入。</p>'+
-  '<button class="fgGo">去关注</button><button class="fgOk">我关注好了</button><div class="fgMsg"></div></div>';
-  box.querySelector(".fgGo").onclick=go;box.querySelector(".fgOk").onclick=function(){recheck(true)}}
- function msg(t){var m=box&&box.querySelector(".fgMsg");if(m)m.textContent=t||""}
+ function paint(){if(!box)return;var av=avatar?String(avatar).replace(/^\/\//,"https://"):"";var who=nick?esc(nick):"UP 主",what=esc(cb&&cb.what||"复活");
+  var head='<div class="frB"><div class="frAv">'+(av?'<img referrerpolicy="no-referrer" src="'+esc(av)+'">':'蛙')+'</div>';
+  if(state==="yes")box.innerHTML=head+'<h3>感谢关注 '+who+'！</h3><p>老粉福利：送你一次免费'+what+'。</p><button class="frOk">'+what+'！</button><button class="frNo">不用了</button><div class="frMsg"></div></div>';
+  else box.innerHTML=head+'<h3>关注 '+who+'，免费'+what+'一次</h3><p>点个关注，马上'+what+'接着玩。<br>关注完回到这里，点「我关注好了」。</p><button class="frGo">去关注</button><button class="frOk">我关注好了</button><button class="frNo">'+esc(cb&&cb.noTxt||"不用了，直接结算")+'</button><div class="frMsg"></div></div>';
+  var g=box.querySelector(".frGo");if(g)g.onclick=go;
+  box.querySelector(".frOk").onclick=function(){if(state==="yes")return done(true);recheck()};
+  box.querySelector(".frNo").onclick=function(){done(false)}}
+ function msg(t){var m=box&&box.querySelector(".frMsg");if(m)m.textContent=t||""}
  function go(){var t=window.toy;if(!t||typeof t.navigate!=="function")return msg("请在 B站 App 里打开");
-  var req=MID?{type:"space",id:String(MID)}:nick?{type:"search",id:nick}:null;if(!req)return msg("正在读取作者信息，稍等再点");
-  try{Promise.resolve(t.navigate(req)).catch(function(){msg("没跳过去，请到作者主页点关注")})}catch(e){msg("没跳过去，请到作者主页点关注")}}
- function show(){if(box)return;css();box=document.createElement("div");box.id="fgOv";
+  var req=MID?{type:"space",id:String(MID)}:nick?{type:"search",id:nick}:null;if(!req)return msg("正在读取 UP 主信息，稍等再点");
+  try{Promise.resolve(t.navigate(req)).catch(function(){msg("没跳过去，请到 UP 主主页点关注")})}catch(e){msg("没跳过去，请到 UP 主主页点关注")}}
+ function recheck(){if(busy)return;busy=true;msg("正在确认……");
+  rel().then(function(r){busy=false;if(r==="no"){msg("还没看到关注，关注好了再点一次");return}
+   done(true)})}   // 查到了，或者接口查不到（别让网络问题坑玩家）：都给复活
+ function done(ok){var c=cb;cb=null;if(box){box.remove();box=null}if(!c)return;try{ok?c.ok():c.no()}catch(e){}}
+ function offer(o){if(!inToy()||cb)return false;
+  if(o.quiet&&!o._q){o._q=1;cb={};rel().then(function(r){cb=null;if(r==="no")offer(o);else{try{o.ok()}catch(e){}}});return true}   // quiet：已关注（或查不到）就不弹框直接给
+  cb=o;state="";css();box=document.createElement("div");box.id="frOv";
   ["pointerdown","pointerup","touchstart","touchend","mousedown","mouseup","click","wheel","keydown"].forEach(function(ev){box.addEventListener(ev,function(e){e.stopPropagation()},false)});
-  document.body.appendChild(box);paint();loadAuthor()}
- function hide(){if(box){box.remove();box=null}}
- function recheck(manual){if(busy)return;busy=true;if(manual)msg("正在确认……");
-  check().then(function(r){busy=false;if(r==="pass"){okOnce=true;hide()}else{show();if(manual)msg("还没看到关注，关注好了再点一次")}})}
- window.FOLLOW_GATE={recheck:recheck};
- function boot(){if(!inToy())return;recheck(false)}
- document.addEventListener("visibilitychange",function(){if(!document.hidden&&box)recheck(false)});
- window.addEventListener("pageshow",function(){if(box)recheck(false)});
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+  document.body.appendChild(box);paint();loadAuthor();
+  rel().then(function(r){if(!box)return;state=r==="yes"?"yes":"";paint()});return true}
+ document.addEventListener("visibilitychange",function(){if(!document.hidden&&box&&state!=="yes")rel().then(function(r){if(r==="yes"&&box){state="yes";paint()}})});
+ window.FOLLOW_REV={offer:offer,avail:inToy};
 })();
+
+/* 奶蛙之塔：每局第一次倒下时，关注 UP 主（已关注直接送）→ 回一半生命接着打（木桩、斗兽场、回忆战不算） */
+{const _lo=lose;let wait=null;lose=function(){try{if(wait)return wait;if(window.FOLLOW_REV&&FOLLOW_REV.avail()&&S&&B&&!B.over&&S.hp<=0&&!S.fRev&&!S.dummy&&!S.arena&&B.kind!=="R"&&!S.noSave){S.fRev=1;busy=true;const a=arguments,t=this;
+ wait=new Promise(res=>{const shown=FOLLOW_REV.offer({what:"复活",noTxt:"不用了",ok:()=>{wait=null;busy=false;S.hp=Math.max(1,Math.round(S.max*.5));try{renderTop();renderBattle();sfx("levelup")}catch(e){}try{saveRun()}catch(e){}res()},
+  no:()=>{wait=null;busy=false;res(_lo.apply(t,a))}});if(!shown){wait=null;busy=false;res(_lo.apply(t,a))}});return wait}}catch(e){}return _lo.apply(this,arguments)}}

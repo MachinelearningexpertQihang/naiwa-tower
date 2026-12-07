@@ -26,7 +26,7 @@ try{
 
 /* ---------- 2. 奇招：显示为传说 + 保底 ---------- */
 try{RARN.Q="传说";if(typeof RSTAR!=="undefined")RSTAR.Q=RSTAR.L||5}catch(e){}
-(function(){const st=document.createElement("style");st.textContent=`.card.r-Q{--fc:#ffcd4a;--fc2:#ff9a1f}.card.r-Q .cf{background:linear-gradient(115deg,#ffe58a,#ffb02e 30%,#ff7a4a 50%,#ffd23f 70%,#ffb02e);background-size:240% 100%;animation:leg 3s linear infinite}
+(function(){const st=document.createElement("style");st.textContent=`.card.r-Q{--fc:#ffcd4a;--fc2:#ff9a1f}.card.r-Q .cf{background:linear-gradient(115deg,#ffe58a,#ffb02e 30%,#ff7a4a 50%,#ffd23f 70%,#ffb02e)}
 .qzPick{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(8,4,14,.86)}
 .qzPick h2{font-size:54px;color:#ffd23f;text-shadow:0 4px 0 #7a4a00}.qzPick p{font-size:24px;color:#fff;opacity:.85}
 .qzRow{display:flex;gap:26px;align-items:flex-start}.qzOpt{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;cursor:pointer;color:#fff;font:inherit;max-width:260px}

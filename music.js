@@ -19,7 +19,7 @@ function audioUnlock(){if(A.ctx){if(document.hidden)return;if(A.wasBg){A.wasBg=0
  A.rev.connect(lp);lp.connect(d1);lp.connect(d2);d1.connect(f1);f1.connect(d1);d2.connect(f2);f2.connect(d2);d1.connect(A.bgm);d2.connect(A.bgm);
  const b=c.createBuffer(1,c.sampleRate,c.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1;A.noise=b;
  c.onstatechange=()=>{if(A.ctx===c&&c.state!=="running"&&!A._sus)A.wasBg=1};
- if(c.resume)c.resume().catch(()=>{});A.next=c.currentTime+.1;if(!A.timer)A.timer=setInterval(sched,25);loadSF()}
+ if(c.resume)c.resume().catch(()=>{});A.next=c.currentTime+.1;if(!A.timer)A.timer=setInterval(()=>sched(.32),80);   /* 6.4 省电：25ms 一次 → 80ms 一次，提前量加大，听起来一样 */loadSF()}
 document.addEventListener("visibilitychange",()=>{if(!A.ctx)return;if(document.hidden){A.hidAt=Date.now();A._sus=1;A.ctx.suspend&&A.ctx.suspend().catch(()=>{})}else{if(Date.now()-(A.hidAt||0)>800)A.wasBg=1;A.ctx.resume().then(()=>{A._sus=0}).catch(()=>{});A.next=Math.max(A.next,A.ctx.currentTime+.05)}});
 addEventListener("pageshow",e=>{if(e.persisted&&A.ctx)A.wasBg=1});
 /* 5.8.3：有的手机从后台回来不发 visibilitychange，或者声音被系统打断。三种办法都盯着：页面被冻住过（计时器断了一大截）、窗口失焦再回来、声音状态被系统改掉。下一次点屏幕就整套重建 */
