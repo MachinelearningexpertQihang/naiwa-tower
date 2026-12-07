@@ -1,4 +1,5 @@
-/* ============ Boss：深海守卫（风暴海） ============
+/* ============ Boss：奶蛙船长（风暴海）——他不让奶蛙出海 ============
+   船长扔三角帽当回旋镖（摘帽后是光头），炮弹代替原来的海螺
    一阶段（100%–66%）：站在海里。海螺炸弹（落地炸开）、船舵盾回旋（去程贴地要跳、回程齐头要蹲）、泡泡（粉的能弹反）
    二阶段（66%–30%）：海水上涨、守卫沉到腰。触手从码头木板缝里顶上来、跳鱼（粉的能弹反）、墨汁三连
    三阶段（30%–0）：码头被掀翻，只剩三块漂浮木板。龙卷风刮风、落雷（先亮预警线）、盾牌绕场飞、巨浪横扫（要站到高木板上或跳过去） */
@@ -7,7 +8,7 @@ let SOL=[];let B=null;
 const SEA={lvl:262,tlvl:262,t:0,dark:0,bolt:0,boltX:0,boltT:0};
 function stageReset(){SOL=[{x:0,y:FLOOR,w:300,oneway:false,dock:1}];SEA.lvl=SEA.tlvl=262;SEA.dark=0;SEA.bolt=0}
 function newBoss(mod){const max=Math.round(1450*(mod==="rage"?1.12:1)*(R.fight>1?1+(R.fight-1)*.12:1));
- return{id:"sea",n:"深海守卫",max,hp:max,phase:1,x:396,y:262,baseY:262,state:"intro",t:0,cd:1.6,hit:0,shield:true,sh:null,lastAtk:"",tent:[],fish:[],sx:1,sy:1,lean:0,wind:0,mod,spd:mod==="rage"?1.2:1,dead:false,koT:0,talk:0,bob:0,
+ return{id:"sea",n:"奶蛙船长",max,hp:max,phase:1,x:396,y:262,baseY:262,state:"intro",t:0,cd:1.6,hit:0,shield:true,sh:null,lastAtk:"",tent:[],fish:[],sx:1,sy:1,lean:0,wind:0,mod,spd:mod==="rage"?1.2:1,dead:false,koT:0,talk:0,bob:0,
   hurtBox(){return this.phase===2?{x:this.x-36,y:this.y-118,w:72,h:78}:{x:this.x-38,y:this.y-140,w:76,h:118}},
   parryables(){return[]},targets(){return[]}}}
 
@@ -24,8 +25,8 @@ function conch(x,y,tx,pink){const T=1.0/B.spd,vx=(tx-x)/T,gr=520,vy=(FLOOR-6-y-.
  EB.push({x,y,vx,vy,gr,r:6,pink,windy:1,kind:"conch",rot:0,
   upd(b,dt){b.vy+=b.gr*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=dt*9;if(b.y>=FLOOR-6&&b.vy>0&&b.x<305){b.dead=true;b.boom=1}},
   onDie(b){if(!b.boom)return;SFX.splash();splash(b.x,FLOOR,10);for(const s of[-1,1])EB.push({x:b.x,y:FLOOR-6,vx:s*rnd(70,110),vy:-rnd(200,250),gr:600,r:3,c:"#bfe9ff",life:2})},
-  draw(b){g.save();g.translate(Math.round(b.x),Math.round(b.y));g.rotate(b.rot);const c=b.pink?"#ff8fc8":"#f0d9b5",d=b.pink?"#c2508c":"#b58a5a";
-   circ(0,0,7,"#160f1c");circ(0,0,6,c);circ(1,1,3.5,d);circ(1.5,1.5,1.5,c);rect(-7,-2,4,4,"#160f1c");rect(-6,-1,3,2,c);g.restore()}})}
+  draw(b){g.save();g.translate(Math.round(b.x),Math.round(b.y));g.rotate(b.rot);const c=b.pink?"#ff8fc8":"#3b3a48",d=b.pink?"#c2508c":"#24232e";
+   circ(0,0,7,"#160f1c");circ(0,0,6,d);circ(-1,-1,5,c);rect(-3,-4,2,2,b.pink?"#ffd1ea":"#8d8ca0");rect(4,-7,2,3,"#160f1c");if(Math.floor(G.t*20)%2)rect(5,-9,2,2,"#ffcf5a");g.restore()}})}
 function bubble(x,y,pink){const by=y;EB.push({x,y,vx:-rnd(62,82)*B.spd,vy:0,r:6,pink,life:7,ph:rnd(0,6),windy:1,
  upd(b,dt){b.t2=(b.t2||0)+dt;b.x+=b.vx*dt;b.y=by+Math.sin(b.t2*2.6+b.ph)*16+Math.min(40,b.t2*14)*(P.y-14>by?1:-1)},
  draw(b){const c=b.pink?"#ff8fc8":"#bfe9ff";circ(b.x,b.y,b.r+1,"#160f1c");circ(b.x,b.y,b.r,c);g.globalAlpha=.55;circ(b.x,b.y,b.r-2,b.pink?"#ffd1ea":"#e9f8ff");g.globalAlpha=1;rect(b.x-3,b.y-4,2,2,"#fff")}})}
@@ -45,19 +46,19 @@ function wave(){SFX.wave();EB.push({x:VW+40,y:0,r:0,life:3.4,keep:1,h:0,
   for(let i=0;i<70;i++){const x=b.x-40+i,hh=b.h*Math.sin(i/70*3.14)**.6;rect(x,VH-hh-6,1,hh+6,i<6?"#e9f6ff":"#2f5872");if(i%3===0)rect(x,VH-hh-6,1,2,"#e9f6ff")}
   for(let i=0;i<6;i++)circ(b.x-30+i*12,VH-b.h-4+Math.sin(G.t*20+i)*2,3,"#e9f6ff")}})}
 function shieldThrow(mode){B.shield=false;SFX.throwS();const s={x:B.x-34,y:B.y-70,t:0,mode,rot:0,hp:999,
- box(){return{x:this.x-11,y:this.y-15,w:22,h:30}}};B.sh=s;
+ box(){return{x:this.x-20,y:this.y-8,w:40,h:16}}};B.sh=s;
  EB.push({x:s.x,y:s.y,r:0,keep:1,life:9,s,
   upd(b,dt){const S=b.s;S.t+=dt;S.rot+=dt*14;
    if(S.mode==="ground"){// 去程贴地（跳过去），回程齐头（蹲下）
-    if(!S.ph){S.vx=-280*B.spd;S.y=lerp(S.y,FLOOR-16,Math.min(1,dt*12));S.x+=S.vx*dt;if(S.x<14){S.ph=1;SFX.throwS()}}
-    else if(S.ph===1){S.y=lerp(S.y,FLOOR-31,Math.min(1,dt*10));S.x+=290*B.spd*dt;if(S.x>B.x-30){S.ph=2}}
-    else{S.x=lerp(S.x,B.x-34,Math.min(1,dt*8));S.y=lerp(S.y,B.y-70,Math.min(1,dt*8));if(dist(S.x,S.y,B.x-34,B.y-70)<6){b.dead=true}}}
+    if(!S.ph){S.vx=-280*B.spd;S.y=lerp(S.y,FLOOR-11,Math.min(1,dt*12));S.x+=S.vx*dt;if(S.x<14){S.ph=1;SFX.throwS()}}
+    else if(S.ph===1){S.y=lerp(S.y,FLOOR-29,Math.min(1,dt*10));S.x+=290*B.spd*dt;if(S.x>B.x-30){S.ph=2}}
+    else{S.x=lerp(S.x,B.x-34,Math.min(1,dt*8));S.y=lerp(S.y,B.y-70,Math.min(1,dt*8));if(dist(S.x,S.y,B.x-4,B.y-145)<6){b.dead=true}}}
    else{// 三阶段：绕场大椭圆
     const a=S.t*2.3*B.spd;S.x=240+Math.cos(a)*200;S.y=150+Math.sin(a*2)*55;if(S.t>2.75){S.x=lerp(S.x,B.x-34,.2);S.y=lerp(S.y,B.y-70,.2);if(S.t>3.1)b.dead=true}}
    b.x=S.x;b.y=S.y},
   onDie(){B.shield=true;B.sh=null},
   box(){return this.s.box()},
-  draw(b){spr(SP.shield,b.x,b.y,{ay:.5,rot:b.s.rot,sx:.62,sy:.62})}})}
+  draw(b){const k=Math.cos(b.s.rot*.7);spr(SP.shield,b.x,b.y,{ay:.5,rot:Math.sin(b.s.rot)*.25,sx:Math.max(.25,Math.abs(k)),flip:k<0});if(Math.floor(b.s.rot)%3===0){g.globalAlpha=.5;rect(b.x+(b.s.ph===1?-26:22),b.y-1,6,1,"#fff");g.globalAlpha=1}}})}
 
 /* 触手：从码头缝里顶上来（先冒泡、木板抖、红色预警） */
 function tentacle(x){B.tent.push({x,t:0,up:0,hp:40,dead:false})}
@@ -89,7 +90,7 @@ function bossUpdate(dt){const b=B;b.t+=dt;b.hit=Math.max(0,b.hit-dt);b.hitCD=Mat
  let k=pick(pool.filter(x=>x!==b.lastAtk));if(b.phase===3&&b.t-(b.waveT||0)>9.5){k="wave";b.waveT=b.t}
  b.lastAtk=k;b.atk={k,t:0,d:1,f:ATK[k],s:0}}
 const ATK={
- conch(a){a.d=1.5;if(a.t<.45){B.sx=1.08;B.sy=.92;B.lean=-.06;if(!a.tl){a.tl=1;SFX.tele()}}else if(!a.s){a.s=1;B.sx=.9;B.sy=1.12;const n=B.mod==="rage"?4:3,pk=ri(0,n-1);for(let i=0;i<n;i++)conch(B.x-40,B.y-120,clamp(P.x+(i-(n-1)/2)*34,14,290),i===pk&&Math.random()<.7)}},
+ conch(a){a.d=1.5;if(a.t<.45){B.sx=1.08;B.sy=.92;B.lean=-.06;if(!a.tl){a.tl=1;SFX.tele()}}else if(!a.s){a.s=1;B.sx=.9;B.sy=1.12;const n=B.mod==="rage"?4:3,pk=ri(0,n-1);for(let i=0;i<n;i++)conch(B.x-38,B.y-104,clamp(P.x+(i-(n-1)/2)*34,14,290),i===pk&&Math.random()<.7)}},
  shield(a){a.d=3.2/B.spd;if(a.t<.7){B.lean=-.1;if(!a.tl){a.tl=1;SFX.tele()}if(Math.floor(a.t*16)%2)B.glint=.05}else if(!a.s){a.s=1;shieldThrow("ground")}if(B.shield&&a.t>1.2)a.t=a.d},
  bubble(a){a.d=1.6;if(a.t<.4){B.sy=1.06;if(!a.tl){a.tl=1;SFX.tele()}}else if(a.s<3&&a.t>.4+a.s*.28){bubble(B.x-36,B.y-112+a.s*6,a.s===1);a.s++;tone(600+a.s*100,{type:"sine",d:.08,v:.06})}},
  bubble3(a){a.d=1.6;if(a.t>.3&&a.s<3&&a.t>.3+a.s*.25){bubble(B.x-36,B.y-60+a.s*10,a.s===2);a.s++}},
@@ -130,5 +131,5 @@ function bossDraw(){const b=B;if(!b)return;
  if(b.dead&&Math.floor(G.t*16)%2)im=SP.boss_w;
  // 一二阶段在海里：脚被海水挡住（海在后面画）
  const o={sx,sy,rot:b.lean+(b.dead?Math.sin(G.t*30)*.03:0),alpha:b.dead?clamp(1-(b.koT-1.4),0,1):1};spr(im,b.x,b.y,o);if(b.hit>0&&!b.dead)spr(b.shield?SP.boss_w:SP.boss_noshield_w,b.x,b.y,Object.assign({},o,{alpha:.45}));
- if(b.glint>0){b.glint-=1/60;circ(b.x+30,b.y-90,3,"#fff")}}
+ if(b.glint>0){b.glint-=1/60;circ(b.x-14,b.y-150,3,"#fff")}}
 function drawHealthFlag(){}

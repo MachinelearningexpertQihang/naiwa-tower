@@ -2,7 +2,8 @@
    画面：480×270 像素画布，整数放大，像素不糊
    逻辑：固定 120Hz 步长（手感稳定），渲染跟着屏幕刷新 */
 const VW=480,VH=270,STEP=1/120;
-const cv=document.getElementById("cv"),g=cv.getContext("2d");cv.width=VW;cv.height=VH;g.imageSmoothingEnabled=false;
+// 画布按 4 倍内部分辨率画：像素素材照样一格一格清清楚楚（最近邻放大），主角奶蛙用原图高清画、不做像素化
+const HS=4;const cv=document.getElementById("cv"),g=cv.getContext("2d");cv.width=VW*HS;cv.height=VH*HS;g.setTransform(HS,0,0,HS,0,0);g.imageSmoothingEnabled=false;
 const FONT='"Fusion Pixel 12px Proportional Simplified Chinese","PingFang SC",monospace';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const sgn=x=>x<0?-1:1,dist=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
@@ -15,11 +16,12 @@ addEventListener("resize",fit);fit();
 
 /* ---------- 精灵：载入后自动做一份「受击闪白」版本 ---------- */
 const SP={};
-function loadSprites(list){return Promise.all(list.map(([k,src])=>new Promise(r=>{const im=new Image();im.onload=()=>{SP[k]=im;SP[k+"_w"]=tint(im,"#fff");SP[k+"_r"]=tint(im,"#ff3b5c");r()};im.onerror=()=>r();im.src=src})))}
+// hd：[键, 路径, 逻辑高度]——高清原图，画的时候缩到这个高度、平滑插值
+function loadSprites(list){return Promise.all(list.map(([k,src,hd])=>new Promise(r=>{const im=new Image();im.onload=()=>{SP[k]=im;SP[k+"_w"]=tint(im,"#fff");SP[k+"_r"]=tint(im,"#ff3b5c");if(hd)for(const s of["","_w","_r"])SP[k+s].hdK=hd/im.height;r()};im.onerror=()=>r();im.src=src})))}
 function tint(im,col){const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);x.globalCompositeOperation="source-in";x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c}
 // 画精灵：脚底中点对齐，支持挤压拉伸、翻转、旋转
-function spr(im,x,y,o={}){if(!im)return;const sx=(o.sx||1)*(o.flip?-1:1),sy=o.sy||1;g.save();g.translate(Math.round(x),Math.round(y));if(o.rot)g.rotate(o.rot);g.scale(sx,sy);if(o.alpha!=null)g.globalAlpha=o.alpha;
- const ax=o.ax==null?.5:o.ax,ay=o.ay==null?1:o.ay;g.drawImage(im,-Math.round(im.width*ax),-Math.round(im.height*ay));g.restore()}
+function spr(im,x,y,o={}){if(!im)return;const hk=im.hdK||1,sx=(o.sx||1)*(o.flip?-1:1)*hk,sy=(o.sy||1)*hk;g.save();g.translate(Math.round(x),Math.round(y));if(o.rot)g.rotate(o.rot);g.scale(sx,sy);if(o.alpha!=null)g.globalAlpha=o.alpha;
+ const ax=o.ax==null?.5:o.ax,ay=o.ay==null?1:o.ay;if(im.hdK){g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(im,-im.width*ax,-im.height*ay)}else g.drawImage(im,-Math.round(im.width*ax),-Math.round(im.height*ay));g.restore()}
 
 /* ---------- 文字（像素字体，12px 的整数倍） ---------- */
 function txt(s,x,y,o={}){const size=o.size||12;g.font=`${size}px ${FONT}`;g.textAlign=o.align||"left";g.textBaseline="top";

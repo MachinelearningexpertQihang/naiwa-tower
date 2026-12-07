@@ -2,8 +2,10 @@
    主页 → 第 1 战（开场字卡）→ 击倒 → 结算 → 三选一 → 第 2 战 → 通关
    死了：茶杯头式进度条，可以重打这一战（样章方便试手感），也可以回主页 */
 const STAGES={
- sea:{place:"风暴海",boss:"深海守卫",init(mod){stageReset();B=newBoss(mod)},update:dt=>bossUpdate(dt),back(){stageDrawBack()},mid(){dockDraw()},bossD(){bossDraw()},front(){seaDraw()},rain:1,music:152},
- ink:{place:"水墨山河",boss:"雷霆奶蛙",init(mod){inkReset();B=newBoss2(mod)},update:dt=>inkUpdate(dt),back(){inkBack()},mid(){inkGround()},bossD(){inkBossDraw()},front(){inkFront()},rain:0,music:140}};
+ sea:{place:"风暴海",boss:"奶蛙船长",init(mod){stageReset();B=newBoss(mod)},update:dt=>bossUpdate(dt),back(){stageDrawBack()},mid(){dockDraw()},bossD(){bossDraw()},front(){seaDraw()},rain:1,music:152,
+  lines:{i0:"站住！想出海？",i1:"先过我奶蛙船长这一关！",p2:"小的们，把它拖下水！",p3:"给我掀翻这破码头！",ko:"呜……大海……归你了……"},voice:["laugh3",.75]},
+ ink:{place:"水墨山河",boss:"雷霆奶蛙",init(mod){inkReset();B=newBoss2(mod)},update:dt=>inkUpdate(dt),back(){inkBack()},mid(){inkGround()},bossD(){inkBossDraw()},front(){inkFront()},rain:0,music:140,
+  lines:{i0:"这片山水，由我守着！",i1:"想过去？先挨我一道雷！",p2:"泼墨！",p3:"雷云，来！",ko:"……好、好雷……"},voice:["gaga",.8]}};
 const MODS={wind:{n:"狂风（子弹会被吹偏）"},rage:{n:"暴怒（Boss 更快更硬）"},fog:{n:"浓雾（看不太远）"}};
 const DEAD_LINES=["别灰心，粉色的可以拍飞哦","差一点点！","奶蛙从不认输","深呼吸，再来一次","看准预警线再动"];
 let R=null;
@@ -11,7 +13,7 @@ function newRunState(){MAP.at="camp";MAP.sel="sea";MAP.best={};R={fight:1,cur:"s
  // 第二战随机带一个塔况（肉鸽味）
  R.fmods=[null,pick(["wind","rage","fog"]),pick(["wind","rage","fog"])]}
 function startFight(key){key=key||R.cur;R.cur=key;const S=STAGES[key];PB.length=0;EB.length=0;FX.length=0;S.init(R.fmods[Math.min(R.fight-1,2)]);P=newPlayer(R);P.x=70;P.y=FLOOR;R.ex0=0;R.quip=pick(QUIPS);
- G.mode="intro";G.mt=0;G.fightT=0;MUS.bpm=S.music;MUS.set("fight",1);MENU.i=0}
+ G.mode="intro";G.mt=0;G.fightT=0;G.say=null;G.sayPh=1;if(S.voice)setTimeout(()=>vox(S.voice[0],S.voice[1],.85),250);MUS.bpm=S.music;MUS.set("fight",1);MENU.i=0}
 function playerDie(){G.mode="dead";G.mt=0;R.deadLine=pick(DEAD_LINES);SFX.die();MUS.set("none");MENU.i=0;slowmo(.3,.6)}
 function winFight(){const st=P.stats,time=G.fightT,gr=gradeOf(st,time,P.hp);const coins=10+gr.pts*4;R.coins+=coins;R.total+=time;R.parry+=st.parry;
  R.last={stage:R.cur,time,hp:P.hp,st,gr,coins};R.cleared[R.cur]=1;const ob=MAP.best[R.cur];const rank=x=>["C","B","B+","A","A+","S"].indexOf(x);if(!ob||rank(gr.gr)>rank(ob))MAP.best[R.cur]=gr.gr;G.mode="result";G.mt=0;MENU.i=0;MUS.set("camp");vox("laugh1",.9)}
@@ -23,9 +25,9 @@ function step(dt){G.mt+=dt;
   case"title":{const r=menuInput();if(r===0){newRunState();mapEnter();vox("andi",.8)}else if(r===1)go("help");break}
   case"map":mapStep(dt);break;
   case"help":if(PR.jump||PR.start||TAP){TAP=null;consume("jump");go("title")}break;
-  case"intro":{STAGES[B.id].update(dt);playerUpdate(dt);fxUpdate(dt);if(G.mt>1.6&&!G.rd){G.rd=1;SFX.ready()}if(G.mt>2.4&&!G.gd){G.gd=1;SFX.go();shake(4)}if(G.mt>3.1){G.rd=G.gd=0;G.mode="fight";B.state="fight";B.t=0}break}
-  case"fight":{G.fightT+=dt;if(PR.back){go("pause");break}STAGES[B.id].update(dt);playerUpdate(dt);bulletsUpdate(dt);fxUpdate(dt);break}
-  case"ko":{STAGES[B.id].update(dt);playerUpdate(dt);fxUpdate(dt);if(G.mt>3.2)winFight();break}
+  case"intro":{STAGES[B.id].update(dt);{const L=STAGES[B.id].lines;if(L)G.say={s:G.mt<1.5?L.i0:L.i1,t:.3}}playerUpdate(dt);fxUpdate(dt);if(G.mt>1.6&&!G.rd){G.rd=1;SFX.ready()}if(G.mt>2.4&&!G.gd){G.gd=1;SFX.go();shake(4)}if(G.mt>3.1){G.rd=G.gd=0;G.mode="fight";B.state="fight";B.t=0}break}
+  case"fight":{G.fightT+=dt;{const L=STAGES[B.id].lines;if(L&&B.phase!==G.sayPh){G.sayPh=B.phase;if(L["p"+B.phase])G.say={s:L["p"+B.phase],t:2.2}}}if(G.say)G.say.t-=dt;if(PR.back){go("pause");break}STAGES[B.id].update(dt);playerUpdate(dt);bulletsUpdate(dt);fxUpdate(dt);break}
+  case"ko":{STAGES[B.id].update(dt);{const L=STAGES[B.id].lines;if(L&&G.mt>.6)G.say={s:L.ko,t:.3}}playerUpdate(dt);fxUpdate(dt);if(G.mt>3.2)winFight();break}
   case"dead":{fxUpdate(dt);if(G.mt>.8){const r=menuInput();if(r===0)startFight();else if(r===1)mapEnter()}break}
   case"pause":{const r=menuInput();if(r===0||PR.back)G.mode="fight";else if(r===1)startFight();else if(r===2)mapEnter();break}
   case"result":{if(G.mt>1.9){const r=menuInput();if(r===0){if(!R.order.every(k=>R.cleared[k])){R.picks=rollPicks();go("pick");MENU.i=1}else{go("clear");SFX.bell();vox("andi",.9)}}}break}
@@ -49,7 +51,7 @@ function render(){const m=G.mode;g.save();
  // 胶片感：暗角 + 轻微扫描线（像素风下很淡）
  g.fillStyle=VIG;g.fillRect(0,0,VW,VH);
  if(G.flash>0){g.globalAlpha=Math.min(1,G.flash);rect(0,0,VW,VH,G.flashC);g.globalAlpha=1}
- if(m==="fight"||m==="intro"||m==="ko")hud();
+ if((m==="fight"||m==="intro"||m==="ko")&&G.say&&G.say.t>0)sayDraw(G.say.s);if(m==="fight"||m==="intro"||m==="ko")hud();
  if(m==="intro")introDraw(G.mt);if(m==="ko")koDraw(G.mt);if(m==="dead")deadDraw();if(m==="pause")pauseDraw();if(m==="result")resultDraw(G.mt);if(m==="pick")pickDraw(G.mt);if(m==="clear")clearDraw(G.mt);
  if(B&&B.state!=="intro"&&(m==="fight"||m==="ko")&&B.hp<B.max&&DEBUG)txt(Math.round(B.hp)+"/"+B.max,VW-6,20,{align:"right",c:"#fff"})}
 const DEBUG=/debug/.test(location.search);
@@ -65,7 +67,7 @@ function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,(now-las
 
 /* ---------- 启动 ---------- */
 (async()=>{G.mode="boot";g.fillStyle="#000";g.fillRect(0,0,VW,VH);
- await loadSprites([["hero","assets/sp/hero.png"],["boss","assets/sp/boss.png"],["boss_noshield","assets/sp/boss_noshield.png"],["shield","assets/sp/shield.png"],["boss2","assets/sp/boss2.png"],["storm","assets/bg/storm.png"],["ink","assets/bg/ink.png"]]);
+ await loadSprites([["hero","assets/sp/hero_hd.webp",32],["boss","assets/sp/boss.png"],["boss_noshield","assets/sp/boss_noshield.png"],["shield","assets/sp/shield.png"],["boss2","assets/sp/boss2.png"],["storm","assets/bg/storm.png"],["ink","assets/bg/ink.png"]]);
  try{await document.fonts.load(`12px ${FONT}`,"奶蛙生死斗开打击倒准备")}catch(e){}
  setupTouch();go("title");requestAnimationFrame(frame);
  window.__G={G,get P(){return P},get B(){return B},get R(){return R},step,startFight,newRunState,IN,TOUCH}})();

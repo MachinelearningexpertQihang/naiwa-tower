@@ -4,7 +4,7 @@
    打过的地方插小旗、显示最好评分 */
 const MAP={nodes:[
   {k:"camp",n:"安迪的营地",x:62,y:196,open:1,desc:"休息一下，下一站去哪？"},
-  {k:"sea",n:"风暴海",x:176,y:214,open:1,boss:"深海守卫",desc:"沉船、巨浪、龙卷风"},
+  {k:"sea",n:"风暴海",x:176,y:214,open:1,boss:"奶蛙船长",desc:"船长拦在码头，不让你出海"},
   {k:"ink",n:"水墨山河",x:300,y:104,open:1,boss:"雷霆奶蛙",desc:"山顶会打雷，还会泼墨"},
   {k:"fog",n:"雾山遗迹",x:404,y:188,open:0,boss:"岩甲守卫",desc:"制作中，敬请期待"},
   {k:"hid",n:"？？？",x:440,y:56,open:0,boss:"？？？",desc:"传说中只有拿过 S 评分的奶蛙才找得到"}],
@@ -47,7 +47,7 @@ function mapStep(dt){MAP.t+=dt;
  if(TAP){const t=TAP;TAP=null;const n=MAP.nodes.find(n=>Math.hypot(n.x-t.x,n.y-t.y)<22);if(n){if(MAP.sel===n.k||TOUCH.on)goNode(n.k);else{MAP.sel=n.k;SFX.ui()}}}}
 function goNode(k){const n=nodeOf(k);MAP.sel=k;if(!n.open){SFX.tele();toast2(n.k==="hid"?"还找不到路……":"这里还在建，敬请期待！");return}
  if(k===MAP.at){arrive(k);return}const pts=routeTo(k);if(!pts)return;const s=nodeOf(MAP.at);MAP.walk={pts:pts.slice(1),i:0,x:s.x,y:s.y,to:k,face:1};SFX.jump()}
-function arrive(k){const n=nodeOf(k);MAP.ask={k};MENU.i=0;SFX.card()}
+function arrive(k){const n=nodeOf(k);MAP.ask={k,t0:MAP.t};MENU.i=0;SFX.card()}
 let T2={s:"",t:0};function toast2(s){T2={s,t:2.2}}
 function mapDraw(){g.drawImage(MAP.img,0,0);
  // 海浪闪光
@@ -65,9 +65,7 @@ function mapDraw(){g.drawImage(MAP.img,0,0);
  txt(TOUCH.on?"点地点：奶蛙会走过去":"方向键选地点 · 跳确认 · 也可以直接点",VW/2,VH-14,{c:PAL.ivory,align:"center"});
  // 选中地点的介绍
  const sn=nodeOf(MAP.sel);if(sn&&!MAP.ask){const w=180;panel(VW-w-8,6,w,34,"#2b2433",PAL.ink);txt(sn.n+(sn.boss&&sn.k!=="camp"?" · "+sn.boss:""),VW-w,9,{c:PAL.gold});txt(sn.desc,VW-w,23,{c:PAL.mist})}
- if(MAP.ask){const n=nodeOf(MAP.ask.k);rect(0,0,VW,VH,"rgba(20,16,26,.55)");const w=230,h=96,x=VW/2-w/2,y=VH/2-h/2;panel(x,y,w,h);
-  if(n.k==="camp"){txt("安迪的营地",VW/2,y+8,{c:PAL.red,align:"center",size:12,shadow:false});txt("这里很安全。要和安迪说说话吗？",VW/2,y+26,{c:PAL.deep,align:"center",shadow:false});menuDraw(["聊聊","走了"],VW/2,y+48,true)}
-  else{txt(n.n,VW/2,y+6,{c:PAL.red,align:"center",size:12,shadow:false});txt("Boss："+n.boss,VW/2,y+22,{c:PAL.ink,align:"center",shadow:false});menuDraw(["进去打！","再想想"],VW/2,y+48,true)}}
+ if(MAP.ask)askCard(nodeOf(MAP.ask.k));
  if(T2.t>0){T2.t-=1/60;panel(VW/2-120,VH-46,240,18,PAL.ink,PAL.ivory);txt(T2.s,VW/2,VH-43,{c:PAL.ivory,align:"center",shadow:false})}}
 function nodeIcon(n,x,y){const L=!n.open;
  if(n.k==="camp"){rect(x-11,y-2,22,4,PAL.ink);g.fillStyle=PAL.ink;g.beginPath();g.moveTo(x-12,y);g.lineTo(x,y-16);g.lineTo(x+12,y);g.fill();g.fillStyle=PAL.red;g.beginPath();g.moveTo(x-9,y-1);g.lineTo(x,y-13);g.lineTo(x+9,y-1);g.fill();rect(x-2,y-7,4,6,"#3a1e18");if(Math.sin(MAP.t*9)>0)rect(x+13,y-5,2,3,PAL.gold)}
@@ -76,3 +74,41 @@ function nodeIcon(n,x,y){const L=!n.open;
  else if(n.k==="fog"){for(const dx of[-8,0,8]){rect(x+dx-2,y-14+Math.abs(dx)/2,5,14-Math.abs(dx)/2,PAL.ink);rect(x+dx-1,y-13+Math.abs(dx)/2,3,12-Math.abs(dx)/2,"#8b8e96")}}
  else{txt("？",x,y-14,{c:PAL.ivory,size:12,align:"center",thick:true})}
  if(L){g.globalAlpha=.55;rect(x-12,y-18,24,22,"#1d1a22");g.globalAlpha=1;rect(x-3,y-10,6,5,PAL.gold);rect(x-2,y-13,4,3,PAL.ink)}}
+
+/* ---------- "进去打吗" 卡片：茶杯头式的 Boss 名片 ---------- */
+const STARS={sea:2,ink:3};
+function askCard(n){const t=MAP.t-(MAP.ask.t0||0),camp=n.k==="camp";
+ g.globalAlpha=clamp(t*5,0,1)*.6;rect(0,0,VW,VH,"#140f1c");g.globalAlpha=1;
+ const w=304,h=150,x=VW/2-w/2,y=VH/2-h/2-4,k=easeOB(clamp(t/.28,0,1));
+ g.save();g.translate(VW/2,VH/2);g.rotate((1-k)*-.12);g.scale(.6+.4*k,.6+.4*k);g.translate(-VW/2,-VH/2);
+ // 底板：投影 + 双描边 + 红色抬头
+ g.globalAlpha=.45;rect(x+6,y+7,w,h,"#000");g.globalAlpha=1;
+ rect(x-3,y-3,w+6,h+6,PAL.ink);rect(x-1,y-1,w+2,h+2,PAL.gold);rect(x,y,w,h,PAL.ivory);
+ rect(x,y,w,20,camp?PAL.teal:PAL.red);rect(x,y+20,w,2,PAL.ink);
+ txt(n.n,x+10,y+4,{c:PAL.ivory,size:12,shadow:false});
+ if(!camp){const st=STARS[n.k]||1;txt("难度",x+w-62,y+4,{c:"#f6d9c9",shadow:false});for(let i=0;i<3;i++)star(x+w-28+i*9,y+10,i<st?PAL.gold:"rgba(255,255,255,.3)")}
+ // 左边：头像框（放射光 + Boss 立绘）
+ const px=x+10,py=y+28,pw=84,ph=112;rect(px-2,py-2,pw+4,ph+4,PAL.ink);rect(px,py,pw,ph,camp?"#2b4a4e":"#2b2433");
+ g.save();g.beginPath();g.rect(px,py,pw,ph);g.clip();
+ const cx=px+pw/2,cy=py+ph*.42;g.globalAlpha=.22;g.fillStyle=camp?"#9fd6c8":PAL.gold;for(let i=0;i<12;i++){const a=i/12*6.283+MAP.t*.3;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*120,cy+Math.sin(a)*120);g.lineTo(cx+Math.cos(a+.22)*120,cy+Math.sin(a+.22)*120);g.fill()}g.globalAlpha=1;
+ const im=camp?SP.hero:(n.k==="sea"?SP.boss:SP.boss2),sc=camp?2.2:Math.min((ph+6)/im.height,(pw+10)/im.width)*1.05;
+ spr(im,cx+(camp?0:4),py+ph+(camp?-14:8)+Math.sin(MAP.t*2.4)*1.5,{sx:sc,sy:sc});
+ g.restore();
+ // 右边：名字、台词、介绍、最好评分
+ const rx=px+pw+14,rw=x+w-rx-10;
+ if(camp){txt("安迪在这儿等你",rx,y+30,{c:PAL.ink,size:12,shadow:false});txt("这里很安全。",rx,y+50,{c:PAL.deep,shadow:false});txt("要和安迪说说话吗？",rx,y+64,{c:PAL.deep,shadow:false})}
+ else{const L=STAGES[n.k]&&STAGES[n.k].lines;
+  txt("BOSS",rx,y+26,{c:PAL.mist,shadow:false});txt(n.boss,rx,y+40,{c:PAL.ink,size:24,thick:true,shadow:false});
+  if(L){rect(rx,y+68,rw,16,"#eadfc6");rect(rx,y+68,2,16,PAL.red);txt("「"+L.i1+"」",rx+5,y+70,{c:PAL.deep,shadow:false})}
+  txt(n.desc,rx,y+88,{c:"#7a6f80",shadow:false});
+  const b=MAP.best[n.k];
+  if(b){const sx=x+w-26,sy=y+40;g.save();g.translate(sx,sy);g.rotate(-.18);circ(0,0,15,PAL.red);circ(0,0,13,PAL.ivory);circ(0,0,11,PAL.red);txt(b,0,-6,{c:PAL.ivory,align:"center",thick:true,shadow:false});g.restore();txt("最佳",sx,sy+16,{c:PAL.red,align:"center",shadow:false})}}
+ // 按钮（竖排，和方向键上下一致）
+ const items=camp?["聊聊","走了"]:["进去打！","再想想"];MENU.items=items;MENU.rects=[];
+ items.forEach((s,i)=>{const on=MENU.i===i,bw=i===0?118:80,bh=18,bx=rx,by=y+h-46+i*23;MENU.rects.push({x:bx,y:by,w:bw,h:bh,i});
+  if(i===0){rect(bx-1,by-1,bw+2,bh+2,PAL.ink);rect(bx,by,bw,bh,on?(camp?PAL.teal:PAL.red):"#e7dcc4");if(on)rect(bx,by,bw,3,"rgba(255,255,255,.25)");txt(s,bx+bw/2,by+3,{c:on?PAL.ivory:PAL.ink,align:"center",shadow:false})}
+  else{if(on){rect(bx,by+bh-2,bw,2,PAL.ink)}txt(s,bx+bw/2,by+3,{c:on?PAL.ink:"#8b8090",align:"center",shadow:false})}
+  if(on&&Math.sin(MAP.t*10)>-.3){const ax=bx-9,ay=by+5;rect(ax,ay,2,8,PAL.ink);rect(ax+2,ay+1,2,6,PAL.ink);rect(ax+4,ay+2,2,4,PAL.ink);rect(ax+6,ay+3,2,2,PAL.ink)}});
+ g.restore()}
+function star(x,y,c){g.fillStyle=PAL.ink;sp5(x,y,5.2);g.fill();g.fillStyle=c;sp5(x,y,3.6);g.fill()}
+function sp5(x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-1.5708+i*.6283,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath()}

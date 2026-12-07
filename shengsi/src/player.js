@@ -124,11 +124,12 @@ function drawPlayer(){const p=P;if(!p)return;
  let sx=p.sx,sy=p.sy,rot=0,yo=0;
  if(p.ground&&Math.abs(p.vx)>20){yo=-Math.abs(Math.sin(p.run*3.2))*2;rot=p.vx/PH.run*.12}
  else if(!p.ground){rot=clamp(p.vx/PH.run*.15,-.2,.2);if(p.parried)rot=G.t*25}
+ 
  if(p.duck&&p.ground){sx*=1.25;sy*=.62}
  if(p.dashT>0){sx*=1.3;sy*=.8;rot=p.face*.2}
  if(p.ground&&Math.abs(p.vx)<10&&!p.duck){sy*=1+Math.sin(G.t*5)*.03;sx*=1-Math.sin(G.t*5)*.03}  // 待机呼吸
  if(p.superT>0){sx*=1+Math.sin(G.t*40)*.06;sy*=1+Math.cos(G.t*40)*.06}
- const im=p.hurtT>0?SP.hero_r:(p.parryT>0&&p.parryOK&&!p.ground?SP.hero:SP.hero);
+ const im=p.hurtT>0?SP.hero_r:SP.hero;
  // 影子
  if(p.ground)g.globalAlpha=.35,rect(p.x-8,p.y,16,2,"#000"),g.globalAlpha=1;
  spr(im,p.x,p.y+yo,{flip:p.face<0,sx,sy,rot});

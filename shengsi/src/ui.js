@@ -108,3 +108,10 @@ function setupTouch(){const box=document.getElementById("touch");
  const end=e=>{if(e.pointerId!==sid)return;sid=null;setDir(0,0);knob.style.transform=""};stick.addEventListener("pointerup",end);stick.addEventListener("pointercancel",end);
  for(const b of box.querySelectorAll("[data-k]")){const k=b.dataset.k;b.addEventListener("pointerdown",e=>{e.preventDefault();AU.unlock();b.setPointerCapture(e.pointerId);b.classList.add("on");if(k==="auto"){autoFire=!autoFire;b.classList.toggle("off",!autoFire);return}TOUCH[k]=1});
   const up=e=>{b.classList.remove("on");if(k!=="auto")TOUCH[k]=0};b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up)}}
+
+/* Boss 台词气泡：在 Boss 头的左上方，尾巴指向头 */
+function sayDraw(s){if(!B)return;const hb=B.hurtBox(),hx=hb.x+hb.w*.35,hy=hb.y+6;g.font=`12px ${FONT}`;const w=Math.ceil(g.measureText(s).width)+14,h=18;
+ const x=clamp(hx-w-4,6,VW-w-6),y=G.mode==="intro"?Math.min(hy-h-20,VH/2-36-h-8):clamp(hy-h-20,24,VH-60);
+ g.fillStyle=PAL.ink;g.beginPath();g.moveTo(x+w-18,y+h);g.lineTo(hx,hy);g.lineTo(x+w-6,y+h);g.fill();
+ panel(x,y,w,h,PAL.ivory);g.fillStyle=PAL.ivory;g.beginPath();g.moveTo(x+w-16,y+h-1);g.lineTo(hx-3,hy-4);g.lineTo(x+w-9,y+h-1);g.fill();
+ txt(s,x+7,y+3,{c:PAL.ink,shadow:false})}
