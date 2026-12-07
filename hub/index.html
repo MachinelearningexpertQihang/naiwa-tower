@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>奶蛙游戏厅</title>
+<style>
+:root{--bg:#1b1424;--bg2:#251b31;--card:#2f2440;--ink:#120c18;--y:#ffd23f;--y2:#ffb52e;--pink:#fb7299;--txt:#fff6e6;--sub:#cbbfd8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body{min-height:100vh;padding:calc(env(safe-area-inset-top,0px) + 14px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 30px) max(14px,env(safe-area-inset-left,0px));
+ background:radial-gradient(circle at 50% -10%,#4a2f5e 0,transparent 55%),radial-gradient(circle at 10% 110%,#3a2240 0,transparent 50%),var(--bg);background-attachment:fixed}
+.wrap{max-width:980px;margin:0 auto}
+/* 顶部 */
+.hd{display:flex;align-items:center;gap:14px;padding:16px 16px 16px 12px;border-radius:22px;background:linear-gradient(180deg,#3b2b4f,#2c2039);border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
+.hd .lg{flex:none;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff3b8,#ffc93b);border:3px solid var(--ink);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;cursor:pointer;transition:transform .15s}
+.hd .lg img{width:70px;margin-bottom:-6px}.hd .lg:active{transform:scale(.92) rotate(-6deg)}
+.hd h1{margin:0;font-size:28px;letter-spacing:.06em;color:var(--y);text-shadow:0 3px 0 #6b3a00}
+.hd p{margin:4px 0 0;font-size:14px;color:var(--sub);line-height:1.5}
+.hd .fo{margin-left:auto;flex:none;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--pink);color:#fff;font:inherit;font-size:16px;font-weight:700;box-shadow:0 4px 0 #a53a5e;cursor:pointer}
+.hd .fo.done{background:#4a3c5c;box-shadow:0 4px 0 var(--ink);color:#ddd}
+.hd .fo:active{transform:translateY(3px);box-shadow:0 1px 0 #a53a5e}
+.stat{display:flex;gap:10px;margin:14px 0 6px;flex-wrap:wrap}
+.stat span{flex:1;min-width:90px;text-align:center;padding:10px 6px;border-radius:14px;background:var(--bg2);border:2px solid #3e3050;font-size:13px;color:var(--sub)}
+.stat b{display:block;font-size:22px;color:var(--y)}
+h2{margin:26px 4px 12px;font-size:20px;display:flex;align-items:center;gap:8px}h2 small{font-size:13px;color:var(--sub);font-weight:400}
+h2::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--y)}
+/* 下一部大作 */
+.next{position:relative;border-radius:20px;overflow:hidden;border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);aspect-ratio:16/7;min-height:170px;background:#223 url(cover/shengsi.webp) center/cover;image-rendering:pixelated}
+.next::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,8,18,.85) 0,rgba(10,8,18,.45) 55%,rgba(10,8,18,.1))}
+.next .in{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:center;padding:0 22px}
+.next .tg{align-self:flex-start;font-size:12px;padding:3px 10px;border-radius:999px;background:#e5191c;color:#fff;letter-spacing:.1em}
+.next h3{margin:8px 0 4px;font-size:30px;letter-spacing:.08em;text-shadow:0 3px 0 #000}
+.next p{margin:0;font-size:14px;line-height:1.6;color:#e7e0ee;max-width:30em}
+/* 游戏卡片 */
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+.gm{border-radius:20px;overflow:hidden;background:var(--card);border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);display:flex;flex-direction:column;min-width:0}
+.gm .cv{position:relative;aspect-ratio:16/9;background:#111 center/cover;cursor:pointer}
+.gm .cv .v{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:999px;background:rgba(18,12,24,.8);font-size:12px;color:var(--y);border:2px solid var(--y)}
+.gm .cv .nw{position:absolute;right:10px;top:10px;padding:3px 10px;border-radius:999px;background:var(--pink);font-size:12px;color:#fff;font-weight:700;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.gm .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.gm h3{margin:0;font-size:21px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.gm h3 em{font-style:normal;font-size:13px;color:var(--sub);font-weight:400}
+.gm .tags{display:flex;gap:6px;flex-wrap:wrap}.gm .tags i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:8px;background:#45365a;color:#e8dff2}
+.gm .ds{margin:0;font-size:14px;line-height:1.6;color:var(--sub)}
+.gm .up{margin:0;font-size:13px;line-height:1.55;color:#ffe9a8;background:#3a2d4a;border-radius:10px;padding:8px 10px}.gm .up b{color:var(--y)}
+.gm .go{margin-top:auto;display:flex;gap:10px}
+.btn{flex:1;padding:12px 0;border-radius:14px;border:3px solid var(--ink);background:linear-gradient(180deg,#ffe066,var(--y2));color:#3a1e00;font:inherit;font-size:17px;font-weight:800;letter-spacing:.1em;box-shadow:0 4px 0 #9a5a00;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a5a00}
+/* 底部 */
+.ft{margin-top:26px;display:grid;grid-template-columns:1fr;gap:14px}@media (min-width:720px){.ft{grid-template-columns:1fr 1fr}}
+.box{border-radius:20px;background:var(--bg2);border:3px solid #3e3050;padding:16px}
+.box h4{margin:0 0 8px;font-size:17px;color:var(--y)}.box p{margin:0;font-size:14px;line-height:1.7;color:var(--sub)}
+.zan{display:flex;gap:14px;align-items:center}.zan img{width:120px;height:auto;border-radius:10px;background:#fff;padding:4px;flex:none;cursor:zoom-in}
+.copy{margin:22px 0 0;text-align:center;font-size:12px;color:#7e7090}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);transform:translateX(-50%) translateY(20px);opacity:0;padding:10px 18px;border-radius:12px;background:rgba(18,12,24,.92);border:2px solid var(--y);font-size:14px;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.zbig{position:fixed;inset:0;z-index:8;background:rgba(10,6,16,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+.zbig img{width:min(86vw,420px);border-radius:14px;background:#fff;padding:8px}.zbig p{margin:0;color:var(--sub);font-size:14px;text-align:center;line-height:1.6}
+[hidden]{display:none!important}
+.hd{flex-wrap:wrap}.hd>div:nth-child(2){flex:1;min-width:0}.hd h1{white-space:nowrap}
+@media (max-width:560px){.hd h1{font-size:24px}.hd .lg{width:64px;height:64px}.hd .lg img{width:58px}.hd .fo{width:100%;margin:2px 0 0}.next{aspect-ratio:auto;min-height:220px}.next h3{font-size:26px}.next p{font-size:13px}}
+</style>
+<script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+</head><body><div class="wrap">
+
+<header class="hd">
+ <div class="lg" id="lg" title="戳一下"><img src="logo.webp" alt="奶蛙"></div>
+ <div><h1>奶蛙游戏厅</h1><p>奶蛙工作室 · 两个人做的小游戏，都在这里了<br>点「开始玩」直接进游戏</p></div>
+ <button class="fo" id="fo">＋ 关注</button>
+</header>
+<div class="stat"><span><b id="sN">5</b>款游戏</span><span><b>1</b>部大作制作中</span><span><b>2</b>个制作人</span></div>
+
+<h2>下一部大作 <small>制作中</small></h2>
+<section class="next"><div class="in"><span class="tg">制作中 · 敬请期待</span><h3>奶蛙 · 生死斗</h3><p>像素风横版 Boss 车轮战。跑、跳、射、冲刺，拍飞粉色子弹攒大招；每一局随机强化，每一局都不一样。第一个 Boss：风暴海上的深海守卫。</p></div></section>
+
+<h2>全部游戏 <small>点封面或「开始玩」</small></h2>
+<div class="grid" id="grid"></div>
+
+<div class="ft">
+ <div class="box"><h4>想看什么新游戏？</h4><p>卡关了、遇到 bug、或者有好玩的点子，都可以去 UP 主的视频下面留言，<b style="color:#ffe9a8">每一条我们都会看</b>。下一个游戏，也许就是你点的菜。</p></div>
+ <div class="box zan"><img src="zanshang.jpg" id="zImg" alt="微信赞赏码"><div><h4>请作者喝杯奶茶</h4><p>喜欢我们的游戏，可以请我们喝杯奶茶 🧋<br>不赞赏也完全不影响玩，玩得开心最重要～<br>（点二维码放大）</p></div></div>
+</div>
+<p class="copy">奶蛙工作室 · 龙井茉莉 &amp; 乔乔</p>
+</div>
+<div class="toast" id="toast"></div>
+<div class="zbig" id="zbig" hidden><img src="zanshang.jpg" alt="微信赞赏码"><p>在微信里打开：长按二维码识别<br>在其他地方：截图后用微信「扫一扫」从相册选图</p><button class="btn" style="flex:none;width:160px" id="zX">好的</button></div>
+<script src="vox.js"></script>
+<script>
+/* ===== 游戏列表：toy 填各个 Toy 的 id（从 B站 Toy 后台复制）；没填就按名字搜索 ===== */
+const GAMES=[
+ {k:"gates",n:"数字门 · 奶蛙军团",v:"1.5",nw:"新世界",toy:"",q:"奶蛙数字门",tags:["跑酷","选门","叠罗汉"],
+  ds:"带着奶蛙冲门：×2、+50、÷3，选对了一只变一万只。广告里那种数字门，这次是真的能玩。",up:"<b>1.5 更新</b>：熔岩裂谷、镜之迷宫、奶蛙王座三个新世界，新门、新伙伴、新事件。"},
+ {k:"tower",n:"奶蛙之塔",v:"6.4",nw:"小安迪",toy:"",q:"奶蛙之塔",tags:["肉鸽","卡牌","爬塔"],
+  ds:"六位奶蛙主角、六百多张牌，自由组牌一层一层爬到塔顶，打倒奶蛙大魔王。",up:"<b>6.4 更新</b>：宠物「小安迪」陪你一起打，图鉴新增天赋、遗物、塔况，手机更凉快、打开更快。"},
+ {k:"pusher",n:"奶蛙推币机",v:"1.5",toy:"",q:"奶蛙推币机",tags:["推币","休闲","收集"],
+  ds:"3D 推币机：14 种奶蛙币、老虎机大奖、限时挑战。推到停不下来。",up:""},
+ {k:"poker",n:"奶蛙牌",v:"2.8",toy:"",q:"奶蛙牌",tags:["掼蛋","肉鸽","卡牌"],
+  ds:"掼蛋打法加肉鸽成长：凑牌型、拿小丑、一路打到首领连战。",up:""},
+ {k:"zhua",n:"抓奶蛙",v:"12.07",toy:"",q:"抓奶蛙",tags:["三消","3D","收集"],
+  ds:"三个一样就消除：345 种奶蛙和朋友，帮奶蛙之神找回灵魂碎片。",up:""}];
+const UP_MID="";   // UP 主的 mid（数字）；留空就按 UP 主昵称搜索
+const $=s=>document.querySelector(s);
+document.getElementById("sN").textContent=GAMES.length;
+$("#grid").innerHTML=GAMES.map((g,i)=>`<article class="gm"><div class="cv" data-i="${i}" style="background-image:url(cover/${g.k}.webp)"><span class="v">v${g.v}</span>${g.nw?`<span class="nw">${g.nw}</span>`:""}</div>
+ <div class="bd"><h3>${g.n}</h3><div class="tags">${g.tags.map(t=>`<i>${t}</i>`).join("")}</div><p class="ds">${g.ds}</p>${g.up?`<p class="up">${g.up}</p>`:""}<div class="go"><button class="btn" data-i="${i}">开始玩</button></div></div></article>`).join("");
+/* ===== 小音效 ===== */
+let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function blip(f=880,d=.06,type="square",v=.06){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(.0005,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d+.02)}
+const VB={};function voice(k){const c=ac(),V=window.__PV||{};if(!c||!V[k])return;const play=b=>{const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start()};if(VB[k])return play(VB[k]);
+ try{const bin=atob(V[k]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);c.decodeAudioData(a.buffer,b=>{VB[k]=b;play(b)},()=>{})}catch(e){}}
+let tt=0;function toast(s){const t=$("#toast");t.textContent=s;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
+/* ===== 跳转 ===== */
+async function go(g){blip(660,.05);blip(990,.08);const t=window.toy;
+ if(!t||typeof t.navigate!=="function"){toast("请在 B站 App 里打开，就能直接进游戏");return}
+ try{if(g.toy)await t.navigate({type:"toy",id:String(g.toy)});else await t.navigate({type:"search",id:g.q})}catch(e){toast("没跳过去，可以在 B站 搜索「"+g.q+"」")}}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-i]");if(el)go(GAMES[+el.dataset.i])});
+/* ===== 关注 ===== */
+let nick="";
+function waitToy(ms=8000){return new Promise(r=>{const t0=Date.now();const f=()=>{if(window.toy)return r(window.toy);if(Date.now()-t0>ms)return r(null);setTimeout(f,120)};f()})}
+waitToy().then(async t=>{if(!t)return;try{const p=await t.getAuthorProfile();if(p&&p.status==="ok"&&p.data){nick=p.data.nickname||"";}}catch(e){}
+ try{const r=await t.getAuthorRelation();if(r&&r.status==="ok"&&r.data&&(r.data.isFollowing||r.data.isAuthor)){const b=$("#fo");b.textContent="已关注";b.classList.add("done")}}catch(e){}});
+$("#fo").onclick=async()=>{blip(880,.05);const t=window.toy;if(!t||typeof t.navigate!=="function")return toast("请在 B站 App 里打开");
+ if($("#fo").classList.contains("done")){voice("andi");return toast("谢谢你一直关注我们！")}
+ try{if(UP_MID)await t.navigate({type:"space",id:String(UP_MID)});else if(nick)await t.navigate({type:"search",id:nick});else toast("正在读取 UP 主信息，稍等再点")}catch(e){toast("没跳过去，可以在 B站 搜索 UP 主")}};
+document.addEventListener("visibilitychange",async()=>{if(document.hidden||!window.toy)return;try{const r=await toy.getAuthorRelation();if(r&&r.status==="ok"&&r.data&&r.data.isFollowing){const b=$("#fo");if(!b.classList.contains("done")){b.textContent="已关注";b.classList.add("done");voice("laugh1");toast("关注成功！谢谢你～")}}}catch(e){}});
+/* ===== 彩蛋：戳奶蛙 ===== */
+let pokes=0;$("#lg").onclick=()=>{pokes++;voice(pokes%4===0?"andi":["laugh1","laugh2","laugh3"][pokes%3]);if(pokes===10)toast("你已经戳了奶蛙 10 下了……它有点害羞")};
+/* ===== 赞赏码放大 ===== */
+$("#zImg").onclick=()=>{blip();$("#zbig").hidden=false};$("#zX").onclick=()=>{$("#zbig").hidden=true};
+</script>
+</body></html>
