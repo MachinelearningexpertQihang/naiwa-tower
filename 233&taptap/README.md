@@ -4,7 +4,7 @@
 |---|---|---|
 | 奶蛙之塔 | tower-233-v6.3.2.zip | tower-taptap-v6.3.1.zip |
 | 奶蛙牌 | pai-233-v2.7.3.zip | pai-taptap-v2.7.2.zip |
-| 数字门 · 奶蛙军团 | gates-233-v1.3.1.zip | gates-taptap-v1.3.0.zip |
+| 数字门 · 奶蛙军团 | gates-233-v1.5.zip | gates-taptap-v1.5.0.zip |
 | 抓奶蛙 | zhua-233-v2026.12.03.zip | zhua-taptap-v12.2.0.zip |
 | 奶蛙推币机 | pusher-233-v1.4.zip | pusher-taptap-v1.4.0.zip |
 
