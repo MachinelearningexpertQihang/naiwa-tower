@@ -46,7 +46,7 @@ try{const src=codex.toString();
    · 每 3 回合「护主」给你护盾；10 级解锁「舔舔」：每 4 回合回一点血
    · 局内掉「奶蛙糖」（小怪 1、精英 2、首领 3），回主页喂它升级，最高 10 级 */
 const PET={img:"xs",egg:"eg",max:10,cost:lv=>lv*3,pct:lv=>.15+(lv-1)*(.15/9),base:lv=>1+lv,guard:lv=>3+lv,lick:4};
-function petOn(){return !!(M&&M.pet&&M.pet.on!==0)}
+function petOn(){return !!(M&&M.pet&&M.pet.on!==0&&!(S&&S.petOff))}
 function petVoice(rate){try{if(typeof sxPlay==="function"&&sxPlay("vAndi",.55,rate||1.45,0,{jit:0})&&typeof duck==="function")duck(.35,900)}catch(e){}}
 function petHatch(){if(!M||M.pet)return;M.pet={lv:1,candy:3,on:1,born:Date.now()};saveMeta();
  setTimeout(()=>{try{ov(`<div class="petBox"><div class="petEgg"><img src="${IMG(PET.egg)}"></div><h2>蛋裂开了！</h2><img class="petNew" src="${IMG(PET.img)}"><p>一只<b>小安迪</b>从蛋里钻出来，跟上了你。<br>以后每一场战斗，它都会在你身边帮你打一下。</p><p class="petS">打怪会掉<b>奶蛙糖</b>，回主页点「小安迪」喂它，最多长到 10 级。<br>送你 3 颗奶蛙糖当见面礼。</p><div class="ovFoot"><button class="btn" id="petOk">好耶</button></div></div>`);
@@ -104,3 +104,26 @@ async function petAct(){const P=M.pet,lv=P.lv;
 {const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{if(M&&M.petPend&&!M.pet){M.petPend=0;petHatch()}}catch(e){}return r}}
 // 无尽存档：主页「回到塔里」卡片上写清楚是无尽第几轮（存档本来就在，只是以前看不出来）
 {const _ts2=titleScreen;titleScreen=function(){const r=_ts2.apply(this,arguments);try{const sv=loadRun();const l=document.querySelector("#tCont .svL");if(sv&&sv.endless&&l&&!l.querySelector(".svE"))l.insertAdjacentHTML("afterbegin",`<b class="svE" style="color:#ffd23f">无尽之塔 第 ${sv.loop||1} 轮 · </b>`)}catch(e){}return r}}
+
+/* 6.4：随时让小安迪离开 / 叫它回来（这一局有效；主页「小安迪」里的开关是长期的）
+   · 顶栏右边的小安迪头像：点一下就能让它离开或回来（地图、战斗里都行）
+   · 休息点：火堆旁边也能让它离开或叫它回来，不占休息的次数 */
+function petToggleRun(where){if(!M||!M.pet||!S)return;const away=!!S.petOff;
+ if(M.pet.on===0){toast("在主页的「小安迪」里把「带它上场」打开，它才会跟着你");return}
+ confirmBox(away?"叫小安迪回来？":"让小安迪离开？",away?"它会马上跑回你身边，接着帮你打。":"这一局它先回家，不再帮你打。之后随时可以点它的头像，或者在休息点叫它回来。",()=>{
+  closeOv();S.petOff=away?0:1;saveRun();sfx("click");
+  if(S.petOff){const e=$("#petEl");if(e)e.remove();toast("小安迪挥挥手，先回家了")}
+  else{petVoice(1.4);toast("小安迪跑回来了！");if(B&&!B.over&&B.kind!=="R"&&!S.dummy)petEl()}
+  try{renderTop()}catch(e){}if(where==="rest")try{petRestBtn()}catch(e){}})}
+(function(){const st=document.createElement("style");st.textContent=`
+#top .tPetC{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:6px;border-radius:50%;border:3px solid #120a26;background:#2f2466;cursor:pointer;padding:0;flex:none}
+#top .tPetC img{height:36px}#top .tPetC.off img{filter:grayscale(1);opacity:.45}
+.rPetB{position:absolute;right:24px;top:96px;z-index:5;display:flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;border-radius:14px;border:3px solid #120a26;background:#2f2466;color:#fff;font:inherit;font-size:20px;cursor:pointer;box-shadow:0 4px 0 #120a26}
+.rPetB img{height:44px}.restScene img.rsPet{position:absolute;left:186px;bottom:-6px;width:84px!important;height:92px!important;z-index:3;filter:drop-shadow(3px 4px 0 rgba(13,13,13,.7))}`;document.head.appendChild(st)})();
+{const _rt=renderTop;renderTop=function(){const r=_rt.apply(this,arguments);try{const top=$("#top");if(top&&M&&M.pet&&S&&!S.dummy){let b=top.querySelector(".tPetC");if(!b){b=document.createElement("button");b.className="tPetC";b.innerHTML=`<img src="${IMG(PET.img)}">`;b.onclick=e=>{e.stopPropagation();petToggleRun()};
+  const st=top.querySelector("#setBtn,.set,[id*=set]");if(st&&st.parentNode)st.parentNode.insertBefore(b,st);else top.appendChild(b)}
+  const off=!petOn();b.classList.toggle("off",off);b.title=off?"小安迪不在（点一下叫它回来）":"小安迪在你身边（点一下让它离开）"}}catch(e){}return r}}
+function petRestBtn(){const R=$("#rest");if(!R||!M||!M.pet)return;let b=R.querySelector(".rPetB");if(!b){b=document.createElement("button");b.className="rPetB";b.onclick=()=>petToggleRun("rest");R.appendChild(b)}
+ const on=petOn();b.innerHTML=`<img src="${IMG(PET.img)}" style="${on?"":"filter:grayscale(1);opacity:.5"}"><span>${on?"让小安迪离开":"叫小安迪回来"}</span>`;
+ const sc=R.querySelector(".restScene");let pi=R.querySelector(".rsPet");if(on&&sc&&!pi){pi=document.createElement("img");pi.className="rsPet";pi.src=IMG(PET.img);[["position","absolute"],["left","196px"],["bottom","-4px"],["width","80px"],["height","88px"],["z-index","3"]].forEach(([k,v])=>pi.style.setProperty(k,v,"important"));sc.appendChild(pi)}else if(!on&&pi)pi.remove()}
+{const _rs=restSite;restSite=async function(){const r=await _rs.apply(this,arguments);try{petRestBtn()}catch(e){}return r}}
