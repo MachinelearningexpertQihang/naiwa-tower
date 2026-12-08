@@ -2,7 +2,7 @@
    一场直播 = 一天：接若干位顾客 → 下播战报 → 第二天（签到、免费卡包）
    顾客订单：要某个稀有度 / 点名要某张卡 / 包场拆（顾客出钱、拆出来都归他）
    赚钱靠订单和打赏；单纯拆包卖给回收商是亏的 —— 库存经营才是关键 */
-const VER="1.1";
+const VER="1.2";
 /* ---------- 存档 ---------- */
 const SKEY="nwunbox2";
 function defSave(){return{v:2,coins:60,fans:0,day:1,inv:[],album:{},up:{light:0,mic:0,sign:0,safe:0,clerk:0},deco:{},pity:{ssr:0,sh:0},
@@ -61,22 +61,23 @@ function startStream(){const td=today();let bonus=null;
 function nextCustomer(){if(!L||L.cust||L.n>=L.max)return;if(L.req&&L.n>=L.req.until){L.req=null;UI.req&&UI.req()}if(L.n>0)maybeReq();L.cust=newCustomer();SFX.door();dmBurst("enter",2,L.cust.o);UI.custIn();UI.panel()}
 function newCustomer(){const pool=CUST.filter(c=>S.fans>=(CUST_UNLOCK[c.k]||0));let c=pick(pool);if(S.tut<1)c=CUST.find(x=>x.k==="chick");
  const okPacks=PACKS.filter(packOpen);let type=wpick(S.fans>=20?{rar:.45,card:.33,party:.22}:{rar:.6,card:.4});if(S.tut<1)type="rar";
- const mul=c.pay*(1+.05*S.up.sign)*(1+.08*stageOf());const O={type};
+ if(typeof duelOpen==="function"&&duelOpen()&&S.tut>=2&&(L.forceDuel||Math.random()<.2)&&new Set(S.inv.map(x=>x.id)).size>=4){L.forceDuel=0;type="duel"}
+ const mul=c.pay*(1+.05*S.up.sign)*(1+.08*stageOf());const O={type};if(type==="duel"){O.pay=Math.round((24+S.day*3+Math.min(80,S.fans/25))*Math.max(.8,c.pay))}
  if(type==="rar"){const w=S.fans>=300?{UR:.45,SR:.4,SSR:.15}:S.fans>=40?{UR:.6,SR:.37,SSR:.03}:{UR:.85,SR:.15};O.want=S.tut<1?"UR":wpick(w);if(c.k==="gold"&&O.want==="UR")O.want="SR";O.pay=Math.round(RAR[O.want].v*rnd(1.4,1.9)*mul)+2}
  else if(type==="card"){const mine=S.inv.filter(x=>!x.lock&&tierRank(x)<=3);let id;const hotMine=mine.filter(x=>mktMul(x.id)>1);if(hotMine.length&&Math.random()<.6){id=pick(hotMine).id;O.hot=1}else if(mine.length&&Math.random()<.45)id=pick(mine).id;else{const w=S.fans>=300?{R:.2,UR:.4,SR:.3,SSR:.1}:{R:.4,UR:.45,SR:.15};const sets=openSets();id=pick(byRar(wpick(w),pick(sets)))}O.id=id;O.pay=Math.round(RAR[CARDS[id].r].v*rnd(1.8,2.4)*mul*Math.max(1,mktMul(id)))+3}
- else{const P=pick(okPacks);O.pack=P.k;O.n=P.price>=60?1:ri(1,P.price>=25?2:3);O.fee=Math.round(P.price*O.n*rnd(.3,.45)*mul);O.pay=P.price*O.n+O.fee;O.left=O.n}
+ else if(type==="party"){const P=pick(okPacks);O.pack=P.k;O.n=P.price>=60?1:ri(1,P.price>=25?2:3);O.fee=Math.round(P.price*O.n*rnd(.3,.45)*mul);O.pay=P.price*O.n+O.fee;O.left=O.n}
  const cu={def:c,o:O,pat:c.pat+(S.up.clerk?1:0),patMax:c.pat+(S.up.clerk?1:0),tries:0,leaving:0};cu.say=orderLine(cu);return cu}
-function wantText(O){return O.type==="rar"?`一张 ${RAR[O.want].n} 以上的卡`:O.type==="card"?`「${CARDS[O.id].n}」`:`包场拆 ${O.n} 包「${PACKS.find(p=>p.k===O.pack).n}」`}
-function orderLine(cu){const O=cu.o;if(O.hot)return `听说「${CARDS[O.id].n}」最近行情很好，你有的话我高价收！`;if(O.type==="party")return pick(["帮我拆 "+O.n+" 包！拆出来的都归我","今天我包场！给我拆"]);return pick(cu.def.say.hi).replace(/\{w\}/g,wantText(O))}
+function wantText(O){if(O.type==="duel")return"和你打一局卡牌对战";return O.type==="rar"?`一张 ${RAR[O.want].n} 以上的卡`:O.type==="card"?`「${CARDS[O.id].n}」`:`包场拆 ${O.n} 包「${PACKS.find(p=>p.k===O.pack).n}」`}
+function orderLine(cu){const O=cu.o;if(O.type==="duel")return pick(["老板，听说你卡很多？来一局！","我新组了一套卡组，敢不敢接？","来来来，卡牌对战，输了别哭哦","今天不买卡，我是来踢馆的！"]);if(O.hot)return `听说「${CARDS[O.id].n}」最近行情很好，你有的话我高价收！`;if(O.type==="party")return pick(["帮我拆 "+O.n+" 包！拆出来的都归我","今天我包场！给我拆"]);return pick(cu.def.say.hi).replace(/\{w\}/g,wantText(O))}
 function matchCard(O,c){if(O.type==="rar")return tierRank(c)>=RAR[O.want].rank;if(O.type==="card")return c.id===O.id;return false}
-function stockMatch(O){if(O.type==="party")return null;const L_=S.inv.map((c,i)=>({c,i})).filter(x=>!x.c.lock&&matchCard(O,x.c)).sort((a,b)=>tierRank(a.c)-tierRank(b.c));return L_[0]||null}
+function stockMatch(O){if(O.type==="party"||O.type==="duel")return null;const L_=S.inv.map((c,i)=>({c,i})).filter(x=>!x.c.lock&&matchCard(O,x.c)).sort((a,b)=>tierRank(a.c)-tierRank(b.c));return L_[0]||null}
 
 /* ---------- 订单操作 ---------- */
 /* 关注门（只有带 follow.js 的包才有）：第一包免费，从第二包开始要先关注主播 */
 function followGate(P){if(S.followed||typeof window.FOLLOW_GATE!=="function"||(S.stats.packs||0)<1)return true;if(followGate.busy)return false;followGate.busy=1;
  window.FOLLOW_GATE({title:"关注主播，继续拆卡",desc:"第一包是免费体验～<br>关注 {who}，<br>就能一直拆下去！",noTxt:"先不拆了",
   ok:()=>{followGate.busy=0;S.followed=1;save();toast("谢谢关注！继续拆卡吧");try{AU.clip("laugh",.9,1,0)}catch(e){}buyPack(P)},no:()=>{followGate.busy=0}});return false}
-function buyPack(P){const cu=L.cust;if(!cu||L.open||cu.leaving)return;if(!followGate(P))return;
+function buyPack(P){const cu=L.cust;if(!cu||L.open||cu.leaving||cu.o.type==="duel")return;if(!followGate(P))return;
  const party=cu.o.type==="party";const free=P.k==="basic"&&S.tickets>0&&!party;
  if(party){if(P.k!==cu.o.pack){toast("顾客指定要拆「"+PACKS.find(p=>p.k===cu.o.pack).n+"」");return}if(cu.o.left<=0)return;if(!cu.o.paid){cu.o.paid=1;S.coins+=cu.o.pay;L.earned+=cu.o.fee;goal("earn",cu.o.fee);S.stats.earned+=cu.o.fee;UI.coinFly("+"+cu.o.pay);SFX.kaching()}cu.o.left--}
  else{if(!free&&S.coins<P.price){toast("奶蛙币不够了……接点包场单，或者把库存卖给回收商");SFX.boo();return}if(free)S.tickets--;else S.coins-=P.price;cu.tries++}
@@ -130,7 +131,7 @@ const GRADE_P=[[10,.07],[9,.22],[8,.31],[7,.2],[6,.12],[5,.05],[4,.03]];
 const GRADE_NAME={10:"完美品相",9:"近乎完美",8:"品相极佳",7:"品相很好",6:"品相不错",5:"品相一般",4:"有点磨损"};
 const gradeMul=g=>!g?1:g>=10?5:g>=9?2.5:g>=8?1.6:g>=7?1.2:g>=6?1:.8;
 const GRADE_COST={UR:5,SR:12,SSR:30,FSR:40,FSSR:60};
-const gradeOpen=()=>S.day>=3;
+const gradeOpen=()=>S.day>=4;
 const canGrade=c=>c&&!c.g&&tierRank(c)>=2;
 const gradeCost=c=>S.gradeFree?GRADE_COST[tierOf(c)]:0;
 function sendGrade(i){const c=S.inv[i];if(!canGrade(c)||c.lock)return false;const cost=gradeCost(c);if(S.coins<cost)return false;S.coins-=cost;S.gradeFree=1;S.inv.splice(i,1);(S.grading=S.grading||[]).push({c,day:S.day});SFX.coin();save();return true}
@@ -139,7 +140,7 @@ function collectGrades(){const back=[];S.grading=(S.grading||[]).filter(x=>{if(x
 const refValue=c=>Math.round(RAR[tierOf(c)].v*mktMul(c.id)*gradeMul(c.g));
 const sellPrice=c=>Math.round(RECYCLE[tierOf(c)]*mktMul(c.id)*gradeMul(c.g));
 /* ---------- 卡牌交易所：游戏里的收藏家挂单（不是真实玩家） ---------- */
-const exOpen=()=>S.day>=2;
+const exOpen=()=>S.day>=3;
 const COLLECTORS=[{n:"收藏家·老王",img:"m6"},{n:"卡牌店·阿花",img:"ct"},{n:"奶蛙博物馆",img:"xs"},{n:"小学生·豆豆",img:"ck"},{n:"金牌鉴赏家",img:"hg"},{n:"夜市摊主",img:"dg"},{n:"富家少爷",img:"hr"},{n:"闪卡猎人",img:"ms"}];
 function newExchange(tut){const sets=openSets(),buys=[],sells=[];const rid=r=>{const p=byRar(r,pick(sets));return p[Math.floor(Math.random()*p.length)]};
  const mine=S.inv.filter(c=>!c.lock&&tierRank(c)>=2);

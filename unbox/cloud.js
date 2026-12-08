@@ -28,7 +28,7 @@ const CL={st:"off",sub:"B站 全服",offTxt:"在 B站 里打开游戏，就能�
   try{const ch=[];for(let i=0;i<s.length;i+=1000)ch.push(s.slice(i,i+1000));if(ch.length>120)return;const items={};ch.forEach((c,i)=>items["nu_"+i]=c);items.nu_m=JSON.stringify({v:1,n:ch.length,t:S.t||0});
    await this.TO(toy.setCloudStorage(items),10000);this.last=s}catch(e){}finally{this.busy=false}this.lbAll()},
  /* ---------- 排行榜 ---------- */
- BOARDS:{1:{n:"粉丝榜",u:"粉丝",v:()=>S.fans},2:{n:"图鉴榜",u:"张",v:()=>Object.keys(S.album).length},3:{n:"出货榜",u:"张",v:()=>(S.stats.ssr||0)+(S.stats.shiny||0)*2}},
+ BOARDS:{1:{n:"粉丝榜",u:"粉丝",v:()=>S.fans},2:{n:"图鉴榜",u:"张",v:()=>Object.keys(S.album).length},3:{n:"出货榜",u:"张",v:()=>(S.stats.ssr||0)+(S.stats.shiny||0)*2},4:{n:"擂台榜",u:"分",v:()=>(S.arena&&S.arena.best)||0}},
  lbOk(){return !!(window.toy&&toy.getRankList&&toy.submitScore)},
  lbAll(){if(!this.lbOk())return;S.lbSent=S.lbSent||{};for(const b in this.BOARDS){const v=Math.min(16777215,Math.floor(this.BOARDS[b].v()||0));if(v<=0||v<=(S.lbSent[b]||0))continue;
    this.TO(toy.submitScore({board:+b,score:v}),10000).then(()=>{S.lbSent[b]=Math.max(S.lbSent[b]||0,v)}).catch(()=>{})}},

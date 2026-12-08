@@ -481,3 +481,231 @@ button{font-family:inherit;cursor:pointer}
 .grInfo{margin-top:30px;text-align:center;min-height:70px}.grInfo b{font:900 30px "NW Black";color:#F3EFE7}.grInfo b.g10,.grInfo b.g9{color:#F2D28C}.grInfo p{margin:10px 0 0;font:400 15px "NW Serif";color:rgba(243,239,231,.65)}
 .grTip{display:flex;gap:14px;align-items:center;width:600px;margin-top:6px;padding:14px 18px;border-radius:10px;background:#F3EFE7}.grTip img{flex:none;width:56px;height:56px;object-fit:cover;object-position:50% 10%;border-radius:50%;background:#3A4A5A}.grTip p{margin:0;font:400 15px/1.6 "NW Serif";color:#1C1A17}.grTip b{font-family:"NW Black";color:var(--red)}
 .grRev .btn{position:absolute;bottom:60px;width:420px;flex:none}
+
+/* ---------- 卡牌对战 ---------- */
+#duel{position:absolute;inset:0;z-index:76;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#2C4A3F,#17271F 75%);animation:fadeIn .25s}
+/* 选卡 */
+.dPick{display:flex;flex-direction:column}
+.dpH{display:flex;align-items:center;gap:16px;padding:30px 24px 14px}.dpH>div{flex:1}.dpH small{display:block;font:400 12px "NW Serif";letter-spacing:4px;color:rgba(243,239,231,.5)}.dpH b{display:block;margin-top:6px;font:900 30px/1 "NW Black";color:#F3EFE7}
+.dpVs{display:flex;gap:14px;align-items:center;margin:0 24px;padding:12px 16px;border-radius:8px;background:#F3EFE7}
+.dpVs img{flex:none;width:64px;height:64px;object-fit:cover;object-position:50% 12%;border-radius:50%;background:#E4DED3}
+.dpVs p{margin:0;font:400 14px/1.6 "NW Serif";color:#3A3631}.dpVs b{font-family:"NW Black";color:#1C1A17}.dpVs span{color:#8A847A}.dpVs em{font-style:normal;font-family:"NW Black";color:#B88A2E}
+.dpSel{display:flex;justify-content:center;gap:12px;margin:18px 0 6px}
+.dpS{position:relative;width:132px;height:184px;border-radius:8px;box-shadow:inset 0 0 0 2px dashed rgba(255,255,255,.2);background:rgba(0,0,0,.15)}.dpS .pc{zoom:.42}
+.dpS span{position:absolute;left:0;right:0;bottom:-24px;text-align:center;font:900 12px "NW Black";color:rgba(243,239,231,.6)}
+.dpS:first-child span{color:#F2D28C}
+.dpTip{margin:30px 24px 8px;font:400 13px "NW Serif";color:rgba(243,239,231,.55);text-align:center}
+.dpGrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:10px 6px;padding:8px 20px 12px;align-content:start}
+.dpC{position:relative;height:140px;display:flex;justify-content:center;border-radius:6px}.dpC .pc{zoom:.31}
+.dpC.on{box-shadow:0 0 0 3px #F2D28C;opacity:.55}
+.dpC i{position:absolute;right:2px;top:-6px;width:26px;height:26px;border-radius:50%;background:#F2D28C;color:#1C1A17;font:900 14px/26px "NW Black";font-style:normal;text-align:center}
+.dpF{padding:12px 24px 26px}.dpF .btn{width:100%;height:62px;font-size:21px}
+/* 对战桌 */
+.dTop{position:absolute;left:0;right:0;top:0;height:86px;display:flex;align-items:center;gap:12px;padding:0 22px;background:linear-gradient(rgba(0,0,0,.45),transparent)}
+.dTop img{width:54px;height:54px;object-fit:cover;object-position:50% 12%;border-radius:50%;background:#F3EFE7;box-shadow:0 0 0 2px #F3EFE7}
+.dTop>div{flex:1}.dTop small{display:block;font:400 11px "NW Serif";letter-spacing:3px;color:rgba(243,239,231,.55)}.dTop b{display:block;margin-top:4px;font:900 20px "NW Black";color:#F3EFE7}
+.dTurn{flex:none!important;padding:8px 14px;border-radius:6px;background:rgba(255,255,255,.12);font:900 15px "NW Black";color:#F3EFE7}.dTurn.me{background:var(--red)}
+.dOp,.dMe{position:absolute;left:0;right:0;height:316px}
+.dOp{top:88px}.dMe{top:478px}
+.dBench{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:14px}
+.dOp .dBench{top:0}.dMe .dBench{top:226px}
+.dB{position:relative;width:60px;height:84px;border-radius:5px;transition:opacity .2s}.dB .pc{zoom:.19}
+.dB u{position:absolute;left:2px;right:2px;bottom:-7px;height:4px;border-radius:2px;background:rgba(0,0,0,.4);text-decoration:none}.dB u i{display:block;height:100%;border-radius:2px;background:#7FD99A}
+.dB .dEns{position:absolute;left:0;right:0;bottom:-20px;justify-content:center}
+.dB.ko{opacity:.2;filter:grayscale(1)}
+.dAct{position:absolute;left:285px;width:151px;height:211px;border-radius:8px}.dAct .pc{zoom:.48}
+.dOp .dAct{top:100px}.dMe .dAct{top:0}
+.can{cursor:pointer;animation:canG 1.2s ease-in-out infinite}
+@keyframes canG{50%{box-shadow:0 0 0 4px rgba(242,210,140,.95),0 0 26px rgba(242,210,140,.6)}}
+.pickme{cursor:pointer;animation:canG .8s ease-in-out infinite}
+.dDmg{position:absolute;right:-12px;top:22px;z-index:5;min-width:42px;height:42px;padding:0 6px;box-sizing:border-box;border-radius:21px;background:var(--red);color:#fff;font:900 18px/42px "NW Black";text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.45),0 0 0 3px #fff}
+.dSt{position:absolute;left:-10px;bottom:16px;z-index:5;padding:4px 8px;border-radius:4px;background:#6A5ACD;color:#fff;font:900 12px "NW Black"}.dSt.p{background:#7A3E9D;bottom:46px}.dSt.s{background:#3E7A9A;bottom:76px}
+.dHp{position:absolute;left:458px;width:240px}.dOp .dHp{top:140px}.dMe .dHp{top:40px}
+.dHp b{display:block;font:900 17px "NW Black";color:#F3EFE7}
+.dHp u{display:block;height:8px;margin:8px 0 6px;border-radius:4px;background:rgba(0,0,0,.4);text-decoration:none}.dHp u i{display:block;height:100%;border-radius:4px;background:#7FD99A;transition:width .4s}.dHp u i.low{background:#FF8A70}
+.dHp span{font:400 13px "NW Serif";color:rgba(243,239,231,.7)}
+.dEns{display:flex;gap:4px;margin-top:8px}.dEns i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 2px 4px rgba(0,0,0,.4)}
+.dB .dEns i{width:9px;height:9px;box-shadow:0 0 0 1.5px #fff}
+.dPz{position:absolute;left:28px;width:230px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dOp .dPz{top:150px}.dMe .dPz{top:50px}
+.dPz i{width:40px;height:56px;border-radius:4px;background:#1C1A17;box-shadow:0 0 0 2px #F3EFE7 inset,0 3px 6px rgba(0,0,0,.4)}
+.dPz i.got{background:#B88A2E;box-shadow:0 0 0 2px #F2D28C inset,0 0 14px rgba(242,196,107,.6)}
+.dPz small{width:100%;font:900 12px "NW Black";color:rgba(243,239,231,.7)}
+.dLog{position:absolute;left:24px;right:24px;top:418px;height:52px;display:flex;align-items:center;justify-content:center;padding:0 14px;border-radius:8px;background:rgba(0,0,0,.35);font:400 15px/1.4 "NW Serif";color:#F3EFE7;text-align:center}
+.dLog.me{box-shadow:inset 3px 0 0 var(--red)}
+.dPop{position:absolute;left:50%;top:90px;z-index:8;transform:translateX(-50%);font:900 54px/1 "NW Black";color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.4);pointer-events:none;animation:dPop 1.2s ease-out forwards;text-align:center;white-space:nowrap}
+.dOp .dPop{top:170px}.dPop.weak{color:#FFD86A;font-size:68px}.dPop.poison{color:#C99BFF;font-size:40px}
+.dPop small{display:block;font:900 18px "NW Black";color:#FFD86A;margin-top:4px}
+@keyframes dPop{0%{transform:translate(-50%,10px) scale(.6);opacity:0}15%{transform:translate(-50%,0) scale(1.1);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-40px);opacity:0}}
+.dPanel{position:absolute;left:0;right:0;top:812px;bottom:0;padding:14px 20px 22px;background:#F3EFE7;border-radius:16px 16px 0 0;box-shadow:0 -8px 20px rgba(0,0,0,.35)}
+.dHint{margin:0 0 10px;font:900 14px "NW Black";color:var(--red);text-align:center;min-height:18px}
+.dMoves{display:flex;flex-direction:column;gap:10px}
+.dMv{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 14px;padding:12px 16px;border:none;border-radius:10px;background:#fff;text-align:left;box-shadow:0 0 0 2px #1C1A17,0 4px 0 #1C1A17;transition:transform .06s}
+.dMv:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 2px #1C1A17,0 1px 0 #1C1A17}
+.dMv.off{box-shadow:0 0 0 1px #E4DED3;opacity:.55}
+.dMv .c{display:flex;gap:4px}.dMv .c i{width:18px;height:18px;border-radius:50%;background:#E4DED3;box-shadow:inset 0 0 0 2px #B8B1A6}.dMv .c i.on{background:var(--tc);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 0 0 2px #fff}
+.dMv b{font:900 19px "NW Black";color:#1C1A17}.dMv b em{margin-left:8px;padding:2px 6px;border-radius:3px;background:#E4DED3;color:#8A847A;font:900 11px "NW Black";font-style:normal;vertical-align:3px}.dMv b em.w{background:var(--red);color:#fff}
+.dMv strong{font:900 26px "NW Black";color:#1C1A17}
+.dMv small{grid-column:1/4;font:400 12px/1.4 "NW Serif";color:#8A847A}
+.dRow{display:flex;gap:12px;margin-top:14px}.dRow .btn{height:54px;font-size:16px}
+.dPanel .btn:disabled{background:#E4DED3;color:#A8A196;box-shadow:none}
+.dEnd{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,9,8,.86);animation:fadeIn .3s}
+.dEnd b{font:900 84px/1 "NW Black";color:#F3EFE7;animation:slam 1s cubic-bezier(.2,1.4,.3,1) forwards;animation-name:dWin}.dEnd.win b{color:#F2D28C}
+@keyframes dWin{0%{transform:scale(2.6);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:1}}
+.dEnd p{margin:26px 0 40px;font:400 17px/1.8 "NW Serif";color:rgba(243,239,231,.8);text-align:center}.dEnd em{font-style:normal;font-family:"NW Black";color:#F2D28C}
+.dEnd .btn{width:380px;flex:none}
+.rbadge.vs{border-color:var(--red);color:var(--red)}
+/* ---------- 对战桌 v2：操作区和牌桌一体（深色木台面），不再用白色面板 ---------- */
+.dOp{top:92px;height:370px}.dMe{top:524px;height:380px}
+.dMe .dBench{top:262px}
+.dAct{left:272px;width:176px;height:246px}.dAct .pc{zoom:.56}
+.dOp .dAct{top:112px}
+.dHp{left:470px;width:228px}.dOp .dHp{top:170px}.dMe .dHp{top:60px}
+.dPz{left:26px;width:226px}.dOp .dPz{top:176px}.dMe .dPz{top:66px}
+.dPz i{width:44px;height:62px;border-radius:5px;background:radial-gradient(circle at 50% 46%,#B88A2E 0 7px,transparent 8px),#1C1A17;box-shadow:inset 0 0 0 3px #1C1A17,inset 0 0 0 4px rgba(184,138,46,.55),0 0 0 2px #F3EFE7,0 4px 8px rgba(0,0,0,.45)}
+.dPz i:nth-child(2){transform:rotate(-3deg)}.dPz i:nth-child(3){transform:rotate(3deg)}
+.dPz i.got{background:radial-gradient(circle at 50% 46%,#FFF3C4 0 8px,transparent 9px),linear-gradient(135deg,#F2D28C,#B88A2E);box-shadow:0 0 0 2px #fff,0 0 18px rgba(242,196,107,.7)}
+.dLog{top:466px;height:50px}
+.dPop{top:110px}.dOp .dPop{top:200px}
+.dPanel{top:912px;padding:0 18px 20px;background:#2E2620;border-radius:0;box-shadow:0 -6px 18px rgba(0,0,0,.45)}
+.dPanel::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:#4A3B30;box-shadow:inset 0 2px 0 #5E4A3B,0 3px 0 rgba(0,0,0,.25)}
+.dPanel::after{content:"";position:absolute;inset:14px 0 0;background:repeating-linear-gradient(90deg,transparent 0 160px,rgba(0,0,0,.12) 160px 161px);pointer-events:none}
+.dHint{position:relative;z-index:1;margin:26px 0 12px;color:#F2D28C;font-size:14px;letter-spacing:.5px}
+.dMoves{position:relative;z-index:1;gap:12px}
+.dMv{position:relative;overflow:hidden;padding:14px 18px 14px 26px;background:linear-gradient(#3A2F27,#2A221C);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 5px 0 #14100D;border-radius:12px}
+.dMv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--mc,#B88A2E)}
+.dMv:not(.off){box-shadow:inset 0 0 0 2px var(--mc,#B88A2E),0 5px 0 #14100D,0 0 22px color-mix(in srgb,var(--mc,#B88A2E) 35%,transparent)}
+.dMv:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 0 0 2px var(--mc,#B88A2E),0 1px 0 #14100D}
+.dMv.off{opacity:.5;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 5px 0 #14100D}
+.dMv b{color:#F3EFE7;font-size:20px}.dMv strong{color:#F2D28C;font-size:30px}
+.dMv small{color:rgba(243,239,231,.55)}
+.dMv b em{background:rgba(255,255,255,.1);color:rgba(243,239,231,.6)}.dMv b em.w{background:var(--red);color:#fff}
+.dMv .c i{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.dMv .c i.on{background:var(--tc);box-shadow:inset 0 0 0 2px rgba(0,0,0,.3),0 0 0 2px #F3EFE7,0 0 10px var(--tc)}
+.dRow{position:relative;z-index:1;margin-top:16px}
+.dRow .btn{height:58px;border-radius:12px;font-size:17px}
+#dRet{background:#4A3B30;color:#F3EFE7;box-shadow:0 5px 0 #1A1511}
+#dPass{background:#F3EFE7;color:#1C1A17;box-shadow:0 5px 0 #A89F92}
+.dPanel .btn:disabled{background:rgba(255,255,255,.05)!important;color:rgba(243,239,231,.3)!important;box-shadow:0 5px 0 #14100D!important}
+
+/* ---------- 对战桌 v3：招式像大气泡一样从自己的卡旁边冒出来 ---------- */
+.dMe{top:528px;height:752px}
+.dMe .dAct{left:34px;top:30px}
+.dMe .dHp{left:30px;top:292px;width:190px}
+.dMe .dHp b{font-size:15px}
+.dMe .dBench{top:430px;gap:18px}
+.dMe .dB{width:76px;height:106px}.dMe .dB .pc{zoom:.24}
+.dMe .dB .dEns i{width:11px;height:11px}
+.dMe .dPz{left:0;right:0;width:auto;top:586px;justify-content:center}.dMe .dPz small{width:auto;margin-left:10px}
+.dBub{position:absolute;left:246px;right:18px;top:18px;display:flex;flex-direction:column;gap:14px;transition:transform .25s cubic-bezier(.2,1.4,.4,1),opacity .2s;transform-origin:0 40%}
+.dBub.wait{transform:scale(.86);opacity:.35;pointer-events:none}
+.dBub .dHint{margin:0 0 -4px 14px;min-height:18px;text-align:left;font:900 13px "NW Black";color:#F2D28C}
+.dBub .dMv{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;padding:16px 20px 16px 22px;border:none;border-radius:26px;background:#F3EFE7;text-align:left;overflow:visible;box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);animation:bubIn .35s cubic-bezier(.2,1.5,.4,1) both}
+.dBub .dMv:nth-of-type(2){animation-delay:.06s}
+@keyframes bubIn{from{transform:scale(.4) translateX(-40px);opacity:0}}
+.dBub .dMv::before{content:"";position:absolute;left:-15px;top:34px;width:0;height:0;border:12px solid transparent;border-right:18px solid #F3EFE7;border-left:0;background:none}
+.dBub .dMv:not(.off){box-shadow:0 0 0 3px var(--mc,#B88A2E),0 6px 0 rgba(0,0,0,.35),0 10px 26px rgba(0,0,0,.35)}
+.dBub .dMv.off{opacity:.55;background:#D9D3C8}.dBub .dMv.off::before{border-right-color:#D9D3C8}
+.dBub .dMv:active:not(:disabled){transform:scale(.97)}
+.dBub .dMv b{color:#1C1A17;font-size:21px}.dBub .dMv strong{color:#1C1A17;font-size:32px}
+.dBub .dMv small{color:#8A847A}
+.dBub .dMv b em{background:#E4DED3;color:#8A847A}.dBub .dMv b em.w{background:var(--red);color:#fff}
+.dBub .dMv .c i{background:#E4DED3;box-shadow:inset 0 0 0 2px #B8B1A6}
+.dBub .dMv .c i.on{background:var(--tc);box-shadow:inset 0 0 0 2px rgba(0,0,0,.3),0 0 0 2px #fff}
+.dBub .dRow{display:flex;gap:12px;margin-top:2px}
+.dSm{flex:1;height:58px;border:none;border-radius:29px;background:#3A2F27;color:#F3EFE7;font:900 16px "NW Black";box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 5px 0 rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.dSm small{font:400 11px "NW Serif";color:rgba(243,239,231,.55)}
+.dSm.end{background:var(--red);box-shadow:0 5px 0 #8E2A18}
+.dSm:active:not(:disabled){transform:translateY(3px)}
+.dSm:disabled{opacity:.35}
+.dMe .dPop{left:122px;top:120px}
+#dRet.dSm{background:#3A2F27;color:#F3EFE7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 5px 0 rgba(0,0,0,.4)}
+#dPass.dSm.end{background:var(--red);color:#fff;box-shadow:0 5px 0 #8E2A18}
+.dBub .dSm:disabled{opacity:.35}
+
+/* ---------- 擂台（柜台右边的小黑板） ---------- */
+.arena{position:absolute;right:14px;bottom:116px;width:118px;height:112px;z-index:4;pointer-events:auto;border:none;padding:10px 0 0;border-radius:6px;background:#1E2A24;box-shadow:inset 0 0 0 4px #5A4635,0 8px 14px rgba(0,0,0,.45);color:#F3EFE7;cursor:pointer;animation:arenaB 2.4s ease-in-out infinite}
+.arena::after{content:"";position:absolute;left:24px;right:24px;bottom:-14px;height:14px;background:linear-gradient(90deg,#5A4635 0 8px,transparent 8px calc(100% - 8px),#5A4635 calc(100% - 8px))}
+.arena i{display:inline-block;padding:3px 8px;border-radius:3px;background:var(--red);font:900 13px/1 "NW Black";font-style:normal;letter-spacing:1px}
+.arena b{display:block;margin-top:6px;font:900 24px/1 "NW Black";letter-spacing:4px}
+.arena small{display:block;margin-top:6px;font:400 11px "NW Serif";color:rgba(243,239,231,.6)}
+@keyframes arenaB{50%{box-shadow:inset 0 0 0 4px #5A4635,0 8px 14px rgba(0,0,0,.45),0 0 22px rgba(217,69,43,.5)}}
+.arena:active{transform:translateY(3px)}
+.dmode .arena{opacity:0;pointer-events:none}
+/* 擂台大厅 */
+.dLobby{display:flex;flex-direction:column}
+.alBest{display:flex;align-items:baseline;gap:14px;margin:6px 24px 0;padding:20px 22px;border-radius:10px;background:rgba(0,0,0,.28)}
+.alBest small{font:400 13px "NW Serif";color:rgba(243,239,231,.6)}.alBest b{flex:1;font:900 54px/1 "NW Black";color:#F2D28C}
+.alBest .dSm{flex:none;width:120px;height:48px;align-self:center}
+.alRule{margin:18px 24px;font:400 15px/1.8 "NW Serif";color:rgba(243,239,231,.8)}.alRule b{color:#F2D28C;font-family:"NW Black"}
+.alDs{display:flex;flex-direction:column;gap:14px;padding:0 24px}
+.alD{position:relative;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline;padding:18px 22px;border:none;border-radius:14px;background:#F3EFE7;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.35);opacity:.7;transition:transform .15s,opacity .15s}
+.alD.on{opacity:1;box-shadow:0 0 0 4px #F2D28C,0 6px 0 rgba(0,0,0,.35);transform:scale(1.02)}
+.alD b{font:900 26px "NW Black";color:#1C1A17}.alD em{font:900 16px "NW Black";font-style:normal;color:var(--red)}
+.alD span{grid-column:1/3;font:400 14px "NW Serif";color:#5A554F}.alD small{grid-column:1/3;font:900 12px "NW Black";color:#B88A2E}
+.dLobby .dpF{margin-top:auto}
+.dEndT{font:400 14px "NW Serif";letter-spacing:4px;color:rgba(243,239,231,.6);margin-bottom:14px}
+.dEndSub{margin-top:16px;border:none;background:none;font:400 16px "NW Serif";color:rgba(243,239,231,.7);text-decoration:underline}
+/* 对角对峙：对手的卡在右上，信息在左边 */
+.dOp .dAct{left:510px}
+.dOp .dHp{left:262px;width:220px;text-align:right}.dOp .dHp .dEns{justify-content:flex-end}
+.dOp .dPz{left:26px;width:220px}
+.dOp .dPop{left:598px}
+
+/* ---------- 卡牌居中：招式气泡在右，结束回合 / 撤退在左 ---------- */
+.dOp .dAct{left:272px}
+.dOp .dHp{left:470px;width:228px;text-align:left}.dOp .dHp .dEns{justify-content:flex-start}
+.dOp .dPz{left:26px;width:226px}
+.dOp .dPop{left:50%}
+.dMe .dAct{left:272px;top:18px}
+.dMe .dHp{left:210px;width:300px;top:278px;text-align:center}.dMe .dHp .dEns{justify-content:center}
+.dMe .dBench{top:370px}
+.dMe .dPz{top:520px}
+.dMe .dPop{left:50%;top:100px}
+.dBub.R{left:466px;right:12px;top:8px;transform-origin:0 30%}
+.dBub.R .dMv{grid-template-columns:auto 1fr;padding:14px 14px 14px 18px;border-radius:22px}
+.dBub.R .dMv strong{grid-column:2;grid-row:1;justify-self:end;font-size:28px}
+.dBub.R .dMv b{grid-column:1/3;grid-row:2;font-size:18px}
+.dBub.R .dMv small{grid-column:1/3;font-size:11px}
+.dBub.R .dMv::before{left:-15px;top:30px}
+.dBub.L{left:12px;right:auto;width:244px;top:36px;transform-origin:100% 30%;gap:14px}
+.dBub.L .dHint{margin:0 4px 2px;text-align:right;font-size:12px;line-height:1.45}
+.dBub.L .dSm{position:relative;height:64px;border-radius:24px;font-size:18px}
+.dBub.L .dSm::before{content:"";position:absolute;right:-14px;top:22px;border:10px solid transparent;border-left:16px solid #3A2F27;border-right:0}
+.dBub.L .dSm.end::before{border-left-color:var(--red)}
+.dBub.L .dSm:disabled::before{opacity:.35}
+/* ---------- 擂台大厅 v2 ---------- */
+.dLobby{background:radial-gradient(ellipse at 50% 30%,#4A1E1A,#1A0E0C 70%)}
+.alCurtain{position:absolute;inset:0 0 auto;height:420px;background:repeating-linear-gradient(90deg,#6E1F18 0 30px,#561711 30px 60px);-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent);opacity:.55}
+.alSpot{position:absolute;left:50%;top:-120px;width:760px;height:760px;margin-left:-380px;background:radial-gradient(closest-side,rgba(255,226,180,.22),transparent);pointer-events:none}
+.alTop{position:absolute;left:20px;right:20px;top:24px;display:flex;justify-content:space-between}
+.alTop .dSm{flex:none;width:120px;height:46px;font-size:15px}
+.alHero{position:absolute;left:0;right:0;top:96px;text-align:center}
+.alHero i{display:inline-block;padding:6px 14px;border-radius:4px;background:var(--red);color:#fff;font:900 22px/1 "NW Black";font-style:normal;letter-spacing:2px;transform:rotate(-4deg);box-shadow:0 4px 0 #8E2A18}
+.alHero b{display:block;margin-top:14px;font:900 64px/1 "NW Black";color:#F3EFE7;letter-spacing:6px;text-shadow:0 6px 0 rgba(0,0,0,.45)}
+.alHero small{display:block;margin-top:12px;font:400 14px "NW Serif";letter-spacing:8px;color:rgba(243,239,231,.55)}
+.alTrophy{position:absolute;left:50%;top:290px;width:300px;margin-left:-150px;padding:14px 0 12px;border-radius:8px;text-align:center;background:linear-gradient(#3A2F27,#2A221C);box-shadow:inset 0 0 0 2px #B88A2E,0 8px 18px rgba(0,0,0,.45)}
+.alTrophy span{display:block;font:400 12px "NW Serif";color:rgba(243,239,231,.6)}.alTrophy b{display:block;margin:4px 0;font:900 46px/1 "NW Black";color:#F2D28C}
+.alDs{position:absolute;left:18px;right:18px;top:440px;display:flex;gap:12px}
+.alD{position:relative;flex:1;height:300px;padding:0 14px;border:none;border-radius:14px;overflow:hidden;background:#F3EFE7;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.4);opacity:.62;transform:translateY(10px);transition:transform .2s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+.alD.on{opacity:1;transform:translateY(-6px);box-shadow:0 0 0 4px #F2D28C,0 0 30px rgba(242,210,140,.45),0 14px 0 rgba(0,0,0,.4)}
+.alD u{display:block;height:64px;margin:0 -14px 14px;background:var(--dc)}
+.alD.dn{--dc:#3E8A5A}.alD.dh{--dc:#D98A2B}.alD.dx{--dc:#D9452B}
+.alD b{display:block;margin-top:-56px;font:900 30px "NW Black";color:#fff;letter-spacing:4px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.alD em{display:inline-block;margin-top:24px;padding:4px 10px;border-radius:12px;background:#1C1A17;color:#F2D28C;font:900 15px "NW Black";font-style:normal}
+.alD .fl{display:block;margin-top:12px;font:900 18px "NW Black";color:var(--dc);letter-spacing:4px}
+.alD p{margin:12px 0 0;font:400 13px/1.55 "NW Serif";color:#5A554F;min-height:60px}
+.alD small{position:absolute;left:0;right:0;bottom:14px;font:900 12px "NW Black";color:#B88A2E}
+.alLadder{position:absolute;left:24px;right:24px;top:776px;padding:16px 18px;border-radius:12px;background:rgba(0,0,0,.35)}
+.alLadder p{margin:0 0 12px;font:900 13px "NW Black";color:rgba(243,239,231,.7);letter-spacing:2px}
+.alSteps{display:flex;align-items:center}
+.alSteps i{flex:1;height:3px;margin:0 6px 20px;background:repeating-linear-gradient(90deg,rgba(243,239,231,.45) 0 6px,transparent 6px 12px)}
+.alSteps .st{text-align:center}.alSteps .st b{display:block;width:46px;height:46px;border-radius:50%;background:#F3EFE7;color:#1C1A17;font:900 20px/46px "NW Black"}
+.alSteps .st span{display:block;margin-top:6px;font:400 11px "NW Serif";color:rgba(243,239,231,.6)}
+.alSteps .st.boss img{display:block;width:62px;height:62px;object-fit:cover;object-position:50% 15%;border-radius:50%;background:#2A1512;box-shadow:0 0 0 3px var(--red),0 0 18px rgba(217,69,43,.6)}
+.alSteps .st.boss span{color:#FF8A70;font-family:"NW Black";font-weight:900}
+.alLadder>small{display:block;margin-top:12px;font:400 12px "NW Serif";color:rgba(243,239,231,.55)}
+.alGo{position:absolute;left:24px;right:24px;bottom:34px;text-align:center}
+.alGo .btn{width:100%;height:70px;font-size:22px}
+.alGo small{display:block;margin-top:14px;font:400 13px "NW Serif";color:rgba(243,239,231,.5)}
+.alDs{flex-direction:row;padding:0}
+.alD{display:block;grid-template-columns:none}
