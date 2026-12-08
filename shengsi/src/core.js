@@ -43,7 +43,7 @@ function pball(x,y,r,fill,ink="#160f1c"){circ(x,y,r+1,ink);circ(x,y,r,fill);if(r
 const IN={l:0,r:0,u:0,d:0,jump:0,shoot:0,dash:0,ex:0,swap:0,lock:0,start:0,back:0};
 const PR={};   // 本帧刚按下
 const prev={};
-const KEY={ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r",ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",KeyZ:"jump",Space:"jump",KeyJ:"jump",KeyX:"shoot",KeyK:"shoot",ShiftLeft:"dash",KeyC:"dash",KeyL:"dash",KeyV:"ex",KeyI:"ex",KeyQ:"swap",Tab:"swap",KeyE:"lock",ShiftRight:"lock",Enter:"start",Escape:"back",KeyP:"back"};
+const KEY={ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r",ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",KeyZ:"jump",Space:"jump",KeyJ:"jump",KeyX:"shoot",KeyK:"shoot",ShiftLeft:"dash",KeyC:"dash",KeyL:"dash",KeyV:"ex",KeyI:"ex",KeyQ:"swap",Tab:"swap",KeyE:"lock",KeyM:"map",ShiftRight:"lock",Enter:"start",Escape:"back",KeyP:"back"};
 const kd={},kp={};   // kp：这一帧内按下过（很快的点按也不会漏）
 addEventListener("keydown",e=>{const k=KEY[e.code];if(k){if(!e.repeat)kp[k]=1;kd[k]=1;e.preventDefault()}AU.unlock()});
 addEventListener("keyup",e=>{const k=KEY[e.code];if(k){kd[k]=0;e.preventDefault()}});
@@ -60,6 +60,7 @@ function pollInput(){const gp=navigator.getGamepads?[...navigator.getGamepads()]
 function consume(k){PR[k]=false}
 
 /* ---------- 全局状态、震屏、顿帧、闪屏 ---------- */
+const CAM={x:0,W:0};   // 跑酷关的镜头（Boss 战一直是 0）
 const G={t:0,mode:"boot",shake:0,shakeX:0,shakeY:0,stop:0,flash:0,flashC:"#fff",slow:1,slowT:0,cam:{x:0,y:0,z:1}};
 function shake(a){G.shake=Math.max(G.shake,a)}
 function hitstop(t){G.stop=Math.max(G.stop,t)}

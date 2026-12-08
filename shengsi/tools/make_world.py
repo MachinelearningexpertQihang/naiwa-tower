@@ -424,6 +424,9 @@ for route in [[(60, 380), (40, 600), (90, 820)], [(1540, 320), (1570, 500), (154
     sp = smooth(route, 20)
     for i in range(0, len(sp)-1, 3): D.line([sp[i], sp[i+1]], fill='#a9d3c6')
 
+# 路最后再「刷」一遍成能走：路边的树冠、山峰图标不会把路堵死
+for sp in roadpts: WD.line(sp, fill=255, width=7)
+WD.line(SAND, fill=128, width=10)
 # ---------------- 运行时数据 ----------------
 # 行走网格：4px 一格，格子里大部分能走才算能走
 wa = np.array(walkim).astype(np.float32)
@@ -444,3 +447,95 @@ json.dump(data, open(OUT+'world.json', 'w'), ensure_ascii=False)
 im.save(OUT+'world.png', optimize=True)
 im.resize((800, 500), Image.NEAREST).save('/tmp/world_half.png')
 print('ok trees', len(trees))
+
+# ---------------- 运行时：地点 / NPC / 金币 / 小鸡 / 锚（都吸附到能走的格子上），输出 worlddata.js ----------------
+import base64
+def rle(gr):
+    f=gr.flatten();out=[];i=0;n=len(f)
+    while i<n:
+        v=f[i];j=i
+        while j<n and f[j]==v:j+=1
+        out.append({0:'x',128:'y',255:'z'}[int(v)]+format(j-i,'x'));i=j
+    return ''.join(out)
+def snap(x,y,r=40):
+    cx,cy=int(x//cell),int(y//cell);best=None
+    for dy in range(-r//cell,r//cell+1):
+        for dx in range(-r//cell,r//cell+1):
+            gx,gy=cx+dx,cy+dy
+            if 0<=gx<gw and 0<=gy<gh and grid[gy,gx]==255:
+                d=dx*dx+dy*dy
+                if best is None or d<best[0]:best=(d,gx,gy)
+    assert best,(x,y)
+    return [best[1]*cell+cell//2,best[2]*cell+cell//2]
+NODES=[  # k, 名字, 坐标, 类型, 关卡 id, 说明
+ ('camp','安迪的营地',P['camp'],'npc','andi','安迪在篝火边等你'),
+ ('shop','安迪小卖部',P['shop'],'shop',None,'买武器、护符，换装备'),
+ ('sea','风暴海',P['sea'],'level','sea','船长拦在码头，不让你出海'),
+ ('rg1','奶泡港·屋顶',(612,768),'level','rg1','在屋顶上一路跑到灯塔那头'),
+ ('ink','水墨山河',P['ink'],'level','ink','山顶会打雷，还会泼墨'),
+ ('rg2','樱花林·蘑菇小径',P['forest'],'level','rg2','蘑菇会弹人，蜜蜂会扎人'),
+ ('shrine','奶蛙神龛',P['shrine'],'level','shrine','不能开枪，只能弹反'),
+ ('rock','雾山遗迹',P['fog'],'level','rock','起雾了，只看得见身边'),
+ ('cup','宝藏岛',P['hid'],'level','cup','沙洲退潮才走得过去')]
+NPCS=[('fisher','渔夫老蛙',(548,812)),('keeper','灯塔守望',(760,900)),('miller','磨坊奶蛙',(684,654)),('wood','樵夫奶蛙',(432,498)),('painter','画师奶蛙',(735,440)),('merchant','迷路的商人',(1300,458)),('monk','神龛老和尚',(268,404))]
+COINS=[(205,612),(360,560),(770,330),(1010,452),(890,560),(1160,690),(1380,560),(1330,360),(640,930),(250,780),(1050,860),(520,420)]
+CHICKS=[(980,410),(150,520),(1220,820)]
+ANCHOR=(1105,905)
+out={'W':WW,'H':WH,'cell':cell,'gw':gw,'gh':gh,
+ 'nodes':[{'k':k,'n':n,'x':snap(*xy)[0],'y':snap(*xy)[1],'type':t,'stage':s,'desc':d} for k,n,xy,t,s,d in NODES],
+ 'npcs':[{'k':k,'n':n,'x':snap(*xy)[0],'y':snap(*xy)[1]} for k,n,xy in NPCS],
+ 'coins':[snap(*xy) for xy in COINS],'chicks':[snap(*xy) for xy in CHICKS],'anchor':snap(*ANCHOR),
+ 'smoke':SMOKE,'foam':foam,'glint':glint,'lake':LAKE,'fall':[944,330,384],'river':[[round(x),round(y)] for x,y in RIVER[::4]],
+ 'storm':[600,960,260],'fogc':[1260,570,210],'sand':[[round(x),round(y)] for x,y in SAND],'mill':[700,640],'fire':[343,711],'light':[775,870],
+ 'regions':[['安迪的营地',330,700,70],['奶泡港',560,800,90],['风暴湾',600,930,90],['灯塔岬',775,900,60],['风车田',740,660,110],['樱花山',300,400,80],['蘑菇林',470,480,80],['画师小屋',735,430,50],['仙鹤湖',930,420,70],['水墨山河',900,260,140],['东边大桥',1012,655,50],['雾山遗迹',1262,560,140],['北沙洲',1420,220,70],['宝藏岛',1470,165,60]],
+ 'walk':rle(grid)}
+open(OUT+'worlddata.js','w').write('window.WORLD='+json.dumps(out,ensure_ascii=False)+';')
+print('worlddata',len(out['walk'])//1024,'KB nodes',len(out['nodes']))
+
+# ---------- 修补：走不到的地点/NPC/东西，挖一条最短的小路接上 ----------
+from collections import deque as _dq
+def _reach(g2,thr):
+    sx,sy=out['nodes'][0]['x']//cell,out['nodes'][0]['y']//cell;seen=np.zeros_like(g2,bool);q=_dq([(sx,sy)]);seen[sy,sx]=1
+    while q:
+        x,y=q.popleft()
+        for dx,dy in((1,0),(-1,0),(0,1),(0,-1)):
+            nx,ny=x+dx,y+dy
+            if 0<=nx<gw and 0<=ny<gh and not seen[ny,nx] and g2[ny,nx]>=thr:seen[ny,nx]=1;q.append((nx,ny))
+    return seen
+def _carve(tx,ty,val,thr):
+    seen=_reach(grid,thr);tx//=cell;ty//=cell
+    if seen[ty,tx]:return
+    prev={(tx,ty):None};q=_dq([(tx,ty)]);end=None
+    while q:
+        x,y=q.popleft()
+        if seen[y,x]:end=(x,y);break
+        for dx,dy in((1,0),(-1,0),(0,1),(0,-1)):
+            nx,ny=x+dx,y+dy
+            if 0<=nx<gw and 0<=ny<gh and (nx,ny) not in prev:prev[(nx,ny)]=(x,y);q.append((nx,ny))
+    c=end;n=0
+    while c:
+        if grid[c[1],c[0]]<val:grid[c[1],c[0]]=val;n+=1
+        c=prev[c]
+    print('carved',n,'cells to',tx*cell,ty*cell)
+for n in out['nodes']+out['npcs']:
+    if n['k']=='cup':continue
+    _carve(n['x'],n['y'],255,255)
+for c in out['coins']+out['chicks']+[out['anchor']]:_carve(c[0],c[1],255,255)
+cupn=[n for n in out['nodes'] if n['k']=='cup'][0];_carve(cupn['x'],cupn['y'],128,128)
+out['walk']=rle(grid)
+open(OUT+'worlddata.js','w').write('window.WORLD='+json.dumps(out,ensure_ascii=False)+';')
+# ---------- 自检：从营地出发，所有地点都要走得到（沙洲当作能走） ----------
+from collections import deque
+def reach(g2):
+    sx,sy=out['nodes'][0]['x']//cell,out['nodes'][0]['y']//cell;seen=np.zeros_like(g2,bool);q=deque([(sx,sy)]);seen[sy,sx]=1
+    while q:
+        x,y=q.popleft()
+        for dx,dy in((1,0),(-1,0),(0,1),(0,-1)):
+            nx,ny=x+dx,y+dy
+            if 0<=nx<gw and 0<=ny<gh and not seen[ny,nx] and g2[ny,nx]>0:seen[ny,nx]=1;q.append((nx,ny))
+    return seen
+seen=reach(grid)
+for sp in roadpts:
+    for (x,y) in sp:
+        cx_,cy_=int(x)//cell,int(y)//cell
+        if 0<=cx_<gw and 0<=cy_<gh and not seen[cy_,cx_]:print('road gap near',int(x),int(y),'grid',grid[cy_,cx_]);break

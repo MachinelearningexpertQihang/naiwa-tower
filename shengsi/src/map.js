@@ -37,7 +37,7 @@ function buildMapImage(){const c=document.createElement("canvas");c.width=VW;c.h
  x.globalAlpha=.5;for(let i=0;i<14;i++){x.fillStyle="#e6e8ea";x.beginPath();x.arc(380+hash(i,9)*70,150+hash(i,4)*70,10+hash(i,2)*10,0,7);x.fill()}x.globalAlpha=1;
  return c}
 
-function mapEnter(){if(!MAP.img)MAP.img=buildMapImage();G.mode="map";G.mt=0;MUS.set("camp");MAP.ask=null;MAP.walk=null;MAP.sel=MAP.sel||MAP.at}
+function mapEnter(){if(!MAP.img)MAP.img=buildMapImage();G.mode="map";G.mt=0;MUS.set("map");MAP.ask=null;MAP.walk=null;MAP.sel=MAP.sel||MAP.at}
 function mapStep(dt){MAP.t+=dt;
  if(MAP.walk){const w=MAP.walk;const tgt=w.pts[w.i];const dx=tgt.x-w.x,dy=tgt.y-w.y,d=Math.hypot(dx,dy),sp=90*dt;if(d<=sp){w.x=tgt.x;w.y=tgt.y;w.i++;if(w.i>=w.pts.length){MAP.at=w.to;MAP.walk=null;arrive(w.to)}}else{w.x+=dx/d*sp;w.y+=dy/d*sp;w.face=dx<0?-1:1}if(Math.random()<dt*8)tone(300+Math.random()*80,{type:"triangle",d:.03,v:.03});return}
  if(MAP.ask){const r=menuInput();if(r===0){MAP.ask=null;if(nodeOf(MAP.at).k==="camp"){toast2("安迪：「慢慢来，打不过就回来喝杯奶。」");vox("andi",.8)}else startFight(MAP.at)}else if(r===1||PR.back){MAP.ask=null}return}

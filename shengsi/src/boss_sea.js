@@ -90,7 +90,7 @@ function bossUpdate(dt){const b=B;b.t+=dt;b.hit=Math.max(0,b.hit-dt);b.hitCD=Mat
  let k=pick(pool.filter(x=>x!==b.lastAtk));if(b.phase===3&&b.t-(b.waveT||0)>9.5){k="wave";b.waveT=b.t}
  b.lastAtk=k;b.atk={k,t:0,d:1,f:ATK[k],s:0}}
 const ATK={
- conch(a){a.d=1.5;if(a.t<.45){B.sx=1.08;B.sy=.92;B.lean=-.06;if(!a.tl){a.tl=1;SFX.tele()}}else if(!a.s){a.s=1;B.sx=.9;B.sy=1.12;const n=B.mod==="rage"?4:3,pk=ri(0,n-1);for(let i=0;i<n;i++)conch(B.x-38,B.y-104,clamp(P.x+(i-(n-1)/2)*34,14,290),i===pk&&Math.random()<.7)}},
+ conch(a){a.d=1.5;if(a.t<.45){B.sx=1.08;B.sy=.92;B.lean=-.06;if(!a.tl){a.tl=1;SFX.tele()}}else if(!a.s){a.s=1;SFX.cannon();B.sx=.9;B.sy=1.12;const n=B.mod==="rage"?4:3,pk=ri(0,n-1);for(let i=0;i<n;i++)conch(B.x-38,B.y-104,clamp(P.x+(i-(n-1)/2)*34,14,290),i===pk&&Math.random()<.7)}},
  shield(a){a.d=3.2/B.spd;if(a.t<.7){B.lean=-.1;if(!a.tl){a.tl=1;SFX.tele()}if(Math.floor(a.t*16)%2)B.glint=.05}else if(!a.s){a.s=1;shieldThrow("ground")}if(B.shield&&a.t>1.2)a.t=a.d},
  bubble(a){a.d=1.6;if(a.t<.4){B.sy=1.06;if(!a.tl){a.tl=1;SFX.tele()}}else if(a.s<3&&a.t>.4+a.s*.28){bubble(B.x-36,B.y-112+a.s*6,a.s===1);a.s++;tone(600+a.s*100,{type:"sine",d:.08,v:.06})}},
  bubble3(a){a.d=1.6;if(a.t>.3&&a.s<3&&a.t>.3+a.s*.25){bubble(B.x-36,B.y-60+a.s*10,a.s===2);a.s++}},

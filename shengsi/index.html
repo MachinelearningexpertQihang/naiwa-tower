@@ -23,6 +23,7 @@ html,body{margin:0;height:100%;background:#0d0a12;overflow:hidden;touch-action:n
 .tb[data-k=auto]{left:calc(env(safe-area-inset-left,0px) + calc(3*var(--vw)) + 70px);top:calc(3*var(--vh))}.tb[data-k=auto].off{background:rgba(120,110,130,.8);color:#eee}
 .tb[data-k=back]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));top:calc(3*var(--vh))}
 body.nofight #touch{display:none}
+body.mapmode #touch .tb:not([data-k=jump]),body.mapmode #aim{display:none!important}
 #aim{display:none;right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));bottom:calc(5*var(--vh));width:min(calc(30*var(--vh)),150px);height:min(calc(30*var(--vh)),150px);border-radius:50%;background:rgba(200,50,58,.16);border:3px solid rgba(233,180,76,.55);touch-action:none}
 #aim i{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(233,180,76,.6);border:3px solid rgba(29,26,34,.6)}
 #aim b{position:absolute;left:0;right:0;top:-22px;text-align:center;color:rgba(243,234,214,.8);font-size:12px;font-weight:normal}
@@ -49,7 +50,13 @@ body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*v
 <script src="src/player.js"></script>
 <script src="src/boss_sea.js"></script>
 <script src="src/boss_ink.js"></script>
-<script src="src/map.js"></script>
+<script src="src/boss_rock.js"></script>
+<script src="src/boss_cup.js"></script>
+<script src="src/shrine.js"></script>
+<script src="src/rungun.js"></script>
+<script src="assets/map/worlddata.js"></script>
+<script src="src/meta.js"></script>
+<script src="src/world.js"></script>
 <script src="src/ui.js"></script>
 <script src="src/main.js"></script>
 <script src="src/toy.js"></script>
