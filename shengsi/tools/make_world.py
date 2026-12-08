@@ -469,7 +469,7 @@ def snap(x,y,r=40):
     return [best[1]*cell+cell//2,best[2]*cell+cell//2]
 NODES=[  # k, 名字, 坐标, 类型, 关卡 id, 说明
  ('camp','安迪的营地',P['camp'],'npc','andi','安迪在篝火边等你'),
- ('shop','安迪小卖部',P['shop'],'shop',None,'买武器、护符，换装备'),
+ ('shop','异世界小卖部',P['shop'],'shop',None,'猫耳店主卖武器和护符，也能换装备'),
  ('sea','风暴海',P['sea'],'level','sea','船长拦在码头，不让你出海'),
  ('rg1','奶泡港·屋顶',(612,768),'level','rg1','在屋顶上一路跑到灯塔那头'),
  ('ink','水墨山河',P['ink'],'level','ink','山顶会打雷，还会泼墨'),
