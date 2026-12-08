@@ -1,4 +1,4 @@
-/* ============ 世界地图（像茶杯头的大地图） ============
+/* ============ 世界地图（像老式横版射击的大地图） ============
    一张像素小岛群：营地（安迪）→ 风暴海 → 水墨山河 → 雾山遗迹（制作中）→ ？？？
    点地点（或方向键选、跳确认），奶蛙会沿着小路走过去，到了弹出「要进去吗？」
    打过的地方插小旗、显示最好评分 */
@@ -75,7 +75,7 @@ function nodeIcon(n,x,y){const L=!n.open;
  else{txt("？",x,y-14,{c:PAL.ivory,size:12,align:"center",thick:true})}
  if(L){g.globalAlpha=.55;rect(x-12,y-18,24,22,"#1d1a22");g.globalAlpha=1;rect(x-3,y-10,6,5,PAL.gold);rect(x-2,y-13,4,3,PAL.ink)}}
 
-/* ---------- "进去打吗" 卡片：茶杯头式的 Boss 名片 ---------- */
+/* ---------- "进去打吗" 卡片：老式横版射击式的 Boss 名片 ---------- */
 const STARS={sea:2,ink:3};
 function askCard(n){const t=MAP.t-(MAP.ask.t0||0),camp=n.k==="camp";
  g.globalAlpha=clamp(t*5,0,1)*.6;rect(0,0,VW,VH,"#140f1c");g.globalAlpha=1;

@@ -28,7 +28,7 @@ const SISL=[
  {k:"circus",img:"circus",x:560,y:250,n:"奶油马戏城",lock:3},
  {k:"castle",img:"castle",x:2470,y:1560,n:"暗夜古堡",lock:4}];
 const SEANODE={};
-const DESC={tut:"安迪的训练场：先把本事学会",sea:"奶蛙船长的海盗船堵在出海口，不让任何人出海",rg1:"奶泡港的屋顶上跑跑打打，藏着 5 枚币",
+const DESC={tut:"安迪的训练场：先把本事学会",sea:"海盗船堵住了出海口，谁也别想出去",rg1:"奶泡港的屋顶上跑跑打打，藏着 5 枚币",
  ink:"山顶上雷声不停，雷霆奶蛙在泼墨",rg2:"樱花林里的蘑菇小径，会弹人的蘑菇",shrine:"不许开枪的神龛：跳起来把粉色灯笼魂拍散",rock:"浓雾里的遗迹，岩甲守卫在等你",cup:"沙滩中间立着一只大茶杯……",
  snow:"极光下的雪原，雪王的地盘，冰面会打滑",rg3:"一路滑下冰川，企鹅和冰锥",icedrag:"冰宫深处睡着一条冰龙",lava:"岩浆一直在涨，熔岩奶蛙守着火山口",rg4:"矿车一发车就停不下来",shrine2:"空中连续弹反，一路拍着灯笼过岩浆",forge:"火山熔炉里的黑龙，冰火两种形态"};
 function seaInit(){for(const s of SISL)if(s.stage){const o=[...(window.WORLD?WORLD.nodes:[]),...(window.WORLD2?WORLD2.nodes:[])].find(n=>n.stage===s.stage)||{};SEANODE[s.stage]={k:s.stage,n:s.n,stage:s.stage,desc:DESC[s.stage]||o.desc||"",type:"level"}}
@@ -69,7 +69,7 @@ function mapEnter(atStage){seaEnter(atStage)}
 function chartEnter(){seaEnter()}
 
 function seaCollide(){const S_=OC;
- for(const s of SISL){const rx=s.rx+6,ry=s.ry+6,dx=S_.x-s.x,dy=S_.y-s.y,e=(dx/rx)**2+(dy/ry)**2;if(e<1){const k=1/Math.sqrt(Math.max(e,.0001));S_.x=s.x+dx*k;S_.y=s.y+dy*k;let nx=dx/(rx*rx),ny=dy/(ry*ry);const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;const vn=S_.vx*nx+S_.vy*ny;if(vn<0){S_.vx-=vn*nx*1.3;S_.vy-=vn*ny*1.3}}}
+ for(const s of SISL){const rx=s.rx+6,ry=s.ry+6,dx=S_.x-s.x,dy=S_.y-s.y,e=(dx/rx)**2+(dy/ry)**2;if(e<1){const k=1/Math.sqrt(Math.max(e,.0001));S_.x=s.x+dx*k;S_.y=s.y+dy*k;let nx=dx/(rx*rx),ny=dy/(ry*ry);const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;const vn=S_.vx*nx+S_.vy*ny;if(vn<0){S_.vx-=vn*nx*1.3;S_.vy-=vn*ny*1.3}S_.pn={x:nx,y:ny};S_.pT=.35}}
  const circles=REEF.concat(ISLETS).filter(r=>Math.abs(r.x-S_.x)<40&&Math.abs(r.y-S_.y)<40);if(!SAVE.cleared.sea)circles.push({x:CAPT.x,y:CAPT.y,r:22});
  for(const r of circles){const dx=S_.x-r.x,dy=S_.y-r.y,d=Math.hypot(dx,dy),m=r.r+7;if(d<m&&d>0){S_.x=r.x+dx/d*m;S_.y=r.y+dy/d*m;const vn=(S_.vx*dx+S_.vy*dy)/d;if(vn<0){S_.vx-=vn*dx/d*1.3;S_.vy-=vn*dy/d*1.3}if(Math.abs(vn)>40&&S_.lockT<=0){SFX.rock();S_.lockT=.4;shake(2)}}}
  // 锁着的海域
@@ -109,12 +109,13 @@ function seaStep(dt){const S_=OC;S_.t+=dt;MAP.t=S_.t;S_.introT+=dt;if(T2.t>0)T2.
  if(S_.hb){harborStep();return}
  if(S_.hbBack&&!DLG.on&&!SHOPUI.on){const s=S_.hbBack;S_.hbBack=null;harborOpen(s);return}
  if(S_.over){if(PR.back||PR.start||PR.jump||TAP||kd.map&&!S_.ovK){consume("jump");TAP=null;S_.over=false;SFX.ui()}S_.ovK=kd.map;return}
- if(TAP&&TAP.y<26&&TAP.x>VW-120){const t=TAP;TAP=null;if(t.x>VW-60)shopOpen(1);else{S_.over=true;S_.ovK=1;SFX.ui()}return}
+ if(TAP&&TAP.y>=3&&TAP.y<=25){const t=TAP;if(t.x>=VW-120&&t.x<=VW-66){TAP=null;S_.over=true;S_.ovK=1;SFX.ui();return}if(t.x>=VW-60&&t.x<=VW-6){TAP=null;shopOpen(1);return}}
  if(PR.swap){shopOpen(1);return}if(kd.map&&!S_.ovK||PR.lock){S_.over=true;S_.ovK=1;SFX.ui();return}S_.ovK=kd.map;
  // 开船
  let mx=(IN.r?1:0)-(IN.l?1:0),my=(IN.d?1:0)-(IN.u?1:0);
  if(mx||my){S_.tgt=null;S_.goal=null}
  else if(S_.tgt){const dx=S_.tgt.x-S_.x,dy=S_.tgt.y-S_.y,d=Math.hypot(dx,dy);if(d<8||S_.goal&&nearInfo(S_.goal)<1){S_.tgt=null}else{mx=dx/d;my=dy/d}}
+ if(S_.tgt&&S_.pT>0&&S_.pn&&(mx||my)){const tx=-S_.pn.y,ty=S_.pn.x,sg=(tx*mx+ty*my)>=0?1:-1;if(mx*S_.pn.x+my*S_.pn.y<.2){mx=mx*.25+tx*sg;my=my*.25+ty*sg}}if(S_.pT>0)S_.pT-=dt;
  const m=Math.hypot(mx,my);if(m){mx/=m;my/=m}
  const ACC=190,MAXV=98;S_.vx+=mx*ACC*dt;S_.vy+=my*ACC*dt;const drag=m?1.1:1.7;S_.vx-=S_.vx*drag*dt;S_.vy-=S_.vy*drag*dt;
  const sp=Math.hypot(S_.vx,S_.vy);if(sp>MAXV){S_.vx*=MAXV/sp;S_.vy*=MAXV/sp}
@@ -122,15 +123,18 @@ function seaStep(dt){const S_=OC;S_.t+=dt;MAP.t=S_.t;S_.introT+=dt;if(T2.t>0)T2.
  if(sp>20&&Math.random()<dt*sp*.25)S_.wake.push({x:S_.x-S_.vx*.06+rnd(-2,2),y:S_.y+3,t:0,l:rnd(.9,1.5),s:rnd(1,2.2)});
  if(sp>50&&Math.random()<dt*1.2)SFX.wave&&Math.random()<.3&&SFX.wave();
  // 镜头（往前多看一点）
- S_.cam.x=lerp(S_.cam.x,clamp(S_.x-VW/2+S_.vx*.55,0,S_.W-VW),Math.min(1,dt*3.5));S_.cam.y=lerp(S_.cam.y,clamp(S_.y-VH/2+S_.vy*.45,0,S_.H-VH),Math.min(1,dt*3.5));
+ {let fx=S_.x+S_.vx*.55,fy=S_.y+S_.vy*.45;const nr=S_.near||S_.goal;if(nr){const ty=nr.cap?nr.y-30:nr.y;fx=(S_.x+nr.x)/2;fy=(S_.y+ty)/2+14}
+  S_.cam.x=lerp(S_.cam.x,clamp(fx-VW/2,0,S_.W-VW),Math.min(1,dt*3));S_.cam.y=lerp(S_.cam.y,clamp(fy-VH/2,0,S_.H-VH),Math.min(1,dt*3))}
  // 附近的岛
  S_.near=null;let bd=1e9;const cands=SISL.slice();if(!SAVE.cleared.sea)cands.push({x:CAPT.x,y:CAPT.y,n:"奶蛙船长",cap:1});
  for(const s of cands){const d=nearInfo(s);if(d<1&&d<bd){bd=d;S_.near=s}}
  if(S_.near&&S_.goal===S_.near){S_.goal=null;seaLand(S_.near);return}
  if(S_.near&&(PR.jump||PR.start)){consume("jump");seaLand(S_.near);return}
+ // 登陆大按钮
+ if(TAP&&S_.near&&S_.btn){const t=TAP,b_=S_.btn;if(t.x>b_.x-6&&t.x<b_.x+b_.w+6&&t.y>b_.y-6&&t.y<b_.y+b_.h+6){TAP=null;seaLand(S_.near);return}}
  // 点海面 / 点岛
- if(TAP){const t=TAP;TAP=null;const wx=t.x+S_.cam.x,wy=t.y+S_.cam.y;let hit=null;for(const s of cands){if(s.cap?Math.hypot(wx-s.x,wy-s.y)<30:Math.hypot((wx-s.x)/(s.rx+14),(wy-s.y)/(s.ry+14))<1){hit=s;break}}
-  if(hit){if(nearInfo(hit)<1)seaLand(hit);else{S_.goal=hit;const a=Math.atan2(S_.y-hit.y,S_.x-hit.x);S_.tgt={x:hit.x+Math.cos(a)*((hit.rx||30)+18),y:hit.y+Math.sin(a)*((hit.ry||24)+18)};SFX.ui()}}
+ if(TAP){const t=TAP;TAP=null;const wx=t.x+S_.cam.x,wy=t.y+S_.cam.y;let hit=null;for(const s of cands){if(s.cap?(Math.abs(wx-s.x)<52&&wy>s.y-84&&wy<s.y+16):Math.hypot((wx-s.x)/(s.rx+30),(wy-s.y)/(s.ry+34))<1){hit=s;break}}
+  if(hit){if(nearInfo(hit)<1.9)seaLand(hit);else{S_.goal=hit;const a=Math.atan2(S_.y-hit.y,S_.x-hit.x);S_.tgt={x:hit.x+Math.cos(a)*((hit.rx||30)+18),y:hit.y+Math.sin(a)*((hit.ry||24)+18)};SFX.ui()}}
   else{S_.tgt={x:wx,y:wy};S_.goal=null;SFX.ui()}}
  // 捞木桶
  for(const b of BARRELS){if(SAVE.found[BK(b)])continue;if(Math.hypot(b.x-S_.x,b.y-S_.y)<16){SAVE.found[BK(b)]=1;SAVE.coins++;saveMeta();SFX.coin();SFX.splash&&SFX.splash();burst(b.x,b.y,8,{cols:["#fff","#bfe8dc"],s0:30,s1:90,gr:160});const L=BARRELS.filter(x=>x.ch===b.ch);toast2(`捞到一只木桶：奶蛙币 +1（${b.ch===1?"奶黄海域":"冰火海域"} ${L.filter(x=>SAVE.found[BK(x)]).length}/${L.length}）`)}}
@@ -225,7 +229,10 @@ function seaDraw(){if(SHOPUI.on){shopDraw();dlgDraw();return}
    txt(gl.n,clamp(ex-Math.cos(a)*22,30,VW-30),clamp(ey-Math.sin(a)*16-6,30,VH-40),{c:PAL.gold,align:"center"})}
   else{const y=gy-(gl.cap?70:(gl.ry||30)+30)+Math.sin(t*5)*3;g.fillStyle=PAL.ink;g.beginPath();g.moveTo(gx-7,y);g.lineTo(gx+7,y);g.lineTo(gx,y+10);g.fill();g.fillStyle=PAL.gold;g.beginPath();g.moveTo(gx-5,y+1.5);g.lineTo(gx+5,y+1.5);g.lineTo(gx,y+8);g.fill()}}
  // 登陆提示
- if(S_.near&&!MAP.ask&&!S_.hb&&!DLG.on){const s=S_.near;const sx=S_.x-cx,sy=S_.y-cy;const open=s.cap||s.type||seaOpenNode(s);bubble(sx,sy-48,(TOUCH.on?"点岛 ":"Z ")+(s.cap?"挑战船长":s.lock?"看看":open?"登陆「"+s.n+"」":"还上不去"))}
+ S_.btn=null;if(S_.near&&!MAP.ask&&!S_.hb&&!DLG.on&&!S_.over){const s=S_.near;const open=s.cap||s.type||seaOpenNode(s);const lab=s.cap?"挑战奶蛙船长！":s.lock?"看看「"+s.n+"」":open?"登陆「"+s.n+"」":s.n+"（还上不去）";
+  g.font=`12px ${FONT}`;const w=Math.max(150,Math.ceil(g.measureText(lab).width)+40),h=26,x=VW/2-w/2,y=VH-(TOUCH.on?44:58)+Math.sin(S_.t*4)*1.2;S_.btn={x,y,w,h};
+  g.globalAlpha=.35;rect(x+3,y+4,w,h,"#000");g.globalAlpha=1;rect(x-2,y-2,w+4,h+4,PAL.ink);rect(x,y,w,h,s.cap?PAL.red:open?PAL.gold:"#8b8090");rect(x,y,w,3,"rgba(255,255,255,.35)");
+  txt(lab,VW/2,y+7,{c:s.cap?PAL.ivory:PAL.ink,align:"center",shadow:false});if(!TOUCH.on)txt("Z",x+12,y+7,{c:s.cap?PAL.ivory:PAL.ink,shadow:false})}
  // 海域名
  if(S_.regT>0&&S_.region){const k=S_.regT>2.2?(2.6-S_.regT)/.4:S_.regT<.5?S_.regT/.5:1;g.globalAlpha=k;txt("— "+S_.region+" —",VW/2,34,{c:PAL.ivory,align:"center",size:12,thick:true});g.globalAlpha=1}
  // HUD

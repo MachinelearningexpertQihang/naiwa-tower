@@ -1,5 +1,5 @@
 /* ============ 主角：奶蛙 ============
-   手感要点（照茶杯头）：起跳快落地重、可变跳高、土狼时间、按键缓冲、
+   手感要点（照老式横版射击）：起跳快落地重、可变跳高、土狼时间、按键缓冲、
    冲刺锁高度、蹲下躲高处、空中再按跳 = 弹反粉色东西、受伤短暂无敌 */
 const PH={gr:1150,jump:372,cut:.42,run:108,acc:1400,airAcc:1100,dash:265,dashT:.17,dashCD:.32,coyote:.09,buf:.11,maxFall:430};
 const WEAP={
@@ -51,7 +51,7 @@ function playerUpdate(dt){const p=P;if(p.dead)return;frostUpdate(dt);if(p.frozen
  for(const s of SOL){if(s.gone)continue;const top=s.y;if(p.vy>=0&&oy<=top+1&&p.y>=top&&p.x>s.x-4&&p.x<s.x+s.w+4&&!(p.duck&&IN.jump&&s.oneway&&PR.jump)){p.y=top;p.vy=0;p.ground=true;p.rider=s}}
  if(p.ground&&p.rider&&p.rider.vx)p.x+=p.rider.vx*dt;
  if(p.ground){p.coy=PH.coyote;p.airDash=true;p.jumps=0;p.parried=false;if(!wasG){p.sx=1.35;p.sy=.7;SFX.land();smoke(p.x,p.y,3,"#c8c2b8")}}else p.coy=Math.max(0,p.coy-dt);
- // 掉进海里：扣血弹回来（和茶杯头的坑一样）
+ // 掉进海里：扣血弹回来（和老式横版射击的坑一样）
  if(p.y>VH+20){playerHurt(true);if(CAM.W){/* 跑酷关掉坑：回到最后站稳的地方 */p.x=p.safeX||CAM.x+60;p.y=(p.safeY||FLOOR)-40;p.vy=-PH.jump*.6;p.vx=0;p.inv=Math.max(p.inv,1.6)}else{p.y=VH+10;p.vy=-PH.jump*1.35;p.x=clamp(p.x,30,VW-60);splash(p.x,VH-8,20);SFX.splash()}}
  // 弹反判定
  if(p.parryT>0&&p.parryOK){const box={x:p.x-11,y:p.y-30,w:22,h:34+(R.mods.magnet?10:0)};if(R.mods.magnet){box.x-=6;box.w+=12;box.y-=6}
@@ -79,7 +79,7 @@ function aimUpdate(){const p=P;let ax=(IN.r?1:0)-(IN.l?1:0),ay=(IN.d?1:0)-(IN.u?
   if(CTRL==="twin"&&TOUCH.aimOn){dx=TOUCH.ax;dy=TOUCH.ay}
   else if(CTRL==="auto"&&B&&!B.dead&&B.state!=="intro"){const hb=B.hurtBox();dx=hb.x+hb.w/2-p.x;dy=hb.y+hb.h*.45-(p.y-15)}
   else{dx=p.face;dy=0}
-  // 吸附到 8 个方向（和茶杯头一样）
+  // 吸附到 8 个方向（和老式横版射击一样）
   let a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);ax=Math.round(Math.cos(a));ay=Math.round(Math.sin(a));
   if(p.duck&&ay)ay=0;if(ay>0&&p.ground&&!ax)ax=p.face,ay=0;if(ay>0&&p.ground)ay=0;if(!ax&&!ay)ax=p.face;
   if(ax&&(IN.shoot||TOUCH.aimOn))p.face=ax<0?-1:1;const m=Math.hypot(ax,ay)||1;p.aimX=ax/m;p.aimY=ay/m;return}

@@ -1,6 +1,6 @@
 /* ============ 主流程 ============
    主页 → 第 1 战（开场字卡）→ 击倒 → 结算 → 三选一 → 第 2 战 → 通关
-   死了：茶杯头式进度条，可以重打这一战（样章方便试手感），也可以回主页 */
+   死了：老式横版射击式进度条，可以重打这一战（样章方便试手感），也可以回主页 */
 const STAGES={
  sea:{place:"风暴海",boss:"奶蛙船长",init(mod){stageReset();B=newBoss(mod)},update:dt=>bossUpdate(dt),back(){stageDrawBack()},mid(){dockDraw()},bossD(){bossDraw()},front(){seaDraw()},rain:1,song:"sea",
   lines:{i0:"站住！想出海？",i1:"先过我奶蛙船长这一关！",p2:"小的们，把它拖下水！",p3:"给我掀翻这破码头！",ko:"呜……大海……归你了……"},voice:["laugh3",.75]},

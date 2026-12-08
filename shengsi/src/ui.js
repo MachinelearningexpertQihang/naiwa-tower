@@ -3,7 +3,7 @@
 const PAL={ink:"#1d1a22",ivory:"#f3ead6",red:"#c8323a",gold:"#e9b44c",teal:"#2d6e74",rose:"#e58aa0",mist:"#9aa3ad",deep:"#2b2433"};
 function panel(x,y,w,h,fill=PAL.ivory,ink=PAL.ink){rect(x-2,y,w+4,h,ink);rect(x,y-2,w,h+4,ink);rect(x,y,w,h,fill);rect(x+2,y+h,w,2,"rgba(0,0,0,.35)")}
 
-/* ---------- 战斗中的 HUD（左下角，和茶杯头一样） ---------- */
+/* ---------- 战斗中的 HUD（左下角，和老式横版射击一样） ---------- */
 function hud(){if(!P)return;const x=8,y=VH-22;
  const low=P.hp<=1;panel(x,y,36,15,low&&Math.floor(G.t*6)%2?PAL.red:PAL.ivory);txt("HP "+P.hp,x+18,y+2,{c:low?"#fff":PAL.ink,align:"center",shadow:false});
  for(let i=0;i<5;i++){const cx=x+44+i*12,full=P.ex>=(i+1)*CARD,part=clamp((P.ex-i*CARD)/CARD,0,1);
@@ -25,7 +25,7 @@ function introDraw(t){const s=STAGES[R.cur];
  else if(t<3.1){const k=easeOB((t-2.4)/.22);g.save();g.translate(VW/2,VH/2);g.rotate(-.06);g.scale(k*1.1,k*1.1);txt("开 打 ！",0,-18,{c:PAL.gold,align:"center",size:36,thick:true});g.restore()}}
 function koDraw(t){if(t<.3)return;const k=easeOB((t-.3)/.3);g.save();g.translate(VW/2,VH/2-10);g.rotate(-.08);g.scale(k*1.2,k*1.2);rect(-110,-26,220,52,PAL.ink);rect(-106,-22,212,44,PAL.red);txt(STAGES[R.cur].koTxt||"击 倒 ！",0,-18,{c:PAL.ivory,align:"center",size:36,thick:true});g.restore()}
 
-/* ---------- 死亡：茶杯头那条进度条 ---------- */
+/* ---------- 死亡：老式横版射击那条进度条 ---------- */
 function deadDraw(){const s=STAGES[R.cur];rect(0,0,VW,VH,"rgba(20,16,26,.72)");
  const w=300,h=150,x=VW/2-w/2,y=VH/2-h/2-6;panel(x,y,w,h);txt("你被打倒了！",VW/2,y+10,{c:PAL.red,align:"center",size:24,shadow:false});
  txt(pick2(R.deadLine),VW/2,y+40,{c:PAL.deep,align:"center",shadow:false});
