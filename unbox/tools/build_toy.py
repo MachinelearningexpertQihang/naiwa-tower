@@ -21,7 +21,7 @@ for m in re.finditer(r"@font-face\{([^}]*)\}",css):
 D="/tmp/unbox_dist";shutil.rmtree(D,ignore_errors=True);os.makedirs(D+"/fonts")
 for f in files:shutil.copy("fonts/"+f,D+"/fonts/"+f)
 open(D+"/fonts.css","w",encoding="utf8").write("\n".join(keep))
-for f in ["audio.js","cards.js","data.js","cardgen.js","logic.js","app.js","vox.js","card.css","pack.css","style.css"]:shutil.copy(f,D)
+for f in ["audio.js","cards.js","data.js","cardgen.js","logic.js","cloud.js","app.js","vox.js","card.css","pack.css","style.css"]:shutil.copy(f,D)
 shutil.copytree("art",D+"/art")
 h=open("index.html",encoding="utf8").read()
 SDK='<script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>'

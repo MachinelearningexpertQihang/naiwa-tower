@@ -2,15 +2,36 @@
    合成音效 + 奶蛙语音（vox.js 里的 mp3：笑声、「安迪」） */
 const pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 /* ---------- 声音：合成音效 + 奶蛙语音（vox.js 里的 mp3） ---------- */
-const AU={ctx:null,bufs:{},mute:false,
+const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-mute")}catch(e){return false}})(),
  unlock(){if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume();return}try{this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=.8;this.master.connect(this.ctx.destination);this.loadVox()}catch(e){}},
  loadVox(){const V=window.__PV||{};for(const k in V){try{const b=Uint8Array.from(atob(V[k]),c=>c.charCodeAt(0)).buffer;this.ctx.decodeAudioData(b,d=>{this.bufs[k]=d},()=>{})}catch(e){}}},
  ok(){return this.ctx&&!this.mute},
  tone(f,d,type="square",v=.15,t0=0,slide=0){if(!this.ok())return;const c=this.ctx,t=c.currentTime+t0,o=c.createOscillator(),gn=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn);gn.connect(this.master);o.start(t);o.stop(t+d+.02)},
  noise(d,v=.2,t0=0,f=2000,q=1,type="bandpass",f2){if(!this.ok())return;const c=this.ctx,t=c.currentTime+t0,n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q;const gn=c.createGain();gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(gn);gn.connect(this.master);s.start(t)},
+ /* ---------- 背景音乐：合成的 lo-fi 小店循环（84 BPM） ---------- */
+ bgOn:false,bgVol:.42,
+ bgmStart(){if(!this.ctx||this.bgOn)return;this.bgOn=true;const c=this.ctx;if(!this.bg){this.bg=c.createGain();this.bg.gain.value=0;const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;this.bg.connect(lp);lp.connect(this.master)}
+  this.bg.gain.cancelScheduledValues(c.currentTime);this.bg.gain.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime,.8);
+  const spb=60/84/2;this.bgT=Math.max(this.bgT||0,c.currentTime+.1);this.bgStep=this.bgStep||0;
+  const CH=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59],[46,50,53,57],[45,48,52,55],[43,47,50,53],[48,52,55,60]],BS=[41,40,38,36,34,33,31,36],PEN=[72,74,76,79,81,84];
+  const nf=m=>440*Math.pow(2,(m-69)/12);
+  const ep=(m,t,d,v)=>{const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type="sine";o2.type="triangle";o.frequency.value=nf(m);o2.frequency.value=nf(m)*2.001;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(v*.35,t+.4);g.gain.exponentialRampToValueAtTime(.0008,t+d);const g2=c.createGain();g2.gain.value=.18;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(this.bg);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)};
+  const kick=t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(this.bg);o.start(t);o.stop(t+.3)};
+  const hat=(t,v)=>{const n=c.sampleRate*.05|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type="highpass";f.frequency.value=7000;g.gain.value=v;s.connect(f);f.connect(g);g.connect(this.bg);s.start(t)};
+  const tick=()=>{if(!this.bgOn)return;while(this.bgT<c.currentTime+.3){const st=this.bgStep,t=this.bgT,bar=(st>>3)%8,b=st%8,sw=b%2?spb*.16:0;
+    if(b===0)CH[bar].forEach((m,k)=>ep(m,t+k*.012,spb*7,.05));
+    if(b===5)CH[bar].slice(1).forEach((m,k)=>ep(m+12,t+sw,spb*2.5,.022));
+    if(b===0||b===5){const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=nf(BS[bar]);g.gain.setValueAtTime(.0001,t+sw);g.gain.linearRampToValueAtTime(.2,t+sw+.03);g.gain.exponentialRampToValueAtTime(.001,t+sw+spb*(b?3:4.5));o.connect(g);g.connect(this.bg);o.start(t+sw);o.stop(t+sw+spb*5)}
+    if(b===0||b===4&&Math.random()<.5)kick(t);hat(t+sw,b%2?.05:.025);if(b===2||b===6)hat(t,.06);
+    if(st%32>=16&&Math.random()<.28)ep(pick(PEN),t+sw,spb*3,.03);
+    this.bgStep++;this.bgT+=spb}this.bgTimer=setTimeout(tick,90)};tick()},
+ bgmStop(){this.bgOn=false;clearTimeout(this.bgTimer);if(this.bg)this.bg.gain.setTargetAtTime(0,this.ctx.currentTime,.3)},
+ duck(sec=2){if(!this.bg)return;const c=this.ctx,g=this.bg.gain;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(.04,c.currentTime,.05);g.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime+sec,.6)},
+ setMute(m){this.mute=m;try{localStorage.setItem("nwunbox-mute",m?"1":"")}catch(e){}if(this.bg)this.bg.gain.setTargetAtTime(m?0:this.bgVol,this.ctx.currentTime,.1)},
  clip(k,v=1,rate=1,t0=0){if(!this.ok())return;let b=this.bufs[k];if(!b){const alt=Object.keys(this.bufs).filter(x=>x.startsWith(k));if(alt.length)b=this.bufs[pick(alt)]}if(!b)return;const c=this.ctx,s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate;const gn=c.createGain();gn.gain.value=v;s.connect(gn);gn.connect(this.master);s.start(c.currentTime+t0)},
 };
-const SFX={
+const SFX={omen(rk){AU.tone(110,.9,"sine",.18,0,2);AU.tone(165,.9,"sine",.1,.05,2);if(rk>=4)AU.noise(1,.08,0,800,.8,"lowpass")},
+ rub(p){AU.noise(.07,.07+p/1000,0,1800+p*30,1.5)},
  ui(){AU.tone(880,.05,"square",.06)},
  tick(){AU.tone(1400,.03,"square",.04)},
  door(){AU.tone(1318,.12,"triangle",.12);AU.tone(1046,.22,"triangle",.12,.1)},

@@ -54,7 +54,7 @@
 .rv.gone{transform:translateY(420px) scale(.3);opacity:0}
 .rv.r3 .rvF{filter:drop-shadow(0 0 18px #b56bff)}.rv.r4 .rvF{filter:drop-shadow(0 0 26px #ffc93c)}.rv.r5 .rvF,.rv.r6 .rvF{filter:drop-shadow(0 0 30px #7ff0ff) drop-shadow(0 0 14px #ff9ad1)}
 .rays{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;z-index:1;pointer-events:none;background:radial-gradient(circle,var(--rc),transparent 55%);opacity:.28;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%)}
-.tierTag{position:absolute;left:50%;top:24px;z-index:4;transform:translateX(-50%);padding:0;font:900 34px/1 "NW Black";color:#fff;letter-spacing:4px;background:none!important;animation:tagIn .5s cubic-bezier(.2,1.6,.4,1)}
+.tierTag{position:absolute;left:50%;top:150px;z-index:4;transform:translateX(-50%);padding:0;font:900 34px/1 "NW Black";color:#fff;letter-spacing:4px;background:none!important;animation:tagIn .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes tagIn{from{transform:translateX(-50%) scale(.3);opacity:0}}
 .hitTag{position:absolute;left:50%;bottom:64px;z-index:4;transform:translateX(-50%);padding:10px 22px;border-radius:6px;background:#D9452B;color:#fff;font:900 20px "NW Black";letter-spacing:2px;animation:tagIn .5s cubic-bezier(.2,1.6,.4,1)}
 .newTag{position:absolute;left:-4px;top:-8px;z-index:6;padding:4px 8px;border-radius:3px;background:#D9452B;color:#fff;font:900 13px "NW Black";letter-spacing:1px}
@@ -65,3 +65,24 @@
 .sum .s.hit::after{content:"交给顾客";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);padding:3px 8px;border-radius:3px;background:#D9452B;color:#fff;font:900 12px "NW Black";white-space:nowrap}
 .sumBar{position:absolute;left:0;right:0;bottom:26px;z-index:4;display:flex;justify-content:center;gap:12px}
 .sumBar .btn{flex:none;width:280px;background:#fff;color:#1C1A17}
+
+/* ---------- 搓卡 ---------- */
+#play.tense::before{background:rgba(6,5,4,.95);transition:background .4s}
+.rv.omen .rvB{animation:omen 1.1s ease-in-out infinite}
+.rv.o3{--oc:#b56bff}.rv.o4{--oc:#ffc93c}.rv.o5{--oc:#9ff3ff}
+.rv.omen::before{content:"";position:absolute;inset:-18px;border-radius:26px;background:radial-gradient(closest-side,var(--oc),transparent);opacity:.55;filter:blur(8px);animation:omenG 1.1s ease-in-out infinite;z-index:-1}
+.rv.o5::before{background:conic-gradient(#ff9ad1,#ffd86a,#9ff3a8,#7fd7ff,#c79bff,#ff9ad1);filter:blur(16px);opacity:.6}
+@keyframes omenG{50%{opacity:.95;transform:scale(1.04)}}
+@keyframes omen{50%{box-shadow:0 0 0 6px #F3EFE7,0 0 0 7px var(--oc),0 0 34px 6px var(--oc)}}
+.rv.sq .rvIn{transform:none;transition:none;border-radius:14px}
+.rv.sq .rvB{transform:translateZ(1px);clip-path:inset(0 0 calc(var(--p,0)*1%) 0 round 14px);transition:clip-path .12s}
+.rv.sq .sqEdge{position:absolute;left:-4px;right:-4px;height:22px;bottom:calc(var(--p,0)*1% - 11px);transform:translateZ(2px);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.45) 45%,rgba(255,255,255,.55) 50%,rgba(0,0,0,0));border-radius:6px;opacity:calc(min(1,var(--p,0)/4));transition:bottom .12s;pointer-events:none}
+.rv.sqDone .rvB{clip-path:inset(0 0 100% 0 round 14px);transition:clip-path .25s ease-in}
+.rv.sqDone .sqEdge{opacity:0}
+.rv.sqDone.omen::before{animation:none;opacity:0}
+.rv.sqDone .rvB{animation:none}
+.sqEdge{display:none}.rv.sq .sqEdge{display:block}
+.flashW{position:absolute;inset:0;z-index:6;background:#fff;pointer-events:none;animation:flash .6s forwards}
+.slam{position:absolute;left:0;right:0;top:46%;z-index:7;text-align:center;font:900 96px/1 "NW Black";letter-spacing:6px;color:#fff;pointer-events:none;text-shadow:0 6px 0 rgba(0,0,0,.35);animation:slam 1.6s cubic-bezier(.2,1.4,.3,1) forwards}
+.slam.s4{color:#ffd86a}.slam.s5,.slam.s6{background:linear-gradient(90deg,#ff9ad1,#ffd86a,#9ff3a8,#7fd7ff,#c79bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+@keyframes slam{0%{transform:scale(3);opacity:0}18%{transform:scale(1);opacity:1}70%{opacity:1}100%{transform:scale(1.05) translateY(-30px);opacity:0}}
