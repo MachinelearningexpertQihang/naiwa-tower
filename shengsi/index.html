@@ -23,13 +23,23 @@ html,body{margin:0;height:100%;background:#0d0a12;overflow:hidden;touch-action:n
 .tb[data-k=auto]{left:calc(env(safe-area-inset-left,0px) + calc(3*var(--vw)) + 70px);top:calc(3*var(--vh))}.tb[data-k=auto].off{background:rgba(120,110,130,.8);color:#eee}
 .tb[data-k=back]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));top:calc(3*var(--vh))}
 body.nofight #touch{display:none}
+#aim{display:none;right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));bottom:calc(5*var(--vh));width:min(calc(30*var(--vh)),150px);height:min(calc(30*var(--vh)),150px);border-radius:50%;background:rgba(200,50,58,.16);border:3px solid rgba(233,180,76,.55);touch-action:none}
+#aim i{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(233,180,76,.6);border:3px solid rgba(29,26,34,.6)}
+#aim b{position:absolute;left:0;right:0;top:-22px;text-align:center;color:rgba(243,234,214,.8);font-size:12px;font-weight:normal}
+body.cs-twin #aim{display:block}body.cs-twin .tb[data-k=shoot]{display:none}
+body.cs-twin .tb[data-k=jump]{right:calc(env(safe-area-inset-right,0px) + calc(5*var(--vw)) + min(calc(30*var(--vh)),150px));bottom:calc(4*var(--vh))}
+body.cs-twin .tb[data-k=dash]{right:calc(env(safe-area-inset-right,0px) + calc(5*var(--vw)) + min(calc(30*var(--vh)),150px));bottom:calc(calc(7*var(--vh)) + min(calc(20*var(--vh)),96px))}
+body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));bottom:calc(calc(9*var(--vh)) + min(calc(30*var(--vh)),150px))}
+.tb[data-k=ctrl]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)) + 64px);top:calc(3*var(--vh))}
+
 </style>
 </head><body>
 <div id="app"><canvas id="cv"></canvas>
 <div id="touch">
  <div id="stick"><i></i></div>
  <div class="tb" data-k="jump">跳</div><div class="tb" data-k="dash">冲</div><div class="tb" data-k="ex">大招</div><div class="tb" data-k="shoot">射</div>
- <div class="tb sm" data-k="swap">换枪</div><div class="tb sm" data-k="auto">自动射</div><div class="tb sm" data-k="back">暂停</div>
+ <div class="tb sm" data-k="swap">换枪</div><div class="tb sm" data-k="auto">自动射</div><div class="tb sm" data-k="back">暂停</div><div class="tb sm" data-k="ctrl">操作</div>
+ <div id="aim"><b>按住瞄准射击</b><i></i></div>
 </div>
 </div>
 <script src="assets/vox.js"></script>

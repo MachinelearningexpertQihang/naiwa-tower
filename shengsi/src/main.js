@@ -29,7 +29,7 @@ function step(dt){G.mt+=dt;
   case"fight":{G.fightT+=dt;{const L=STAGES[B.id].lines;if(L&&B.phase!==G.sayPh){G.sayPh=B.phase;if(L["p"+B.phase])G.say={s:L["p"+B.phase],t:2.2}}}if(G.say)G.say.t-=dt;if(PR.back){go("pause");break}STAGES[B.id].update(dt);playerUpdate(dt);bulletsUpdate(dt);fxUpdate(dt);break}
   case"ko":{STAGES[B.id].update(dt);{const L=STAGES[B.id].lines;if(L&&G.mt>.6)G.say={s:L.ko,t:.3}}playerUpdate(dt);fxUpdate(dt);if(G.mt>3.2)winFight();break}
   case"dead":{fxUpdate(dt);if(G.mt>.8){const r=menuInput();if(r===0)startFight();else if(r===1)mapEnter()}break}
-  case"pause":{const r=menuInput();if(r===0||PR.back)G.mode="fight";else if(r===1)startFight();else if(r===2)mapEnter();break}
+  case"pause":{const r=menuInput();if(r===0||PR.back)G.mode="fight";else if(r===1)startFight();else if(r===2&&TOUCH.on){nextCtrl();SFX.ui()}else if(r===2||r===3)mapEnter();break}
   case"result":{if(G.mt>1.9){const r=menuInput();if(r===0){if(!R.order.every(k=>R.cleared[k])){R.picks=rollPicks();go("pick");MENU.i=1}else{go("clear");SFX.bell();vox("andi",.9)}}}break}
   case"pick":{const r=pickInput();if(r>=0){const p=R.picks[r];p.f(R);SFX.pick();toast2("拿到：「"+p.n+"」");R.fight++;MAP.sel=R.order.find(k=>!R.cleared[k])||"camp";mapEnter()}break}
   case"clear":{const r=G.mt>1?menuInput():-1;if(r===0){newRunState();mapEnter()}else if(r===1){go("title");MUS.set("title")}break}}

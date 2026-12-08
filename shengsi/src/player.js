@@ -67,6 +67,15 @@ function doParry(o){const p=P;p.parryOK=false;p.parryT=0;p.vy=-PH.jump*.92;p.par
  if(o.onParry)o.onParry();else o.dead=true;addEX(CARD);hitstop(.12);SFX.parry();ring(o.x,o.y,22,"#ff8fc8",.35,3);ring(o.x,o.y,12,"#fff",.25,2);burst(o.x,o.y,12,{cols:["#ff8fc8","#ffd1ea","#fff"],s0:60,s1:180,gr:0});pop(o.x,o.y-14,"弹反！","#ff8fc8");
  if(R.mods.parryHeal&&p.stats.parry%3===0&&p.hp<R.maxhp){p.hp++;pop(p.x,p.y-40,"+1 心","#ff6b8a")}}
 function aimUpdate(){const p=P;let ax=(IN.r?1:0)-(IN.l?1:0),ay=(IN.d?1:0)-(IN.u?1:0);
+ // 手机：射击方向和移动分开
+ if(TOUCH.on&&CTRL!=="classic"){let dx=0,dy=0;
+  if(CTRL==="twin"&&TOUCH.aimOn){dx=TOUCH.ax;dy=TOUCH.ay}
+  else if(CTRL==="auto"&&B&&!B.dead&&B.state!=="intro"){const hb=B.hurtBox();dx=hb.x+hb.w/2-p.x;dy=hb.y+hb.h*.45-(p.y-15)}
+  else{dx=p.face;dy=0}
+  // 吸附到 8 个方向（和茶杯头一样）
+  let a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);ax=Math.round(Math.cos(a));ay=Math.round(Math.sin(a));
+  if(p.duck&&ay)ay=0;if(ay>0&&p.ground&&!ax)ax=p.face,ay=0;if(ay>0&&p.ground)ay=0;if(!ax&&!ay)ax=p.face;
+  if(ax&&(IN.shoot||TOUCH.aimOn))p.face=ax<0?-1:1;const m=Math.hypot(ax,ay)||1;p.aimX=ax/m;p.aimY=ay/m;return}
  if(p.duck){ax=p.face;ay=0}else if(ay>0&&p.ground&&!IN.lock)ay=0;
  if(!ax&&!ay)ax=p.face;if(!ax&&ay<0&&!IN.lock&&!p.ground)ax=0;
  if(ax)p.face=ax<0?-1:1;const m=Math.hypot(ax,ay)||1;p.aimX=ax/m;p.aimY=ay/m}

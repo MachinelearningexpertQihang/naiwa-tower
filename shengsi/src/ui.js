@@ -90,7 +90,7 @@ function titleDraw(t){g.drawImage(SP.storm,0,0,VW,VH);rect(0,0,VW,VH,"rgba(20,16
  txt("键盘：方向键移动 Z跳 X射 C冲刺 V大招 Q换枪",VW/2,VH-16,{c:PAL.mist,align:"center"})}
 function helpDraw(){rect(0,0,VW,VH,"rgba(20,16,26,.9)");const L=[["移动 / 瞄准","方向键（手机：左边摇杆）"],["跳","Z / 空格"],["射击","X（手机默认自动连射）"],["冲刺","C / Shift（冲刺时可以穿过子弹要靠护符）"],["蹲","下（躲高处的攻击）"],["弹反","空中碰到粉色东西时再按一次跳"],["EX","V：用 1 张卡放大招"],["超必杀","5 张卡全满时按 V"],["换枪","Q"],["锁定原地瞄准","E"]];
  txt("操作说明",VW/2,14,{c:PAL.gold,align:"center",size:24,thick:true});L.forEach(([a,b],i)=>{txt(a,90,52+i*18,{c:PAL.ivory});txt(b,190,52+i*18,{c:PAL.mist})});txt("按跳 / 点屏幕返回",VW/2,VH-20,{c:PAL.gold,align:"center"})}
-function pauseDraw(){rect(0,0,VW,VH,"rgba(20,16,26,.75)");txt("暂停",VW/2,70,{c:PAL.gold,align:"center",size:24,thick:true});menuDraw(["继续","重打这一战","回地图"],VW/2,112,false)}
+function pauseDraw(){rect(0,0,VW,VH,"rgba(20,16,26,.75)");txt("暂停",VW/2,70,{c:PAL.gold,align:"center",size:24,thick:true});menuDraw(["继续","重打这一战",TOUCH.on?"操作："+CTRLS[CTRL]:"回地图"].concat(TOUCH.on?["回地图"]:[]),VW/2,112,false)}
 function clearDraw(t){rect(0,0,VW,VH,"rgba(20,16,26,.85)");const k=easeOB(clamp(t/.5,0,1));g.save();g.translate(VW/2,64);g.scale(k,k);txt("这一局通关了！",0,-14,{c:PAL.gold,align:"center",size:24,thick:true});g.restore();
  txt(`一共用时 ${fmtT(R.total)} · 弹反 ${R.parry} 次 · 奶蛙币 +${R.coins}`,VW/2,96,{c:PAL.ivory,align:"center"});
  txt("样章就到这里，后面的 Boss 正在做～",VW/2,118,{c:PAL.mist,align:"center"});spr(SP.hero,VW/2,190+Math.sin(t*6)*3,{sx:2.2,sy:2.2});menuDraw(["再来一局","回主页"],VW/2,206,false)}
@@ -106,8 +106,15 @@ function setupTouch(){const box=document.getElementById("touch");
  stick.addEventListener("pointerdown",e=>{e.preventDefault();sid=e.pointerId;stick.setPointerCapture(sid);const r=stick.getBoundingClientRect();c0={x:r.left+r.width/2,y:r.top+r.height/2};setDir(...rotD(e.clientX-c0.x,e.clientY-c0.y));AU.unlock()});
  stick.addEventListener("pointermove",e=>{if(e.pointerId===sid)setDir(...rotD(e.clientX-c0.x,e.clientY-c0.y))});
  const end=e=>{if(e.pointerId!==sid)return;sid=null;setDir(0,0);knob.style.transform=""};stick.addEventListener("pointerup",end);stick.addEventListener("pointercancel",end);
- for(const b of box.querySelectorAll("[data-k]")){const k=b.dataset.k;b.addEventListener("pointerdown",e=>{e.preventDefault();AU.unlock();b.setPointerCapture(e.pointerId);b.classList.add("on");if(k==="auto"){autoFire=!autoFire;b.classList.toggle("off",!autoFire);return}TOUCH[k]=1});
-  const up=e=>{b.classList.remove("on");if(k!=="auto")TOUCH[k]=0};b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up)}}
+ // 右边瞄准摇杆（双摇杆方案）：按住就朝那个方向射
+ const aim=document.getElementById("aim"),ak=aim.querySelector("i");let aid=null,a0=null;
+ const setAim=(dx,dy)=>{const m=Math.hypot(dx,dy);if(m>10){TOUCH.ax=dx/m;TOUCH.ay=dy/m}const k=Math.min(1,46/(m||1));ak.style.transform=`translate(${dx*k}px,${dy*k}px)`};
+ aim.addEventListener("pointerdown",e=>{e.preventDefault();aid=e.pointerId;aim.setPointerCapture(aid);const r=aim.getBoundingClientRect();a0={x:r.left+r.width/2,y:r.top+r.height/2};TOUCH.aimOn=1;TOUCH.ax=P?P.face:1;TOUCH.ay=0;setAim(...rotD(e.clientX-a0.x,e.clientY-a0.y));AU.unlock()});
+ aim.addEventListener("pointermove",e=>{if(e.pointerId===aid)setAim(...rotD(e.clientX-a0.x,e.clientY-a0.y))});
+ const aend=e=>{if(e.pointerId!==aid)return;aid=null;TOUCH.aimOn=0;ak.style.transform=""};aim.addEventListener("pointerup",aend);aim.addEventListener("pointercancel",aend);
+ setCtrl(CTRL);
+ for(const b of box.querySelectorAll("[data-k]")){const k=b.dataset.k;b.addEventListener("pointerdown",e=>{e.preventDefault();AU.unlock();b.setPointerCapture(e.pointerId);b.classList.add("on");if(k==="auto"){autoFire=!autoFire;b.classList.toggle("off",!autoFire);return}if(k==="ctrl"){pop(P?P.x:VW/2,P?P.y-40:VH/2,"操作："+nextCtrl(),"#ffe27a");SFX.ui();return}TOUCH[k]=1});
+  const up=e=>{b.classList.remove("on");if(k!=="auto"&&k!=="ctrl")TOUCH[k]=0};b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up)}}
 
 /* Boss 台词气泡：在 Boss 头的左上方，尾巴指向头 */
 function sayDraw(s){if(!B)return;const hb=B.hurtBox(),hx=hb.x+hb.w*.35,hy=hb.y+6;g.font=`12px ${FONT}`;const w=Math.ceil(g.measureText(s).width)+14,h=18;

@@ -49,9 +49,13 @@ addEventListener("keydown",e=>{const k=KEY[e.code];if(k){if(!e.repeat)kp[k]=1;kd
 addEventListener("keyup",e=>{const k=KEY[e.code];if(k){kd[k]=0;e.preventDefault()}});
 const TOUCH={};   // 触屏按钮状态，由 ui 设置
 let autoFire=true;  // 手机默认自动连射
+// 手机操作方案：auto=自动瞄准（左摇杆只管走，子弹自己对准 Boss）；twin=双摇杆（右边摇杆按住=朝那边射）；classic=经典（射击方向跟着移动方向）
+const CTRLS={auto:"自动瞄准",twin:"双摇杆",classic:"经典"};let CTRL="auto";try{CTRL=localStorage.getItem("nwy_ctrl")||"auto";if(!CTRLS[CTRL])CTRL="auto"}catch(e){}
+function setCtrl(k){CTRL=k;try{localStorage.setItem("nwy_ctrl",k)}catch(e){}document.body.classList.toggle("cs-twin",k==="twin");const b=document.querySelector('[data-k=ctrl]');if(b)b.textContent="操作："+CTRLS[k]}
+function nextCtrl(){const ks=Object.keys(CTRLS);setCtrl(ks[(ks.indexOf(CTRL)+1)%ks.length]);return CTRLS[CTRL]}
 function pollInput(){const gp=navigator.getGamepads?[...navigator.getGamepads()].find(x=>x):null;const gb=i=>gp&&gp.buttons[i]&&gp.buttons[i].pressed;const ax=gp?gp.axes[0]:0,ay=gp?gp.axes[1]:0;
  const v={l:kd.l||ax<-.4||gb(14)||TOUCH.l,r:kd.r||ax>.4||gb(15)||TOUCH.r,u:kd.u||ay<-.5||gb(12)||TOUCH.u,d:kd.d||ay>.5||gb(13)||TOUCH.d,
-  jump:kd.jump||gb(0)||TOUCH.jump,shoot:kd.shoot||gb(2)||gb(7)||TOUCH.shoot||(TOUCH.on&&autoFire&&G.mode==="fight"),dash:kd.dash||gb(1)||gb(5)||TOUCH.dash,ex:kd.ex||gb(3)||TOUCH.ex,swap:kd.swap||gb(4)||TOUCH.swap,lock:kd.lock||gb(6)||TOUCH.lock,start:kd.start||gb(9)||TOUCH.start,back:kd.back||gb(8)||TOUCH.back};
+  jump:kd.jump||gb(0)||TOUCH.jump,shoot:kd.shoot||gb(2)||gb(7)||TOUCH.shoot||TOUCH.aimOn||(TOUCH.on&&autoFire&&G.mode==="fight"),dash:kd.dash||gb(1)||gb(5)||TOUCH.dash,ex:kd.ex||gb(3)||TOUCH.ex,swap:kd.swap||gb(4)||TOUCH.swap,lock:kd.lock||gb(6)||TOUCH.lock,start:kd.start||gb(9)||TOUCH.start,back:kd.back||gb(8)||TOUCH.back};
  for(const k in v){IN[k]=!!v[k]||!!kp[k];PR[k]=(IN[k]&&!prev[k])||!!kp[k];prev[k]=!!v[k]}for(const k in kp)kp[k]=0}
 function consume(k){PR[k]=false}
 
