@@ -142,6 +142,7 @@ try{if(M&&M.lite==null){const hc=navigator.hardwareConcurrency||8,dm=navigator.d
 (function(){const st=document.createElement("style");st.textContent=`
 html.lite #battle .body img,html.lite #player .body img,html.lite #petEl img{animation:none!important;filter:none!important}
 html.lite #battle .en,html.lite #battle .en *,html.lite #hand .card,html.lite #hand .card *{filter:none!important}
+html.lite #hand .card.na{opacity:.55!important}html.lite #hand .card.na .cost,html.lite #hand .card.na .cst{opacity:.8}
 html.lite *{mix-blend-mode:normal!important}
 html.lite .card,html.lite .en{contain:layout style}
 #hand .card{contain:layout style}`;document.head.appendChild(st)})();
