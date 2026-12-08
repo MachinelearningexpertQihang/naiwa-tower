@@ -191,7 +191,7 @@ const DU={
  prizes(s){return`<div class="dPz">${[...Array(PRIZES)].map((_,k)=>`<i class="${k<s.pz?"got":""}"></i>`).join("")}<small>奖赏卡 ${s.pz}/${PRIZES}</small></div>`},
  side(s){const B=DU.B,f=DU.act(s),hpP=Math.max(0,f.hp/f.max*100),me=s.side==="me";
   const canAt=me&&B.turn==="me"&&!B.busy&&!B.over&&!s.attached&&!B.pickKO&&!B.pickRet;
-  const bench=s.team.map((x,k)=>({x,k})).filter(y=>y.k!==s.a).map(y=>`<div class="dB${y.x.ko?" ko":""}${canAt&&!y.x.ko?" can":""}${(B.pickKO||B.pickRet)&&me&&!y.x.ko?" pickme":""}" data-side="${s.side}" data-k="${y.k}">${cardOf(y.x.c)}<u><i style="width:${y.x.hp/y.x.max*100}%"></i></u>${DU.ens(y.x)}</div>`).join("");
+  const bench=s.team.map((x,k)=>({x,k})).filter(y=>y.k!==s.a).map(y=>`<div class="dB${y.x.ko?" ko":""}${canAt&&!y.x.ko?" can":""}${(B.pickKO||B.pickRet)&&me&&!y.x.ko?" pickme":""}" data-side="${s.side}" data-k="${y.k}">${miniCard(y.x.c)}<u><i style="width:${y.x.hp/y.x.max*100}%"></i></u>${DU.ens(y.x)}</div>`).join("");
   return`<div class="dBench">${bench}</div><div class="dAct${canAt&&!f.ko?" can":""}" data-side="${s.side}" data-k="${s.a}">${cardOf(f.c)}${f.max-f.hp>0&&!f.ko?`<span class="dDmg">${f.max-f.hp}</span>`:""}${f.st?`<span class="dSt">${f.st==="para"?"麻痹":"睡眠"}</span>`:""}${f.poison?`<span class="dSt p">中毒</span>`:""}${f.shield?`<span class="dSt s">护盾 -20</span>`:""}</div>
    <div class="dHp"><b>${CARDS[f.id].n}</b><u><i class="${hpP<30?"low":""}" style="width:${hpP}%"></i></u><span>HP ${f.hp} / ${f.max}</span>${DU.ens(f)}</div>${DU.prizes(s)}`},
  draw(){const B=DU.B,d=DU.el;if(!B||!d||B.over)return;const me=B.me,f=DU.act(me),my=B.turn==="me"&&!B.busy&&!B.over&&!B.pickKO&&!B.ending;

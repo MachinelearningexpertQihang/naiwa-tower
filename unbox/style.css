@@ -2,7 +2,7 @@
    配色：暖纸 #F3EFE7 / 白 #FFF / 细线 #E4DED3 / 墨 #1C1A17 / 暖灰 #8A847A / 朱红 #D9452B（唯一强调色）/ 赭金 #B88A2E（金币）
    直播画面：炭灰 #1F1D1B + 一束暖光。卡牌是画面里唯一鲜艳的东西 */
 :root{--paper:#F3EFE7;--card:#FFFFFF;--line:#E4DED3;--ink:#1C1A17;--mute:#8A847A;--red:#D9452B;--gold:#B88A2E;--dark:#1F1D1B;--dark2:#2A2724}
-html,body{margin:0;height:100%;background:#EAE5DC;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:"NW Serif","PingFang SC",sans-serif;color:var(--ink)}
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;margin:0;height:100%;background:#EAE5DC;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:"NW Serif","PingFang SC",sans-serif;color:var(--ink)}
 #stage{position:absolute;left:50%;top:50%;width:720px;height:1280px;overflow:hidden;background:var(--paper)}
 button{font-family:inherit;cursor:pointer}
 .hide{display:none!important}
@@ -1052,3 +1052,32 @@ button{font-family:inherit;cursor:pointer}
 #room.ct4 .counter::before{content:"";position:absolute;left:0;right:0;top:18px;height:10px;z-index:1;background:repeating-linear-gradient(90deg,#E8B84A 0 14px,#B88A2E 14px 16px,transparent 16px 22px)}
 #room.ct5 .mat{background:radial-gradient(ellipse at 50% 40%,#3F8A60,#245239);box-shadow:0 4px 0 #3A2A1F,inset 0 0 0 4px #6B4A33}#room.ct5 .mat b{color:rgba(255,255,255,.28)}
 .d-andi img{height:62px}
+
+/* ---------- 小卡（图 + 名字 + HP） ---------- */
+.mc{position:relative;width:100%;height:100%;box-sizing:border-box;padding:4px;border-radius:7px;background:linear-gradient(160deg,var(--c2),var(--c1));box-shadow:0 0 0 2px var(--fr,#C9C2B4),0 4px 8px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}
+.mc.r-R{--fr:#9AA6B8}.mc.r-UR{--fr:#4FA8FF}.mc.r-SR{--fr:#B56BFF}.mc.r-SSR{--fr:#FFC93C}
+.mc.r-FSR,.mc.r-FSSR{--fr:#fff;background:linear-gradient(135deg,#FF9AD5,#FFE48A 30%,#9AF0FF 60%,#C9A2FF)}
+.mcA{flex:1;min-height:0;border-radius:4px;background:var(--c1);overflow:hidden}
+.mcA img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.mc b{flex:none;display:block;margin-top:3px;font:900 13px/1.2 "NW Black";color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.mc span{position:absolute;right:5px;top:5px;padding:1px 4px;border-radius:3px;background:rgba(255,255,255,.88);font:900 10px/1.2 "NW Black";color:#C8372D}
+.mc em{position:absolute;left:5px;top:5px;min-width:16px;padding:1px 3px;border-radius:3px;background:#1C1A17;color:#F2D28C;font:900 10px/1.2 "NW Black";font-style:normal;text-align:center}
+.mc.bare{padding:2px;border-radius:4px}.mc.bare .mcA{border-radius:2px}
+/* 对战：备战区卡放大，上场的卡也大一点 */
+.dB{width:84px;height:118px}.dB .mc b{font-size:12px}
+.dMe .dB{width:104px;height:146px}.dMe .dBench{top:356px;gap:20px}.dMe .dB .mc b{font-size:14px}
+.dMe .dPz{top:532px}
+.dHint{word-break:break-all;white-space:normal!important}
+.cabBox .slot .mc{width:68px;height:96px}
+
+/* ---------- 底部抽屉 v2：实物小图 + 大字 ---------- */
+.nav.drw{left:8px;right:8px;bottom:8px;height:82px;gap:6px;padding:5px;border-radius:8px;background:#17110D;box-shadow:inset 0 0 0 2px #0E0A08,0 -2px 0 #4A3B30}
+.nav.drw button{flex-direction:row;justify-content:flex-start;gap:6px;padding:0 6px 0 8px;border-radius:5px;background:linear-gradient(#5A4131,#46322A);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -4px 0 rgba(0,0,0,.35)}
+.nav.drw .nvI{flex:none;width:44px;height:44px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))}
+.nav.drw .lbl{flex:1;min-width:0;width:auto;padding:0;background:none;box-shadow:none;text-align:left}
+.nav.drw .lbl b{font:900 19px/1.1 "NW Black";color:#F6EBD3;letter-spacing:1px;white-space:nowrap}
+.nav.drw .lbl small{margin-top:4px;font:400 11px/1.2 "NW Serif";color:rgba(246,235,211,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav.drw button:active .nvI{transform:translateY(2px)}
+.nav.drw button.dot::after{right:5px;top:5px;width:13px;height:13px;box-shadow:0 0 0 2px #46322A}
+.dOp .dB{width:72px;height:100px}.dOp .dB .mc b{font-size:11px}
+.dOp .dAct{top:122px}

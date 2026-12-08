@@ -17,7 +17,7 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-
  bgmMode(m){if(this.bgMode===m)return;this.bgMode=m;this.bgStep=0;if(this.bg&&this.ctx){const g=this.bg.gain,c=this.ctx;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(.02,c.currentTime,.08);g.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime+.5,.3)}},
  bgmStart(){if(!this.ctx||this.bgOn)return;this.bgOn=true;const c=this.ctx;if(!this.bg){this.bg=c.createGain();this.bg.gain.value=0;const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;this.bg.connect(lp);lp.connect(this.master)}
   this.bg.gain.cancelScheduledValues(c.currentTime);this.bg.gain.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime,.8);
-  const spb=60/84/2;this.bgT=Math.max(this.bgT||0,c.currentTime+.1);this.bgStep=this.bgStep||0;
+  const spb=60/104/2;this.bgT=Math.max(this.bgT||0,c.currentTime+.1);this.bgStep=this.bgStep||0;
   const CH=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59],[46,50,53,57],[45,48,52,55],[43,47,50,53],[48,52,55,60]],BS=[41,40,38,36,34,33,31,36],PEN=[72,74,76,79,81,84];
   const nf=m=>440*Math.pow(2,(m-69)/12);
   const ins=(n,m,t,d,v)=>this.ib&&this.ib[n]&&Object.keys(this.ib[n]).length>2&&this.note(n,m,t,d,v,this.bg,.25);
@@ -34,12 +34,17 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-
      if(b===0||b===3)DCH[bar].forEach((m,k)=>ep(m,t+k*.006,sp*(b?1.4:2.2),.035));
      if((st>>5)%2===1&&b%2===0)ep(DLEAD[(st>>1)%8]+(bar===3?-1:0),t,sp*1.6,.03);
      this.bgStep++;this.bgT+=sp;continue}
-    const st=this.bgStep,t=this.bgT,bar=(st>>3)%8,b=st%8,sw=b%2?spb*.16:0;
-    if(b===0)CH[bar].forEach((m,k)=>ep(m,t+k*.012,spb*7,.05));
-    if(b===5)CH[bar].slice(1).forEach((m,k)=>ep(m+12,t+sw,spb*2.5,.022));
-    if((b===0||b===5)&&ins("acoustic_bass",BS[bar]+12,t+sw,spb*(b?3:4.5),.34)){}else if(b===0||b===5){const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=nf(BS[bar]);g.gain.setValueAtTime(.0001,t+sw);g.gain.linearRampToValueAtTime(.2,t+sw+.03);g.gain.exponentialRampToValueAtTime(.001,t+sw+spb*(b?3:4.5));o.connect(g);g.connect(this.bg);o.start(t+sw);o.stop(t+sw+spb*5)}
-    if(b===0||b===4&&Math.random()<.5)kick(t);hat(t+sw,b%2?.05:.025);if(b===2||b===6)hat(t,.06);
-    if(st%32>=16&&Math.random()<.28)ep(pick(PEN),t+sw,spb*3,.03);
+    /* 店铺曲：104 BPM，前 8 小节是一段好记的主旋律（马林巴 + 卡林巴），后 8 小节换成对位和零星的装饰音，循环 */
+    const st=this.bgStep,t=this.bgT,bar=(st>>3)%8,b=st%8,sw=b%2?spb*.14:0,sec=(st>>6)%2;
+    const MEL=[[81,0,79,77,0,77,79,81],[79,0,76,72,0,76,79,0],[77,0,74,69,0,72,74,77],[76,0,72,67,0,72,76,79],[77,0,81,79,77,0,74,0],[76,0,72,0,69,72,76,0],[74,0,71,67,0,71,74,77],[76,0,79,0,84,0,0,0]];
+    if(b===0)CH[bar].forEach((m,k)=>ep(m,t+k*.012,spb*6,.04));
+    if(b===3||b===6)CH[bar].slice(1).forEach((m,k)=>ep(m,t+sw+k*.008,spb*1.6,.022));
+    const bn=b===0?BS[bar]:b===3?BS[bar]+7:b===5?BS[bar]+12:b===6?BS[bar]:0;
+    if(bn&&!ins("acoustic_bass",bn+12,t+sw,spb*(b?1.6:2.6),.36)){const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=nf(bn);g.gain.setValueAtTime(.0001,t+sw);g.gain.linearRampToValueAtTime(.2,t+sw+.02);g.gain.exponentialRampToValueAtTime(.001,t+sw+spb*2);o.connect(g);g.connect(this.bg);o.start(t+sw);o.stop(t+sw+spb*2.2)}
+    if(b===0||b===4||(b===7&&bar%2))kick(t);hat(t+sw,b%2?.045:.03);if(b===2||b===6)snare(t,.1);if(b===7&&bar===7)snare(t,.14);
+    const mn=MEL[bar][b];
+    if(!sec&&mn){if(!ins("marimba",mn,t+sw,spb*1.6,.5))ep(mn,t+sw,spb*1.6,.05);ins("kalimba",mn+12,t+sw+.01,spb*1.2,.16)}
+    if(sec){if(b%2===0&&MEL[bar][b])ep(MEL[bar][b]-12,t,spb*2.2,.035);if(b===6&&Math.random()<.6)ep(pick(PEN)+12,t+sw,spb*2,.022)}
     this.bgStep++;this.bgT+=spb}this.bgTimer=setTimeout(tick,90)};tick()},
  bgmStop(){this.bgOn=false;clearTimeout(this.bgTimer);if(this.bg)this.bg.gain.setTargetAtTime(0,this.ctx.currentTime,.3)},
  duck(sec=2){if(!this.bg)return;const c=this.ctx,g=this.bg.gain;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(.04,c.currentTime,.05);g.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime+sec,.6)},
