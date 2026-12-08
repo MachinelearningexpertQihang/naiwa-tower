@@ -35,6 +35,14 @@ DECO.push({k:"egZhua",egg:"zhua",gm:"抓奶蛙",n:"抓奶蛙机",d:"一台迷你
  {k:"egGates",egg:"gates",gm:"数字门",n:"数字门",d:"一扇会变数字的小门，+3、×2、÷2 全看运气",cost:1500},
  {k:"egPoker",egg:"poker",gm:"奶蛙牌",n:"奶蛙牌组",d:"一副掼蛋用的奶蛙牌，点开是一手好牌",cost:2500},
  {k:"egTower",egg:"tower",gm:"奶蛙之塔",n:"奶蛙之塔",d:"一座奶蛙之塔的模型，塔顶住着谁不好说",cost:4000});
+/* 前作主题装修：整面墙、整张柜台换成前作的样子；店宠小安迪；推币机大奖灯。摆上之后，对应前作的第二批客人才会来 */
+DECO.push({k:"wp4",g:"wall",gm:"奶蛙之塔",n:"塔砖石墙",d:"奶蛙之塔一层的石砖墙，两边插着火把",cost:2500},
+ {k:"wp5",g:"wall",gm:"数字门",n:"数字门墙",d:"一整面墙的蓝色数字门，+3、×2 都刻在门楣上",cost:2500},
+ {k:"wp6",g:"wall",gm:"抓奶蛙",n:"娃娃机条纹墙",d:"抓奶蛙机外壳那种红白条纹",cost:2000},
+ {k:"ct4",g:"ctr",gm:"推币机",n:"推币机柜台",d:"柜台前面嵌着一排推不下来的金币",cost:3000},
+ {k:"ct5",g:"ctr",gm:"奶蛙牌",n:"绿绒牌桌柜台",d:"打掼蛋用的绿绒台面，拆卡也很顺手",cost:3000},
+ {k:"andi",gm:"奶蛙之塔",n:"店宠小安迪",d:"从奶蛙之塔的蛋里孵出来的小安迪，趴在柜台上帮你看店",cost:1200},
+ {k:"beacon",gm:"推币机",n:"推币机大奖灯",d:"推币机顶上的红色大奖灯。拆出 SSR 或闪卡，它就转起来",cost:1500});
 const equipDeco=k=>{const d=DECO.find(x=>x.k===k);if(!d||!d.g||!S.deco[k])return;S.equip=S.equip||{};S.equip[d.g]=k;save()};
 function buyDeco(k){const d=DECO.find(x=>x.k===k);if(S.deco[k]||S.coins<d.cost)return false;S.coins-=d.cost;S.deco[k]=1;if(d.g){S.equip=S.equip||{};S.equip[d.g]=k}SFX.levelup();save();return true}
 const invCap=(l=S.up.safe)=>60+l*30;
@@ -74,7 +82,7 @@ function startStream(){const td=today();let bonus=null;
  dmBurst("enter",3);setTimeout(nextCustomer,900);UI.goals&&UI.goals();
  if(S.fans>=100){const who=pick(FANS);setTimeout(()=>{dmSay(who+"：来了来了，老规矩");giftFrom(who,Math.round(5+Math.min(80,S.fans/40)))},4000)}}
 function nextCustomer(){if(!L||L.cust||L.n>=L.max)return;if(L.n>0&&S.mkt)mkTick();if(L.req&&L.n>=L.req.until){L.req=null;UI.req&&UI.req()}if(L.n>0)maybeReq();L.cust=newCustomer();SFX.door();dmBurst("enter",2,L.cust.o);UI.custIn();UI.panel()}
-function pickGuest(){if(S.tut<2||!L||L.n<1)return null;L.met=L.met||{};const gs=GUESTS.filter(g=>S.fans>=g.fans&&!L.met[g.k]);if(!gs.length)return null;
+function pickGuest(){if(S.tut<2||!L||L.n<1)return null;L.met=L.met||{};const gs=GUESTS.filter(g=>S.fans>=g.fans&&!L.met[g.k]&&(!g.need||S.deco[g.egg]));if(!gs.length)return null;
  const g=pick(gs),own=!!S.deco[g.egg];if(Math.random()>(own?.22:.08))return null;L.met[g.k]=1;S.met=S.met||{};S.met[g.k]=(S.met[g.k]||0)+1;return own?Object.assign({},g,{pay:g.pay*1.3}):g}
 function newCustomer(){const pool=CUST.filter(c=>S.fans>=(CUST_UNLOCK[c.k]||0));let c=pickGuest()||pick(pool);if(S.tut<1)c=CUST.find(x=>x.k==="chick");
  const okPacks=PACKS.filter(packOpen);let type=wpick(S.fans>=20?{rar:.45,card:.33,party:.22}:{rar:.6,card:.4});if(S.tut<1)type="rar";
@@ -115,7 +123,7 @@ function addFans(n){if(!n)return;if(n>0)goal("fans",n);S.fans=Math.max(0,S.fans+
 function say(cu,s){cu.say=s;UI.bubble(s)}
 
 /* 一张卡翻开时 */
-function onFlip(c){if(!L||!L.open||c.flipped)return;c.flipped=1;const op=L.open,t=tierOf(c),R=RAR[t],cu=L.cust;SFX.reveal(t);
+function onFlip(c){if(!L||!L.open||c.flipped)return;c.flipped=1;const op=L.open,t=tierOf(c),R=RAR[t],cu=L.cust;SFX.reveal(t);if(R.rank>=4&&S.deco.beacon&&typeof UI!=="undefined"&&UI.beacon)setTimeout(()=>UI.beacon(),350);
  dmBurst(t,R.rank>=4?6:R.rank===3?3:(Math.random()<.3?1:0),cu&&cu.o,c);
  if(R.rank>=3){goal("sr");addFans(Math.round(R.rank*R.rank*(1+.2*S.up.mic)));if(R.rank>=4)AU.clip("laugh",.9,1,.1)}
  if(R.rank>=4)S.stats.ssr++;if(c.sh)S.stats.shiny++;if(R.v>S.stats.bestV){S.stats.bestV=R.v;S.stats.bestId=c.id;S.stats.bestT=t}if(!L.best||R.v>RAR[tierOf(L.best)].v)L.best=c;

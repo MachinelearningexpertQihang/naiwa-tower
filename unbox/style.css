@@ -1024,3 +1024,31 @@ button{font-family:inherit;cursor:pointer}
 @keyframes gBan{0%{opacity:0;transform:translate(-50%,-20px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0}}
 .mood.gst{background:#B88A2E!important;color:#2A1E0E!important}
 .pv .eIco svg{width:100%!important;height:100%!important}
+
+/* ---------- 前作主题装修 ---------- */
+#room.wp4 .wall{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64'%3E%3Crect width='96' height='64' fill='%234E4740'/%3E%3Cg fill='%235A524A'%3E%3Crect x='2' y='2' width='44' height='28' rx='2'/%3E%3Crect x='50' y='2' width='44' height='28' rx='2'/%3E%3Crect x='-22' y='34' width='44' height='28' rx='2'/%3E%3Crect x='26' y='34' width='44' height='28' rx='2'/%3E%3Crect x='74' y='34' width='44' height='28' rx='2'/%3E%3C/g%3E%3Cg fill='%23000' opacity='.12'%3E%3Crect x='2' y='24' width='44' height='6'/%3E%3Crect x='50' y='24' width='44' height='6'/%3E%3Crect x='26' y='56' width='44' height='6'/%3E%3C/g%3E%3C/svg%3E") 0 0/96px 64px,#4E4740}
+#room.wp4 .wall::after{content:"";position:absolute;inset:0;border:none;background:radial-gradient(circle at 4% 52%,rgba(255,150,60,.35),transparent 22%),radial-gradient(circle at 96% 52%,rgba(255,150,60,.3),transparent 22%),linear-gradient(rgba(0,0,0,.35),transparent 40%,rgba(0,0,0,.3));animation:torch 2.4s ease-in-out infinite alternate}
+@keyframes torch{50%{opacity:.8}100%{opacity:1}}
+#room.wp5 .wall{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='150'%3E%3Ctext x='60' y='34' font-size='15' font-weight='900' text-anchor='middle' fill='%23BFD6F5' opacity='.45' font-family='sans-serif'%3E+3%3C/text%3E%3C/svg%3E") 60px 75px/120px 150px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='150'%3E%3Crect width='120' height='150' fill='%231E3150'/%3E%3Cg fill='none' stroke='%233E6FB8' stroke-width='3' opacity='.55'%3E%3Crect x='22' y='34' width='76' height='110' rx='4'/%3E%3Crect x='16' y='18' width='88' height='22' rx='4'/%3E%3C/g%3E%3Ctext x='60' y='34' font-size='15' font-weight='900' text-anchor='middle' fill='%23BFD6F5' opacity='.45' font-family='sans-serif'%3E×2%3C/text%3E%3C/svg%3E") 0 0/120px 150px,#1E3150}
+#room.wp5 .wall::after{content:"";position:absolute;inset:0;border:none;background:linear-gradient(rgba(10,18,32,.25),rgba(10,18,32,.5))}
+#room.wp6 .wall{background:repeating-linear-gradient(90deg,#8E3A3F 0 34px,#E6D7C6 34px 68px)}
+#room.wp6 .wall::after{content:"";position:absolute;inset:0;border:none;background:linear-gradient(rgba(20,10,10,.5),rgba(20,10,10,.62)),linear-gradient(transparent 72%,#F2C14E 72% 73.2%,transparent 73.2%)}
+#room.ct4 .counter::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cellipse cx='24' cy='26' rx='15' ry='7' fill='%23B88A2E'/%3E%3Cellipse cx='24' cy='23' rx='15' ry='7' fill='%23E8B84A'/%3E%3Cellipse cx='24' cy='23' rx='9' ry='4' fill='none' stroke='%23B88A2E' stroke-width='1.5'/%3E%3C/svg%3E") 6px 46px/48px 48px repeat-x,linear-gradient(#2C5956,#20403E);box-shadow:inset 0 3px 0 #6FA8A2}#room.ct4 .cTop{background:#E8B84A;box-shadow:inset 0 2px 0 #F7DC8E,0 2px 0 #8C6A22}
+#room.ct5 .counter::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cg font-size='22' font-family='serif' opacity='.16'%3E%3Ctext x='10' y='40' fill='%23F3EFE7'%3E♠%3C/text%3E%3Ctext x='40' y='40' fill='%23E85A4F'%3E♥%3C/text%3E%3Ctext x='70' y='40' fill='%23F3EFE7'%3E♣%3C/text%3E%3Ctext x='100' y='40' fill='%23E85A4F'%3E♦%3C/text%3E%3C/g%3E%3C/svg%3E") 0 30px/120px 60px,linear-gradient(#3A2A1F,#2A1E16)}#room.ct5 .cTop{background:#2F6B4A;box-shadow:inset 0 2px 0 #3F8A60,0 2px 0 #1C3F2C}
+.d-andi{position:absolute;left:400px;bottom:112px;width:76px;text-align:center;pointer-events:auto;cursor:pointer;z-index:5}
+.d-andi img{height:74px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));transform-origin:50% 100%;animation:andiB 3.2s ease-in-out infinite}
+.d-andi i{display:block;width:58px;height:8px;margin:-6px auto 0;border-radius:50%;background:rgba(0,0,0,.35)}
+.d-andi.hop img{animation:andiH .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes andiB{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.96)}}
+@keyframes andiH{0%{transform:scale(1.15,.8)}40%{transform:translateY(-34px) scale(.92,1.1)}80%{transform:scale(1.1,.88)}100%{transform:none}}
+.d-beacon{position:absolute;left:176px;top:194px;width:60px;z-index:3;cursor:pointer;text-align:center}
+.d-beacon svg{position:relative;width:60px;height:52px;display:block}
+.d-beacon span{display:block;margin-top:-2px;font:900 8px "NW Black";letter-spacing:1px;color:#B88A2E}
+.d-beacon .beam{position:absolute;left:50%;top:30px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,70,50,.55),transparent 14%,transparent 50%,rgba(255,70,50,.55) 50%,transparent 64%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.d-beacon.on .beam{opacity:1;animation:beam .6s linear infinite}
+.d-beacon.on svg path:first-of-type{fill:#FF5A45;filter:drop-shadow(0 0 10px #FF3B2A)}
+@keyframes beam{to{transform:rotate(360deg)}}
+#room.ct4 .mat{background:linear-gradient(#E8B84A,#C99A35);box-shadow:0 4px 0 #8C6A22,inset 0 0 0 3px #F7DC8E}#room.ct4 .mat b{color:rgba(90,60,10,.45)}
+#room.ct4 .counter::before{content:"";position:absolute;left:0;right:0;top:18px;height:10px;z-index:1;background:repeating-linear-gradient(90deg,#E8B84A 0 14px,#B88A2E 14px 16px,transparent 16px 22px)}
+#room.ct5 .mat{background:radial-gradient(ellipse at 50% 40%,#3F8A60,#245239);box-shadow:0 4px 0 #3A2A1F,inset 0 0 0 4px #6B4A33}#room.ct5 .mat b{color:rgba(255,255,255,.28)}
+.d-andi img{height:62px}
