@@ -1,5 +1,5 @@
-/* ===================== 奶蛙卡牌铺：TCG · 卡牌对战（宝可梦 TCG 核心规则精简版） =====================
-   照着宝可梦 TCG 来的：
+/* ===================== 奶蛙卡牌铺：TCG · 卡牌对战（正统 TCG 核心规则精简版） =====================
+   照着正统 TCG 来的：
    - 开局抛硬币决定先攻；先攻方第一回合不能攻击
    - 每回合可以给自己任意一张卡（场上或备战区）贴 1 个能量；招式要贴够卡面上印的能量才能用；用了招式回合就结束
    - 撤退：丢掉和撤退费用一样多的能量，换备战区的卡上场（每回合一次）；换下场的卡异常状态解除
@@ -22,7 +22,8 @@ function duelPool(){const seen={};S.inv.forEach(c=>{if(c.u==null)c.u=Date.now()+
 /* ===================== 奶蛙擂台（无尽模式） =====================
    店里柜台右边的擂台，随时能打：一层一层往上爬，越往上对手越强；每 5 层是用奶蛙之塔首领卡的「擂主」
    三档难度：普通 ×1、困难 ×2、地狱 ×3 积分；输一局这轮结束，也可以见好就收；最高分上排行榜（4 号：擂台榜） */
-const ARENA_D=[{k:"n",n:"普通",mul:1,rk:1.3,step:.2,d:"对手从 R、UR 卡开始，适合刚组好卡组"},{k:"h",n:"困难",mul:2,rk:2.1,step:.26,d:"一开局对手就带着 SR"},{k:"x",n:"地狱",mul:3,rk:2.9,step:.3,d:"满场 SR、SSR，打一层算一层"}];
+const ARENA_D=[{k:"n",n:"普通",mul:1,rk:1.3,step:.2,d:"对手从 R、UR 卡开始",img:"e_v_m3",need:null},{k:"h",n:"困难",mul:2,rk:2.1,step:.26,d:"一开局就带着 SR",img:"e_v_m4",need:["n",5]},{k:"x",n:"地狱",mul:3,rk:2.9,step:.3,d:"满场 SR、SSR",img:"e_bx",need:["h",5]}];
+const arenaUnlocked=D=>!D.need||(arenaS().fl[D.need[0]]||0)>=D.need[1];
 const arenaS=()=>S.arena||(S.arena={best:0,fl:{n:0,h:0,x:0},runs:0});
 function arenaFoe(fl){if(fl%5===0){const id=fl===5&&DU.run&&DU.run.boss?DU.run.boss:pick(byRar("SSR","tower"));return{n:"擂主·"+CARDS[id].n,img:CARDS[id].img,boss:id}}const c=pick(CUST);return{n:c.n,img:c.img}}
 function arenaTeam(fl,D,foe){const rk=Math.min(4,D.rk+(fl-1)*D.step);const t=duelTeamAI(rk);if(foe.boss)t[0]={id:foe.boss,sh:0};return t}
@@ -31,38 +32,47 @@ const arenaCoins=(fl,D)=>Math.round((6+fl*2)*D.mul);
 const DU={
  /* 对战里的延时动作只对当前这一局有效：换了一局（或这局结束）就作废 */
  later(fn,ms){const B=DU.B;setTimeout(()=>{if(DU.B===B&&!(B&&B.over))fn()},ms)},
- lobby(){const A=arenaS();const old=document.getElementById("duel");if(old)old.remove();DU.B=null;const d=document.createElement("div");d.id="duel";d.className="dLobby";stage.appendChild(d);DU.el=d;let sel=DU.lastD||"n";
-  const boss=DU.nextBoss||(DU.nextBoss=pick(byRar("SSR","tower")));
-  const draw=()=>{const D=ARENA_D.find(x=>x.k===sel);d.innerHTML=`<div class="alCurtain"></div><div class="alSpot"></div>
-   <div class="alTop"><button class="dSm" id="alX">回店里</button>${CL.BOARDS&&CL.BOARDS[4]?`<button class="dSm" id="alRank">擂台榜</button>`:""}</div>
-   <div class="alHero"><i>VS</i><b>奶蛙擂台</b><small>无 尽 模 式</small></div>
-   <div class="alTrophy"><span>最高分</span><b>${A.best}</b><span>${A.runs?`已挑战 ${A.runs} 轮`:"还没挑战过"}</span></div>
-   <div class="alDs">${ARENA_D.map((x,k)=>`<button class="alD d${x.k}${x.k===sel?" on":""}" data-d="${x.k}"><u></u><b>${x.n}</b><em>积分 ×${x.mul}</em><span class="fl">${"▲".repeat(k+1)}</span><p>${x.d}</p><small>最高 第 ${A.fl[x.k]||0} 层</small></button>`).join("")}</div>
-   <div class="alLadder"><p>爬塔路线 · ${D.n}</p><div class="alSteps">${[1,2,3,4,5].map(n=>`<div class="st${n===5?" boss":""}">${n===5?`<img src="art/${CARDS[boss].img}.webp">`:`<b>${n}</b>`}<span>${n===5?"擂主":"第 "+n+" 层"}</span></div>`).join('<i></i>')}</div><small>第 5 层擂主：${CARDS[boss].n}（奶蛙之塔首领）· 每过一层 +${arenaScore(1,D)} 分起</small></div>
-   <div class="alGo"><button class="btn red" id="alGo">开始挑战 · ${D.n}</button><small>输一局这轮就结束，中途可以见好就收</small></div>`;
-   $$("#duel .alD").forEach(x=>x.onclick=()=>{SFX.ui();sel=x.dataset.d;draw()});
+ lobby(){const A=arenaS();const old=document.getElementById("duel");if(old)old.remove();DU.B=null;const d=document.createElement("div");d.id="duel";d.className="lb";stage.appendChild(d);DU.el=d;
+  let sel=DU.lastD&&arenaUnlocked(ARENA_D.find(x=>x.k===DU.lastD))?DU.lastD:"n";const boss=DU.nextBoss||(DU.nextBoss=pick(byRar("SSR","tower")));
+  const draw=()=>{const D=ARENA_D.find(x=>x.k===sel);const top=Math.max(0,...Object.values(A.fl));
+   d.innerHTML=`<div class="lbTabs"><button id="alX">← 回店里</button>${CL.BOARDS&&CL.BOARDS[4]?`<button id="alRank">擂台榜</button>`:""}</div>
+   <div class="lbBoard">
+    <h2>奶蛙擂台</h2><p class="lbSub">一层层往上爬 · 每 5 层一个擂主</p>
+    <div class="lbScore"><div><small>最高分</small><b>${A.best}</b></div><div><small>最高层数</small><b>${top}</b></div><div><small>挑战次数</small><b>${A.runs||0}</b></div></div>
+    <div class="lbSlips">${ARENA_D.map((x,k)=>{const ok=arenaUnlocked(x);return`<button class="lbSlip${x.k===sel?" on":""}${ok?"":" lock"}" data-d="${x.k}" style="--r:${[-2.5,1.5,-1][k]}deg" ${ok?"":"disabled"}><img src="art/${x.img}.webp"><small>报名表 No.0${k+1}</small><b>${x.n}</b><em>积分 ×${x.mul}</em><p>${x.d}</p><span>${ok?`最高到第 ${A.fl[x.k]||0} 层`:`${ARENA_D.find(q=>q.k===x.need[0]).n}打到第 ${x.need[1]} 层解锁`}</span>${ok?"":'<i class="stamp">未解锁</i>'}${x.k===sel?'<i class="pin"></i>':""}</button>`}).join("")}</div>
+    <div class="lbRoute"><small>${D.n}难度 · 爬塔路线</small><div class="lbSteps">${[1,2,3,4].map(n=>`<b>${n}</b>`).join("<i></i>")}<i></i><div class="lbPhoto"><img src="art/${CARDS[boss].img}.webp"><span>擂主</span></div></div><p>第 5 层擂主：${CARDS[boss].n}　打败它送免费卡包</p></div>
+   </div>
+   <div class="lbDesk"><button class="btn red" id="alGo">报名挑战 · ${D.n}</button><small>每过一层 +${arenaScore(1,D)} 分起　输一局这轮结束，中途可以见好就收</small></div>`;
+   $$("#duel .lbSlip").forEach(x=>x.onclick=()=>{if(x.disabled)return;SFX.ui();sel=x.dataset.d;draw()});
    $("#alX").onclick=()=>{SFX.ui();d.remove()};const rb=$("#alRank");if(rb)rb.onclick=()=>{UI.rkB=4;UI.sheet("rank")};
    $("#alGo").onclick=()=>{SFX.ui();DU.lastD=sel;const D2=ARENA_D.find(x=>x.k===sel);DU.run={D:D2,fl:1,score:0,coins:0,boss};DU.nextBoss=null;arenaS().runs++;DU.floor()}};draw()},
+ /* VS 登场：你的卡 vs 对手，擂主层是红色 */
+ vs(cu,mine,cb){const R_=DU.run,boss=R_.fl%5===0;const v=document.createElement("div");v.className="vsS"+(boss?" boss":"");
+  v.innerHTML=`<div class="vsBand t"></div><div class="vsBand b"></div><div class="vsL">${cardOf(mine)}</div><div class="vsR"><img src="art/${cu.def.img}.webp"></div><div class="vsMid"><small>${R_.D.n} · ${boss?"擂 主 登 场":"挑 战 者"}</small><b>第 ${R_.fl} 层</b><i>VS</i><span>${cu.def.n}</span></div>`;
+  stage.appendChild(v);SFX.door();if(boss){try{AU.tone(70,1.2,"sawtooth",.06,0,1.4)}catch(e){}}setTimeout(()=>{v.classList.add("out");setTimeout(()=>v.remove(),400);cb()},boss?2100:1600)},
  /* 下一层：换一个对手 */
  floor(){const R_=DU.run,foe=arenaFoe(R_.fl);DU.ctx={arena:1,foe};const cu={def:{n:foe.n,img:foe.img},o:{pay:arenaCoins(R_.fl,R_.D)}};
-  if(DU.team)return DU.start(DU.team,cu);DU.pick(cu,1)},
+  if(DU.team)return DU.vs(cu,DU.team[0],()=>DU.start(DU.team,cu));DU.pick(cu,1)},
  /* ---------- 选卡 ---------- */
  pick(cu,arena){if(!arena){DU.ctx=null;DU.run=null;DU.team=null}const pool=duelPool();if(pool.length<TEAM){toast(`库存里要有 ${TEAM} 种不同的卡才能对战`);return}const old=document.getElementById("duel");if(old)old.remove();DU.B=null;
   DU.cu=cu;DU.sel=pool.slice(0,TEAM).map(c=>c.u);const d=document.createElement("div");d.id="duel";d.className="dPick";stage.appendChild(d);DU.el=d;
+  const line=arena?(cu.def.n.startsWith("擂主")?"我就是这一层的擂主。想往上走，先过我这关！":pick(["擂台上见真章！","这一层归我管，来吧！","听说你在往上爬？我来拦一拦"])):(cu.say||"老板，来一局！");
   const draw=()=>{const sel=DU.sel.map(u=>pool.find(c=>String(c.u)===String(u))).filter(Boolean);
-   d.innerHTML=`<div class="dpH"><div><small>卡 牌 对 战</small><b>选 ${TEAM} 张卡出战</b></div><button class="btn paper xb" id="dpX">先不打</button></div>
-   <div class="dpVs"><img src="art/${cu.def.img}.webp"><p>${arena?`<b>擂台 · ${DU.run.D.n} · 第 ${DU.run.fl} 层</b>：对手是 <b>${cu.def.n}</b><br><span>这轮会一直用这 ${TEAM} 张卡，每过一层 <em>+${arenaScore(DU.run.fl,DU.run.D)}</em> 分</span>`:`<b>${cu.def.n}</b> 来挑战了：每人 ${TEAM} 张卡，先拿满 ${PRIZES} 张奖赏卡获胜<br><span>赢了奖励 <em>${cu.o.pay}</em> 奶蛙币和粉丝</span>`}</p></div>
-   <div class="dpSel">${[...Array(TEAM)].map((_,k)=>`<div class="dpS">${sel[k]?cardOf(sel[k]):""}<span>${k===0?"先上场":"备战区"}</span></div>`).join("")}</div>
-   <p class="dpTip">点下面的卡换人。第一张先上场，其余的在备战区</p>
-   <div class="dpGrid">${pool.map(c=>{const k=DU.sel.findIndex(x=>String(x)===String(c.u));return`<div class="dpC${k>=0?" on":""}" data-u="${c.u}">${cardOf(c)}${k>=0?`<i>${k+1}</i>`:""}</div>`}).join("")}</div>
-   <div class="dpF"><button class="btn red" id="dpGo" ${sel.length===TEAM?"":"disabled"}>开战！</button></div>`;
-   $$("#duel .dpC").forEach(b=>b.onclick=()=>{SFX.ui();const u=b.dataset.u;const k=DU.sel.findIndex(x=>String(x)===u);if(k>=0)DU.sel.splice(k,1);else{if(DU.sel.length>=TEAM)DU.sel.shift();DU.sel.push(pool.find(c=>String(c.u)===u).u)}draw()});
+   d.className="dPick2";
+   d.innerHTML=`<div class="pkFoe"><img src="art/${cu.def.img}.webp"><div class="pkSay">${line}</div><div class="pkSlip"><small>${arena?`擂台 · ${DU.run.D.n} · 第 ${DU.run.fl} 层`:"对战邀请"}</small><b>${cu.def.n}</b><p>${arena?`过了这层 <em>+${arenaScore(DU.run.fl,DU.run.D)}</em> 分`:`赢了奖励 <em>${cu.o.pay}</em> 奶蛙币`}<br>每人 ${TEAM} 张卡 · 先拿 ${PRIZES} 张奖赏卡赢</p></div></div>
+   <div class="pkMat"><span class="pkLbl a">上场</span><span class="pkLbl b">备战区</span>
+    <div class="pkSlot act">${sel[0]?`<div class="pkC" data-u="${sel[0].u}">${cardOf(sel[0])}</div>`:""}</div>
+    <div class="pkBench">${[1,2,3].map(k=>`<div class="pkSlot">${sel[k]?`<div class="pkC" data-u="${sel[k].u}">${cardOf(sel[k])}</div>`:""}</div>`).join("")}</div></div>
+   <div class="pkTray"><p>我的卡 · 点一下放上桌，桌上的卡点一下拿回来</p><div class="pkRow">${pool.map(c=>{const k=DU.sel.findIndex(x=>String(x)===String(c.u));return`<div class="pkT${k>=0?" on":""}" data-u="${c.u}">${cardOf(c)}${k>=0?`<i>${k===0?"上场":"备战"}</i>`:""}</div>`}).join("")}</div></div>
+   <div class="pkBtns"><button class="btn paper" id="dpX">先不打</button><button class="btn red" id="dpGo" ${sel.length===TEAM?"":"disabled"}>${sel.length===TEAM?"开打！":`还差 ${TEAM-sel.length} 张卡`}</button></div>`;
+   const toggle=u=>{SFX.ui();const k=DU.sel.findIndex(x=>String(x)===u);if(k>=0)DU.sel.splice(k,1);else{if(DU.sel.length>=TEAM)return toast("桌上已经放满 4 张了，先拿回一张");DU.sel.push(pool.find(c=>String(c.u)===u).u)}draw()};
+   $$("#duel .pkT").forEach(b2=>b2.onclick=()=>toggle(b2.dataset.u));$$("#duel .pkC").forEach(b2=>b2.onclick=()=>toggle(b2.dataset.u));
    $("#dpX").onclick=()=>{SFX.ui();d.remove();UI.coachOff();if(arena)DU.lobby()};
-   $("#dpGo").onclick=()=>{SFX.ui();UI.coachOff();if(arena)DU.team=sel;DU.start(sel,cu)}};
+   $("#dpGo").onclick=()=>{SFX.ui();UI.coachOff();if(arena){DU.team=sel;return DU.vs(cu,sel[0],()=>DU.start(sel,cu))}DU.start(sel,cu)}};
   draw();if(!S.tutDuel)UI.coach("#dpGo",`系统已经帮你挑好了最能打的 ${TEAM} 张卡。<br>直接点<b>「开战！」</b>就行`,{at:"above",pad:6,force:1})},
  /* ---------- 开局：抛硬币决定先攻 ---------- */
  start(sel,cu){cu=cu||DU.cu;DU.cu=cu;if(!DU.el||!document.body.contains(DU.el)){const d=document.createElement("div");d.id="duel";stage.appendChild(d);DU.el=d}const rk=sel.reduce((a,c)=>a+tierRank(c),0)/TEAM;const AR=DU.ctx&&DU.ctx.arena?DU.run:null;
-  const B=DU.B={me:{team:sel.map(mkF),a:0,pz:0,nm:"你",side:"me"},op:{team:(AR?arenaTeam(AR.fl,AR.D,DU.ctx.foe):duelTeamAI(Math.max(1,rk-((S.stats.duelW||0)<2?.4:0)))).map(mkF),a:0,pz:0,nm:cu.def.n,img:cu.def.img,side:"op"},turn:"",over:0,busy:0,n:0,log:"",tut:!S.tutDuel};
+  const B=DU.B={me:{team:sel.map(mkF),a:0,pz:0,nm:"你",side:"me"},op:{team:(AR?arenaTeam(AR.fl,AR.D,DU.ctx.foe):duelTeamAI(Math.max(1,rk+((S.stats.duelW||0)<2?-.4:(S.stats.duelW||0)>=4?.45:.15)))).map(mkF),a:0,pz:0,nm:cu.def.n,img:cu.def.img,side:"op"},turn:"",over:0,busy:0,n:0,log:"",tut:!S.tutDuel};
   if(AR&&AR.fl>12)B.op.team.forEach(f=>{f.max=f.hp=Math.round(f.hp*(1+(AR.fl-12)*.06)/10)*10});
   DU.el.className="dBoard";AU.duck&&AU.duck(1);const meFirst=B.tut?true:Math.random()<.5;B.first=meFirst?"me":"op";
   B.log=`抛硬币……${meFirst?"正面，你先攻！":"反面，"+cu.def.n+" 先攻"}`;DU.draw();SFX.flip();DU.later(()=>DU.turn(B.first),1300)},
@@ -78,7 +88,7 @@ const DU={
  /* 新手第一局：一步一步教 */
  tutStep(){const B=DU.B;if(!B||!B.tut||B.turn!=="me"||B.over||B.busy||B.pickKO)return;const s=B.me,f=DU.act(s);
   if(!s.attached)return UI.coach(".dMe .dAct","每回合可以给<b>一张卡</b>贴 1 个能量。<br>先点你<b>场上这张卡</b>，给它贴上能量",{at:"above",pad:4,force:1});
-  if(B.noAtk)return UI.coach("#dPass","先攻的第一回合<b>不能攻击</b>（和宝可梦 TCG 一样）。<br>点<b>「结束回合」</b>",{at:"above",pad:4,force:1});
+  if(B.noAtk)return UI.coach("#dPass","先攻的第一回合<b>不能攻击</b>（正统 TCG 规则）。<br>点<b>「结束回合」</b>",{at:"above",pad:4,force:1});
   const k=f.I.moves.findIndex(m=>f.en>=m.cost.length);if(k>=0)return UI.coach(`#dMv${k}`,"能量够了！招式左边的圆点就是要的能量数。<br>点招式攻击，<b>用完招式回合就结束</b>",{at:"above",pad:4,force:1});
   UI.coach("#dPass","能量还不够用招式，先<b>结束回合</b>，下回合再贴一个",{at:"above",pad:4,force:1})},
  /* ---------- 回合结束：异常状态结算（中毒、睡眠、麻痹） ---------- */
@@ -143,17 +153,19 @@ const DU={
   if(win){UI.confetti(80);SFX.levelup();try{AU.clip("laugh",.9,1,.1)}catch(e){}}else SFX.miss&&SFX.miss();
   $("#dEndOk").onclick=()=>{SFX.ui();d.remove();DU.B=null;S.tutDuel=1;save();addFans(win?6:1);UI.top();say(cu,win?pick(["你好强！我回去再练练","输得心服口服，下次再来！","这卡组太厉害了"]):pick(["哈哈，我赢啦！","下次再来挑战你～","你的卡还要再练练哦"]));cu.happy=win?0:1;UI.cam(win?"wow":"sad",win?"赢了！":"呜…");dmBurst(win?"SSR":"miss",3);setTimeout(()=>leave(cu),1600)}},
  /* ---------- 擂台：每层结算 ---------- */
- arenaEnd(win){const B=DU.B;B.over=1;UI.coachOff();S.tutDuel=1;const R_=DU.run,D=R_.D,A=arenaS();let gain=0,c=0;
-  if(win){gain=arenaScore(R_.fl,D);c=arenaCoins(R_.fl,D);R_.score+=gain;R_.coins+=c;S.coins+=c;S.stats.earned+=c;goal("earn",c);A.fl[D.k]=Math.max(A.fl[D.k]||0,R_.fl)}
-  const rec=!win&&R_.score>A.best;const d=DU.el,box=document.createElement("div");box.className="dEnd "+(win?"win":"lose");
-  box.innerHTML=win?`<small class="dEndT">${D.n} · 第 ${R_.fl} 层</small><b>通过！</b><p>+${gain} 分　奶蛙币 +${c}<br>这轮累计 <em>${R_.score}</em> 分</p><button class="btn red" id="arNext">挑战第 ${R_.fl+1} 层${(R_.fl+1)%5===0?"（擂主）":""}</button><button class="dEndSub" id="arStop">见好就收</button>`
-   :`<small class="dEndT">${D.n} · 第 ${R_.fl} 层</small><b>挑战结束</b><p>这轮爬到了第 ${R_.fl-1} 层<br>总分 <em>${R_.score}</em>${R_.score>A.best?"　新纪录！":""}</p><button class="btn red" id="arOk">回到擂台</button>`;
+ arenaEnd(win){const B=DU.B;B.over=1;UI.coachOff();S.tutDuel=1;const R_=DU.run,D=R_.D,A=arenaS();let gain=0,c=0,bossW=0;const from=R_.score;
+  if(win){gain=arenaScore(R_.fl,D);c=arenaCoins(R_.fl,D);R_.score+=gain;R_.coins+=c;S.coins+=c;S.stats.earned+=c;goal("earn",c);A.fl[D.k]=Math.max(A.fl[D.k]||0,R_.fl);if(R_.fl%5===0){bossW=1;S.tickets++}}
+  const d=DU.el,box=document.createElement("div");box.className="dEnd ar "+(win?"win":"lose");
+  const ladder=()=>{const a=Math.floor((R_.fl-1)/5)*5+1;return`<div class="arLad">${[0,1,2,3,4].map(k=>{const n=a+k;return`<div class="${n<R_.fl||(n===R_.fl&&win)?"done":n===R_.fl?"lost":""}${n%5===0?" boss":""}"><b>${n%5===0?"擂主":n}</b></div>`}).join("<i></i>")}</div>`};
+  const unlock=win&&R_.fl===5&&(D.k==="n"||D.k==="h")?ARENA_D.find(x=>x.need&&x.need[0]===D.k):null;
+  box.innerHTML=win?`<small class="dEndT">${D.n} · 第 ${R_.fl} 层</small><b>${bossW?"击败擂主！":"通过！"}</b>${ladder()}<div class="arSc"><span>本轮累计</span><strong id="arNum">${from}</strong><em>+${gain}</em></div><p>奶蛙币 +${c}${bossW?"　<b>擂主奖励：免费补充包 +1</b>":""}${unlock?`<br><b>解锁了「${unlock.n}」难度！</b>`:""}</p><button class="btn red" id="arNext">挑战第 ${R_.fl+1} 层${(R_.fl+1)%5===0?" · 擂主":""}</button><button class="dEndSub" id="arStop">见好就收，带走 ${R_.score} 分</button>`
+   :`<small class="dEndT">${D.n} · 第 ${R_.fl} 层</small><b>挑战结束</b>${ladder()}<div class="arSc"><span>本轮总分</span><strong>${R_.score}</strong>${R_.score>A.best?'<em class="rec">新纪录！</em>':""}</div><p>这轮爬到了第 ${R_.fl-1} 层</p><button class="btn red" id="arOk">回到擂台</button>`;
   d.appendChild(box);save();UI.top();
-  if(win){UI.confetti(60);SFX.levelup()}else SFX.miss&&SFX.miss();
-  const bank=()=>{if(R_.score>A.best)A.best=R_.score;S.stats.arenaBest=A.best;save();CL.lbAll&&CL.lbAll()};
+  if(win){const n=$("#arNum");const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700);n.textContent=Math.round(from+gain*k);if(k<1)requestAnimationFrame(f)})(t0);UI.confetti(bossW?100:60);SFX.levelup();if(bossW)try{AU.clip("laugh",.9,1,.1)}catch(e){}}else SFX.miss&&SFX.miss();
+  const rec=!win&&R_.score>A.best;const bank=()=>{if(R_.score>A.best)A.best=R_.score;S.stats.arenaBest=A.best;save();CL.lbAll&&CL.lbAll()};
   if(!win)bank();if(rec){UI.confetti(90);try{AU.clip("laugh",.9,1,.1)}catch(e){}}
   const nx=$("#arNext");if(nx)nx.onclick=()=>{SFX.ui();R_.fl++;box.remove();DU.floor()};
-  const st=$("#arStop");if(st)st.onclick=()=>{SFX.ui();const sc=R_.score;bank();box.innerHTML=`<small class="dEndT">${D.n}</small><b>见好就收</b><p>这轮爬到了第 ${R_.fl} 层<br>总分 <em>${sc}</em>${sc>=A.best?"　新纪录！":""}</p><button class="btn red" id="arOk">回到擂台</button>`;$("#arOk").onclick=()=>{SFX.ui();DU.team=null;DU.lobby()}};
+  const st=$("#arStop");if(st)st.onclick=()=>{SFX.ui();const sc=R_.score,isRec=sc>A.best;bank();box.innerHTML=`<small class="dEndT">${D.n}</small><b>见好就收</b>${ladder()}<div class="arSc"><span>本轮总分</span><strong>${sc}</strong>${isRec?'<em class="rec">新纪录！</em>':""}</div><p>这轮爬到了第 ${R_.fl} 层</p><button class="btn red" id="arOk">回到擂台</button>`;$("#arOk").onclick=()=>{SFX.ui();DU.team=null;DU.lobby()}};
   const ok=$("#arOk");if(ok)ok.onclick=()=>{SFX.ui();DU.team=null;DU.lobby()}},
  /* ---------- 画面 ---------- */
  lunge(side){const el=DU.el.querySelector(side==="me"?".dMe .dAct":".dOp .dAct");if(el)el.animate([{transform:"none"},{transform:`translateY(${side==="me"?-70:70}px) scale(1.06)`},{transform:"none"}],{duration:420,easing:"cubic-bezier(.3,0,.3,1)"})},
@@ -170,7 +182,8 @@ const DU={
   const t=DU.act(B.op);const mv=f.I.moves.map((m,i)=>{const ok=my&&!B.noAtk&&!f.st&&f.en>=m.cost.length;const w=t.I.weak===f.I.ty?"弱点！":t.I.resist===f.I.ty?"有抗性":"";
    return`<button class="dMv${ok?"":" off"}" id="dMv${i}" data-mv="${i}" style="--mc:${TYPES[f.I.ty].c1}" ${ok?"":"disabled"}><span class="c">${m.cost.map((_,k)=>`<i class="${k<f.en?"on":""}" style="--tc:${TYPES[f.I.ty].c1}"></i>`).join("")}</span><b>${m.n}${w?`<em class="${w==="弱点！"?"w":""}">${w}</em>`:""}</b><strong>${m.dmg}</strong>${m.fx?`<small>${m.fx}</small>`:""}</button>`}).join("");
   const hint=B.pickKO?"点一张备战区的卡上场":!my?"":B.pickRet?"点一张备战区的卡换上场（点场上的卡取消）":B.noAtk?"先攻第一回合不能攻击，贴好能量就结束回合":f.st?`${f.st==="para"?"麻痹":"睡眠"}中，不能攻击和撤退`:!me.attached?"点一张自己的卡贴能量（亮着的都能贴）":"能量贴好了，出招或者结束回合";
-  d.innerHTML=`<div class="dTop"><img src="art/${B.op.img}.webp"><div><small>对战中</small><b>${B.op.nm}</b></div><div class="dTurn ${B.turn}">${B.turn==="me"?"你的回合":B.turn==="op"?"对手回合":"抛硬币"}</div></div>
+  const AR=DU.ctx&&DU.ctx.arena&&DU.run;
+  d.innerHTML=`<div class="dTop${AR&&AR.fl%5===0?" boss":""}"><img src="art/${B.op.img}.webp"><div><small>${AR?`擂台 · ${AR.D.n} · 第 ${AR.fl} 层${AR.fl%5===0?" · 擂主":""}`:"对战中"}</small><b>${B.op.nm}</b></div>${AR?`<div class="dRun"><small>本轮</small><b>${AR.score}</b></div>`:""}<div class="dTurn ${B.turn}">${B.turn==="me"?"你的回合":B.turn==="op"?"对手回合":"抛硬币"}</div></div>
   <div class="dOp">${DU.side(B.op)}</div><div class="dLog${B.turn==="me"?" me":""}">${B.log}</div><div class="dMe">${DU.side(me)}
   <div class="dBub R${my?"":" wait"}">${mv}</div>
   <div class="dBub L${my?"":" wait"}"><p class="dHint">${hint||(B.turn==="op"?"对手正在思考……":"")}</p><button class="dSm end" id="dPass" ${my?"":"disabled"}>结束回合</button><button class="dSm" id="dRet" ${my&&!B.pickRet&&!me.retreated&&!f.st&&f.en>=f.I.retreat&&me.team.some((x,k)=>k!==me.a&&!x.ko)?"":"disabled"}>撤退<small>丢 ${f.I.retreat} 个能量</small></button></div></div>`;

@@ -92,7 +92,7 @@ const UI={
   $("#inGo").onclick=()=>{SFX.ui();d.remove();o.go&&o.go()};const lt=$("#inLater");if(lt)lt.onclick=()=>{SFX.ui();d.remove();o.no&&o.no()}},
  /* 开播时检查有没有刚解锁、还没教过的功能，一次只教一样 */
  unlocks(){if($(".intro")||$(".grRev"))return;
-  if(duelOpen()&&!S.tutDuelI){S.tutDuelI=1;save();return UI.intro({tag:"第 2 天解锁",title:"客人可以找你对战了",lines:["有的客人不买卡，是来<b>找你打牌</b>的","规则照着<b>宝可梦 TCG</b>：每回合贴 1 个能量，贴够了就能用卡面上的招式；打中弱点伤害 ×2","每人 4 张卡，先拿满 <b>3 张奖赏卡</b>的赢。赢了有奖金和粉丝，输了也没损失"],btn:"知道了，等客人来",go:()=>{if(L)L.forceDuel=1}})}
+  if(duelOpen()&&!S.tutDuelI){S.tutDuelI=1;save();return UI.intro({tag:"第 2 天解锁",title:"客人可以找你对战了",lines:["有的客人不买卡，是来<b>找你打牌</b>的","规则是<b>正统 TCG</b>：每回合贴 1 个能量，贴够了就能用卡面上的招式；打中弱点伤害 ×2","每人 4 张卡，先拿满 <b>3 张奖赏卡</b>的赢。赢了有奖金和粉丝，输了也没损失"],btn:"知道了，等客人来",go:()=>{if(L)L.forceDuel=1}})}
   if(exOpen()&&!S.tutEx){if(!S.inv.some(c=>!c.lock&&tierRank(c)>=2)){const id=pick(byRar("UR",pick(openSets())));S.inv.push({id,sh:0,u:Date.now()});addAlbum({id,sh:0});newExchange(true);save()}else if(!S.ex.buys.some(o=>o.tut&&!o.done)){newExchange(true);save()}
    return UI.intro({tag:"第 3 天解锁",title:"奶蛙交易所开张了",lines:["游戏里的收藏家会来这里<b>高价收卡</b>，也会<b>出售好卡</b>","你库存里正好有他们要的卡，点一下就能卖掉，比卖给回收商多得多","每天开播都会换一批新挂单"],btn:"带我去看看",go:()=>UI.tutEx()})}
   if(gradeOpen()&&!S.tutGr&&S.inv.some(c=>canGrade(c)&&!c.lock))return UI.intro({tag:"第 4 天解锁",title:"奶蛙鉴定所开张了",lines:["把好卡寄去评级，第二天开播时拿回一张<b>装在硬壳里</b>的卡","分数从 1 到 10，<b>10 分的卡价值翻 5 倍</b>","第一次评级<b>免费</b>，挑一张试试吧"],btn:"挑一张去评级",later:"以后再说",go:()=>UI.tutGr(),no:()=>{S.tutGr=1;save()}})},
@@ -104,6 +104,14 @@ const UI={
   UI.coach(cell,"先点开一张你想评级的卡。<br>越稀有的卡，评出高分越值钱！",{at:"below",pad:6,force:1});
   UI.onBig=()=>{if(!$("#bGrade"))return;UI.coach("#bGrade","点<b>「送去评级」</b>，第一次免费。<br>明天开播时，鉴定所就会把它寄回来！",{at:"above",pad:6,force:1,delay:200})};
   UI.onGradeSent=()=>{UI.onBig=null;UI.onGradeSent=null;S.tutGr=1;save();UI.coachOff()}},
+ /* ---------- 每日签到 ---------- */
+ login(done){const g=S.login;const d=document.createElement("div");d.className="intro login";
+  const tile=(R_,k)=>{const st=k<g.d?"past":k===g.d?"today":"next";const ic=R_.t==="coin"?'<i class="lgC"></i>':R_.t==="tk"?'<i class="lgP"></i>':R_.t==="card"?'<i class="lgK sr"></i>':'<i class="lgK ssr"></i>';return`<div class="lgT ${st}${k===6?" big":""}" id="lg${k}"><small>第 ${k+1} 天</small>${ic}<b>${R_.n}</b>${k<g.d?'<em>已领</em>':""}</div>`};
+  d.innerHTML=`<div class="inC lgBox"><div class="inTop"><img src="art/an.webp"><div><small>每 日 签 到</small><b>连续开播第 ${g.streak} 天</b></div></div><p class="lgSub">每天开播都能领，断签会从第 1 天重新开始。第 7 天是大奖！</p><div class="lgGrid">${LOGIN.map(tile).join("")}</div><button class="btn red" id="lgGo">领取今天的奖励</button></div>`;
+  stage.appendChild(d);SFX.levelup();
+  $("#lgGo").onclick=()=>{const r=claimLogin();if(!r){d.remove();return done&&done()}const t=$("#lg"+g.d);t.classList.add("got");t.insertAdjacentHTML("beforeend",'<em class="stampIn">已领</em>');SFX.coin();UI.top();UI.panel();UI.confetti(g.d===6?90:30);
+   if(r.card){setTimeout(()=>{const box=d.querySelector(".lgBox");box.innerHTML=`<div class="lgCard"><small>${r.R.n}</small><div class="lgCW">${cardOf(r.card)}</div><b>${CARDS[r.card.id].n}</b><p>已经放进库存</p><button class="btn red" id="lgOk">收下</button></div>`;SFX.reveal(r.R.r);if(r.R.r==="SSR")try{AU.clip("laugh",.9,1,0)}catch(e){}$("#lgOk").onclick=()=>{SFX.ui();d.remove();UI.room();done&&done()}},700)}
+   else{toast(`签到成功：${r.R.n}`);setTimeout(()=>{d.remove();done&&done()},900)}}},
  /* ---------- 评级结果开奖 ---------- */
  gradeReveal(list){let k=0;const d=document.createElement("div");d.className="grRev";stage.appendChild(d);const first=!S.tutGrR;
   const show=()=>{const c=list[k];d.innerHTML=`<div class="grT"><small>奶 蛙 鉴 定 所 寄 回 来 了</small><b>评级结果 ${k+1} / ${list.length}</b></div><div class="grCard">${cardOf(c)}</div><div class="grInfo"><b>&nbsp;</b><p>&nbsp;</p></div>${first&&k===0?`<div class="grTip"><img src="art/an.webp"><p>分数越高越值钱：<b>10 分 ×5</b>，9 分 ×2.5，8 分 ×1.6。<br>评级卡会优先摆进展示柜，也能卖给交易所里要高分的收藏家。</p></div>`:""}<button class="btn red" id="grNext" style="visibility:hidden">${k<list.length-1?"下一张":"收进库存"}</button>`;

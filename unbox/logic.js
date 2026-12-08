@@ -2,7 +2,7 @@
    一场直播 = 一天：接若干位顾客 → 下播战报 → 第二天（签到、免费卡包）
    顾客订单：要某个稀有度 / 点名要某张卡 / 包场拆（顾客出钱、拆出来都归他）
    赚钱靠订单和打赏；单纯拆包卖给回收商是亏的 —— 库存经营才是关键 */
-const VER="1.2";
+const VER="1.3";
 /* ---------- 存档 ---------- */
 const SKEY="nwunbox2";
 function defSave(){return{v:2,coins:60,fans:0,day:1,inv:[],album:{},up:{light:0,mic:0,sign:0,safe:0,clerk:0},deco:{},pity:{ssr:0,sh:0},
@@ -49,13 +49,19 @@ function rollPack(P){const out=[];let gotSSR=false,gotSh=false;const slots=[];fo
 
 /* ---------- 直播 ---------- */
 let L=null;
+/* ---------- 每日登录：7 天签到，断签从第 1 天重来 ---------- */
+const LOGIN=[{t:"coin",v:30,n:"30 奶蛙币"},{t:"tk",v:1,n:"免费补充包 ×1"},{t:"coin",v:50,n:"50 奶蛙币"},{t:"tk",v:2,n:"免费补充包 ×2"},{t:"coin",v:80,n:"80 奶蛙币"},{t:"card",r:"SR",n:"随机 SR 卡"},{t:"big",v:150,r:"SSR",n:"150 币 + 随机 SSR"}];
+function claimLogin(){const g=S.login;if(!g||g.claimed)return null;const R_=LOGIN[g.d];g.claimed=1;let card=null;
+ if(R_.v&&(R_.t==="coin"||R_.t==="big"))S.coins+=R_.v;if(R_.t==="tk")S.tickets+=R_.v;
+ if(R_.r){const p=byRar(R_.r,pick(openSets()));card={id:p[Math.floor(Math.random()*p.length)],sh:0,u:Date.now()+Math.random()};S.inv.push(card);addAlbum(card)}
+ save();return{R:R_,card}}
 function startStream(){const td=today();let bonus=null;
- if(S.lastDate!==td){const y=new Date(Date.now()-864e5),yd=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();S.streak=S.lastDate===yd?S.streak+1:1;S.lastDate=td;const c=15+Math.min(6,S.streak)*5;S.coins+=c;S.tickets+=1;bonus={c,streak:S.streak}}
+ if(S.lastDate!==td){const y=new Date(Date.now()-864e5),yd=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();S.streak=S.lastDate===yd?S.streak+1:1;S.lastDate=td;S.login={d:(S.streak-1)%7,claimed:0,streak:S.streak}}
  if(!S.goals||S.goals.date!==td)newGoals();if(!S.market||S.market.date!==td)newMarket();
  if(exOpen()&&(!S.ex||S.ex.day!==S.day))newExchange(!S.tutEx);const graded=collectGrades();
  L={n:0,hits:0,max:5+S.up.sign,earned:0,tips:0,fans:0,best:null,cust:null,open:null,clerkGift:0};S.fanGift=0;save();
- UI.live();if(bonus)setTimeout(()=>toast(`第 ${bonus.streak} 天连续开播：奶蛙币 +${bonus.c}，免费补充包 +1`),500);
- if(graded.length)setTimeout(()=>UI.gradeReveal(graded),1200);else setTimeout(()=>UI.unlocks&&UI.unlocks(),1200);
+ UI.live();const after=()=>{if(graded.length)UI.gradeReveal(graded);else UI.unlocks&&UI.unlocks()};
+ setTimeout(()=>{if(S.login&&!S.login.claimed)UI.login(after);else after()},900);
  dmBurst("enter",3);setTimeout(nextCustomer,900);UI.goals&&UI.goals();
  if(S.fans>=100){const who=pick(FANS);setTimeout(()=>{dmSay(who+"：来了来了，老规矩");giftFrom(who,Math.round(5+Math.min(80,S.fans/40)))},4000)}}
 function nextCustomer(){if(!L||L.cust||L.n>=L.max)return;if(L.req&&L.n>=L.req.until){L.req=null;UI.req&&UI.req()}if(L.n>0)maybeReq();L.cust=newCustomer();SFX.door();dmBurst("enter",2,L.cust.o);UI.custIn();UI.panel()}
