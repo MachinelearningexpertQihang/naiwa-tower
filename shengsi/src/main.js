@@ -36,7 +36,7 @@ function step(dt){G.mt+=dt;
  TAP=null}
 
 /* ---------- 画面 ---------- */
-function render(){const m=G.mode;g.save();
+function render(){const m=G.mode;{const f=m==="fight"||m==="intro"||m==="ko";if(document.body._f!==f){document.body._f=f;document.body.classList.toggle("nofight",!f)}}g.save();
  if(m==="title"){titleDraw(G.mt);g.restore();return}
  if(m==="help"){titleDraw(G.mt);helpDraw();g.restore();return}
  if(m==="map"){mapDraw();g.restore();return}
@@ -68,6 +68,6 @@ function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,(now-las
 /* ---------- 启动 ---------- */
 (async()=>{G.mode="boot";g.fillStyle="#000";g.fillRect(0,0,VW,VH);
  await loadSprites([["hero","assets/sp/hero_hd.webp",32],["boss","assets/sp/boss.png"],["boss_noshield","assets/sp/boss_noshield.png"],["shield","assets/sp/shield.png"],["boss2","assets/sp/boss2.png"],["storm","assets/bg/storm.png"],["ink","assets/bg/ink.png"]]);
- try{await document.fonts.load(`12px ${FONT}`,"奶蛙生死斗开打击倒准备")}catch(e){}
+ try{await document.fonts.load(`12px ${FONT}`,"奶蛙勇者之歌开打击倒准备")}catch(e){}
  setupTouch();go("title");requestAnimationFrame(frame);
  window.__G={G,get P(){return P},get B(){return B},get R(){return R},step,startFight,newRunState,IN,TOUCH}})();

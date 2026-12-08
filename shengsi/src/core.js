@@ -1,4 +1,4 @@
-/* ============ 奶蛙·生死斗 · 核心 ============
+/* ============ 奶蛙·勇者之歌 · 核心 ============
    画面：480×270 像素画布，整数放大，像素不糊
    逻辑：固定 120Hz 步长（手感稳定），渲染跟着屏幕刷新 */
 const VW=480,VH=270,STEP=1/120;
@@ -11,8 +11,15 @@ const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const easeOut=k=>1-Math.pow(1-clamp(k,0,1),3),easeIn=k=>Math.pow(clamp(k,0,1),3),easeOB=k=>{k=clamp(k,0,1);const c=1.9;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
 
 /* ---------- 画面适配：保持 16:9，尽量整数倍 ---------- */
-function fit(){const W=innerWidth,H=innerHeight;let s=Math.min(W/VW,H/VH);if(s>=2)s=Math.floor(s*2)/2;cv.style.width=VW*s+"px";cv.style.height=VH*s+"px";cv.style.left=((W-VW*s)/2|0)+"px";cv.style.top=((H-VH*s)/2|0)+"px";document.documentElement.style.setProperty("--s",s)}
-addEventListener("resize",fit);fit();
+// 手机竖着拿（或者 B 站容器是竖屏）时，整个游戏转 90° 横着画，不再挡一层「请横屏」
+let ROT=false,LW=0,LH=0;const IS_TOUCH="ontouchstart"in window||navigator.maxTouchPoints>0;
+function fit(){const W=innerWidth,H=innerHeight;ROT=IS_TOUCH&&H>W*1.05;LW=ROT?H:W;LH=ROT?W:H;const app=document.getElementById("app");
+ if(app){app.style.width=LW+"px";app.style.height=LH+"px";app.style.transform=ROT?`translate(${W}px,0) rotate(90deg)`:"";app.style.setProperty("--vw",LW/100+"px");app.style.setProperty("--vh",LH/100+"px")}
+ let s=Math.min(LW/VW,LH/VH);if(s>=2)s=Math.floor(s*2)/2;cv.style.width=VW*s+"px";cv.style.height=VH*s+"px";cv.style.left=((LW-VW*s)/2|0)+"px";cv.style.top=((LH-VH*s)/2|0)+"px";document.documentElement.style.setProperty("--s",s)}
+// 屏幕坐标 → 游戏横屏坐标（转了 90° 时要换算）
+function toLocal(x,y){return ROT?{x:y,y:LH-x}:{x,y}}
+function rotD(dx,dy){return ROT?[dy,-dx]:[dx,dy]}
+addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,200));fit();
 
 /* ---------- 精灵：载入后自动做一份「受击闪白」版本 ---------- */
 const SP={};

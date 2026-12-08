@@ -84,7 +84,7 @@ function pickInput(){if(PR.l){MENU.i=(MENU.i+2)%3;SFX.ui()}if(PR.r){MENU.i=(MENU
 function titleDraw(t){g.drawImage(SP.storm,0,0,VW,VH);rect(0,0,VW,VH,"rgba(20,16,26,.45)");rainDraw(1/60,0,.7);
  if(Math.random()<.01){SEA.boltT=.15;SEA.boltX=rnd(40,VW-40)}if(SEA.boltT>0){SEA.boltT-=1/60;g.globalAlpha=SEA.boltT*3;rect(0,0,VW,VH,"#dfe8ff");g.globalAlpha=1}
  spr(SP.boss,VW-110,VH+20,{sx:1.1,sy:1.1,alpha:.95});spr(SP.hero,230,236+Math.sin(t*3)*2,{sx:2,sy:2});
- const k=easeOB(clamp(t/.6,0,1));g.save();g.translate(150,70);g.rotate(-.05);g.scale(k,k);txt("奶蛙",-58,-34,{c:PAL.ivory,size:24,thick:true});txt("生死斗",-58,-8,{c:PAL.gold,size:36,thick:true});g.restore();
+ const k=easeOB(clamp(t/.6,0,1));g.save();g.translate(150,70);g.rotate(-.05);g.scale(k,k);txt("奶蛙",-58,-34,{c:PAL.ivory,size:24,thick:true});txt("勇者之歌",-58,-8,{c:PAL.gold,size:36,thick:true});g.restore();
  txt("—— 像素 Boss 车轮战 · 样章 ——",150,106,{c:PAL.mist,align:"center"});
  menuDraw(["开始一局","操作说明"],150,140,false);
  txt("键盘：方向键移动 Z跳 X射 C冲刺 V大招 Q换枪",VW/2,VH-16,{c:PAL.mist,align:"center"})}
@@ -98,13 +98,13 @@ function clearDraw(t){rect(0,0,VW,VH,"rgba(20,16,26,.85)");const k=easeOB(clamp(
 /* ---------- 手机按键 ---------- */
 let TAP=null;
 function setupTouch(){const box=document.getElementById("touch");
- const tapAt=(cx,cy)=>{const r=cv.getBoundingClientRect();return{x:(cx-r.left)/r.width*VW,y:(cy-r.top)/r.height*VH}};
+ const tapAt=(cx,cy)=>{const l=toLocal(cx,cy);return{x:(l.x-cv.offsetLeft)/cv.offsetWidth*VW,y:(l.y-cv.offsetTop)/cv.offsetHeight*VH}};
  cv.addEventListener("pointerdown",e=>{AU.unlock();TAP=tapAt(e.clientX,e.clientY)});
  const isTouch="ontouchstart"in window||navigator.maxTouchPoints>0;if(!isTouch){box.style.display="none";return}TOUCH.on=true;document.body.classList.add("touch");
  const stick=document.getElementById("stick"),knob=stick.querySelector("i");let sid=null,c0=null;
  const setDir=(dx,dy)=>{const m=Math.hypot(dx,dy),dz=12;TOUCH.l=dx<-dz&&Math.abs(dx)>Math.abs(dy)*.45;TOUCH.r=dx>dz&&Math.abs(dx)>Math.abs(dy)*.45;TOUCH.u=dy<-dz*1.6&&Math.abs(dy)>Math.abs(dx)*.45;TOUCH.d=dy>dz*1.6&&Math.abs(dy)>Math.abs(dx)*.45;const k=Math.min(1,46/(m||1));knob.style.transform=`translate(${dx*k}px,${dy*k}px)`};
- stick.addEventListener("pointerdown",e=>{e.preventDefault();sid=e.pointerId;stick.setPointerCapture(sid);const r=stick.getBoundingClientRect();c0={x:r.left+r.width/2,y:r.top+r.height/2};setDir(e.clientX-c0.x,e.clientY-c0.y);AU.unlock()});
- stick.addEventListener("pointermove",e=>{if(e.pointerId===sid)setDir(e.clientX-c0.x,e.clientY-c0.y)});
+ stick.addEventListener("pointerdown",e=>{e.preventDefault();sid=e.pointerId;stick.setPointerCapture(sid);const r=stick.getBoundingClientRect();c0={x:r.left+r.width/2,y:r.top+r.height/2};setDir(...rotD(e.clientX-c0.x,e.clientY-c0.y));AU.unlock()});
+ stick.addEventListener("pointermove",e=>{if(e.pointerId===sid)setDir(...rotD(e.clientX-c0.x,e.clientY-c0.y))});
  const end=e=>{if(e.pointerId!==sid)return;sid=null;setDir(0,0);knob.style.transform=""};stick.addEventListener("pointerup",end);stick.addEventListener("pointercancel",end);
  for(const b of box.querySelectorAll("[data-k]")){const k=b.dataset.k;b.addEventListener("pointerdown",e=>{e.preventDefault();AU.unlock();b.setPointerCapture(e.pointerId);b.classList.add("on");if(k==="auto"){autoFire=!autoFire;b.classList.toggle("off",!autoFire);return}TOUCH[k]=1});
   const up=e=>{b.classList.remove("on");if(k!=="auto")TOUCH[k]=0};b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up)}}

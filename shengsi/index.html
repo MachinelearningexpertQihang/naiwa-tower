@@ -2,36 +2,36 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>奶蛙·生死斗</title>
+<title>奶蛙·勇者之歌</title>
 <link rel="stylesheet" href="assets/font/Fusion-Pixel-12px-Proportional-Simplified-Chinese.css">
 <style>
 html,body{margin:0;height:100%;background:#0d0a12;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cv{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;background:#000}
-#touch{position:fixed;inset:0;pointer-events:none;z-index:5;font-family:"Fusion Pixel 12px Proportional Simplified Chinese",sans-serif}
+#app{position:fixed;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;--vw:1vw;--vh:1vh}
+#touch{position:absolute;inset:0;pointer-events:none;z-index:5;font-family:"Fusion Pixel 12px Proportional Simplified Chinese",sans-serif}
 #touch>*{pointer-events:auto;position:absolute}
-#stick{left:calc(env(safe-area-inset-left,0px) + 3vw);bottom:5vh;width:min(30vh,150px);height:min(30vh,150px);border-radius:50%;background:rgba(243,234,214,.12);border:3px solid rgba(243,234,214,.35);touch-action:none}
+#stick{left:calc(env(safe-area-inset-left,0px) + calc(3*var(--vw)));bottom:calc(5*var(--vh));width:min(calc(30*var(--vh)),150px);height:min(calc(30*var(--vh)),150px);border-radius:50%;background:rgba(243,234,214,.12);border:3px solid rgba(243,234,214,.35);touch-action:none}
 #stick i{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(243,234,214,.55);border:3px solid rgba(29,26,34,.6)}
-.tb{width:min(16vh,78px);height:min(16vh,78px);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#1d1a22;font-size:16px;border:3px solid #1d1a22;box-shadow:0 4px 0 rgba(0,0,0,.5);touch-action:none;opacity:.82}
+.tb{width:min(calc(16*var(--vh)),78px);height:min(calc(16*var(--vh)),78px);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#1d1a22;font-size:16px;border:3px solid #1d1a22;box-shadow:0 4px 0 rgba(0,0,0,.5);touch-action:none;opacity:.82}
 .tb.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.5);opacity:1}
-.tb[data-k=jump]{right:calc(env(safe-area-inset-right,0px) + 3vw);bottom:5vh;background:#e9b44c;width:min(20vh,96px);height:min(20vh,96px);font-size:20px}
-.tb[data-k=dash]{right:calc(env(safe-area-inset-right,0px) + 3vw + min(22vh,106px));bottom:3vh;background:#9fc3c6}
-.tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + 3vw + min(4vh,18px));bottom:calc(5vh + min(22vh,106px));background:#e58aa0}
-.tb[data-k=shoot]{right:calc(env(safe-area-inset-right,0px) + 3vw + min(24vh,116px));bottom:calc(3vh + min(18vh,88px));background:#f3ead6;font-size:14px}
+.tb[data-k=jump]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));bottom:calc(5*var(--vh));background:#e9b44c;width:min(calc(20*var(--vh)),96px);height:min(calc(20*var(--vh)),96px);font-size:20px}
+.tb[data-k=dash]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)) + min(calc(22*var(--vh)),106px));bottom:calc(3*var(--vh));background:#9fc3c6}
+.tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)) + min(calc(4*var(--vh)),18px));bottom:calc(calc(5*var(--vh)) + min(calc(22*var(--vh)),106px));background:#e58aa0}
+.tb[data-k=shoot]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)) + min(calc(24*var(--vh)),116px));bottom:calc(calc(3*var(--vh)) + min(calc(18*var(--vh)),88px));background:#f3ead6;font-size:14px}
 .sm{width:auto;height:auto;padding:6px 12px;border-radius:12px;font-size:13px;background:rgba(243,234,214,.8)}
-.tb[data-k=swap]{left:calc(env(safe-area-inset-left,0px) + 3vw);top:3vh}
-.tb[data-k=auto]{left:calc(env(safe-area-inset-left,0px) + 3vw + 70px);top:3vh}.tb[data-k=auto].off{background:rgba(120,110,130,.8);color:#eee}
-.tb[data-k=back]{right:calc(env(safe-area-inset-right,0px) + 3vw);top:3vh}
-#rot{display:none;position:fixed;inset:0;z-index:9;background:#0d0a12;color:#f3ead6;align-items:center;justify-content:center;text-align:center;font:18px/1.7 "Fusion Pixel 12px Proportional Simplified Chinese",sans-serif}
-@media (orientation:portrait){body.touch #rot{display:flex}}
+.tb[data-k=swap]{left:calc(env(safe-area-inset-left,0px) + calc(3*var(--vw)));top:calc(3*var(--vh))}
+.tb[data-k=auto]{left:calc(env(safe-area-inset-left,0px) + calc(3*var(--vw)) + 70px);top:calc(3*var(--vh))}.tb[data-k=auto].off{background:rgba(120,110,130,.8);color:#eee}
+.tb[data-k=back]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));top:calc(3*var(--vh))}
+body.nofight #touch{display:none}
 </style>
 </head><body>
-<canvas id="cv"></canvas>
+<div id="app"><canvas id="cv"></canvas>
 <div id="touch">
  <div id="stick"><i></i></div>
  <div class="tb" data-k="jump">跳</div><div class="tb" data-k="dash">冲</div><div class="tb" data-k="ex">大招</div><div class="tb" data-k="shoot">射</div>
  <div class="tb sm" data-k="swap">换枪</div><div class="tb sm" data-k="auto">自动射</div><div class="tb sm" data-k="back">暂停</div>
 </div>
-<div id="rot">请把手机横过来玩<br>（建议关掉竖屏锁定）</div>
+</div>
 <script src="assets/vox.js"></script>
 <script src="src/core.js"></script>
 <script src="src/audio.js"></script>
@@ -42,4 +42,5 @@ html,body{margin:0;height:100%;background:#0d0a12;overflow:hidden;touch-action:n
 <script src="src/map.js"></script>
 <script src="src/ui.js"></script>
 <script src="src/main.js"></script>
+<script src="src/toy.js"></script>
 </body></html>
