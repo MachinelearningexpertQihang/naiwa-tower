@@ -19,12 +19,13 @@
 /* 包身 */
 .bpBody{position:absolute;left:0;right:0;top:64px;bottom:0;overflow:hidden;background:linear-gradient(160deg,var(--a) 0%,var(--b) 50%,var(--c) 100%)}
 .bpBody::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 6px)}
-.bpRays{position:absolute;left:50%;top:42%;width:700px;height:700px;margin:-350px 0 0 -350px;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.16) 0 8deg,transparent 8deg 20deg);animation:spin 40s linear infinite}
+.bpRays{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .bpGlow{position:absolute;left:50%;top:44%;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75),transparent 65%)}
 .bpArt{position:absolute;left:50%;top:34px;height:250px;max-width:280px;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
 .bpLogo{position:absolute;left:0;right:0;bottom:72px;text-align:center}
-.bpLogo b{display:block;font:400 54px/1 "Zhi Mang Xing";color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke;text-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.bpLogo b{display:block;font:900 46px/1 "NW Black";letter-spacing:4px;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke}
 .bpLogo small{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:12px;background:rgba(0,0,0,.45);font:900 15px/1 "NW Black";color:#fff;letter-spacing:2px}
 .bpBadge{position:absolute;right:14px;top:14px;padding:6px 10px;border-radius:10px;background:#fff;color:var(--ink);font:900 14px/1 "NW Black";box-shadow:0 3px 0 rgba(0,0,0,.3);transform:rotate(6deg)}
 .bpName{position:absolute;left:0;right:0;bottom:38px;text-align:center;font:900 18px/1 "NW Black";color:#fff;text-shadow:0 2px 0 var(--ink)}
@@ -45,22 +46,22 @@
 .rv.open .rvIn{transform:rotateY(0)}
 .rvF,.rvB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .rvF .pc{zoom:.8125}
-.rvB{transform:rotateY(180deg);border-radius:14px;background:radial-gradient(circle at 50% 42%,#3a5ab8,#14205a 70%);box-shadow:0 0 0 6px #e8e2f2,0 0 0 8px #2a2420,0 16px 30px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-.rvB::before{content:"";position:absolute;inset:14px;border-radius:8px;border:2px solid rgba(255,216,106,.6)}
-.rvB i{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3b0,#ffc93c 50%,#a8782a);box-shadow:0 0 0 6px #14205a,0 0 0 9px #ffd86a,0 0 30px rgba(255,216,106,.6);position:relative;overflow:hidden}
-.rvB i img{position:absolute;left:50%;bottom:-6px;height:96px;transform:translateX(-50%);filter:brightness(0) opacity(.75)}
-.rvB b{margin-top:22px;font:400 38px/1 "Zhi Mang Xing";color:#fff;-webkit-text-stroke:4px #14205a;paint-order:stroke}
+.rvB{transform:rotateY(180deg);border-radius:14px;background:#1C1A17;box-shadow:0 0 0 6px #F3EFE7,0 0 0 7px #8A847A,0 16px 30px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.rvB::before{content:"";position:absolute;inset:14px;border-radius:8px;border:1px solid rgba(184,138,46,.55)}
+.rvB i{width:104px;height:104px;border-radius:50%;background:#B88A2E;box-shadow:0 0 0 6px #1C1A17,0 0 0 7px #B88A2E;position:relative;overflow:hidden}
+.rvB i img{position:absolute;left:50%;bottom:-6px;height:92px;transform:translateX(-50%);filter:brightness(0) opacity(.85)}
+.rvB b{margin-top:24px;font:900 26px/1 "NW Black";letter-spacing:6px;color:#fff}
 .rv.gone{transform:translateY(420px) scale(.3);opacity:0}
 .rv.r3 .rvF{filter:drop-shadow(0 0 18px #b56bff)}.rv.r4 .rvF{filter:drop-shadow(0 0 26px #ffc93c)}.rv.r5 .rvF,.rv.r6 .rvF{filter:drop-shadow(0 0 30px #7ff0ff) drop-shadow(0 0 14px #ff9ad1)}
-.rays{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;z-index:1;pointer-events:none;background:repeating-conic-gradient(from 0deg,var(--rc) 0 7deg,transparent 7deg 18deg);opacity:.35;animation:spin 14s linear infinite;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%)}
-.tierTag{position:absolute;left:50%;top:22px;z-index:4;transform:translateX(-50%);padding:8px 22px;border-radius:24px;font:900 30px/1 "NW Black";color:#fff;letter-spacing:2px;box-shadow:0 6px 16px rgba(0,0,0,.4);animation:tagIn .5s cubic-bezier(.2,1.6,.4,1)}
+.rays{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;z-index:1;pointer-events:none;background:radial-gradient(circle,var(--rc),transparent 55%);opacity:.28;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%)}
+.tierTag{position:absolute;left:50%;top:24px;z-index:4;transform:translateX(-50%);padding:0;font:900 34px/1 "NW Black";color:#fff;letter-spacing:4px;background:none!important;animation:tagIn .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes tagIn{from{transform:translateX(-50%) scale(.3);opacity:0}}
-.hitTag{position:absolute;left:50%;bottom:70px;z-index:4;transform:translateX(-50%) rotate(-4deg);padding:8px 20px;border-radius:10px;background:#ffd86a;color:#3a2408;font:900 24px "NW Black";box-shadow:0 0 0 3px #3a2408,0 6px 14px rgba(0,0,0,.4);animation:tagIn .5s cubic-bezier(.2,1.6,.4,1)}
-.newTag{position:absolute;left:-6px;top:-10px;z-index:6;padding:4px 10px;background:#e94f6a;color:#fff;font:900 16px "NW Black";transform:rotate(-8deg);box-shadow:0 3px 0 #8a1a2a}
+.hitTag{position:absolute;left:50%;bottom:64px;z-index:4;transform:translateX(-50%);padding:10px 22px;border-radius:6px;background:#D9452B;color:#fff;font:900 20px "NW Black";letter-spacing:2px;animation:tagIn .5s cubic-bezier(.2,1.6,.4,1)}
+.newTag{position:absolute;left:-4px;top:-8px;z-index:6;padding:4px 8px;border-radius:3px;background:#D9452B;color:#fff;font:900 13px "NW Black";letter-spacing:1px}
 /* 一包拆完：整包一览 */
 .sum{position:relative;z-index:3;display:grid;grid-template-columns:repeat(5,120px);gap:14px 10px;animation:fadeIn .3s}
 .sum .s{position:relative;height:168px;animation:sIn .4s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:calc(var(--i)*50ms)}.sum .s .pc{zoom:.38}
 @keyframes sIn{from{transform:translateY(30px) scale(.8);opacity:0}}
-.sum .s.hit::after{content:"给顾客";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:2px 8px;border-radius:8px;background:#ffd86a;color:#3a2408;font:900 13px "NW Black";white-space:nowrap}
+.sum .s.hit::after{content:"交给顾客";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);padding:3px 8px;border-radius:3px;background:#D9452B;color:#fff;font:900 12px "NW Black";white-space:nowrap}
 .sumBar{position:absolute;left:0;right:0;bottom:20px;z-index:4;display:flex;justify-content:center;gap:12px}
-.sumBar .btn{flex:none;width:260px}
+.sumBar .btn{flex:none;width:280px;background:#fff;color:#1C1A17}
