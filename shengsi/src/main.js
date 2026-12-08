@@ -12,7 +12,7 @@ let R=null;
 function newRunState(){MAP.at="camp";MAP.sel="sea";MAP.best={};R={fight:1,cur:"sea",cleared:{},order:["sea","ink"],mods:{},maxhp:3,weps:["pea"],ex0:0,coins:0,total:0,parry:0,quip:pick(QUIPS),deadLine:"",last:null,picks:[]};
  // 第二战随机带一个塔况（肉鸽味）
  R.fmods=[null,pick(["wind","rage","fog"]),pick(["wind","rage","fog"])]}
-function startFight(key){key=key||R.cur;R.cur=key;const S=STAGES[key];PB.length=0;EB.length=0;FX.length=0;S.init(R.fmods[Math.min(R.fight-1,2)]);P=newPlayer(R);P.x=70;P.y=FLOOR;R.ex0=0;R.quip=pick(QUIPS);
+function startFight(key){key=key||R.cur;R.cur=key;const S=STAGES[key];PB.length=0;EB.length=0;FX.length=0;S.init(R.fmods[Math.min(R.fight-1,2)]);P=newPlayer(R);P.x=TOUCH.on?110:70;P.y=FLOOR;R.ex0=0;R.quip=pick(QUIPS);
  G.mode="intro";G.mt=0;G.fightT=0;G.say=null;G.sayPh=1;if(S.voice)setTimeout(()=>vox(S.voice[0],S.voice[1],.85),250);MUS.bpm=S.music;MUS.set("fight",1);MENU.i=0}
 function playerDie(){G.mode="dead";G.mt=0;R.deadLine=pick(DEAD_LINES);SFX.die();MUS.set("none");MENU.i=0;slowmo(.3,.6)}
 function winFight(){const st=P.stats,time=G.fightT,gr=gradeOf(st,time,P.hp);const coins=10+gr.pts*4;R.coins+=coins;R.total+=time;R.parry+=st.parry;
