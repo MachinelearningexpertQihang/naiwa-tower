@@ -7,6 +7,8 @@ const esc=s=>String(s).replace(/[<>&]/g,"");
 const ICON={inv:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M9 15h6"/><path d="M7 7V4h10v3"/>',album:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6"/>',up:'<path d="M3 10l2-6h14l2 6"/><path d="M4 10v10h16V10"/><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/>',odds:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
 Object.assign(ICON,{light:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',sign:'<rect x="3" y="7" width="18" height="10" rx="1"/><path d="M8 7l4-4 4 4M7 12h10"/>',safe:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 12h16M9 7h1M9 16h1"/>',clerk:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',plant:'<path d="M12 21v-8M12 13c0-4-3-7-7-7 0 4 3 7 7 7zM12 13c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M8 21h8"/>',lights:'<path d="M2 5c5 4 15 4 20 0"/><circle cx="6" cy="9" r="1.5"/><circle cx="12" cy="10.5" r="1.5"/><circle cx="18" cy="9" r="1.5"/>',poster:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 15l3-3 2 2 3-4"/>',lucky:'<circle cx="12" cy="11" r="7"/><path d="M9 10h.01M15 10h.01M9.5 14c1.5 1 3.5 1 5 0M7 21h10"/>',shop:'<path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18"/><path d="M10 20v-5h4v5"/>'});
 function roll(sel,to){const e=$(sel);if(!e)return;const from=+e.dataset.v||0;if(from===to){e.textContent=to;return}e.dataset.v=to;const ch=e.parentNode;if(to>from){ch.classList.remove("bump");void ch.offsetWidth;ch.classList.add("bump")}const t0=performance.now(),d=Math.min(900,250+Math.abs(to-from)*12);(function f(t){const k=Math.min(1,(t-t0)/d);if(+e.dataset.v!==to)return;e.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
+const SPOT={light:[560,120],sign:[380,140],safe:[130,330],clerk:[640,360],mic:[512,545],lights:[96,128],poster:[300,292],plant:[52,565],lucky:[134,565]};
+function ITEMS(){return UPS.map(u=>{const l=S.up[u.k],max=l>=u.max,c=max?0:u.cost[l];return{k:u.k,n:u.n,l,max:u.max,cost:c,now:u.d(l),next:max?"":u.d(l+1),st:max?"max":S.coins>=c?"can":"cant"}}).concat(DECO.map(d=>({k:d.k,n:d.n,deco:1,d:d.d,cost:d.cost,st:S.deco[d.k]?"max":S.coins>=d.cost?"can":"cant"})))}
 const svg=k=>`<svg class="ico" viewBox="0 0 24 24">${ICON[k]}</svg>`;
 function packHTML(P,o={}){const S_=P.set?SETS[P.set]:{n:"全系列精选",sub:"限定"};
  return`<div class="bp th-${P.theme}"${o.id?` id="${o.id}"`:""}><div class="bpTop"><i class="bpCrimp top"></i><div class="face">NAIWA CARDS</div></div><div class="bpSeam"><i class="bpSlit"></i></div>
@@ -47,7 +49,7 @@ const UI={
    <div class="shelves"><div class="shelfRow">${row(0)}</div><div class="shelfRow">${row(1)}</div></div>
    ${U.clerk?`<div class="clerk l${U.clerk}" data-k="clerk"><img src="art/yjx.webp"><span>店员 小咪</span></div>`:""}`;
   $("#onCounter").innerHTML=`${U.mic?`<div class="mic" data-k="mic">${micSvg}</div>`:""}${D.plant?`<div class="deco d-plant" data-k="plant"><svg viewBox="0 0 110 150"><path d="M30 150h50l6-46H24z" fill="#B5A58E"/><path d="M24 104h62" stroke="#9C8C74" stroke-width="4"/>${[[-50,-80],[-15,-100],[20,-92],[48,-66],[-40,-40],[40,-36]].map(([x,y],k)=>`<path d="M55 104 Q ${55+x*.4} ${104+y*.5}, ${55+x} ${104+y}" stroke="#3E5A45" stroke-width="3" fill="none"/><ellipse cx="${55+x}" cy="${104+y}" rx="${16+k%2*4}" ry="11" transform="rotate(${x*.8} ${55+x} ${104+y})" fill="${k%2?"#4F7258":"#3E5A45"}"/>`).join("")}</svg></div>`:""}${D.lucky?`<div class="deco d-lucky" data-k="lucky"><img src="art/hg.webp"><i></i></div>`:""}`},
- reno(k,st0,isDeco){$("#sheet").className="";UI.room();UI.top();UI.panel();const st=stageOf(),up=st>st0;const room=$("#room");
+ reno(k,st0,isDeco){$("#sheet").className="";UI.room();UI.top();UI.panel();UI.hots();const st=stageOf(),up=st>st0;const room=$("#room");
   if(up){const f=document.createElement("div");f.className="flash";room.appendChild(f);setTimeout(()=>f.remove(),1000)}
   const el=room.querySelector(`[data-k="${k}"]`);let x=360,y=300;
   if(el){const r=el.getBoundingClientRect(),R0=room.getBoundingClientRect(),sc=R0.width/720;x=(r.left+r.width/2-R0.left)/sc;y=(r.top+r.height/2-R0.top)/sc;el.querySelectorAll(":scope > *").forEach(c=>{c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")});if(el.classList.contains("sign")){el.classList.add("pop")}else{el.classList.add("pop")}}
@@ -57,13 +59,31 @@ const UI={
   b.innerHTML=up?`<small>店 铺 升 级</small><b>${STAGES[st][1]}</b><span>顾客出价 +${st*8}%</span>`:`<small>装 修 完 成</small><b>${name}${lv}</b>${isDeco?"":`<span>${UPS.find(u=>u.k===k).d(S.up[k])}</span>`}`;
   room.appendChild(b);setTimeout(()=>b.remove(),2900);
   dmBurst("reno",up?7:4);UI.confetti(up?80:30);if(up)AU.clip&&AU.clip("laugh",.9,1,.1)},
+ /* ---------- 装修模式 ---------- */
+ deco(on){stage.classList.toggle("dmode",on);if(on){const it=ITEMS();UI.dsel=(it.find(x=>x.st==="can")||it.find(x=>x.st!=="max")||it[0]).k;UI.hots();UI.dpanel()}else{$("#hots").innerHTML="";UI.panel()}},
+ hots(){if(!stage.classList.contains("dmode"))return;const it=ITEMS(),sel=it.find(x=>x.k===UI.dsel)||it[0];const p=SPOT[sel.k];
+  $("#hots").innerHTML=`<div class="dVig" style="--x:${p[0]}px;--y:${p[1]}px"></div>`+it.map(x=>{const q=SPOT[x.k];return`<button class="hot ${x.st}${x.k===sel.k?" sel":""}" data-k="${x.k}" style="left:${q[0]}px;top:${q[1]}px"><i>${x.st==="max"?"✓":"+"}</i><span>${x.n}${x.deco?"":" Lv."+x.l}${x.st==="max"?"":`<u>${x.cost}</u>`}</span></button>`}).join("");
+  $$("#hots .hot").forEach(b=>b.onclick=e=>{e.stopPropagation();SFX.ui();UI.dsel=b.dataset.k;UI.hots();UI.dpanel()})},
+ dpanel(){const P=$("#panel"),it=ITEMS(),x=it.find(q=>q.k===UI.dsel)||it[0],sum=upSum(),st=stageOf(),nx=STAGES[st+1];
+  const bar=STAGES.map((s2,q)=>{const lo=s2[0],hi=STAGES[q+1]?STAGES[q+1][0]:21;const f=q<st?1:q>st?0:Math.min(1,(sum-lo)/Math.max(1,hi-lo));return`<div class="${q===st?"on":""}"><i><u style="width:${f*100}%"></u></i><span>${s2[1]}</span></div>`}).join("");
+  const pips=x.deco?"":`<div class="lv">${Array.from({length:x.max},(_,q)=>`<i class="${q<x.l?"on":""}"></i>`).join("")}</div>`;
+  const txt=x.deco?`<p>${x.d}</p><p class="nx" style="${x.st==="max"?"display:none":""}">摆进店里，看直播的人更多</p>`:x.st==="max"?`<p>${x.now}</p><p style="color:#B88A2E">已经满级</p>`:`<p>现在：${x.now}</p><p class="nx">${x.next}</p>`;
+  const bt=x.st==="max"?`<button class="btn dBuy" disabled>${x.deco?"已经摆好了":"已满级"}</button>`:`<button class="btn red dBuy" id="dBuy" ${x.st==="can"?"":"disabled"}>${x.st==="can"?(x.deco?"摆进店里":"装修")+" · "+x.cost+" 币":"还差 "+(x.cost-S.coins)+" 币"}</button>`;
+  const bb=q=>`<button class="${q.k===x.k?"on ":""}${q.st}" data-k="${q.k}">${svg(q.k)}${q.n.slice(0,4)}</button>`;
+  P.innerHTML=`<div class="dHead"><div><small>店 铺 装 修</small><b>${STAGES[st][1]}</b></div><button class="btn paper" id="dDone">完成</button></div>
+  <div class="dStage"><div class="stgBar">${bar}</div><p>${nx?`再装修 ${nx[0]-sum} 次 → 升级为「${nx[1]}」，顾客出价更高`:"已经是最高档次的店"}</p></div>
+  <div class="dCard${x.st==="max"?" max":""}"><div class="dIc">${svg(x.k)}</div><div class="dTx"><b>${x.n}${x.deco?"<small>装饰</small>":`<small>Lv.${x.l} / ${x.max}</small>`}</b>${pips}${txt}</div></div>${bt}
+  <div class="dBar">${it.filter(q=>!q.deco).map(bb).join("")}<hr>${it.filter(q=>q.deco).map(bb).join("")}</div>`;
+  $("#dDone").onclick=()=>{SFX.ui();UI.deco(false)};
+  $$(".dBar button").forEach(b=>b.onclick=()=>{SFX.ui();UI.dsel=b.dataset.k;UI.hots();UI.dpanel()});
+  const by=$("#dBuy");if(by)by.onclick=()=>{const s0=stageOf();if(x.deco?buyDeco(x.k):buyUp(x.k)){UI.reno(x.k,s0,x.deco)}}},
  custIn(){const cu=L.cust,el=$("#cust");el.className="";el.innerHTML=`<img src="art/${cu.def.img}.webp">`;void el.offsetWidth;el.className="in";UI.bubble(cu.say)},
  custOut(){$("#cust").className="out";$("#bubble").classList.remove("on")},
  bubble(s){const b=$("#bubble");b.textContent=s;b.classList.remove("on");void b.offsetWidth;b.classList.add("on");if(L&&L.cust&&L.cust.happy)$("#cust").classList.add("happy")},
  coinFly(s){const e=document.createElement("div");e.className="fly";e.textContent=s;e.style.left="430px";e.style.top="70px";stage.appendChild(e);setTimeout(()=>e.remove(),1500);UI.top()},
  fanPop(n){const e=document.createElement("div");e.className="fly fan";e.textContent=(n>0?"粉丝 +":"粉丝 ")+n;e.style.left="560px";e.style.top="110px";stage.appendChild(e);setTimeout(()=>e.remove(),1500)},
  confetti(n,cols){cols=cols||["#ffd86a","#ff6ab0","#6aeac0","#fff","#9a6aff"];for(let i=0;i<n;i++)PFX.p.push({x:360+rnd(-80,80),y:300,vx:rnd(-420,420),vy:rnd(-700,-250),r:rnd(0,6),vr:rnd(-10,10),s:rnd(8,14),c:pick(cols),t:0,l:rnd(1.2,2)})},
- panel(){const P=$("#panel");const cu=L&&L.cust,op=L&&L.open;let h="";
+ panel(){if(stage.classList.contains("dmode"))return UI.dpanel();const P=$("#panel");const cu=L&&L.cust,op=L&&L.open;let h="";
   if(cu&&!cu.leaving){const O=cu.o;const want=O.type==="card"?`<div class="tWant">${cardHTML(O.id,CARDS[O.id].r)}</div>`:O.type==="rar"?`<div class="tWant"><div class="rbadge">${RAR[O.want].n}<small>及以上</small></div></div>`:`<div class="tWant">${packHTML(PACKS.find(p=>p.k===O.pack)).replace('class="bp','style="zoom:.22" class="bp')}</div>`;
    const meta=O.type==="party"?`<span>已付 <b>${O.pay}</b></span><span>手续费 ${O.fee} · 还剩 ${O.left} 包</span>`:`<span>出价 <b>${O.pay}</b></span><span class="hearts">${Array.from({length:cu.patMax},(_,i)=>`<i class="${i<cu.pat?"":"off"}"></i>`).join("")}</span>`;
    h+=`<div class="ticket"><span class="tNo">NO.${String(S.stats.orders+1).padStart(4,"0")}</span><div class="tAv"><img src="art/${cu.def.img}.webp"></div><div class="tInfo"><div class="nm">${cu.def.n}<span class="mood">${cu.def.mood}</span></div><div class="want">${O.type==="party"?wantText(O):"想要"+wantText(O)}</div><div class="meta">${meta}</div></div>${want}</div>`}
@@ -73,11 +93,11 @@ const UI={
   const m=cu&&!cu.leaving&&!op?stockMatch(cu.o):null;
   h+=`<div class="acts"><button class="btn red" id="aShip" ${m?"":"disabled"}>${m?`从库存发货 · ${CARDS[m.c.id].n}`:"库存里没有合适的卡"}</button><button class="btn paper" id="aBye" style="flex:none;width:140px" ${cu&&!cu.leaving&&!op?"":"disabled"}>请离开</button></div>`;
   const k=L?L.n/L.max:0,nx=rankNext(S.fans);h+=`<div class="prog"><span>第 ${S.day} 天 · ${L?Math.min(L.n+1,L.max):0}/${L?L.max:0}</span><div class="bar"><i style="width:${k*100}%"></i></div><span>${nx?`距「${nx[1]}」${nx[0]-S.fans} 粉`:"最高段位"}</span></div>`;
-  h+=`<div class="nav"><button data-ov="inv">${svg("inv")}库存<small>${S.inv.length}/${invCap()}</small></button><button data-ov="album">${svg("album")}图鉴<small>${Object.keys(S.album).length}/${CARD_IDS.length}</small></button><button data-ov="up" class="${UPS.some(u=>S.up[u.k]<u.max&&S.coins>=u.cost[S.up[u.k]])||DECO.some(d=>!S.deco[d.k]&&S.coins>=d.cost)?"hot":""}">${svg("shop")}装修<small>${STAGES[stageOf()][1]}</small></button><button data-ov="odds">${svg("odds")}概率<small>公示</small></button></div>`;
+  h+=`<div class="nav"><button data-ov="inv">${svg("inv")}库存<small>${S.inv.length}/${invCap()}</small></button><button data-ov="album">${svg("album")}图鉴<small>${Object.keys(S.album).length}/${CARD_IDS.length}</small></button><button data-ov="up" class="${UPS.some(u=>S.up[u.k]<u.max&&S.coins>=u.cost[S.up[u.k]])||DECO.some(d=>!S.deco[d.k]&&S.coins>=d.cost)?"dot":""}">${svg("shop")}装修<small>${STAGES[stageOf()][1]}</small></button><button data-ov="odds">${svg("odds")}概率<small>公示</small></button></div>`;
   P.innerHTML=h;UI.top();
   $$(".prod").forEach(b=>b.onclick=()=>{SFX.ui();buyPack(PACKS.find(p=>p.k===b.dataset.pack))});
   $("#aShip").onclick=()=>{SFX.ui();shipStock()};$("#aBye").onclick=()=>{SFX.ui();dismiss()};
-  $$(".nav button").forEach(b=>b.onclick=()=>{SFX.ui();UI.sheet(b.dataset.ov)})},
+  $$(".nav button").forEach(b=>b.onclick=()=>{SFX.ui();if(b.dataset.ov==="up")UI.deco(true);else UI.sheet(b.dataset.ov)})},
  /* ---------- 撕包 ---------- */
  tear(){const op=L.open,pl=$("#play");pl.className="on";pl.innerHTML=`<div class="ctr">${op.P.n}</div>${packHTML(op.P,{id:"tp"})}<div class="hint">按住虚线，向右划开</div>`;dmBurst("tear",2);
   const pk=$("#tp"),top=pk.querySelector(".bpTop"),slit=pk.querySelector(".bpSlit");let down=false,p=0,done=false,tick=0;
