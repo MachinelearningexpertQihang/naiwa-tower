@@ -1103,3 +1103,25 @@ button{font-family:inherit;cursor:pointer}
 .mc.r-RSR .mcA,.mc.r-RSSR .mcA{background:radial-gradient(circle at 25% 25%,#ffc6e6,transparent 50%),radial-gradient(circle at 75% 75%,#bfe8ff,transparent 50%),#fff3d6}
 .txT{font-style:normal;font-family:"NW Black";padding:0 4px;border-radius:3px;color:#fff}.txT.rb{background:linear-gradient(90deg,#ff7ad1,#ffb36a,#6fd0ff,#c37aff)}.txT.fs{background:#5ab8e0}
 .nav.drw .nvI.img{top:-16px;width:52px;height:46px;margin-left:-26px}
+/* ---------- 发货大按钮：要发的那张卡从按钮上冒出来 ---------- */
+.shop{top:184px;height:152px}.prod{height:150px}.prod .pw{bottom:34px}.prod .bp{zoom:.215}
+.acts{top:344px;align-items:flex-end}
+.btn.ship{position:relative;height:80px;display:flex;align-items:center;gap:14px;padding:0 16px;border-radius:14px;text-align:left;overflow:visible;
+ background:linear-gradient(#EF5B3F,#D4402A);box-shadow:0 6px 0 #8E2A18,inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.12)}
+.btn.ship:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 #8E2A18,inset 0 2px 0 rgba(255,255,255,.2)}
+.btn.ship .shC{flex:none;width:56px;height:78px;margin-top:-30px;transform:rotate(-7deg);filter:drop-shadow(0 6px 6px rgba(0,0,0,.4));animation:shBob 1.6s ease-in-out infinite}
+@keyframes shBob{50%{transform:rotate(-4deg) translateY(-5px)}}
+.btn.ship .shC .mc b{font-size:11px}
+.btn.ship .shT{flex:1;min-width:0}
+.btn.ship .shT b{display:block;font:900 25px/1.1 "NW Black";letter-spacing:1px;color:#fff;text-shadow:0 2px 0 rgba(120,30,15,.45)}
+.btn.ship .shT small{display:block;margin-top:5px;font:400 14px/1.2 "NW Serif";color:rgba(255,255,255,.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.ship .shGo{flex:none;font:900 44px/1 "NW Black";font-style:normal;color:rgba(255,255,255,.9);margin-top:-6px}
+.btn.ship:not(:disabled)::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 45%,transparent 55%) -200% 0/250% 100% no-repeat;animation:shShine 2.8s ease-in-out infinite}
+@keyframes shShine{60%,100%{background-position:200% 0}}
+.btn.ship:disabled{background:#3A322B;box-shadow:0 6px 0 #221C17;opacity:1}
+.btn.ship:disabled .shT b{font-size:19px;color:rgba(243,239,231,.55);text-shadow:none}.btn.ship:disabled .shT small{color:rgba(243,239,231,.4)}
+#aBye{height:80px;width:118px!important;font-size:19px;border-radius:14px}
+.prog{top:428px}
+.nav.drw{height:86px}
+.btn.ship{padding:0 18px 0 26px}.btn.ship .shC{order:2;margin-right:6px;transform:rotate(6deg)}.btn.ship .shGo{order:3}
+@keyframes shBob{50%{transform:rotate(9deg) translateY(-5px)}}
