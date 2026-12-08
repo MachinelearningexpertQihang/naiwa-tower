@@ -27,6 +27,7 @@ const PACKS=[
  {k:"tower", set:"tower",n:"奶蛙之塔",  price:12, cnt:5,slots:[[2,SLOT_R],[1,SLOT_U],[1,{R:.55,UR:.40,SR:.05}],[1,{UR:.55,SR:.37,SSR:.08}]],sh:{SR:.04,SSR:.06},art:"e_bx",theme:"tower",fans:400},
  {k:"gold",  set:"zhua", n:"黄金典藏包",price:36, cnt:5,slots:[[1,SLOT_R],[1,SLOT_U],[2,{UR:.60,SR:.32,SSR:.08}],[1,{SR:.75,SSR:.25}]],sh:{SR:.07,SSR:.09},art:"e_v_gold",theme:"gold",fans:1000},
  {k:"legend",set:null,   n:"名蛙精选包",price:120,cnt:5,slots:[[2,SLOT_U],[2,{SR:.80,SSR:.20}],[1,{SSR:1}]],sh:{SR:.10,SSR:.12},art:"yjx",theme:"legend",fans:5000},
+ {k:"crown", set:null,   n:"至尊典藏包",price:400,cnt:5,slots:[[2,{SR:.65,SSR:.35}],[2,{SR:.4,SSR:.6}],[1,{SSR:1}]],sh:{SR:.15,SSR:.18},art:"e_bx",theme:"gold",fans:3000},
 ];
 /* 保底：连续 30 包没出 SSR → 下一包最后一张必出 SSR；连续 100 包没出闪卡 → 下一包必出一张闪卡 */
 const PITY={ssr:30,shiny:100};

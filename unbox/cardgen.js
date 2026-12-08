@@ -33,10 +33,10 @@ function typeOf(c){const n=c.n+c.d;
  const r=seeded(c.id)();return r<.55?"milk":r<.7?"water":r<.8?"grass":r<.9?"thunder":"light"}
 const GEN={};
 function cardInfo(id){if(GEN[id])return GEN[id];const c=CARDS[id],R=seeded(id),ty=typeOf(c),rk={R:1,UR:2,SR:3,SSR:4}[c.r];
- const hp=[0,[30,60],[60,90],[90,130],[150,230]][rk];const HP=Math.round((hp[0]+R()*(hp[1]-hp[0]))/10)*10;
+ const hp=[0,[50,80],[70,100],[90,130],[150,230]][rk];const HP=Math.round((hp[0]+R()*(hp[1]-hp[0]))/10)*10;
  const pool=MOVES[ty].slice();const pickM=()=>pool.splice(Math.floor(R()*pool.length),1)[0]||"撞一下";
  const nm=rk>=3||R()<.4?2:1;const moves=[];
- for(let i=0;i<nm;i++){const strong=i===nm-1;const base=[0,20,30,50,90][rk]*(strong?1:.5)*(1+R()*.6);const dmg=Math.max(10,Math.round(base/10)*10);
+ for(let i=0;i<nm;i++){const strong=i===nm-1;const base=[0,30,40,55,90][rk]*(strong?1:.5)*(1+R()*.6);const dmg=Math.max(10,Math.round(base/10)*10);
   const cost=Math.max(1,Math.min(4,Math.round(dmg/30)+(strong?0:0)));const costs=[];for(let k=0;k<cost;k++)costs.push(k===0||R()<.6?ty:"any");
   moves.push({n:pickM(),dmg:dmg+(R()<.2&&strong?"+":""),cost:costs,fx:R()<(strong?.55:.35)?FX[Math.floor(R()*FX.length)]:""})}
  const sp=SPECIES[c.fam]||"奶蛙";const H=(.2+R()*(rk*.35)).toFixed(1),W=(1+R()*rk*6).toFixed(1);

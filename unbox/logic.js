@@ -2,7 +2,7 @@
    一场直播 = 一天：接若干位顾客 → 下播战报 → 第二天（签到、免费卡包）
    顾客订单：要某个稀有度 / 点名要某张卡 / 包场拆（顾客出钱、拆出来都归他）
    赚钱靠订单和打赏；单纯拆包卖给回收商是亏的 —— 库存经营才是关键 */
-const VER="1.3";
+const VER="1.4";
 /* ---------- 存档 ---------- */
 const SKEY="nwunbox2";
 function defSave(){return{v:2,coins:60,fans:0,day:1,inv:[],album:{},up:{light:0,mic:0,sign:0,safe:0,clerk:0},deco:{},pity:{ssr:0,sh:0},
@@ -26,8 +26,11 @@ const STAGES=[[0,"路边小摊"],[3,"街角小店"],[8,"卡牌专门店"],[14,"�
 const upSum=()=>UPS.reduce((a,u)=>a+S.up[u.k],0);
 const stageOf=(n=upSum())=>{let i=0;STAGES.forEach((s,k)=>{if(n>=s[0])i=k});return i};
 /* 装饰：只为好看，每件让看直播的人多一点 */
-const DECO=[{k:"plant",n:"绿植",d:"柜台边的一盆龟背竹",cost:60},{k:"lights",n:"暖光灯串",d:"挂在墙上的一串小灯",cost:120},{k:"poster",n:"镇店海报",d:"把最好的那张卡印成海报",cost:200},{k:"lucky",n:"招财奶蛙",d:"金色的，据说能出货",cost:500}];
-function buyDeco(k){const d=DECO.find(x=>x.k===k);if(S.deco[k]||S.coins<d.cost)return false;S.coins-=d.cost;S.deco[k]=1;SFX.levelup();save();return true}
+const DECO=[{k:"plant",n:"绿植",d:"柜台边的一盆龟背竹",cost:60},{k:"lights",n:"暖光灯串",d:"挂在墙上的一串小灯",cost:120},{k:"poster",n:"镇店海报",d:"把最好的那张卡印成海报",cost:200},{k:"lucky",n:"招财奶蛙",d:"金色的，据说能出货",cost:500},
+ {k:"wp1",g:"wall",n:"胡桃木墙板",d:"整面墙铺上深色木板，暖暖的",cost:400},{k:"wp2",g:"wall",n:"复古花纹墙纸",d:"老卡牌店的味道",cost:1200},{k:"wp3",g:"wall",n:"夜空墙",d:"一整面墙的星星，看直播的人都说好看",cost:3000},
+ {k:"ct1",g:"ctr",n:"胡桃木柜台",d:"换一张结实的实木柜台",cost:800},{k:"ct2",g:"ctr",n:"大理石柜台",d:"冰冰凉凉，卡放上去都显得贵",cost:2000},{k:"ct3",g:"ctr",n:"金边黑檀柜台",d:"旗舰店才配得上的柜台",cost:5000}];
+const equipDeco=k=>{const d=DECO.find(x=>x.k===k);if(!d||!d.g||!S.deco[k])return;S.equip=S.equip||{};S.equip[d.g]=k;save()};
+function buyDeco(k){const d=DECO.find(x=>x.k===k);if(S.deco[k]||S.coins<d.cost)return false;S.coins-=d.cost;S.deco[k]=1;if(d.g){S.equip=S.equip||{};S.equip[d.g]=k}SFX.levelup();save();return true}
 const invCap=(l=S.up.safe)=>60+l*30;
 const CUST_UNLOCK={chick:0,kid:0,horse:0,mouse:0,cat:30,dog:80,gold:200,elder:600};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
@@ -50,7 +53,7 @@ function rollPack(P){const out=[];let gotSSR=false,gotSh=false;const slots=[];fo
 /* ---------- 直播 ---------- */
 let L=null;
 /* ---------- 每日登录：7 天签到，断签从第 1 天重来 ---------- */
-const LOGIN=[{t:"coin",v:30,n:"30 奶蛙币"},{t:"tk",v:1,n:"免费补充包 ×1"},{t:"coin",v:50,n:"50 奶蛙币"},{t:"tk",v:2,n:"免费补充包 ×2"},{t:"coin",v:80,n:"80 奶蛙币"},{t:"card",r:"SR",n:"随机 SR 卡"},{t:"big",v:150,r:"SSR",n:"150 币 + 随机 SSR"}];
+const LOGIN=[{t:"coin",v:20,n:"20 奶蛙币"},{t:"tk",v:1,n:"免费补充包 ×1"},{t:"coin",v:30,n:"30 奶蛙币"},{t:"tk",v:1,n:"免费补充包 ×1"},{t:"coin",v:50,n:"50 奶蛙币"},{t:"card",r:"SR",n:"随机 SR 卡"},{t:"big",v:80,r:"SSR",n:"80 币 + 随机 SSR"}];
 function claimLogin(){const g=S.login;if(!g||g.claimed)return null;const R_=LOGIN[g.d];g.claimed=1;let card=null;
  if(R_.v&&(R_.t==="coin"||R_.t==="big"))S.coins+=R_.v;if(R_.t==="tk")S.tickets+=R_.v;
  if(R_.r){const p=byRar(R_.r,pick(openSets()));card={id:p[Math.floor(Math.random()*p.length)],sh:0,u:Date.now()+Math.random()};S.inv.push(card);addAlbum(card)}
@@ -68,7 +71,7 @@ function nextCustomer(){if(!L||L.cust||L.n>=L.max)return;if(L.req&&L.n>=L.req.un
 function newCustomer(){const pool=CUST.filter(c=>S.fans>=(CUST_UNLOCK[c.k]||0));let c=pick(pool);if(S.tut<1)c=CUST.find(x=>x.k==="chick");
  const okPacks=PACKS.filter(packOpen);let type=wpick(S.fans>=20?{rar:.45,card:.33,party:.22}:{rar:.6,card:.4});if(S.tut<1)type="rar";
  if(typeof duelOpen==="function"&&duelOpen()&&S.tut>=2&&(L.forceDuel||Math.random()<.2)&&new Set(S.inv.map(x=>x.id)).size>=4){L.forceDuel=0;type="duel"}
- const mul=c.pay*(1+.05*S.up.sign)*(1+.08*stageOf());const O={type};if(type==="duel"){O.pay=Math.round((24+S.day*3+Math.min(80,S.fans/25))*Math.max(.8,c.pay))}
+ const mul=c.pay*(1+.05*S.up.sign)*(1+.08*stageOf());const O={type};if(type==="duel"){O.pay=Math.round((14+S.day*2+Math.min(50,S.fans/40))*Math.max(.7,c.pay))}
  if(type==="rar"){const w=S.fans>=300?{UR:.45,SR:.4,SSR:.15}:S.fans>=40?{UR:.6,SR:.37,SSR:.03}:{UR:.85,SR:.15};O.want=S.tut<1?"UR":wpick(w);if(c.k==="gold"&&O.want==="UR")O.want="SR";O.pay=Math.round(RAR[O.want].v*rnd(1.4,1.9)*mul)+2}
  else if(type==="card"){const mine=S.inv.filter(x=>!x.lock&&tierRank(x)<=3);let id;const hotMine=mine.filter(x=>mktMul(x.id)>1);if(hotMine.length&&Math.random()<.6){id=pick(hotMine).id;O.hot=1}else if(mine.length&&Math.random()<.45)id=pick(mine).id;else{const w=S.fans>=300?{R:.2,UR:.4,SR:.3,SSR:.1}:{R:.4,UR:.45,SR:.15};const sets=openSets();id=pick(byRar(wpick(w),pick(sets)))}O.id=id;O.pay=Math.round(RAR[CARDS[id].r].v*rnd(1.8,2.4)*mul*Math.max(1,mktMul(id)))+3}
  else if(type==="party"){const P=pick(okPacks);O.pack=P.k;O.n=P.price>=60?1:ri(1,P.price>=25?2:3);O.fee=Math.round(P.price*O.n*rnd(.3,.45)*mul);O.pay=P.price*O.n+O.fee;O.left=O.n}
@@ -102,7 +105,7 @@ function addFans(n){if(!n)return;if(n>0)goal("fans",n);S.fans=Math.max(0,S.fans+
 function say(cu,s){cu.say=s;UI.bubble(s)}
 
 /* 一张卡翻开时 */
-function onFlip(c){const op=L.open,t=tierOf(c),R=RAR[t],cu=L.cust;SFX.reveal(t);
+function onFlip(c){if(!L||!L.open||c.flipped)return;c.flipped=1;const op=L.open,t=tierOf(c),R=RAR[t],cu=L.cust;SFX.reveal(t);
  dmBurst(t,R.rank>=4?6:R.rank===3?3:(Math.random()<.3?1:0),cu&&cu.o,c);
  if(R.rank>=3){goal("sr");addFans(Math.round(R.rank*R.rank*(1+.2*S.up.mic)));if(R.rank>=4)AU.clip("laugh",.9,1,.1)}
  if(R.rank>=4)S.stats.ssr++;if(c.sh)S.stats.shiny++;if(R.v>S.stats.bestV){S.stats.bestV=R.v;S.stats.bestId=c.id;S.stats.bestT=t}if(!L.best||R.v>RAR[tierOf(L.best)].v)L.best=c;
@@ -110,7 +113,7 @@ function onFlip(c){const op=L.open,t=tierOf(c),R=RAR[t],cu=L.cust;SFX.reveal(t);
  if(cu&&!op.party&&op.hit<0&&matchCard(cu.o,c)){op.hit=op.cards.indexOf(c);say(cu,pick(["就是它！！","这张！！","哇！！就要这张！"]));cu.happy=1}
  if(cu&&op.party&&R.rank>=3){const tip=Math.round(R.v*.35*cu.def.tip*(1+.2*S.up.light));S.coins+=tip;L.tips+=tip;L.earned+=tip;giftFrom(cu.def.n,tip);say(cu,pick(cu.def.say.hit))}}
 /* 一包拆完 */
-function finishPack(){const op=L.open,cu=L.cust;L.open=null;
+function finishPack(){const op=L.open,cu=L.cust;if(!op)return;L.open=null;
  if(!op.party){let give=null;if(op.hit>=0){const cands=op.cards.filter(c=>matchCard(cu.o,c)).sort((a,b)=>tierRank(a)-tierRank(b));give=cands[0]}
   for(const c of op.cards)if(c!==give)addInv(c);
   if(give){UI.panel();UI.showDeliver(give);deliver(cu,give);check();save();return}

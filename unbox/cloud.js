@@ -3,7 +3,7 @@
    合并规则：整份取较新的；图鉴取并集（张数取大、闪卡取或），统计取大，奖励取并集
    排行榜：1 粉丝榜 / 2 图鉴榜 / 3 出货榜（SSR 和闪卡数）
    不在 B站 里时全部自动跳过 */
-const CL={st:"off",sub:"B站 全服",offTxt:"在 B站 里打开游戏，就能看到全服排行榜",last:"",busy:false,
+const CL={st:"off",onTxt:"已同步 B站 云存档，换手机也不会丢",sub:"B站 全服",offTxt:"在 B站 里打开游戏，就能看到全服排行榜",last:"",busy:false,
  has(){return !!(window.toy&&toy.getCloudStorage&&toy.setCloudStorage)},
  TO(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))])},
  async wait(){if(!document.querySelector('script[src*="toy-sdk"]'))return false;for(let i=0;i<60&&!window.toy;i++)await new Promise(r=>setTimeout(r,300));return !!window.toy},

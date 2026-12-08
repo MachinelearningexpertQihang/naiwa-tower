@@ -28,7 +28,7 @@ const arenaS=()=>S.arena||(S.arena={best:0,fl:{n:0,h:0,x:0},runs:0});
 function arenaFoe(fl){if(fl%5===0){const id=fl===5&&DU.run&&DU.run.boss?DU.run.boss:pick(byRar("SSR","tower"));return{n:"擂主·"+CARDS[id].n,img:CARDS[id].img,boss:id}}const c=pick(CUST);return{n:c.n,img:c.img}}
 function arenaTeam(fl,D,foe){const rk=Math.min(4,D.rk+(fl-1)*D.step);const t=duelTeamAI(rk);if(foe.boss)t[0]={id:foe.boss,sh:0};return t}
 const arenaScore=(fl,D)=>Math.round((100+fl*10)*D.mul);
-const arenaCoins=(fl,D)=>Math.round((6+fl*2)*D.mul);
+const arenaCoins=(fl,D)=>Math.round((3+fl)*D.mul);
 const DU={
  /* 对战里的延时动作只对当前这一局有效：换了一局（或这局结束）就作废 */
  later(fn,ms){const B=DU.B;setTimeout(()=>{if(DU.B===B&&!(B&&B.over))fn()},ms)},
@@ -44,7 +44,7 @@ const DU={
    </div>
    <div class="lbDesk"><button class="btn red" id="alGo">报名挑战 · ${D.n}</button><small>每过一层 +${arenaScore(1,D)} 分起　输一局这轮结束，中途可以见好就收</small></div>`;
    $$("#duel .lbSlip").forEach(x=>x.onclick=()=>{if(x.disabled)return;SFX.ui();sel=x.dataset.d;draw()});
-   $("#alX").onclick=()=>{SFX.ui();d.remove()};const rb=$("#alRank");if(rb)rb.onclick=()=>{UI.rkB=4;UI.sheet("rank")};
+   $("#alX").onclick=()=>{SFX.ui();d.remove();AU.bgmMode&&AU.bgmMode("shop")};const rb=$("#alRank");if(rb)rb.onclick=()=>{UI.rkB=4;UI.sheet("rank")};
    $("#alGo").onclick=()=>{SFX.ui();DU.lastD=sel;const D2=ARENA_D.find(x=>x.k===sel);DU.run={D:D2,fl:1,score:0,coins:0,boss};DU.nextBoss=null;arenaS().runs++;DU.floor()}};draw()},
  /* VS 登场：你的卡 vs 对手，擂主层是红色 */
  vs(cu,mine,cb){const R_=DU.run,boss=R_.fl%5===0;const v=document.createElement("div");v.className="vsS"+(boss?" boss":"");
@@ -55,7 +55,10 @@ const DU={
   if(DU.team)return DU.vs(cu,DU.team[0],()=>DU.start(DU.team,cu));DU.pick(cu,1)},
  /* ---------- 选卡 ---------- */
  pick(cu,arena){if(!arena){DU.ctx=null;DU.run=null;DU.team=null}const pool=duelPool();if(pool.length<TEAM){toast(`库存里要有 ${TEAM} 种不同的卡才能对战`);return}const old=document.getElementById("duel");if(old)old.remove();DU.B=null;
-  DU.cu=cu;DU.sel=pool.slice(0,TEAM).map(c=>c.u);const d=document.createElement("div");d.id="duel";d.className="dPick";stage.appendChild(d);DU.el=d;
+  DU.cu=cu;DU.sel=pool.slice(0,TEAM).map(c=>c.u);S.decks=S.decks||[];DU.dk=S.deckLast||0;
+  /* 保存的卡组：存的是卡的种类，换成库存里那张最好的 */
+  const loadDeck=n=>{const ids=S.decks[n];if(!ids)return false;const u=ids.map(id=>pool.find(c=>c.id===id)).filter(Boolean).map(c=>c.u);if(!u.length)return false;DU.sel=u.slice(0,TEAM);return true};
+  if(S.decks[DU.dk])loadDeck(DU.dk);const d=document.createElement("div");d.id="duel";d.className="dPick";stage.appendChild(d);DU.el=d;
   const line=arena?(cu.def.n.startsWith("擂主")?"我就是这一层的擂主。想往上走，先过我这关！":pick(["擂台上见真章！","这一层归我管，来吧！","听说你在往上爬？我来拦一拦"])):(cu.say||"老板，来一局！");
   const draw=()=>{const sel=DU.sel.map(u=>pool.find(c=>String(c.u)===String(u))).filter(Boolean);
    d.className="dPick2";
@@ -63,18 +66,20 @@ const DU={
    <div class="pkMat"><span class="pkLbl a">上场</span><span class="pkLbl b">备战区</span>
     <div class="pkSlot act">${sel[0]?`<div class="pkC" data-u="${sel[0].u}">${cardOf(sel[0])}</div>`:""}</div>
     <div class="pkBench">${[1,2,3].map(k=>`<div class="pkSlot">${sel[k]?`<div class="pkC" data-u="${sel[k].u}">${cardOf(sel[k])}</div>`:""}</div>`).join("")}</div></div>
-   <div class="pkTray"><p>我的卡 · 点一下放上桌，桌上的卡点一下拿回来</p><div class="pkRow">${pool.map(c=>{const k=DU.sel.findIndex(x=>String(x)===String(c.u));return`<div class="pkT${k>=0?" on":""}" data-u="${c.u}">${cardOf(c)}${k>=0?`<i>${k===0?"上场":"备战"}</i>`:""}</div>`}).join("")}</div></div>
+   <div class="pkTray"><div class="pkDecks">${[0,1,2].map(n=>`<button data-dk="${n}" class="${DU.dk===n?"on":""}">卡组 ${n+1}<small>${S.decks[n]?"已保存":"空"}</small></button>`).join("")}<button id="pkSave" ${sel.length===TEAM?"":"disabled"}>存到卡组 ${DU.dk+1}</button></div><div class="pkRow">${pool.map(c=>{const k=DU.sel.findIndex(x=>String(x)===String(c.u));return`<div class="pkT${k>=0?" on":""}" data-u="${c.u}">${cardOf(c)}${k>=0?`<i>${k===0?"上场":"备战"}</i>`:""}</div>`}).join("")}</div></div>
    <div class="pkBtns"><button class="btn paper" id="dpX">先不打</button><button class="btn red" id="dpGo" ${sel.length===TEAM?"":"disabled"}>${sel.length===TEAM?"开打！":`还差 ${TEAM-sel.length} 张卡`}</button></div>`;
    const toggle=u=>{SFX.ui();const k=DU.sel.findIndex(x=>String(x)===u);if(k>=0)DU.sel.splice(k,1);else{if(DU.sel.length>=TEAM)return toast("桌上已经放满 4 张了，先拿回一张");DU.sel.push(pool.find(c=>String(c.u)===u).u)}draw()};
    $$("#duel .pkT").forEach(b2=>b2.onclick=()=>toggle(b2.dataset.u));$$("#duel .pkC").forEach(b2=>b2.onclick=()=>toggle(b2.dataset.u));
-   $("#dpX").onclick=()=>{SFX.ui();d.remove();UI.coachOff();if(arena)DU.lobby()};
+   $$("#duel [data-dk]").forEach(b2=>b2.onclick=()=>{SFX.ui();const n=+b2.dataset.dk;DU.dk=n;S.deckLast=n;if(S.decks[n]){loadDeck(n);toast(`换上了卡组 ${n+1}`)}draw()});
+   $("#pkSave").onclick=()=>{if(sel.length<TEAM)return;SFX.coin();S.decks[DU.dk]=sel.map(c=>c.id);S.deckLast=DU.dk;save();toast(`已保存为卡组 ${DU.dk+1}，下次直接点它就能换上`);draw()};
+   $("#dpX").onclick=()=>{SFX.ui();d.remove();UI.coachOff();if(arena)DU.lobby();else AU.bgmMode&&AU.bgmMode("shop")};
    $("#dpGo").onclick=()=>{SFX.ui();UI.coachOff();if(arena){DU.team=sel;return DU.vs(cu,sel[0],()=>DU.start(sel,cu))}DU.start(sel,cu)}};
   draw();if(!S.tutDuel)UI.coach("#dpGo",`系统已经帮你挑好了最能打的 ${TEAM} 张卡。<br>直接点<b>「开战！」</b>就行`,{at:"above",pad:6,force:1})},
  /* ---------- 开局：抛硬币决定先攻 ---------- */
  start(sel,cu){cu=cu||DU.cu;DU.cu=cu;if(!DU.el||!document.body.contains(DU.el)){const d=document.createElement("div");d.id="duel";stage.appendChild(d);DU.el=d}const rk=sel.reduce((a,c)=>a+tierRank(c),0)/TEAM;const AR=DU.ctx&&DU.ctx.arena?DU.run:null;
   const B=DU.B={me:{team:sel.map(mkF),a:0,pz:0,nm:"你",side:"me"},op:{team:(AR?arenaTeam(AR.fl,AR.D,DU.ctx.foe):duelTeamAI(Math.max(1,rk+((S.stats.duelW||0)<2?-.4:(S.stats.duelW||0)>=4?.45:.15)))).map(mkF),a:0,pz:0,nm:cu.def.n,img:cu.def.img,side:"op"},turn:"",over:0,busy:0,n:0,log:"",tut:!S.tutDuel};
   if(AR&&AR.fl>12)B.op.team.forEach(f=>{f.max=f.hp=Math.round(f.hp*(1+(AR.fl-12)*.06)/10)*10});
-  DU.el.className="dBoard";AU.duck&&AU.duck(1);const meFirst=B.tut?true:Math.random()<.5;B.first=meFirst?"me":"op";
+  DU.el.className="dBoard";AU.bgmMode&&AU.bgmMode("duel");const meFirst=B.tut?true:Math.random()<.5;B.first=meFirst?"me":"op";
   B.log=`抛硬币……${meFirst?"正面，你先攻！":"反面，"+cu.def.n+" 先攻"}`;DU.draw();SFX.flip();DU.later(()=>DU.turn(B.first),1300)},
  act:s=>s.team[s.a],
  foe:s=>s.side==="me"?DU.B.op:DU.B.me,
@@ -136,14 +141,25 @@ const DU={
    B.pickKO=next;B.log="你的卡被击倒了，点一张备战区的卡上场";DU.draw();if(B.tut)UI.coach(".dMe .dBench","场上的卡被击倒了，对手拿走了奖赏卡。<br>点一张<b>备战区的卡</b>换上场",{at:"above",pad:4,force:1})},900)},
  /* ---------- 客人的思路：先贴能量，能打就打最痛的，快倒了就撤退 ---------- */
  ai(){const B=DU.B;if(B.over||B.turn!=="op")return;const s=B.op,o=B.me,f=DU.act(s),t=DU.act(o);
-  const sc=(ff,m)=>{let d=dmgOf(m);if(t.I.weak===ff.I.ty)d*=2;else if(t.I.resist===ff.I.ty)d-=30;if(d>=t.hp)d+=200;return d};
-  if(!s.attached){let k=s.a;const maxC=Math.max(...f.I.moves.map(m=>m.cost.length));
-   if(f.en>=maxC){const b=s.team.map((x,k2)=>({x,k2})).filter(y=>y.k2!==s.a&&!y.x.ko).sort((a,c)=>c.x.hp-a.x.hp)[0];if(b)k=b.k2}
+  const dmgVs=(ff,m,tt)=>{let d=dmgOf(m);if(tt.I.weak===ff.I.ty)d*=2;else if(tt.I.resist===ff.I.ty)d=Math.max(0,d-30);return d};
+  const best=(ff,en)=>ff.I.moves.filter(m=>m.cost.length<=en).reduce((a,m)=>Math.max(a,dmgVs(ff,m,t)),0);
+  const minC=ff=>Math.min(...ff.I.moves.map(m=>m.cost.length)),maxC=ff=>Math.max(...ff.I.moves.map(m=>m.cost.length));
+  const bench=s.team.map((x,k)=>({x,k})).filter(y=>y.k!==s.a&&!y.x.ko);
+  const threat=x=>o.team.some((y,k)=>!y.ko&&(x.I.weak===y.I.ty))?1:0;   // 被你的卡克制
+  /* 1. 贴能量：场上的卡还差能量就贴场上；场上已经满了，就提前给备战区里最有用的卡贴 */
+  if(!s.attached){let k=s.a;
+   if(f.en>=maxC(f)||(f.I.weak===t.I.ty&&bench.length)){const cand=bench.slice().sort((a,c)=>{const sa=best(a.x,a.x.en+1)*(a.x.I.weak===t.I.ty?.4:1)+(a.x.en<minC(a.x)?20:0)+a.x.hp*.1,sc=best(c.x,c.x.en+1)*(c.x.I.weak===t.I.ty?.4:1)+(c.x.en<minC(c.x)?20:0)+c.x.hp*.1;return sc-sa})[0];if(cand&&(f.en>=maxC(f)||cand.x.I.weak!==t.I.ty))k=cand.k}
    DU.attach("op",k);return DU.later(()=>DU.ai(),800)}
-  const bench=s.team.map((x,k)=>({x,k})).filter(y=>y.k!==s.a&&!y.x.ko).sort((a,b)=>(b.x.en*30+b.x.hp)-(a.x.en*30+a.x.hp))[0];
-  if(!s.retreated&&bench&&f.hp<=f.max*.3&&bench.x.hp>f.hp*2&&f.en>=f.I.retreat&&!f.st&&Math.random()<.5){DU.retreat("op",bench.k);return DU.later(()=>DU.ai(),900)}
-  const ok=B.noAtk||f.st?[]:f.I.moves.map((m,i)=>({m,i})).filter(x=>x.m.cost.length<=f.en).sort((a,b)=>sc(f,b.m)-sc(f,a.m));
-  if(ok.length)return DU.use("op",ok[0].i);
+  /* 2. 换人：场上的卡被你克制（或快倒了），备战区有不怕你、能量够出招的卡，就撤退换它上 */
+  if(!s.retreated&&!f.st&&f.en>=f.I.retreat&&bench.length){const weakNow=f.I.weak===t.I.ty,low=f.hp<=f.max*.3;
+   const sw=bench.filter(y=>y.x.I.weak!==t.I.ty&&y.x.en>=minC(y.x)&&y.x.hp>f.hp).sort((a,c)=>best(c.x,c.x.en)-best(a.x,a.x.en))[0];
+   const kill=f.I.moves.some(m=>m.cost.length<=f.en&&!B.noAtk&&dmgVs(f,m,t)>=t.hp);
+   if(sw&&!kill&&(weakNow||low)&&Math.random()<.8){DU.retreat("op",sw.k);return DU.later(()=>DU.ai(),900)}}
+  /* 3. 出招：能击倒就用能击倒的里面最省能量的；否则打最痛的 */
+  const ok=B.noAtk||f.st?[]:f.I.moves.map((m,i)=>({m,i,d:dmgVs(f,m,t)})).filter(x=>x.m.cost.length<=f.en);
+  const ko=ok.filter(x=>x.d>=t.hp).sort((a,c)=>a.m.cost.length-c.m.cost.length)[0];
+  const pickM=ko||ok.sort((a,c)=>c.d-a.d)[0];
+  if(pickM)return DU.use("op",pickM.i);
   B.log=B.noAtk?`${s.nm} 先攻第一回合，不能攻击`:f.st?`${s.nm} 的卡动不了`:`${s.nm} 在蓄力`;DU.draw();DU.later(()=>DU.end(),900)},
  /* ---------- 结束 ---------- */
  finish(win){const B=DU.B;if(B.over)return;if(DU.ctx&&DU.ctx.arena)return DU.arenaEnd(win);B.over=1;UI.coachOff();const cu=DU.cu,r=cu.o.pay;S.stats.duelW=(S.stats.duelW||0)+(win?1:0);S.stats.duelL=(S.stats.duelL||0)+(win?0:1);
@@ -151,7 +167,7 @@ const DU={
   const d=DU.el;const box=document.createElement("div");box.className="dEnd "+(win?"win":"lose");
   box.innerHTML=`<b>${win?"胜利！":"输了…"}</b><p>${win?`拿满 ${PRIZES} 张奖赏卡，赢下了和 ${cu.def.n} 的对战<br>奖励 <em>${r}</em> 奶蛙币，粉丝 +6`:`${cu.def.n} 赢了这一局<br>粉丝 +1，下次再来！`}</p><button class="btn red" id="dEndOk">回到店里</button>`;d.appendChild(box);
   if(win){UI.confetti(80);SFX.levelup();try{AU.clip("laugh",.9,1,.1)}catch(e){}}else SFX.miss&&SFX.miss();
-  $("#dEndOk").onclick=()=>{SFX.ui();d.remove();DU.B=null;S.tutDuel=1;save();addFans(win?6:1);UI.top();say(cu,win?pick(["你好强！我回去再练练","输得心服口服，下次再来！","这卡组太厉害了"]):pick(["哈哈，我赢啦！","下次再来挑战你～","你的卡还要再练练哦"]));cu.happy=win?0:1;UI.cam(win?"wow":"sad",win?"赢了！":"呜…");dmBurst(win?"SSR":"miss",3);setTimeout(()=>leave(cu),1600)}},
+  $("#dEndOk").onclick=()=>{SFX.ui();d.remove();DU.B=null;AU.bgmMode&&AU.bgmMode("shop");S.tutDuel=1;save();addFans(win?6:1);UI.top();say(cu,win?pick(["你好强！我回去再练练","输得心服口服，下次再来！","这卡组太厉害了"]):pick(["哈哈，我赢啦！","下次再来挑战你～","你的卡还要再练练哦"]));cu.happy=win?0:1;UI.cam(win?"wow":"sad",win?"赢了！":"呜…");dmBurst(win?"SSR":"miss",3);setTimeout(()=>leave(cu),1600)}},
  /* ---------- 擂台：每层结算 ---------- */
  arenaEnd(win){const B=DU.B;B.over=1;UI.coachOff();S.tutDuel=1;const R_=DU.run,D=R_.D,A=arenaS();let gain=0,c=0,bossW=0;const from=R_.score;
   if(win){gain=arenaScore(R_.fl,D);c=arenaCoins(R_.fl,D);R_.score+=gain;R_.coins+=c;S.coins+=c;S.stats.earned+=c;goal("earn",c);A.fl[D.k]=Math.max(A.fl[D.k]||0,R_.fl);if(R_.fl%5===0){bossW=1;S.tickets++}}
