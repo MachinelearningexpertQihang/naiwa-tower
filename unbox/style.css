@@ -958,3 +958,69 @@ button{font-family:inherit;cursor:pointer}
 .mkTag::before{content:"";position:absolute;left:5px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#1E2A24}
 .mkNote{margin:26px 0 4px;font:400 13px/1.7 "NW Serif";color:rgba(237,234,227,.6)}
 #sheet.full .sh.wall{top:0!important;bottom:0!important;height:auto!important;max-height:none!important}
+
+/* ---------- 奶蛙卡牌交易所：行情大屏（红涨绿跌） ---------- */
+.tx{position:absolute;inset:0;display:flex;flex-direction:column;animation:up .3s cubic-bezier(.2,1,.3,1)}
+.txNav{display:flex;gap:6px;padding:0 18px}
+.txNav button{height:40px;padding:0 16px;border:none;border-radius:8px 8px 0 0;background:#4A3B30;color:rgba(243,239,231,.6);font:900 15px "NW Black"}.txNav button.on{background:#0E1312;color:#F3EFE7}
+.txScr{flex:1;display:flex;flex-direction:column;margin:0 18px 18px;border-radius:0 8px 8px 8px;background:#0E1312;box-shadow:inset 0 0 0 1px #24302B,0 0 0 6px #2A2420,0 14px 26px rgba(0,0,0,.5);overflow:hidden}
+.up{--k:#F0503F}.dn{--k:#2FB36B}.fl{--k:#B8B1A6}
+.txIdx{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px}
+.txIdx small{display:block;font:400 13px "NW Serif";color:rgba(243,239,231,.55)}.txIdx b{display:block;margin-top:4px;font:900 48px/1 "NW Black";color:var(--k)}.txIdx em{display:inline-block;margin-top:6px;font:900 18px "NW Black";font-style:normal;color:var(--k)}
+.spk polyline{fill:none;stroke:var(--k);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.spk .ar{fill:var(--k);opacity:.12}.spk circle{fill:var(--k)}.spk .gr{stroke:rgba(255,255,255,.08);stroke-dasharray:4 6}
+.txTape{height:34px;overflow:hidden;background:#151B19;border-top:1px solid #24302B;border-bottom:1px solid #24302B;white-space:nowrap}
+.txTape .run{display:inline-block;padding-left:20px;animation:tape 40s linear infinite}
+.txTape span{display:inline-block;margin-right:28px;font:400 14px/34px "NW Serif";color:rgba(243,239,231,.75)}.txTape span b{color:#F3EFE7;font-family:"NW Black"}.txTape i{font-style:normal;font-weight:900;font-family:"NW Black";color:var(--k)}
+@keyframes tape{to{transform:translateX(-50%)}}
+.txNews{display:flex;gap:10px;align-items:center;margin:12px 20px 0;padding:10px 12px;border-radius:4px;background:rgba(242,210,140,.08);box-shadow:inset 3px 0 0 #F2D28C}.txNews b{flex:none;font:900 13px "NW Black";color:#F2D28C}.txNews span{font:400 14px/1.4 "NW Serif";color:#F3EFE7}
+.txSeg{display:flex;align-items:center;gap:6px;margin:14px 20px 6px}.txSeg button{height:34px;padding:0 14px;border:none;border-radius:17px;background:#1B2321;color:rgba(243,239,231,.6);font:900 14px "NW Black"}.txSeg button.on{background:#F3EFE7;color:#1C1A17}
+.txSeg span{margin-left:auto;font:400 11px "NW Serif";color:rgba(243,239,231,.4)}
+.txHd{display:grid;grid-template-columns:1fr 120px 70px 78px;gap:10px;padding:8px 20px;font:400 12px "NW Serif";color:rgba(243,239,231,.4);border-bottom:1px solid #1E2826}.txHd span:nth-child(n+3){text-align:right}.txHd span:first-child{padding-left:58px}
+.txList{flex:1;overflow-y:auto}
+.txRow{display:grid;grid-template-columns:48px 1fr 120px 70px 78px;gap:10px;align-items:center;padding:8px 20px;border-bottom:1px solid #1A2321;cursor:pointer}
+.txRow:active{background:#151D1B}
+.txC{width:48px;height:67px;overflow:hidden;border-radius:3px}.txC .pc{zoom:.152}
+.txN{min-width:0}.txN b{display:block;font:900 16px "NW Black";color:#F3EFE7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.txN small{display:block;margin-top:3px;font:400 11px "NW Serif";color:rgba(243,239,231,.45)}.txN u{text-decoration:none;color:#F2D28C}
+.txP{text-align:right;font:900 20px "NW Black";color:var(--k)}
+.txPct{justify-self:end;min-width:72px;padding:6px 0;border-radius:4px;background:var(--k);color:#fff;font:900 14px "NW Black";text-align:center}.txPct.fl{background:#2A3230}
+.txEmpty{margin:60px 20px;text-align:center;font:400 15px/1.8 "NW Serif";color:rgba(243,239,231,.55)}
+/* 单卡详情 */
+.txDet{position:absolute;inset:0;z-index:75;display:flex;align-items:flex-end;background:rgba(5,8,7,.6);animation:fadeIn .2s}
+.tdBox{width:100%;padding:26px 24px 30px;border-radius:18px 18px 0 0;background:#0E1312;box-shadow:0 -10px 30px rgba(0,0,0,.5),inset 0 1px 0 #24302B;animation:up .28s cubic-bezier(.2,1,.3,1)}
+.tdTop{position:relative;display:flex;gap:18px}
+.tdC{flex:none;width:126px;height:176px}.tdC .pc{zoom:.4}
+.tdI small{font:400 13px "NW Serif";color:rgba(243,239,231,.5)}.tdI b{display:block;margin:4px 0 8px;font:900 26px "NW Black";color:#F3EFE7}
+.tdI strong{display:block;font:900 52px/1 "NW Black";color:var(--k)}.tdI strong em{margin-left:12px;font:900 20px "NW Black";font-style:normal}
+.tdS{display:flex;gap:18px;margin-top:16px}.tdS span{font:400 12px "NW Serif";color:rgba(243,239,231,.5)}.tdS b{display:block;margin-top:2px;font:900 18px "NW Black";color:#F3EFE7}
+.tdTop .x{position:absolute;right:0;top:0;width:40px;height:40px;border:none;border-radius:50%;background:#1B2321;color:#F3EFE7;font:400 26px/1 "NW Serif"}
+.tdChart{margin:22px 0 6px;padding:10px;border-radius:8px;background:#121917}.tdChart .spk{width:100%;height:auto}
+.tdAx{display:flex;justify-content:space-between;font:400 11px "NW Serif";color:rgba(243,239,231,.35)}
+.tdHold{margin:14px 0;font:400 15px "NW Serif";color:rgba(243,239,231,.75)}.tdHold b{color:#F3EFE7;font-family:"NW Black"}.tdHold i{font-style:normal;font-family:"NW Black";color:var(--k)}
+.tdBtns{display:flex;gap:12px}.tdBtns .btn{height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px}.tdBtns .btn small{font:400 13px "NW Serif";opacity:.85}
+.tdBtns .btn:not(.red){background:#2FB36B;box-shadow:0 5px 0 #1D7A47}.tdBtns .btn.red{background:#F0503F;box-shadow:0 5px 0 #9C2A1E}
+.tdBtns .btn:disabled{background:#1B2321!important;color:rgba(243,239,231,.3)!important;box-shadow:none!important}
+.tdNote{margin:14px 0 0;font:400 12px/1.6 "NW Serif";color:rgba(243,239,231,.4)}
+
+/* ---------- 前作纪念品：柜台正面的玻璃展示窗 ---------- */
+.eggs{position:absolute;left:10px;right:10px;top:26px;bottom:6px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;pointer-events:none}
+.egg{position:relative;pointer-events:auto;cursor:pointer;border-radius:4px;background:linear-gradient(#141210,#221D19);box-shadow:inset 0 0 0 2px #4A3B30,inset 0 0 0 3px rgba(242,210,140,.12),0 2px 0 rgba(0,0,0,.4);overflow:hidden}
+.egg::before{content:"";position:absolute;left:10%;right:10%;top:0;height:30px;background:radial-gradient(50% 100% at 50% 0,rgba(255,217,142,.35),transparent);pointer-events:none}
+.egg::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.1) 36%,transparent 44%);pointer-events:none}
+.eGl{position:absolute;left:0;right:0;top:4px;bottom:16px;display:flex;justify-content:center}.eGl svg{height:100%;width:auto;overflow:visible}
+.egg span{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);padding:0 6px;border-radius:2px;background:#B88A2E;color:#2A1E0E;font:900 9px/13px "NW Black";letter-spacing:1px;white-space:nowrap}
+.egg.wink{animation:eggWink 1.2s 2}
+@keyframes eggWink{50%{box-shadow:inset 0 0 0 2px #F2D28C,0 0 18px rgba(242,210,140,.7)}}
+.egg.go .claw{animation:claw 1.1s ease-in-out}@keyframes claw{45%{transform:translateY(14px)}60%{transform:translateY(14px)}100%{transform:none}}
+.egg.go .pshr{animation:pshr .7s ease-in-out}@keyframes pshr{50%{transform:translateY(6px)}}
+.egg.go .pcoin{animation:pcoin .7s ease-in}@keyframes pcoin{to{transform:translateY(24px)}}
+.egg .pk{transform:rotate(var(--r));transform-origin:50px 86px;transform-box:view-box}.egg.go .pk{animation:fan .9s ease-in-out}
+@keyframes fan{50%{transform:rotate(calc(var(--r) * 1.7))}}
+.pv .eIco{width:86%;height:86%}
+.egg.go .tw{animation:twl 1.4s}.egg.go .tw2{animation-delay:.2s}.egg.go .tw3{animation-delay:.4s}@keyframes twl{20%,80%{fill:#FFD98E}}
+.egg .flag{transform-origin:50px 12px;animation:flag 2.4s ease-in-out infinite}@keyframes flag{50%{transform:scaleX(.8)}}
+.eIco{display:inline-block;width:30px;height:28px}.eIco svg{width:100%;height:100%}
+.guestBan{position:absolute;left:50%;top:150px;z-index:30;transform:translateX(-50%);padding:14px 30px 12px;border-radius:6px;background:#F3EFE7;box-shadow:0 0 0 3px #B88A2E,0 12px 28px rgba(0,0,0,.45);text-align:center;animation:gBan 2.8s cubic-bezier(.2,1,.3,1) forwards;pointer-events:none}
+.guestBan small{display:block;font:900 12px "NW Black";letter-spacing:4px;color:#B88A2E}.guestBan b{display:block;margin:4px 0;font:900 28px "NW Black";color:#1C1A17}.guestBan span{font:400 14px "NW Serif";color:#6B5D4E}
+@keyframes gBan{0%{opacity:0;transform:translate(-50%,-20px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0}}
+.mood.gst{background:#B88A2E!important;color:#2A1E0E!important}
+.pv .eIco svg{width:100%!important;height:100%!important}

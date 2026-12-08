@@ -2,7 +2,7 @@
    一场直播 = 一天：接若干位顾客 → 下播战报 → 第二天（签到、免费卡包）
    顾客订单：要某个稀有度 / 点名要某张卡 / 包场拆（顾客出钱、拆出来都归他）
    赚钱靠订单和打赏；单纯拆包卖给回收商是亏的 —— 库存经营才是关键 */
-const VER="1.4.1";
+const VER="1.5.0";
 /* ---------- 存档 ---------- */
 const SKEY="nwunbox2";
 function defSave(){return{v:2,coins:60,fans:0,day:1,inv:[],album:{},up:{light:0,mic:0,sign:0,safe:0,clerk:0},deco:{},pity:{ssr:0,sh:0},
@@ -29,6 +29,12 @@ const stageOf=(n=upSum())=>{let i=0;STAGES.forEach((s,k)=>{if(n>=s[0])i=k});retu
 const DECO=[{k:"plant",n:"绿植",d:"柜台边的一盆龟背竹",cost:60},{k:"lights",n:"暖光灯串",d:"挂在墙上的一串小灯",cost:120},{k:"poster",n:"镇店海报",d:"把最好的那张卡印成海报",cost:200},{k:"lucky",n:"招财奶蛙",d:"金色的，据说能出货",cost:500},
  {k:"wp1",g:"wall",n:"胡桃木墙板",d:"整面墙铺上深色木板，暖暖的",cost:400},{k:"wp2",g:"wall",n:"复古花纹墙纸",d:"老卡牌店的味道",cost:1200},{k:"wp3",g:"wall",n:"夜空墙",d:"一整面墙的星星，看直播的人都说好看",cost:3000},
  {k:"ct1",g:"ctr",n:"胡桃木柜台",d:"换一张结实的实木柜台",cost:800},{k:"ct2",g:"ctr",n:"大理石柜台",d:"冰冰凉凉，卡放上去都显得贵",cost:2000},{k:"ct3",g:"ctr",n:"金边黑檀柜台",d:"旗舰店才配得上的柜台",cost:5000}];
+/* 前作纪念品：摆在柜台的玻璃展示窗里，点一下有彩蛋；对应前作的客人会更常来 */
+DECO.push({k:"egZhua",egg:"zhua",gm:"抓奶蛙",n:"抓奶蛙机",d:"一台迷你抓奶蛙机，夹子一次都没夹住过",cost:600},
+ {k:"egPush",egg:"push",gm:"推币机",n:"小推币机",d:"每天点一下，能推下来几枚奶蛙币",cost:900},
+ {k:"egGates",egg:"gates",gm:"数字门",n:"数字门",d:"一扇会变数字的小门，+3、×2、÷2 全看运气",cost:1500},
+ {k:"egPoker",egg:"poker",gm:"奶蛙牌",n:"奶蛙牌组",d:"一副掼蛋用的奶蛙牌，点开是一手好牌",cost:2500},
+ {k:"egTower",egg:"tower",gm:"奶蛙之塔",n:"奶蛙之塔",d:"一座奶蛙之塔的模型，塔顶住着谁不好说",cost:4000});
 const equipDeco=k=>{const d=DECO.find(x=>x.k===k);if(!d||!d.g||!S.deco[k])return;S.equip=S.equip||{};S.equip[d.g]=k;save()};
 function buyDeco(k){const d=DECO.find(x=>x.k===k);if(S.deco[k]||S.coins<d.cost)return false;S.coins-=d.cost;S.deco[k]=1;if(d.g){S.equip=S.equip||{};S.equip[d.g]=k}SFX.levelup();save();return true}
 const invCap=(l=S.up.safe)=>60+l*30;
@@ -60,22 +66,26 @@ function claimLogin(){const g=S.login;if(!g||g.claimed)return null;const R_=LOGI
  save();return{R:R_,card}}
 function startStream(){const td=today();let bonus=null;
  if(S.lastDate!==td){const y=new Date(Date.now()-864e5),yd=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();S.streak=S.lastDate===yd?S.streak+1:1;S.lastDate=td;S.login={d:(S.streak-1)%7,claimed:0,streak:S.streak}}
- if(!S.goals||S.goals.date!==td)newGoals();if(!S.market||S.market.date!==td)newMarket();
+ if(!S.goals||S.goals.date!==td)newGoals();if(!S.mkt||S.mkt.day!==S.day)mkOpen();
  if(exOpen()&&(!S.ex||S.ex.day!==S.day))newExchange(!S.tutEx);const graded=collectGrades();
  L={n:0,hits:0,max:5+S.up.sign,earned:0,tips:0,fans:0,best:null,cust:null,open:null,clerkGift:0};S.fanGift=0;save();
  UI.live();const after=()=>{if(graded.length)UI.gradeReveal(graded);else UI.unlocks&&UI.unlocks()};
  setTimeout(()=>{if(S.login&&!S.login.claimed)UI.login(after);else after()},900);
  dmBurst("enter",3);setTimeout(nextCustomer,900);UI.goals&&UI.goals();
  if(S.fans>=100){const who=pick(FANS);setTimeout(()=>{dmSay(who+"：来了来了，老规矩");giftFrom(who,Math.round(5+Math.min(80,S.fans/40)))},4000)}}
-function nextCustomer(){if(!L||L.cust||L.n>=L.max)return;if(L.req&&L.n>=L.req.until){L.req=null;UI.req&&UI.req()}if(L.n>0)maybeReq();L.cust=newCustomer();SFX.door();dmBurst("enter",2,L.cust.o);UI.custIn();UI.panel()}
-function newCustomer(){const pool=CUST.filter(c=>S.fans>=(CUST_UNLOCK[c.k]||0));let c=pick(pool);if(S.tut<1)c=CUST.find(x=>x.k==="chick");
+function nextCustomer(){if(!L||L.cust||L.n>=L.max)return;if(L.n>0&&S.mkt)mkTick();if(L.req&&L.n>=L.req.until){L.req=null;UI.req&&UI.req()}if(L.n>0)maybeReq();L.cust=newCustomer();SFX.door();dmBurst("enter",2,L.cust.o);UI.custIn();UI.panel()}
+function pickGuest(){if(S.tut<2||!L||L.n<1)return null;L.met=L.met||{};const gs=GUESTS.filter(g=>S.fans>=g.fans&&!L.met[g.k]);if(!gs.length)return null;
+ const g=pick(gs),own=!!S.deco[g.egg];if(Math.random()>(own?.22:.08))return null;L.met[g.k]=1;S.met=S.met||{};S.met[g.k]=(S.met[g.k]||0)+1;return own?Object.assign({},g,{pay:g.pay*1.3}):g}
+function newCustomer(){const pool=CUST.filter(c=>S.fans>=(CUST_UNLOCK[c.k]||0));let c=pickGuest()||pick(pool);if(S.tut<1)c=CUST.find(x=>x.k==="chick");
  const okPacks=PACKS.filter(packOpen);let type=wpick(S.fans>=20?{rar:.45,card:.33,party:.22}:{rar:.6,card:.4});if(S.tut<1)type="rar";
  if(typeof duelOpen==="function"&&duelOpen()&&S.tut>=2&&(L.forceDuel||Math.random()<.2)&&new Set(S.inv.map(x=>x.id)).size>=4){L.forceDuel=0;type="duel"}
  const mul=c.pay*(1+.05*S.up.sign)*(1+.08*stageOf());const O={type};if(type==="duel"){O.pay=Math.round((14+S.day*2+Math.min(50,S.fans/40))*Math.max(.7,c.pay))}
  if(type==="rar"){const w=S.fans>=300?{UR:.45,SR:.4,SSR:.15}:S.fans>=40?{UR:.6,SR:.37,SSR:.03}:{UR:.85,SR:.15};O.want=S.tut<1?"UR":wpick(w);if(c.k==="gold"&&O.want==="UR")O.want="SR";O.pay=Math.round(RAR[O.want].v*rnd(1.4,1.9)*mul)+2}
  else if(type==="card"){const mine=S.inv.filter(x=>!x.lock&&tierRank(x)<=3);let id;const hotMine=mine.filter(x=>mktMul(x.id)>1);if(hotMine.length&&Math.random()<.6){id=pick(hotMine).id;O.hot=1}else if(mine.length&&Math.random()<.45)id=pick(mine).id;else{const w=S.fans>=300?{R:.2,UR:.4,SR:.3,SSR:.1}:{R:.4,UR:.45,SR:.15};const sets=openSets();id=pick(byRar(wpick(w),pick(sets)))}O.id=id;O.pay=Math.round(RAR[CARDS[id].r].v*rnd(1.8,2.4)*mul*Math.max(1,mktMul(id)))+3}
  else if(type==="party"){const P=pick(okPacks);O.pack=P.k;O.n=P.price>=60?1:ri(1,P.price>=25?2:3);O.fee=Math.round(P.price*O.n*rnd(.3,.45)*mul);O.pay=P.price*O.n+O.fee;O.left=O.n}
- const cu={def:c,o:O,pat:c.pat+(S.up.clerk?1:0),patMax:c.pat+(S.up.clerk?1:0),tries:0,leaving:0};cu.say=orderLine(cu);return cu}
+ const cu={def:c,o:O,pat:c.pat+(S.up.clerk?1:0),patMax:c.pat+(S.up.clerk?1:0),tries:0,leaving:0};cu.say=orderLine(cu);if(c.gm&&S.deco[c.egg])cu.say=c.seen+" "+cu.say;return cu}
+/* 小推币机：每天第一次点，推下来几枚币 */
+function eggPush(){const td=today();if(S.eggPush===td)return 0;S.eggPush=td;const v=3+Math.floor(Math.random()*10);S.coins+=v;save();return v}
 function wantText(O){if(O.type==="duel")return"和你打一局卡牌对战";return O.type==="rar"?`一张 ${RAR[O.want].n} 以上的卡`:O.type==="card"?`「${CARDS[O.id].n}」`:`包场拆 ${O.n} 包「${PACKS.find(p=>p.k===O.pack).n}」`}
 function orderLine(cu){const O=cu.o;if(O.type==="duel")return pick(["老板，听说你卡很多？来一局！","我新组了一套卡组，敢不敢接？","来来来，卡牌对战，输了别哭哦","今天不买卡，我是来踢馆的！"]);if(O.hot)return `听说「${CARDS[O.id].n}」最近行情很好，你有的话我高价收！`;if(O.type==="party")return pick(["帮我拆 "+O.n+" 包！拆出来的都归我","今天我包场！给我拆"]);return pick(cu.def.say.hi).replace(/\{w\}/g,wantText(O))}
 function matchCard(O,c){if(O.type==="rar")return tierRank(c)>=RAR[O.want].rank;if(O.type==="card")return c.id===O.id;return false}
@@ -131,10 +141,39 @@ const GOALS=[{k:"packs",t:n=>`拆 ${n} 包卡`,n:[3,5,8],rw:[25,40,60]},{k:"sr",
 function newGoals(){const pool=GOALS.slice().sort(()=>Math.random()-.5).slice(0,3);const lv=Math.min(2,Math.floor(S.day/4));S.goals={date:today(),list:pool.map((g,i)=>{const q=Math.min(2,Math.max(0,lv+(i===2?0:-1)+(i===0?0:0)));return{k:g.k,n:g.n[q],p:0,rw:g.rw[q],tk:i===2}})}}
 function goal(k,v=1){if(!S.goals)return;for(const g of S.goals.list){if(g.k!==k||g.done)continue;g.p=Math.min(g.n,g.p+v);if(g.p>=g.n){g.done=1;S.coins+=g.rw;if(g.tk)S.tickets++;setTimeout(()=>{toast(`今日目标完成：${GOALS.find(x=>x.k===k).t(g.n)}　奖励 ${g.rw} 币${g.tk?" + 免费补充包":""}`);SFX.levelup();UI.top()},500)}}UI.goals&&UI.goals()}
 /* ---------- 卡牌行情：每天几张卡涨价、几张跌价 ---------- */
-function newMarket(){const sets=openSets(),ids=[];const pickR=(r)=>{const p=byRar(r,pick(sets));return p[Math.floor(Math.random()*p.length)]};
- const hot=[pickR("SR"),pickR("SR"),pickR("SSR"),pickR("UR")].filter(Boolean).map(id=>({id,m:+(1.5+Math.random()*1.5).toFixed(1)}));
- const cold=[pickR("SR"),pickR("UR")].filter(Boolean).map(id=>({id,m:.5}));S.market={date:today(),list:hot.concat(cold)}}
-const mktMul=id=>{const x=S.market&&S.market.list.find(q=>q.id===id);return x?x.m:1};
+/* ---------- 奶蛙卡牌交易所：模拟行情（像股票一样涨跌） ----------
+   约 20 张卡上市；每天开盘、以及直播中每来一位客人，行情跳一次：
+   回归正常价 + 惯性 + 随机波动（越稀有波动越大）；偶尔有快讯带动一整个系列
+   红涨绿跌；可以按市价买入卖出，买价比卖价高一点（相当于手续费），防止来回倒卖刷钱 */
+const MK_SIG={UR:.05,SR:.07,SSR:.09};
+const MK_NEWS=[{t:"大主播开箱抽到「奶蛙之塔」首领卡，首领卡全线大涨",f:x=>CARDS[x.id].set==="tower"&&CARDS[x.id].r==="SSR",d:[.15,.32]},
+ {t:"「奶蛙大集合」第一弹传出要绝版，系列卡价格走高",f:x=>CARDS[x.id].set==="zhua",d:[.06,.16]},
+ {t:"有人一口气抛售上百张 SR，SR 卡价格跳水",f:x=>CARDS[x.id].r==="SR",d:[-.24,-.1]},
+ {t:"奶蛙之塔精英怪被削弱，塔系 SR 卡走低",f:x=>CARDS[x.id].set==="tower"&&CARDS[x.id].r==="SR",d:[-.28,-.12]},
+ {t:"收藏家老王放话高价收 UR，UR 卡普涨",f:x=>CARDS[x.id].r==="UR",d:[.1,.22]},
+ {t:"评级卡拍出天价，SSR 卡跟着水涨船高",f:x=>CARDS[x.id].r==="SSR",d:[.08,.2]},
+ {t:"闪卡猎人宣布退坑，高价卡集体回调",f:x=>x.m>1.4,d:[-.22,-.08]}];
+const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.25;
+function mkStep(x,shock){const sg=MK_SIG[CARDS[x.id].r]||.06;const ret=(1-x.m)*.1+(x.mo||0)*.3+gauss()*sg+(shock||0);x.mo=Math.max(-.2,Math.min(.2,ret));x.m=Math.max(.3,Math.min(4,+(x.m*(1+ret)).toFixed(3)));(x.h=x.h||[]).push(x.m);if(x.h.length>30)x.h.shift()}
+const mkIdx=()=>Math.round(S.mkt.list.reduce((a,x)=>a+x.m,0)/S.mkt.list.length*1000);
+function mkTick(forceNews){const M=S.mkt;if(!M)return;let n=null;if(forceNews||Math.random()<.2){n=pick(MK_NEWS);M.news=n.t}
+ M.list.forEach(x=>mkStep(x,n&&n.f(x)?rnd(n.d[0],n.d[1]):0));M.idx.push(mkIdx());if(M.idx.length>30)M.idx.shift();S.market={date:today(),list:M.list}}
+function mkOpen(){const sets=openSets();let M=S.mkt;const pickR=r=>{const p=byRar(r,pick(sets));return p[Math.floor(Math.random()*p.length)]};
+ const newX=id=>{const x={id,m:+rnd(.8,1.25).toFixed(3),h:[]};for(let k=0;k<14;k++)mkStep(x);return x};
+ if(!M){M=S.mkt={list:[],idx:[]};const ids=new Set();["SSR","SSR","SSR","SSR","SSR","SR","SR","SR","SR","SR","SR","SR","UR","UR","UR","UR","UR","UR"].forEach(r=>ids.add(pickR(r)));
+  S.inv.filter(c=>tierRank(c)>=2).slice(0,4).forEach(c=>ids.add(c.id));[...ids].slice(0,22).forEach(id=>M.list.push(newX(id)));
+  for(let k=0;k<14;k++)M.idx.push(Math.round(M.list.reduce((a,x)=>a+(x.h[k]||x.m),0)/M.list.length*1000))}
+ else{/* 每天换掉 3 张没人持有的冷门卡，补上新卡（优先你新拆到的） */const held=new Set(S.inv.map(c=>c.id));const out=M.list.filter(x=>!held.has(x.id)).sort(()=>Math.random()-.5).slice(0,3);M.list=M.list.filter(x=>!out.includes(x));
+  const listed=new Set(M.list.map(x=>x.id));const fresh=S.inv.filter(c=>tierRank(c)>=2&&!listed.has(c.id)).map(c=>c.id);
+  for(let k=0;k<3;k++){const id=fresh[k]||pickR(pick(["SR","SSR","UR"]));if(!listed.has(id)){listed.add(id);M.list.push(newX(id))}}}
+ M.list.forEach(x=>x.o=x.m);mkTick(true);M.list.forEach(x=>{x.o=x.h[x.h.length-2]||x.o});M.day=S.day;M.open=M.idx[M.idx.length-2]||M.idx[M.idx.length-1];S.market={date:today(),list:M.list}}
+const mktMul=id=>{const x=S.mkt&&S.mkt.list.find(q=>q.id===id);return x?x.m:1};
+const mkPrice=id=>Math.max(1,Math.round(RAR[CARDS[id].r].v*mktMul(id)));
+const mkBid=id=>Math.max(1,Math.round(mkPrice(id)*.9)),mkAsk=id=>Math.ceil(mkPrice(id)*1.08)+1;
+const mkChg=x=>x.o?x.m/x.o-1:0;
+function mkBuy(id){const a=mkAsk(id);if(S.coins<a)return"coins";if(S.inv.length>=invCap())return"full";S.coins-=a;const c={id,sh:0,u:Date.now()+Math.random()};S.inv.push(c);addAlbum(c);S.port=S.port||{};const p=S.port[id]||(S.port[id]={n:0,cost:0});p.n++;p.cost+=a;S.stats.mkBuy=(S.stats.mkBuy||0)+1;SFX.coin();save();return"ok"}
+function mkSell(id){const L_=S.inv.map((c,i)=>({c,i})).filter(x=>x.c.id===id&&!x.c.lock).sort((a,b)=>(a.c.g||0)-(b.c.g||0)||(a.c.sh||0)-(b.c.sh||0));if(!L_.length)return"none";const b=mkBid(id);S.inv.splice(L_[0].i,1);S.coins+=b;S.stats.earned+=b;goal("earn",b);
+ S.port=S.port||{};const p=S.port[id];if(p&&p.n>0){p.cost-=p.cost/p.n;p.n--}SFX.kaching();save();return"ok"}
 /* ---------- 卡牌评级：送去「奶蛙鉴定所」，第二天开播时拿回一张装在硬壳里的卡 ---------- */
 const GRADE_P=[[10,.07],[9,.22],[8,.31],[7,.2],[6,.12],[5,.05],[4,.03]];
 const GRADE_NAME={10:"完美品相",9:"近乎完美",8:"品相极佳",7:"品相很好",6:"品相不错",5:"品相一般",4:"有点磨损"};
