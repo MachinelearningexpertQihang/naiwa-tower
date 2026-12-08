@@ -3,17 +3,22 @@
    操作：方向键 / 左摇杆自由走；点地图上任意地方会自动寻路走过去；走到地点或 NPC 旁边按跳（或点它）互动。
    右上角「全图」看整座岛（点地点直接走过去），「装备」随时换装。
    地图上的活物：海浪闪光、炊烟、风车、篝火、灯塔光、瀑布、河里的光、风暴湾的雨和闪电、雾林的雾、飘过的云影、海鸥、帆船 */
-const WD=window.WORLD;
+// 每座岛一份地图数据；WD 指向当前所在的岛
+const ISLES={isle1:{data:window.WORLD,img:"world",song:"map"},isle2:{data:window.WORLD2,img:"world2",song:"map2"}};
+let WD=window.WORLD;
 const MAP={x:0,y:0,face:1,path:null,cam:{x:0,y:0},t:0,best:{},at:"camp",sel:null,ask:null,over:false,near:null,goal:null,region:"",regT:0,walkT:0,grid:null,stepT:0,
  ships:[{t:0,r:[[120,980],[300,960],[430,990]],sp:.03},{t:.5,r:[[1560,700],[1540,880],[1400,970]],sp:.025}],
  birds:Array.from({length:7},(_,i)=>({x:200+i*190,y:150+(i*73)%600,a:i,sp:20+i%3*6})),
  clouds:Array.from({length:6},(_,i)=>({x:i*300,y:100+(i*157)%800,s:.8+(i%3)*.3}))};
 // 行走网格（RLE 解码）：255 能走、128 要解锁的沙洲、0 不能走
-(function(){const s=WD.walk,a=new Uint8Array(WD.gw*WD.gh);let p=0;const re=/([xyz])([0-9a-f]+)/g;let m;while((m=re.exec(s))){const v=m[1]==="x"?0:m[1]==="y"?128:255,n=parseInt(m[2],16);a.fill(v,p,p+n);p+=n}MAP.grid=a})();
+function decodeWalk(D_){if(D_._grid)return D_._grid;const s=D_.walk,a=new Uint8Array(D_.gw*D_.gh);let p=0;const re=/([xyz])([0-9a-f]+)/g;let m;while((m=re.exec(s))){const v=m[1]==="x"?0:m[1]==="y"?128:255,n=parseInt(m[2],16);a.fill(v,p,p+n);p+=n}D_._grid=a;return a}
+function setIsle(k){if(!ISLES[k])k="isle1";MAP.isle=k;WD=ISLES[k].data;MAP.grid=decodeWalk(WD);SAVE.isle=k}
+MAP.isle="isle1";MAP.grid=decodeWalk(WD);
+const CK=i=>(WD.coinKey||"m")+i;
 function sandOpen(){return!!SAVE.cleared.rock}
 function walkable(x,y){const gx=Math.floor(x/WD.cell),gy=Math.floor(y/WD.cell);if(gx<0||gy<0||gx>=WD.gw||gy>=WD.gh)return false;const v=MAP.grid[gy*WD.gw+gx];return v===255||(v===128&&sandOpen())}
 function nodeOf(k){return WD.nodes.find(n=>n.k===k)}
-function nodeOpen(n){if(n.type!=="level")return true;if(n.k==="rock")return!!(SAVE.cleared.sea&&SAVE.cleared.ink);if(n.k==="cup")return sandOpen();return true}
+function nodeOpen(n){if(n.type!=="level")return true;if(!STAGES[n.stage])return false;if(n.k==="rock")return!!(SAVE.cleared.sea&&SAVE.cleared.ink);if(n.k==="cup")return sandOpen();if(n.k==="forge")return!!(SAVE.cleared.snow&&SAVE.cleared.icedrag&&SAVE.cleared.lava);return true}
 
 /* ---------- 寻路：网格 A*（8 方向），再拉直 ---------- */
 function findPath(sx,sy,tx,ty){const W=WD.gw,H=WD.gh,c=WD.cell;const s=[Math.floor(sx/c),Math.floor(sy/c)];let t=[Math.floor(tx/c),Math.floor(ty/c)];
@@ -30,15 +35,16 @@ function findPath(sx,sy,tx,ty){const W=WD.gw,H=WD.gh,c=WD.cell;const s=[Math.flo
 function lineOK(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/2);for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(!walkable(x,y))return false}return true}
 
 /* ---------- 进出地图 ---------- */
-function mapEnter(atStage){G.mode="map";G.mt=0;MUS.set("map");MAP.ask=null;MAP.path=null;MAP.over=false;CAM.x=0;CAM.W=0;
+function mapEnter(atStage,isle){if(atStage){for(const k in ISLES)if(ISLES[k].data.nodes.some(n=>n.stage===atStage))isle=k}setIsle(isle||SAVE.isle||"isle1");G.mode="map";G.mt=0;MUS.set(ISLES[MAP.isle].song);MAP.ask=null;MAP.path=null;MAP.over=false;CAM.x=0;CAM.W=0;
  if(atStage){const n=nodeOf(atStage);if(n){MAP.x=n.x;MAP.y=n.y+10;if(!walkable(MAP.x,MAP.y)){MAP.x=n.x;MAP.y=n.y}}}
- else if(SAVE.pos){MAP.x=SAVE.pos[0];MAP.y=SAVE.pos[1]}else{const n=nodeOf("camp");MAP.x=n.x+14;MAP.y=n.y+8}
+ else if(SAVE.posI&&SAVE.posI[MAP.isle]){MAP.x=SAVE.posI[MAP.isle][0];MAP.y=SAVE.posI[MAP.isle][1]}else{const n=nodeOf("camp");MAP.x=n.x+14;MAP.y=n.y+8}
  if(!walkable(MAP.x,MAP.y)){const n=nodeOf("camp");MAP.x=n.x;MAP.y=n.y}
  MAP.cam.x=clamp(MAP.x-VW/2,0,WD.W-VW);MAP.cam.y=clamp(MAP.y-VH/2,0,WD.H-VH);
  // 雾散了 / 退潮了 的提示（只说一次）
- if(SAVE.cleared.sea&&SAVE.cleared.ink&&!SAVE.seenTip.fog){SAVE.seenTip.fog=1;setTimeout(()=>toast2("东边的雾散了一些……雾山遗迹能进去了！"),600)}
- if(sandOpen()&&!SAVE.seenTip.sand){SAVE.seenTip.sand=1;setTimeout(()=>{toast2("退潮了！北边的海里露出一条沙洲……");SFX.wave()},600)}
- if(!SAVE.talked.andi)setTimeout(()=>{if(G.mode==="map"&&!DLG.on)npcTalk("andi")},600);
+ if(MAP.isle==="isle1"&&SAVE.cleared.sea&&SAVE.cleared.ink&&!SAVE.seenTip.fog){SAVE.seenTip.fog=1;setTimeout(()=>toast2("东边的雾散了一些……雾山遗迹能进去了！"),600)}
+ if(MAP.isle==="isle1"&&sandOpen()&&!SAVE.seenTip.sand){SAVE.seenTip.sand=1;setTimeout(()=>{toast2("退潮了！北边的海里露出一条沙洲……");SFX.wave()},600)}
+ if(MAP.isle==="isle2"&&!SAVE.talked.andi2)setTimeout(()=>{if(G.mode==="map"&&!DLG.on)npcTalk("andi")},600);
+ if(MAP.isle==="isle1"&&!SAVE.talked.andi)setTimeout(()=>{if(G.mode==="map"&&!DLG.on)npcTalk("andi")},600);
  saveMeta()}
 let T2={s:"",t:0};function toast2(s){T2={s,t:2.6}}
 
@@ -46,7 +52,7 @@ let T2={s:"",t:0};function toast2(s){T2={s,t:2.6}}
 function interactables(){const L=[];for(const n of WD.nodes)L.push({x:n.x,y:n.y,r:16,k:n.k,kind:"node",n});for(const c of WD.npcs)L.push({x:c.x,y:c.y,r:14,k:c.k,kind:"npc",n:c});return L}
 function interact(it){MAP.path=null;MAP.goal=null;if(it.kind==="npc"){npcTalk(it.k);return}const n=it.n;
  if(n.type==="shop"){shopOpen(0);return}if(n.type==="npc"){npcTalk("andi");return}
- if(!nodeOpen(n)){SFX.tele();toast2(n.k==="rock"?"雾太浓了，进不去……（先打赢风暴海和水墨山河）":"海水太深，过不去……");return}
+ if(!nodeOpen(n)){SFX.tele();toast2(!STAGES[n.stage]?"这里还在建，下一版就开放！":n.k==="rock"?"雾太浓了，进不去……（先打赢风暴海和水墨山河）":n.k==="forge"?"熔炉的门烫得摸不了……（先打赢雪王、冰龙、熔岩奶蛙）":"海水太深，过不去……");return}
  MAP.ask={k:n.k,t0:MAP.t,mod:0};MENU.i=0;SFX.card()}
 
 function mapStep(dt){MAP.t+=dt;if(T2.t>0)T2.t-=dt;MAP.regT=Math.max(0,MAP.regT-dt);
@@ -69,25 +75,25 @@ function mapStep(dt){MAP.t+=dt;if(T2.t>0)T2.t-=dt;MAP.regT=Math.max(0,MAP.regT-d
  MAP.near=null;let bd=1e9;for(const it of interactables()){const d=Math.hypot(it.x-MAP.x,it.y-MAP.y);if(d<it.r+8&&d<bd){bd=d;MAP.near=it}}
  if(MAP.near&&(PR.jump||PR.start)){consume("jump");interact(MAP.near);return}
  // 捡东西：金币、小鸡、锚
- WD.coins.forEach((c,i)=>{const id="m"+i;if(!SAVE.found[id]&&Math.hypot(c[0]-MAP.x,c[1]-MAP.y)<10){SAVE.found[id]=1;SAVE.coins++;saveMeta();SFX.coin();toast2("捡到一枚奶蛙币！（地图上的 "+WD.coins.filter((_,j)=>SAVE.found["m"+j]).length+"/"+WD.coins.length+"）")}});
- WD.chicks.forEach((c,i)=>{const id="ch"+i;if(!SAVE.found[id]&&Math.hypot(c[0]-MAP.x,c[1]-MAP.y)<12){SAVE.found[id]=1;saveMeta();SFX.pick();toast2("找到一只走丢的小鸡！（"+["ch0","ch1","ch2"].filter(k=>SAVE.found[k]).length+"/3）")}});
- if(!SAVE.found.anchor&&Math.hypot(WD.anchor[0]-MAP.x,WD.anchor[1]-MAP.y)<12){SAVE.found.anchor=1;saveMeta();SFX.pick();toast2("捡到一只生锈的船锚……是渔夫的吗？")}
+ WD.coins.forEach((c,i)=>{const id=CK(i);if(!SAVE.found[id]&&Math.hypot(c[0]-MAP.x,c[1]-MAP.y)<10){SAVE.found[id]=1;SAVE.coins++;saveMeta();SFX.coin();toast2("捡到一枚奶蛙币！（这座岛上的 "+WD.coins.filter((_,j)=>SAVE.found[CK(j)]).length+"/"+WD.coins.length+"）")}});
+ if(WD.chicks)WD.chicks.forEach((c,i)=>{const id="ch"+i;if(!SAVE.found[id]&&Math.hypot(c[0]-MAP.x,c[1]-MAP.y)<12){SAVE.found[id]=1;saveMeta();SFX.pick();toast2("找到一只走丢的小鸡！（"+["ch0","ch1","ch2"].filter(k=>SAVE.found[k]).length+"/3）")}});
+ if(WD.anchor&&!SAVE.found.anchor&&Math.hypot(WD.anchor[0]-MAP.x,WD.anchor[1]-MAP.y)<12){SAVE.found.anchor=1;saveMeta();SFX.pick();toast2("捡到一只生锈的船锚……是渔夫的吗？")}
  // 点地图：走过去（点到地点/NPC 就走过去并互动）
  if(TAP){const t=TAP;TAP=null;const wx=t.x+MAP.cam.x,wy=t.y+MAP.cam.y;let tgt=null;for(const it of interactables()){if(Math.hypot(it.x-wx,it.y-wy)<18){tgt=it;break}}
   if(tgt&&Math.hypot(tgt.x-MAP.x,tgt.y-MAP.y)<tgt.r+8)interact(tgt);else goTo(tgt?tgt.x:wx,tgt?tgt.y:wy,tgt)}
  // 区域名
  let rg="";for(const[n,x,y,r]of WD.regions)if(Math.hypot(MAP.x-x,MAP.y-y)<r){rg=n;break}if(rg&&rg!==MAP.region){MAP.region=rg;MAP.regT=2.6}else if(!rg)MAP.region="";
- if(Math.floor(MAP.t*2)!==Math.floor((MAP.t-dt)*2)){SAVE.pos=[Math.round(MAP.x),Math.round(MAP.y)]}}
+ if(Math.floor(MAP.t*2)!==Math.floor((MAP.t-dt)*2)){SAVE.posI=SAVE.posI||{};SAVE.posI[MAP.isle]=[Math.round(MAP.x),Math.round(MAP.y)]}}
 function moveBy(dx,dy){let moved=false;if(walkable(MAP.x+dx,MAP.y)){MAP.x+=dx;moved=true}else if(walkable(MAP.x+dx,MAP.y+3))MAP.y+=1.2;else if(walkable(MAP.x+dx,MAP.y-3))MAP.y-=1.2;
  if(walkable(MAP.x,MAP.y+dy)){MAP.y+=dy;moved=true}else if(walkable(MAP.x+3,MAP.y+dy))MAP.x+=1.2;else if(walkable(MAP.x-3,MAP.y+dy))MAP.x-=1.2;
  if(dx)MAP.face=dx<0?-1:1;if(moved){MAP.walkT+=1/60;MAP.stepT+=1/60;if(MAP.stepT>.26){MAP.stepT=0;SFX.step()}}}
 function goTo(x,y,goal){const p=findPath(MAP.x,MAP.y,x,y);if(!p){SFX.tele();toast2("那边走不过去……");return}MAP.path=p;MAP.goal=goal||null;SFX.ui()}
 
 /* ---------- 进关卡卡片 ---------- */
-const STARS={sea:2,rg1:1,ink:3,rg2:2,shrine:2,rock:3,cup:4};const MODK=[null,"wind","rage","fog"],MODN=["无","狂风","暴怒","浓雾"];
+const STARS={sea:2,rg1:1,ink:3,rg2:2,shrine:2,rock:3,cup:4,snow:3,icedrag:4,lava:4,forge:4,rg3:3,rg4:3,shrine2:3};const MODK=[null,"wind","rage","fog"],MODN=["无","狂风","暴怒","浓雾"];
 function askStep(){const A=MAP.ask,n=nodeOf(A.k),S=STAGES[n.stage],boss=!S.kind;const items=boss?["进去打！","塔况："+MODN[A.mod],"再想想"]:["出发！","再想想"];
  MENU.items=items;const r=menuInput();
- if(r===0){MAP.ask=null;SAVE.pos=[Math.round(MAP.x),Math.round(MAP.y)];saveMeta();R.cur=n.stage;R.fmods=[MODK[A.mod]];R.fight=1;startFight(n.stage)}
+ if(r===0){MAP.ask=null;SAVE.posI=SAVE.posI||{};SAVE.posI[MAP.isle]=[Math.round(MAP.x),Math.round(MAP.y)];saveMeta();R.cur=n.stage;R.fmods=[MODK[A.mod]];R.fight=1;startFight(n.stage)}
  else if(boss&&r===1){A.mod=(A.mod+1)%4;SFX.ui()}else if(r===items.length-1||PR.back){MAP.ask=null}}
 function askCard(){const A=MAP.ask,n=nodeOf(A.k),S=STAGES[n.stage],boss=!S.kind,t=MAP.t-A.t0;
  g.globalAlpha=clamp(t*5,0,1)*.6;rect(0,0,VW,VH,"#140f1c");g.globalAlpha=1;
@@ -98,7 +104,7 @@ function askCard(){const A=MAP.ask,n=nodeOf(A.k),S=STAGES[n.stage],boss=!S.kind,
  const st=STARS[n.k]||1;txt("难度",x+w-70,y+4,{c:"#f6d9c9",shadow:false});for(let i=0;i<4;i++)star(x+w-36+i*8,y+10,i<st?PAL.gold:"rgba(255,255,255,.25)");
  const px=x+10,py=y+28,pw=84,ph=122;rect(px-2,py-2,pw+4,ph+4,PAL.ink);rect(px,py,pw,ph,boss?"#2b2433":"#2b4a4e");
  g.save();g.beginPath();g.rect(px,py,pw,ph);g.clip();const cx=px+pw/2,cy=py+ph*.42;g.globalAlpha=.22;g.fillStyle=boss?PAL.gold:"#9fd6c8";for(let i=0;i<12;i++){const a=i/12*6.283+MAP.t*.3;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*130,cy+Math.sin(a)*130);g.lineTo(cx+Math.cos(a+.22)*130,cy+Math.sin(a+.22)*130);g.fill()}g.globalAlpha=1;
- const im={sea:SP.boss,ink:SP.boss2,rock:SP.boss3,cup:SP.boss4,shrine:SP.npc_monk}[n.stage]||SP.hero;const sc=Math.min((ph+6)/im.height,(pw+10)/im.width)*(im.hdK?1/im.hdK*.9:1.05);
+ const im={sea:SP.boss,ink:SP.boss2,rock:SP.boss3,cup:SP.boss4,shrine:SP.npc_monk,snow:SP.boss5,icedrag:SP.boss6,lava:SP.boss7,forge:SP.boss8,shrine2:SP.npc_wizard}[n.stage]||SP.hero;const sc=Math.min((ph+6)/im.height,(pw+10)/im.width)*(im.hdK?1/im.hdK*.9:1.05);
  spr(im,cx+(boss?4:0),py+ph+(boss?8:-6)+Math.sin(MAP.t*2.4)*1.5,{sx:sc,sy:sc});g.restore();
  const rx=px+pw+14,rw=x+w-rx-10;
  txt(boss?"BOSS":S.kind==="run"?"跑跑打打":"试炼",rx,y+26,{c:PAL.mist,shadow:false});txt(S.boss,rx,y+40,{c:PAL.ink,size:24,thick:true,shadow:false});
@@ -119,36 +125,41 @@ function sp5(x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-1.5708+i*.6283,
 /* ---------- 画地图 ---------- */
 function inView(x,y,m=30){return x>MAP.cam.x-m&&x<MAP.cam.x+VW+m&&y>MAP.cam.y-m&&y<MAP.cam.y+VH+m}
 function mapDraw(){if(SHOPUI.on){shopDraw();dlgDraw();return}
- const cx=Math.round(MAP.cam.x),cy=Math.round(MAP.cam.y),t=MAP.t;g.drawImage(SP.world,cx,cy,VW,VH,0,0,VW,VH);
+ const cx=Math.round(MAP.cam.x),cy=Math.round(MAP.cam.y),t=MAP.t;g.drawImage(SP[ISLES[MAP.isle].img],cx,cy,VW,VH,0,0,VW,VH);
  g.save();g.translate(-cx,-cy);
  // 海浪闪光、深海亮点
- for(let i=0;i<WD.foam.length;i+=1){const[x,y]=WD.foam[i];if(!inView(x,y,4))continue;const k=Math.sin(t*2.2+i*1.7);if(k>.55)rect(x,y,k>.85?3:2,1,"#f4fbf6")}
- for(let i=0;i<WD.glint.length;i++){const[x,y]=WD.glint[i];if(!inView(x,y,4))continue;if(Math.sin(t*1.3+i*2.3)>.9)rect(x-1,y,3,1,"#bfe4e0")}
+ if(WD.foam)for(let i=0;i<WD.foam.length;i+=1){const[x,y]=WD.foam[i];if(!inView(x,y,4))continue;const k=Math.sin(t*2.2+i*1.7);if(k>.55)rect(x,y,k>.85?3:2,1,"#f4fbf6")}
+ if(WD.glint)for(let i=0;i<WD.glint.length;i++){const[x,y]=WD.glint[i];if(!inView(x,y,4))continue;if(Math.sin(t*1.3+i*2.3)>.9)rect(x-1,y,3,1,"#bfe4e0")}
  // 河里的光往下游走
- for(let i=0;i<WD.river.length-1;i++){const[a,b]=WD.river[i],[c,d]=WD.river[i+1];const k=((t*.6+i*.13)%1);const x=a+(c-a)*k,y=b+(d-b)*k;if(inView(x,y))rect(x-1,y,2,1,"#c8eef2")}
+ if(WD.river)for(let i=0;i<WD.river.length-1;i++){const[a,b]=WD.river[i],[c,d]=WD.river[i+1];const k=((t*.6+i*.13)%1);const x=a+(c-a)*k,y=b+(d-b)*k;if(inView(x,y))rect(x-1,y,2,1,"#c8eef2")}
  // 瀑布水流 + 湖面涟漪
- {const[fx,fy0,fy1]=WD.fall;if(inView(fx,fy0,60)){for(let k=0;k<5;k++){const y=fy0+((t*60+k*11)%(fy1-fy0));rect(fx-3+k%3*2,y,1,4,"#ffffff")}const[lx,ly]=WD.lake;g.strokeStyle="rgba(255,255,255,.5)";for(let k=0;k<2;k++){const r=((t*8+k*12)%24);g.globalAlpha=1-r/24;g.beginPath();g.ellipse(fx,fy1+4,r,r*.4,0,0,7);g.stroke()}g.globalAlpha=1}}
+ if(WD.fall){const[fx,fy0,fy1]=WD.fall;if(inView(fx,fy0,60)){for(let k=0;k<5;k++){const y=fy0+((t*60+k*11)%(fy1-fy0));rect(fx-3+k%3*2,y,1,4,"#ffffff")}const[lx,ly]=WD.lake;g.strokeStyle="rgba(255,255,255,.5)";for(let k=0;k<2;k++){const r=((t*8+k*12)%24);g.globalAlpha=1-r/24;g.beginPath();g.ellipse(fx,fy1+4,r,r*.4,0,0,7);g.stroke()}g.globalAlpha=1}}
  // 炊烟
- for(const[sx,sy]of WD.smoke){if(!inView(sx,sy,40))continue;for(let k=0;k<4;k++){const u=((t*.35+k*.25+sx*.01)%1);g.globalAlpha=.55*(1-u);circ(sx+Math.sin(u*6+sx)*3+u*6,sy-u*26,1.5+u*3.5,"#e9e6e0")}}g.globalAlpha=1;
+ if(WD.smoke)for(const[sx,sy]of WD.smoke){if(!inView(sx,sy,40))continue;for(let k=0;k<4;k++){const u=((t*.35+k*.25+sx*.01)%1);g.globalAlpha=.55*(1-u);circ(sx+Math.sin(u*6+sx)*3+u*6,sy-u*26,1.5+u*3.5,"#e9e6e0")}}g.globalAlpha=1;
  // 风车叶片
- {const[mx,my]=WD.mill;if(inView(mx,my,40)){const hx=mx,hy=my-21;for(let k=0;k<4;k++){const a=t*1.6+k*1.5708;g.strokeStyle="#160f1c";g.lineWidth=3;g.beginPath();g.moveTo(hx,hy);g.lineTo(hx+Math.cos(a)*14,hy+Math.sin(a)*14);g.stroke();g.strokeStyle="#efe2c4";g.lineWidth=1.5;g.stroke()}circ(hx,hy,2,"#7a4e32")}}
+ if(WD.mill){const[mx,my]=WD.mill;if(inView(mx,my,40)){const hx=mx,hy=my-21;for(let k=0;k<4;k++){const a=t*1.6+k*1.5708;g.strokeStyle="#160f1c";g.lineWidth=3;g.beginPath();g.moveTo(hx,hy);g.lineTo(hx+Math.cos(a)*14,hy+Math.sin(a)*14);g.stroke();g.strokeStyle="#efe2c4";g.lineWidth=1.5;g.stroke()}circ(hx,hy,2,"#7a4e32")}}
  // 篝火
- {const[fx,fy]=WD.fire;if(inView(fx,fy)){for(let k=0;k<5;k++){const h=4+Math.abs(Math.sin(t*12+k*2))*5;rect(fx-4+k*2,fy-h,2,h,k%2?"#ffb84d":"#e5612f")}rect(fx-5,fy,10,2,"#5a3a26");g.globalAlpha=.15+.05*Math.sin(t*20);circ(fx,fy-4,16,"#ffb060");g.globalAlpha=1}}
+ if(WD.fire){const[fx,fy]=WD.fire;if(inView(fx,fy)){for(let k=0;k<5;k++){const h=4+Math.abs(Math.sin(t*12+k*2))*5;rect(fx-4+k*2,fy-h,2,h,k%2?"#ffb84d":"#e5612f")}rect(fx-5,fy,10,2,"#5a3a26");g.globalAlpha=.15+.05*Math.sin(t*20);circ(fx,fy-4,16,"#ffb060");g.globalAlpha=1}}
  // 灯塔光束
- {const[lx,ly]=WD.light;if(inView(lx,ly,140)){const a=t*.9;g.globalAlpha=.18;g.fillStyle="#fff3c4";g.beginPath();g.moveTo(lx,ly);g.lineTo(lx+Math.cos(a-.12)*140,ly+Math.sin(a-.12)*50);g.lineTo(lx+Math.cos(a+.12)*140,ly+Math.sin(a+.12)*50);g.fill();g.globalAlpha=1}}
+ if(WD.light){const[lx,ly]=WD.light;if(inView(lx,ly,140)){const a=t*.9;g.globalAlpha=.18;g.fillStyle="#fff3c4";g.beginPath();g.moveTo(lx,ly);g.lineTo(lx+Math.cos(a-.12)*140,ly+Math.sin(a-.12)*50);g.lineTo(lx+Math.cos(a+.12)*140,ly+Math.sin(a+.12)*50);g.fill();g.globalAlpha=1}}
  // 风暴湾：雨 + 闪电
- {const[sx,sy,sr]=WD.storm;if(inView(sx,sy,sr)){g.strokeStyle="rgba(200,212,232,.55)";g.lineWidth=1;for(let i=0;i<70;i++){const x=sx-sr+((i*53+t*40)%(sr*2)),y=sy-sr+((i*97+t*220)%(sr*2));if(Math.hypot(x-sx,y-sy)>sr*.95)continue;g.beginPath();g.moveTo(x,y);g.lineTo(x-2,y+6);g.stroke()}
+ if(WD.storm){const[sx,sy,sr]=WD.storm;if(inView(sx,sy,sr)){g.strokeStyle="rgba(200,212,232,.55)";g.lineWidth=1;for(let i=0;i<70;i++){const x=sx-sr+((i*53+t*40)%(sr*2)),y=sy-sr+((i*97+t*220)%(sr*2));if(Math.hypot(x-sx,y-sy)>sr*.95)continue;g.beginPath();g.moveTo(x,y);g.lineTo(x-2,y+6);g.stroke()}
   if(Math.sin(t*1.7)>.995||Math.sin(t*2.9+1)>.997){g.globalAlpha=.25;circ(sx,sy,sr,"#e8f0ff");g.globalAlpha=1}}}
  // 雾林的雾
- {const[fx,fy,fr]=WD.fogc;if(inView(fx,fy,fr)){const thick=SAVE.cleared.sea&&SAVE.cleared.ink?.35:.75;g.fillStyle="#e4e7e2";for(let i=0;i<9;i++){const a=i*.7+t*.05,r=fr*(.25+(i%4)*.2);g.globalAlpha=thick*.35;g.beginPath();g.ellipse(fx+Math.cos(a)*r,fy+Math.sin(a)*r*.6,60,22,0,0,7);g.fill()}g.globalAlpha=1}}
+ if(WD.fogc){const[fx,fy,fr]=WD.fogc;if(inView(fx,fy,fr)){const thick=SAVE.cleared.sea&&SAVE.cleared.ink?.35:.75;g.fillStyle="#e4e7e2";for(let i=0;i<9;i++){const a=i*.7+t*.05,r=fr*(.25+(i%4)*.2);g.globalAlpha=thick*.35;g.beginPath();g.ellipse(fx+Math.cos(a)*r,fy+Math.sin(a)*r*.6,60,22,0,0,7);g.fill()}g.globalAlpha=1}}
  // 沙洲（退潮后变成沙子色）
- if(sandOpen()&&WD.sand){g.strokeStyle="#d9bd86";g.lineWidth=7;g.beginPath();WD.sand.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.strokeStyle="#ead3a0";g.lineWidth=3;g.stroke()}
+ if(WD.sand&&sandOpen()){g.strokeStyle="#d9bd86";g.lineWidth=7;g.beginPath();WD.sand.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.strokeStyle="#ead3a0";g.lineWidth=3;g.stroke()}
  // 帆船沿航线走
- for(const s of MAP.ships){s.t=(s.t+s.sp/60)%1;const r=s.r,u=s.t*(r.length-1),i=Math.floor(u),f=u-i,a=r[i],b=r[Math.min(r.length-1,i+1)];const x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f+Math.sin(t*2)*1;if(!inView(x,y))continue;rect(x-7,y,14,3,"#160f1c");rect(x-6,y,12,2,"#8a5a3a");rect(x,y-10,1,10,"#160f1c");g.fillStyle="#f3ead6";g.beginPath();g.moveTo(x+1,y-10);g.lineTo(x+1,y-2);g.lineTo(x+7,y-3);g.fill()}
+ if(MAP.isle==="isle1")for(const s of MAP.ships){s.t=(s.t+s.sp/60)%1;const r=s.r,u=s.t*(r.length-1),i=Math.floor(u),f=u-i,a=r[i],b=r[Math.min(r.length-1,i+1)];const x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f+Math.sin(t*2)*1;if(!inView(x,y))continue;rect(x-7,y,14,3,"#160f1c");rect(x-6,y,12,2,"#8a5a3a");rect(x,y-10,1,10,"#160f1c");g.fillStyle="#f3ead6";g.beginPath();g.moveTo(x+1,y-10);g.lineTo(x+1,y-2);g.lineTo(x+7,y-3);g.fill()}
  // 可拿的东西
- WD.coins.forEach((c,i)=>{if(SAVE.found["m"+i]||!inView(c[0],c[1]))return;const tw=Math.sin(t*3+i);if(tw>.3){rect(c[0]-1,c[1]-6,2,2,"#fff");rect(c[0]-3,c[1]-5,6,1,"#fff3c4")}circ(c[0],c[1]-2,2.5,PAL.ink);circ(c[0],c[1]-2,2,PAL.gold)});
- WD.chicks.forEach((c,i)=>{if(SAVE.found["ch"+i]||!SAVE.quest.chick||!inView(c[0],c[1]))return;spr(SP.npc_chick,c[0],c[1]+Math.abs(Math.sin(t*6+i))*-2,{sx:.3,sy:.3})});
- if(!SAVE.found.anchor&&SAVE.quest.anchor&&inView(...WD.anchor)){const[x,y]=WD.anchor;rect(x-1,y-8,2,9,"#5d5850");rect(x-4,y-7,8,2,"#5d5850");rect(x-5,y-1,10,2,"#5d5850");if(Math.sin(t*4)>.5)rect(x+2,y-9,1,1,"#fff")}
+ // 第二章：岩浆河发光、火山冒烟、极光、冰原飘雪
+ if(WD.lavaPts){for(let i=0;i<WD.lavaPts.length;i++){const[x,y]=WD.lavaPts[i];if(!inView(x,y,4))continue;if(Math.sin(t*3+i*.7)>.5)rect(x-1,y-1,2,2,"#ffd07a")}}
+ if(WD.volcano){const[vx,vy]=WD.volcano;if(inView(vx,vy,120)){g.globalAlpha=.25+.12*Math.sin(t*3);circ(vx,vy+6,18,"#ff8a3a");g.globalAlpha=1;for(let k=0;k<7;k++){const u=((t*.2+k/7)%1);g.globalAlpha=.55*(1-u);circ(vx+Math.sin(u*5+k)*6+u*30,vy-u*90,4+u*12,k%2?"#5a4a4a":"#7a6a66");g.globalAlpha=1}}}
+ if(WD.aurora){const[ax,ay]=WD.aurora;if(inView(ax,ay,260)){for(let b=0;b<3;b++){g.globalAlpha=.16;g.fillStyle=["#7fe0c0","#9fd0ff","#c8a6e6"][b];g.beginPath();for(let x=-220;x<=220;x+=10){const yy=ay-150+b*14+Math.sin(x*.02+t*.6+b)*16;x===-220?g.moveTo(ax+x,yy):g.lineTo(ax+x,yy)}for(let x=220;x>=-220;x-=10){g.lineTo(ax+x,ay-130+b*14+Math.sin(x*.02+t*.6+b+.5)*10)}g.fill()}g.globalAlpha=1}}
+ if(MAP.isle==="isle2")for(let i=0;i<60;i++){const x=MAP.cam.x+((i*53+t*10)%VW),y=MAP.cam.y+((i*97+t*24)%VH);if(x<800)rect(x,y,1,1,"#ffffff")}
+ WD.coins.forEach((c,i)=>{if(SAVE.found[CK(i)]||!inView(c[0],c[1]))return;const tw=Math.sin(t*3+i);if(tw>.3){rect(c[0]-1,c[1]-6,2,2,"#fff");rect(c[0]-3,c[1]-5,6,1,"#fff3c4")}circ(c[0],c[1]-2,2.5,PAL.ink);circ(c[0],c[1]-2,2,PAL.gold)});
+ if(WD.chicks)WD.chicks.forEach((c,i)=>{if(SAVE.found["ch"+i]||!SAVE.quest.chick||!inView(c[0],c[1]))return;spr(SP.npc_chick,c[0],c[1]+Math.abs(Math.sin(t*6+i))*-2,{sx:.3,sy:.3})});
+ if(WD.anchor&&!SAVE.found.anchor&&SAVE.quest.anchor&&inView(...WD.anchor)){const[x,y]=WD.anchor;rect(x-1,y-8,2,9,"#5d5850");rect(x-4,y-7,8,2,"#5d5850");rect(x-5,y-1,10,2,"#5d5850");if(Math.sin(t*4)>.5)rect(x+2,y-9,1,1,"#fff")}
  // 地点标记
  for(const n of WD.nodes){if(!inView(n.x,n.y,40))continue;nodeMark(n)}
  // NPC + 主角（按 y 排序）
@@ -178,17 +189,17 @@ function bubble(x,y,s){g.font=`12px ${FONT}`;const w=Math.ceil(g.measureText(s).
 function nodeMark(n){const x=n.x,y=n.y,t=MAP.t,open=nodeOpen(n),done=SAVE.cleared[n.stage];
  if(n.type==="level"){
   // 旗杆：打过插红旗，没打过插白旗；跑酷关是路牌
-  if(STAGES[n.stage].kind==="run"){rect(x-1,y-16,2,16,"#5a3a26");rect(x-9,y-16,18,8,PAL.ink);rect(x-8,y-15,16,6,done?PAL.gold:"#d9b67a");txt(done?"✓":"→",x,y-17,{c:PAL.ink,align:"center",size:12,shadow:false})}
+  if((STAGES[n.stage]||{}).kind==="run"){rect(x-1,y-16,2,16,"#5a3a26");rect(x-9,y-16,18,8,PAL.ink);rect(x-8,y-15,16,6,done?PAL.gold:"#d9b67a");txt(done?"✓":"→",x,y-17,{c:PAL.ink,align:"center",size:12,shadow:false})}
   else if(n.k!=="shrine"&&n.k!=="ink"&&n.k!=="rock"||done){rect(x+6,y-20,2,20,PAL.ink);const fc=done?PAL.red:PAL.ivory;g.fillStyle=PAL.ink;g.beginPath();g.moveTo(x+8,y-21);g.lineTo(x+20+Math.sin(t*5)*1.5,y-16);g.lineTo(x+8,y-11);g.fill();g.fillStyle=fc;g.beginPath();g.moveTo(x+8,y-20);g.lineTo(x+18+Math.sin(t*5)*1.5,y-16);g.lineTo(x+8,y-12);g.fill();if(done&&SAVE.best[n.stage])txt(SAVE.best[n.stage],x+14,y-32,{c:PAL.gold,align:"center",thick:true})}
   if(!open){rect(x-6,y-10,12,10,PAL.ink);rect(x-5,y-9,10,8,PAL.gold);rect(x-3,y-14,6,5,PAL.ink);rect(x-2,y-13,4,4,"#6b5a3a")}
   else if(!done&&Math.sin(t*4)>0){g.globalAlpha=.5;circ(x,y,7+Math.sin(t*4)*2,"#fff3c4");g.globalAlpha=1}}
  if(MAP.near&&MAP.near.k===n.k||Math.hypot(n.x-MAP.x,n.y-MAP.y)<60){const w=Math.max(54,n.n.length*12+12);panel(x-w/2,y+6,w,14,PAL.ivory);txt(n.n,x,y+7,{c:PAL.ink,align:"center",shadow:false})}}
 function overDraw(){rect(0,0,VW,VH,"#1d1a22");const s=Math.min((VW-20)/WD.W,(VH-40)/WD.H),w=WD.W*s,h=WD.H*s,ox=(VW-w)/2,oy=26;MAP.ovS=s;MAP.ovX=ox;MAP.ovY=oy;
- rect(ox-4,oy-4,w+8,h+8,"#8a5a3a");rect(ox-2,oy-2,w+4,h+4,PAL.ink);g.imageSmoothingEnabled=true;g.drawImage(SP.world,ox,oy,w,h);g.imageSmoothingEnabled=false;
- txt("奶黄岛 · 全图",VW/2,6,{c:PAL.gold,align:"center",size:12});txt("点地点：奶蛙自己走过去 · 再点一下空白处关掉",VW/2,VH-12,{c:PAL.mist,align:"center"});
- for(const[nm,x,y]of WD.regions){if(!["仙鹤湖","风车田","灯塔岬","北沙洲"].includes(nm))continue;txt(nm,ox+x*s,oy+y*s-6,{c:"rgba(243,234,214,.6)",align:"center",size:12})}
+ rect(ox-4,oy-4,w+8,h+8,"#8a5a3a");rect(ox-2,oy-2,w+4,h+4,PAL.ink);g.imageSmoothingEnabled=true;g.drawImage(SP[ISLES[MAP.isle].img],ox,oy,w,h);g.imageSmoothingEnabled=false;
+ txt((MAP.isle==="isle2"?"冰火群岛":"奶黄岛")+" · 全图",VW/2,6,{c:PAL.gold,align:"center",size:12});txt("点地点：奶蛙自己走过去 · 再点一下空白处关掉",VW/2,VH-12,{c:PAL.mist,align:"center"});
+ for(const[nm,x,y]of WD.regions){if(!["仙鹤湖","风车田","灯塔岬","北沙洲","冰湖","温泉","火山口","冰屋村"].includes(nm))continue;txt(nm,ox+x*s,oy+y*s-6,{c:"rgba(243,234,214,.6)",align:"center",size:12})}
  for(const n of WD.nodes){const x=ox+n.x*s,y=oy+n.y*s,open=nodeOpen(n),done=SAVE.cleared[n.stage];circ(x,y,4,PAL.ink);circ(x,y,3,n.type!=="level"?PAL.teal:done?PAL.red:open?PAL.ivory:"#6b6a78");txt(n.n,x,n.k==="shop"||n.k==="rg1"?y-16:y+4,{c:PAL.ivory,align:"center"})}
  const px=ox+MAP.x*s,py=oy+MAP.y*s;if(Math.sin(G.t*8)>-.3){circ(px,py,4,PAL.ink);circ(px,py,3,PAL.gold)}
- const found=WD.coins.filter((_,i)=>SAVE.found["m"+i]).length;txt(`地图上的奶蛙币 ${found}/${WD.coins.length}`,ox+4,oy+h-14,{c:PAL.gold})}
+ const found=WD.coins.filter((_,i)=>SAVE.found[CK(i)]).length;txt(`地图上的奶蛙币 ${found}/${WD.coins.length}`,ox+4,oy+h-14,{c:PAL.gold})}
 
-function toChart(){SAVE.pos=[Math.round(MAP.x),Math.round(MAP.y)];saveMeta();SFX.bell();chartEnter();toast2("回到航海图")}
+function toChart(){SAVE.posI=SAVE.posI||{};SAVE.posI[MAP.isle]=[Math.round(MAP.x),Math.round(MAP.y)];saveMeta();CHART.at=MAP.isle;SFX.bell();chartEnter();toast2("回到航海图")}

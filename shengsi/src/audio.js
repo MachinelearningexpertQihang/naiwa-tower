@@ -68,6 +68,7 @@ const DR={
  crash(t,v=1){noise({f:6000,q:.5,d:1.3,v:.14*v,ft:"highpass",at:t,bus:AU.mus,wet:1})},
  tom(t,m,v=1){tone(mtof(m),{type:"sine",to:mtof(m)*.6,glide:.2,d:.25,v:.28*v,at:t,bus:AU.mus})},
  taiko(t,v=1){tone(90,{type:"sine",to:50,glide:.25,d:.4,v:.45*v,at:t,bus:AU.mus,wet:1});noise({f:300,d:.12,v:.15*v,ft:"lowpass",at:t,bus:AU.mus})},
+ sleigh(t,v=1){for(let k=0;k<3;k++)noise({f:9000+k*1200,q:6,d:.05,v:.035*v,at:t+k*.012,bus:AU.mus});tone(2637,{type:"sine",d:.08,v:.01*v,at:t,bus:AU.mus})},
  block(t,v=1){tone(1250,{type:"sine",d:.04,v:.08*v,at:t,bus:AU.mus});tone(2600,{type:"sine",d:.02,v:.03*v,at:t,bus:AU.mus})},
  timp(t,m,v=1){tone(mtof(m),{type:"sine",d:.7,v:.3*v,at:t,bus:AU.mus,wet:1});noise({f:mtof(m)*2,q:2,d:.3,v:.08*v,at:t,bus:AU.mus})}};
 
@@ -98,6 +99,12 @@ const SONGS={
   mel:mel("d5 f5 bb5 - a5 - f5 d5|c5 - bb4 - . . f4 g4|b4 - d5 f5 - g5 f5 d5|g5 - - - . . . .|e5 g5 c6 - bb5 - g5 e5|d5 - c5 - . . g4 a4|c5 - eb5 f5 - a5 g5 f5|f5 - - - . . . .|d5 f5 bb5 - d6 - bb5 ab5|g5 - f5 - eb5 - d5 c5|eb5 - g5 bb5 - c6 bb5 g5|gb5 - - - . . . .|f5 - d5 bb4 - d5 f5 g5|b4 - d5 f5 - g5 - .|e5 - g5 bb5 - g5 e5 c5|f5 - - - . . . ."),lead:"clar",lead2:"trumpet",style:"hot"},
  shrine:{bpm:84,sw:.5,chords:"Am Am F F C C G E7",
   mel:mel("e5 - a5 - b5 - c6 -|b5 - - - a5 - - -|c6 - - - b5 - a5 -|e5 - - - - - - -|g5 - e5 - g5 - c6 -|b5 - g5 - - - - -|d5 - g5 - b5 - d6 -|g#5 - - - - - - -"),lead:"bell",style:"calm"},
+ map2:{bpm:112,sw:.6,chords:"D D Bm Bm G G A7 A7 D D7 G Gm D B7 Em A7",
+  mel:mel("f#5 - a5 d6 - c#6 b5 a5|f#5 - - . d5 e5 f#5 -|d5 - f#5 b5 - a5 f#5 d5|b4 - - - . . a4 b4|d5 - g5 b5 - a5 g5 e5|c#5 - e5 g5 - f#5 e5 c#5|a4 - c#5 e5 g5 - e5 c#5|d5 - - - . . a4 .|f#5 - a5 d6 - f#6 e6 d6|c6 - - - . . a5 .|b5 - g5 d5 - g5 b5 d6|bb5 - - - . . . .|a5 - f#5 d5 - f#5 a5 -|d#5 - f#5 a5 - b5 - .|g5 - e5 c#5 - e5 g5 b5|a5 - - - . . . ."),lead:"bell",lead2:"clar",style:"rag"},
+ snow:{bpm:168,sw:.62,chords:"Em Em Am Am B7 B7 Em E7 Am Am Em Em F#7 F#7 B7 B7",
+  mel:mel("e5 g5 b5 - a5 g5 f#5 e5|d#5 - f#5 - b4 - . .|e5 a5 c6 - b5 a5 g5 e5|c6 - - - . . . .|b4 d#5 f#5 - a5 - f#5 d#5|e5 - g5 b5 - e6 - .|c6 - a5 e5 - a5 c6 e6|d6 - c6 b5 a5 - . .|e6 - d6 b5 - g5 e5 g5|b5 - - - . . . .|g5 - e5 b4 - e5 g5 b5|e6 - - - . . . .|f#5 - a#5 c#6 - e6 c#6 a#5|f#5 - - - . . . .|b5 - a5 f#5 d#5 - b4 d#5|e5 - - - . . . ."),lead:"xylo",lead2:"brass",style:"sleigh"},
+ lava:{bpm:150,sw:.55,chords:"Cm Cm Cm Cm Ab Ab G7 G7 Cm Cm Fm Fm Ab Bb G7 G7",
+  mel:mel("c5 - - eb5 - g5 - .|f5 - eb5 c5 - - . .|c5 - - eb5 - g5 - c6|bb5 - g5 - . . . .|ab5 - - g5 - f5 - eb5|d5 - - - b4 - . .|g5 - f5 - eb5 - d5 -|b4 - - - g4 - . .|c6 - - bb5 - g5 - eb5|g5 - - - . . . .|f5 - ab5 c6 - f6 - .|eb6 - c6 - ab5 - . .|ab5 - c6 eb6 - c6 - ab5|bb5 - d6 f6 - d6 - bb5|b5 - d6 f6 - d6 - b5|g5 - - - . . . ."),lead:"trumpet",lead2:"tuba",style:"jungle"},
  rungun:{bpm:160,sw:.6,chords:"G G E7 E7 A7 A7 D7 D7 G G7 C Cm G E7 A7 D7",
   mel:mel("b4 d5 g5 - b5 - g5 d5|e5 - d5 b4 - g4 a4 b4|g#5 - - e5 - d5 b4 g#4|a4 - - - . . e5 f5|g5 - c#5 e5 - g5 - a5|bb5 - a5 g5 e5 - c#5 -|f#5 - a5 - c6 - a5 f#5|d5 - - - . . . .|b4 d5 g5 - b5 - d6 b5|f5 - - - . . . .|e5 g5 c6 - e6 - c6 g5|eb5 - - - . . . .|d5 - g5 - b5 - d6 -|g#5 - e5 - b4 - g#4 -|c#5 - e5 g5 - e5 c#5 a4|d5 - - - . . . ."),lead:"xylo",lead2:"clar",style:"swing"}};
 
@@ -131,6 +138,10 @@ const MUS={song:"none",lvl:1,step:0,next:0,tm:null,bpm:120,fadeV:1,
     if(st==="hot"&&on&&beat%2===1)DR.snare(t,.35);
     if(on){const walk=[0,C.q[1],C.q[2],(Cn.r-C.r+12)%12-1];INS.bass(t,root+walk[beat]-(walk[beat]>9?12:0),e8*2,1)}
     if((i===1&&bar%2===0)||i===4||(L>=2&&i===7))C.q.forEach(k=>INS.piano(t,60+((C.r+tr+k)%12),e8,.5))}}
+  else if(st==="sleigh"){if(on)DR.ride(t,beat%2?1:.7);if(!on)DR.sleigh(t,.8);else DR.sleigh(t,.5);if(on&&(beat===0||beat===2))DR.kick(t,.8);if(on&&beat%2===1)DR.snare(t,.6);
+   if(on){const walk=[0,C.q[1],C.q[2],(Cn.r-C.r+12)%12-1];INS.bass(t,root+walk[beat]-(walk[beat]>9?12:0),e8*2,1)}if(i===1||i===5)C.q.forEach(k=>INS.piano(t,60+((C.r+tr+k)%12),e8,.45))}
+  else if(st==="jungle"){const tp=[1,0,1,1,0,1,0,1];if(tp[i])DR.tom(t,[45,43,45,47,43,45,41,43][i],.9);if(i===0||i===4)DR.kick(t,1);if(i===2||i===6)DR.snare(t,.7);if(!on)DR.hat(t,.6);
+   if(on)INS.tuba(t,root+[0,0,3,5][beat],e8*1.6,1);if(i===3||i===7)C.q.slice(0,3).forEach(k=>INS.brass(t,60+((C.r+tr+k)%12),e8*.8,.6))}
   else if(st==="shanty"){// 海盗小调：嗒——嗒嗒的进行曲节奏 + 大号
    if(on&&beat%2===0)INS.tuba(t,root+(beat===2?7:0),e8*1.6,1);
    if(on&&beat%2===1)C.q.forEach(k=>INS.accord(t,57+((C.r+tr+k)%12),e8*.9,.45));

@@ -3,7 +3,7 @@
    神像被碰到 3 次就碎了＝失败；三波都守住＝过关，拿到新的大招。
    第三波开始混进黑色的魂：它们不撞神像，但会撞你，别去拍它。 */
 const SH={crack:0,wave:0,left:0,t:0,q:[],done:false,ann:0};
-const SHW=[{n:6,gap:1.25,spd:42,dark:0},{n:9,gap:.95,spd:52,dark:0},{n:12,gap:.8,spd:58,dark:4}];
+const SHW=[{n:8,gap:1.05,spd:50,dark:0},{n:11,gap:.82,spd:62,dark:2},{n:14,gap:.68,spd:70,dark:5}];
 function shrineReset(){SOL=[{x:0,y:FLOOR,w:VW,wood:1},{x:52,y:186,w:70,oneway:true,shelf:1},{x:358,y:186,w:70,oneway:true,shelf:1}];SH.crack=0;SH.wave=0;SH.t=-1.2;SH.q=[];SH.done=false;SH.ann=0;
  const tot=SHW.reduce((a,w)=>a+w.n,0);SH.left=tot}
 function newShrine(){const tot=SHW.reduce((a,w)=>a+w.n,0);

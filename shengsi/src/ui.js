@@ -30,7 +30,7 @@ function deadDraw(){const s=STAGES[R.cur];rect(0,0,VW,VH,"rgba(20,16,26,.72)");
  txt(pick2(R.deadLine),VW/2,y+40,{c:PAL.deep,align:"center",shadow:false});
  const bx=x+24,bw=w-48,by=y+70,boss=!s.kind;rect(bx,by,bw,4,PAL.ink);if(boss)[.34,.70].forEach(f=>{rect(bx+bw*f-1,by-4,2,12,PAL.ink)});
  const prog=clamp(1-B.hp/B.max,0,1);rect(bx,by,bw*prog,4,PAL.red);
- spr(SP.hero,bx+bw*prog,by-1,{sx:.6,sy:.6});const bi={sea:SP.boss,ink:SP.boss2,rock:SP.boss3,cup:SP.boss4}[B.id];if(bi)spr(bi,bx+bw,by+6,{sx:.16,sy:.16});else{rect(bx+bw-1,by-22,2,22,PAL.ink);rect(bx+bw+1,by-22,12,8,PAL.red)}
+ spr(SP.hero,bx+bw*prog,by-1,{sx:.6,sy:.6});const bi={sea:SP.boss,ink:SP.boss2,rock:SP.boss3,cup:SP.boss4,snow:SP.boss5,icedrag:SP.boss6,lava:SP.boss7,forge:SP.boss8}[B.id];if(bi)spr(bi,bx+bw,by+6,{sx:.16,sy:.16});else{rect(bx+bw-1,by-22,2,22,PAL.ink);rect(bx+bw+1,by-22,12,8,PAL.red)}
  txt(s.kind==="run"?`跑了 ${Math.round(prog*100)}%`:s.kind==="trial"?`守住了 ${Math.round(prog*100)}%`:`打掉了 ${Math.round(prog*100)}%`,VW/2,by+12,{c:PAL.deep,align:"center",shadow:false});
  if(R.lost)txt(`这次出海带的 ${R.lost} 个祝福散了……`,VW/2,y+90,{c:PAL.red,align:"center",shadow:false});
  menuDraw(["重打这一战","回地图"],VW/2,y+108,true)}

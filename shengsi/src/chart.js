@@ -6,13 +6,14 @@
 const CD=window.CHARTD;
 const CH=[
  {k:"isle1",n:"奶黄岛",ch:"第一章",open:1,desc:"船长、雷霆奶蛙、岩甲守卫……还有传说中的宝藏岛"},
- {k:"isle2",n:"冰火群岛",ch:"第二章",open:0,desc:"一半是冰原，一半是火山。雪王住在冰宫里，熔岩奶蛙守着火山口。（制作中）"},
+ {k:"isle2",n:"冰火群岛",ch:"第二章",open:0,desc:"一半是冰原，一半是火山。雪王、冰龙、熔岩奶蛙……还有熔炉里的黑龙。",need:"打赢奶黄岛的船长、雷霆奶蛙、岩甲守卫就能开船"},
  {k:"isle3",n:"奶油马戏城",ch:"第三章",open:0,desc:"彩灯、大帐篷、摩天轮、过山车……（制作中）"},
  {k:"isle4",n:"暗夜古堡",ch:"终章",open:0,desc:"一直被乌云盖着的岛，古堡的窗户里总亮着灯。（制作中）"}].map(c=>Object.assign(c,CD.nodes.find(n=>n.k===c.k)));
 const CHART={at:"isle1",sel:"isle1",boat:null,ask:null,t:0,cam:{x:0,y:0},over:false,
  gulls:Array.from({length:8},(_,i)=>({x:i*180,y:80+(i*97)%700,a:i,sp:18+i%3*5})),clouds:Array.from({length:7},(_,i)=>({x:i*220,y:60+(i*131)%720,s:.8+(i%3)*.35}))};
 const chOf=k=>CH.find(c=>c.k===k);
-function chartEnter(){G.mode="chart";G.mt=0;MUS.set("map");CHART.ask=null;CHART.boat=null;CHART.over=false;CHART.sel=CHART.at;const c=chOf(CHART.at);CHART.cam.x=clamp(c.x-VW/2,0,CD.W-VW);CHART.cam.y=clamp(c.y-VH/2,0,CD.H-VH)}
+function chOpenUpd(){const c2=chOf("isle2");c2.open=!!(SAVE.cleared.sea&&SAVE.cleared.ink&&SAVE.cleared.rock)}
+function chartEnter(){chOpenUpd();if(SAVE.isle&&chOf(SAVE.isle))CHART.at=SAVE.isle;G.mode="chart";G.mt=0;MUS.set("map");CHART.ask=null;CHART.boat=null;CHART.over=false;CHART.sel=CHART.at;const c=chOf(CHART.at);CHART.cam.x=clamp(c.x-VW/2,0,CD.W-VW);CHART.cam.y=clamp(c.y-VH/2,0,CD.H-VH)}
 function smoothPts(pts,n){const out=[],P_=[pts[0],...pts,pts[pts.length-1]];for(let i=1;i<P_.length-2;i++){const[p0,p1,p2,p3]=[P_[i-1],P_[i],P_[i+1],P_[i+2]];for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;out.push({x:.5*(2*p1.x+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3),y:.5*(2*p1.y+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3)})}}out.push(pts[pts.length-1]);return out}
 function chartPath(a,b){for(const[x,y,p]of CD.routes){const A=chOf(x),B_=chOf(y),mid=p.map(q=>({x:q[0],y:q[1]}));const seq=[{x:A.dock[0],y:A.dock[1]},...mid,{x:B_.dock[0],y:B_.dock[1]}];if(x===a&&y===b)return smoothPts(seq,10);if(x===b&&y===a)return smoothPts(seq.reverse(),10)}return null}
 function chartStep(dt){const C_=CHART;C_.t+=dt;if(T2.t>0)T2.t-=dt;
@@ -20,7 +21,7 @@ function chartStep(dt){const C_=CHART;C_.t+=dt;if(T2.t>0)T2.t-=dt;
  const fx=C_.boat?C_.boat.x:chOf(C_.sel).x,fy=C_.boat?C_.boat.y:chOf(C_.sel).y;C_.cam.x=lerp(C_.cam.x,clamp(fx-VW/2,0,CD.W-VW),Math.min(1,dt*3));C_.cam.y=lerp(C_.cam.y,clamp(fy-VH/2,0,CD.H-VH),Math.min(1,dt*3));
  if(C_.boat){const w=C_.boat,tg=w.pts[w.i],dx=tg.x-w.x,dy=tg.y-w.y,d=Math.hypot(dx,dy),sp=80*dt;if(d<=sp){w.x=tg.x;w.y=tg.y;w.i++;if(w.i>=w.pts.length){C_.at=w.to;C_.boat=null;chAsk(w.to)}}else{w.x+=dx/d*sp;w.y+=dy/d*sp;w.face=dx<0?-1:1;if(Math.random()<dt*2)SFX.splash()}return}
  if(C_.over){if(PR.jump||PR.back||PR.start){consume("jump");C_.over=false}if(TAP){const t=TAP;TAP=null;const s=C_.ovS,wx=(t.x-C_.ovX)/s,wy=(t.y-C_.ovY)/s;const c=CH.find(c=>Math.hypot(c.x-wx,c.y-wy)<120);C_.over=false;if(c){C_.sel=c.k;chGo(c.k)}}return}
- if(C_.ask){const c=chOf(C_.ask.k);MENU.items=c.open?["上岛！","再看看"]:["知道了"];const r=menuInput();if(r===0&&c.open){C_.ask=null;SFX.bell();mapEnter()}else if(r>=0||PR.back)C_.ask=null;return}
+ if(C_.ask){const c=chOf(C_.ask.k);MENU.items=c.open?["上岛！","再看看"]:["知道了"];const r=menuInput();if(r===0&&c.open){C_.ask=null;SFX.bell();mapEnter(null,c.k)}else if(r>=0||PR.back)C_.ask=null;return}
  let i=CH.findIndex(c=>c.k===C_.sel);if(PR.r||PR.d){C_.sel=CH[(i+1)%CH.length].k;SFX.ui()}if(PR.l||PR.u){C_.sel=CH[(i+CH.length-1)%CH.length].k;SFX.ui()}
  if(PR.jump||PR.start){consume("jump");chGo(C_.sel)}if(kd.map||PR.lock){C_.over=true;SFX.ui()}
  if(TAP){const t=TAP;TAP=null;
@@ -51,7 +52,7 @@ function chartDraw(){const C_=CHART,t=C_.t,cx=Math.round(C_.cam.x),cy=Math.round
  for(const c of CH){if(!inCV(c.x,c.y,200))continue;const sel=C_.sel===c.k,s=c.ch+" · "+c.n,w=s.length*12+16,y0=c.y+(c.k==="isle1"?100:c.k==="isle4"?62:90)+(sel?Math.sin(t*6)*1.5:0);
   rect(c.x-w/2-2,y0-2,w+4,20,PAL.ink);rect(c.x-w/2,y0,w,16,sel?PAL.ivory:"#d9cfb9");if(sel){rect(c.x-w/2,y0,4,16,PAL.red);rect(c.x+w/2-4,y0,4,16,PAL.red)}txt(s,c.x,y0+2,{c:c.open?PAL.ink:"#7a6f80",align:"center",shadow:false});
   if(!c.open){const lx=c.x+w/2+10,ly=y0+2;rect(lx-6,ly+2,12,10,PAL.ink);rect(lx-5,ly+3,10,8,PAL.gold);rect(lx-3,ly-3,6,6,PAL.ink);rect(lx-2,ly-2,4,5,"#6b5a3a")}
-  if(c.k==="isle1"){const nb=["sea","ink","rock","cup"].filter(k=>SAVE.cleared[k]).length;txt(`Boss ${nb}/4`,c.x,y0+19,{c:PAL.gold,align:"center",thick:true})}}
+  if(c.open){const L=c.k==="isle1"?["sea","ink","rock","cup"]:["snow","icedrag","lava","forge"];const nb=L.filter(k=>SAVE.cleared[k]).length;txt(`Boss ${nb}/4`,c.x,y0+19,{c:PAL.gold,align:"center",thick:true})}}
  // 小船
  const b=C_.boat||{x:chOf(C_.at).dock[0],y:chOf(C_.at).dock[1],face:1};boatDraw(b.x,b.y+Math.sin(t*3)*1.2,b.face);
  g.restore();
@@ -73,5 +74,6 @@ function chCard(){const c=chOf(CHART.ask.k),t=CHART.t-CHART.ask.t0;g.globalAlpha
  g.globalAlpha=.45;rect(x+6,y+7,w,h,"#000");g.globalAlpha=1;rect(x-3,y-3,w+6,h+6,PAL.ink);rect(x-1,y-1,w+2,h+2,PAL.gold);rect(x,y,w,h,PAL.ivory);rect(x,y,w,20,c.open?PAL.teal:"#5a4a6a");txt(c.ch+" · "+c.n,x+10,y+4,{c:PAL.ivory,shadow:false});
  wrap(c.desc,23).forEach((l,i)=>txt(l,x+14,y+28+i*15,{c:PAL.deep,shadow:false}));
  if(c.k==="isle1"){const nb=["sea","ink","rock","cup"].filter(k=>SAVE.cleared[k]).length,rg=["rg1","rg2"].filter(k=>SAVE.cleared[k]).length,cn=WD.coins.filter((_,i)=>SAVE.found["m"+i]).length;txt(`Boss ${nb}/4 · 跑酷关 ${rg}/2 · 神龛 ${SAVE.cleared.shrine?"✓":"—"} · 藏币 ${cn}/${WD.coins.length}`,x+14,y+76,{c:"#a8743e",shadow:false})}
+ else if(c.k==="isle2"){if(c.open){const nb=["snow","icedrag","lava","forge"].filter(k=>SAVE.cleared[k]).length;txt(`Boss ${nb}/4`,x+14,y+76,{c:"#a8743e",shadow:false})}else txt(c.need,x+14,y+76,{c:"#8b8090",shadow:false})}
  else txt("船还在造……做好这一章就能开过去",x+14,y+76,{c:"#8b8090",shadow:false});
  menuDraw(MENU.items,VW/2,y+h-40,true);g.restore()}

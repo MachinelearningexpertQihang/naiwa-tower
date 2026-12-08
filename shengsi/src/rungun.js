@@ -30,15 +30,15 @@ function spawnEn(k,x){const gy=gndAt(x,0)||FLOOR;const base={k,x,y:gy,vx:0,vy:0,
  if(k==="crab"||k==="mush")Object.assign(base,{hp:6,r:8,cols:k==="crab"?["#e5612f","#ffb07a"]:["#c8323a","#f3ead6"]});
  if(k==="hop")Object.assign(base,{hp:9,r:8,cols:["#2b2433","#5a4a6a"],jt:rnd(.5,1.2)});
  if(k==="cannon"||k==="flower")Object.assign(base,{hp:16,r:10,cols:k==="cannon"?["#3b3a48","#8d877a"]:["#e58aa0","#3d7a34"],ft:1.2,n:0,fixed:1});
- RG.en.push(base)}
-function spawnGull(){const th=RG.lv.theme;RG.en.push({k:"gull",x:CAM.x+VW+20,y:rnd(60,130),vx:-rnd(90,120),vy:0,hp:4,r:8,hit:0,t:0,dead:false,dive:0,cols:th==="port"?["#f3ead6","#9aa3ad"]:["#ffd23f","#2b2433"],
+ base.hp=Math.round(base.hp*1.4);RG.en.push(base)}
+function spawnGull(){const th=RG.lv.theme;RG.en.push({k:"gull",x:CAM.x+VW+20,y:rnd(60,130),vx:-rnd(110,140),vy:0,hp:6,r:8,hit:0,t:0,dead:false,dive:0,cols:th==="port"?["#f3ead6","#9aa3ad"]:["#ffd23f","#2b2433"],
  onKill(){this.dead=true;SFX.crumble();burst(this.x,this.y,10,{cols:this.cols,s0:50,s1:140});P.stats.dmg+=3}})}
 function seed(x,y,pink){const a=Math.atan2(P.y-16-y,P.x-x);EB.push({x,y,vx:Math.cos(a)*150,vy:Math.sin(a)*150-40,gr:120,r:4,pink,life:4,
  draw(b){circ(b.x,b.y,b.r+1,"#160f1c");circ(b.x,b.y,b.r,b.pink?"#ff8fc8":RG.lv.theme==="port"?"#3b3a48":"#7a4e32");rect(b.x-1,b.y-2,2,1,"#fff")}})}
 function rgEnUpdate(dt){for(const e of RG.en){if(e.dead)continue;e.t+=dt;e.hit=Math.max(0,e.hit-dt);
   if(e.k==="crab"||e.k==="mush"){const dir=P.x<e.x?-1:1;e.face=dir;e.vx=lerp(e.vx,dir*48,dt*2);e.x+=e.vx*dt;const gy=gndAt(e.x,e.y-6);if(gy==null){e.x-=e.vx*dt;e.vx=0}else e.y=gy}
   else if(e.k==="hop"){e.vy+=900*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;const gy=gndAt(e.x,e.y-10);if(gy!=null&&e.y>=gy&&e.vy>0){e.y=gy;e.vy=0;e.vx=0;e.jt-=dt;if(e.jt<=0){e.jt=rnd(.8,1.4);e.vy=-rnd(300,380);e.vx=(P.x<e.x?-1:1)*rnd(70,110);SFX.jump()}}if(e.y>VH+30)e.dead=true}
-  else if(e.k==="cannon"||e.k==="flower"){e.ft-=dt;e.face=P.x<e.x?-1:1;if(e.ft<=0&&Math.abs(P.x-e.x)<VW*.7){e.ft=1.8;e.n++;seed(e.x+e.face*10,e.y-14,e.n%3===0);if(e.k==="cannon")SFX.cannon();else SFX.sugar();e.rec=.15}e.rec=Math.max(0,(e.rec||0)-dt)}
+  else if(e.k==="cannon"||e.k==="flower"){e.ft-=dt;e.face=P.x<e.x?-1:1;if(e.ft<=0&&Math.abs(P.x-e.x)<VW*.7){e.ft=1.35;e.n++;seed(e.x+e.face*10,e.y-14,e.n%3===0);if(e.k==="cannon")SFX.cannon();else SFX.sugar();e.rec=.15}e.rec=Math.max(0,(e.rec||0)-dt)}
   else if(e.k==="gull"){if(!e.dive&&Math.abs(e.x-P.x)<110){e.dive=1;e.vy=140;SFX.tele()}if(e.dive){e.vy-=160*dt}else e.y+=Math.sin(e.t*5)*30*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.x<CAM.x-40||e.y<-40)e.dead=true}
   // 碰到主角
   if(!e.dead&&P.inv<=0&&P.superT<=0&&overlap(pBox(P),{x:e.x-e.r,y:e.y-e.r*2,w:e.r*2,h:e.r*2}))playerHurt()}
@@ -48,7 +48,7 @@ function rgUpdate(dt){const b=B;b.t+=dt;if(b.state==="intro"){return}if(b.state=
  // 镜头：主角在画面 40% 处，只往前不往后
  const tx=clamp(P.x-VW*.4,0,CAM.W-VW);CAM.x=Math.max(CAM.x,lerp(CAM.x,tx,Math.min(1,dt*5)));
  for(const t of RG.trig)if(!t.sp&&CAM.x+VW+20>t.x){t.sp=1;spawnEn(t.k,t.x)}
- for(const gq of RG.gulls)if(!gq.sp&&CAM.x+VW>gq.x){gq.sp=1;for(let i=0;i<3;i++)setTimeout(()=>{if(G.mode==="fight")spawnGull()},i*700)}
+ for(const gq of RG.gulls)if(!gq.sp&&CAM.x+VW>gq.x){gq.sp=1;for(let i=0;i<4;i++)setTimeout(()=>{if(G.mode==="fight")spawnGull()},i*560)}
  rgEnUpdate(dt);
  // 弹跳蘑菇
  for(const p of RG.pads){p.sq=Math.max(0,p.sq-dt*4);if(P.vy>=0&&Math.abs(P.x-p.x)<14&&Math.abs(P.y-p.y)<6){P.vy=-PH.jump*1.55;P.ground=false;P.jumps=1;p.sq=1;SFX.jump();tone(200,{type:"sine",to:600,d:.2,v:.12})}}

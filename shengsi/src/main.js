@@ -11,14 +11,21 @@ const STAGES={
  rg1:{place:"奶泡港·屋顶",boss:"冲到终点！",kind:"run",init(){rgReset("rg1");B=newRun("rg1")},update:dt=>rgUpdate(dt),back(){rgBack()},mid(){rgGround()},bossD(){rgBossDraw()},front(){rgFront()},hud(){rgHud()},rain:0,song:"rungun",koTxt:"到 终 点 ！"},
  rg2:{place:"樱花林·蘑菇小径",boss:"冲到终点！",kind:"run",init(){rgReset("rg2");B=newRun("rg2")},update:dt=>rgUpdate(dt),back(){rgBack()},mid(){rgGround()},bossD(){rgBossDraw()},front(){rgFront()},hud(){rgHud()},rain:0,song:"rungun",koTxt:"到 终 点 ！"},
  shrine:{place:"奶蛙神龛",boss:"弹反试炼",kind:"trial",noShoot:1,init(){shrineReset();B=newShrine()},update:dt=>shrineUpdate(dt),back(){shrineBack()},mid(){shrineGround()},bossD(){shrineBossDraw()},front(){shrineFront()},rain:0,song:"shrine",koTxt:"试 炼 成 功 ！"},
+ snow:{place:"极光雪原",boss:"雪王",ch:2,ice:1,init(mod){snowReset();B=newBoss5(mod)},update:dt=>snowUpdate(dt),back(){snowBack()},mid(){snowGround()},bossD(){snowBossDraw()},front(){snowFront()},rain:0,song:"snow",
+  lines:{i0:"哈哈哈！谁敢踩我的冰原？",i1:"本王的冰面，你站得稳吗？",p2:"刮风啦——！",p3:"看本王滚死你！",ko:"本、本王的王冠……"},voice:["laugh1",.7]},
+ lava:{place:"岩浆峡谷",boss:"熔岩奶蛙",ch:2,init(mod){lavaReset();B=newBoss7(mod)},update:dt=>lavaUpdate(dt),back(){lavaBack()},mid(){lavaGround()},bossD(){lavaBossDraw()},front(){lavaFront()},rain:0,song:"lava",
+  lines:{i0:"咕嘟……咕嘟……",i1:"岩浆要涨啦！你往哪跑？",p2:"再涨一点！",p3:"我在下面等你～",ko:"……凉、凉了……"},voice:["laugh3",.8]},
  ink:{place:"水墨山河",boss:"雷霆奶蛙",init(mod){inkReset();B=newBoss2(mod)},update:dt=>inkUpdate(dt),back(){inkBack()},mid(){inkGround()},bossD(){inkBossDraw()},front(){inkFront()},rain:0,song:"ink",
   lines:{i0:"这片山水，由我守着！",i1:"想过去？先挨我一道雷！",p2:"泼墨！",p3:"雷云，来！",ko:"……好、好雷……"},voice:["gaga",.8]}};
 const MODS={wind:{n:"狂风（子弹会被吹偏）"},rage:{n:"暴怒（Boss 更快更硬）"},fog:{n:"浓雾（看不太远）"}};
 const DEAD_LINES=["别灰心，粉色的可以拍飞哦","差一点点！","奶蛙从不认输","深呼吸，再来一次","看准预警线再动"];
 let R=null;
 function newRunState(){R={fight:1,cur:"sea",fmods:[null],mods:{},maxhp:3,weps:["pea"],ex0:0,b:{},sup:"beam",quip:pick(QUIPS),deadLine:"",last:null,picks:[],lost:0}}
-function startFight(key){key=key||R.cur;R.cur=key;const S=STAGES[key];PB.length=0;EB.length=0;FX.length=0;CAM.x=0;CAM.W=0;S.init(R.fmods[0]);buildLoadout();P=newPlayer(R);P.x=S.kind==='run'?60:TOUCH.on?110:70;P.y=FLOOR;P.shield=R.b.shield||0;R.quip=pick(QUIPS);
+function startFight(key){key=key||R.cur;R.cur=key;const S=STAGES[key];PB.length=0;EB.length=0;FX.length=0;CAM.x=0;CAM.W=0;S.init(R.fmods[0]);applyDiff(S);buildLoadout();P=newPlayer(R);P.x=S.kind==='run'?60:TOUCH.on?110:70;P.y=FLOOR;P.shield=R.b.shield||0;R.quip=pick(QUIPS);
  G.mode="intro";G.mt=0;G.fightT=0;G.say=null;G.sayPh=1;if(S.voice)setTimeout(()=>vox(S.voice[0],S.voice[1],.85),250);MUS.set(S.song||"sea",1);MENU.i=0}
+/* 难度：在每个 Boss 原来的数值上整体加码（血更厚、出招更快）；第二章再加一档 */
+const DIFF={hp:1.4,spd:1.22,ch2hp:1.15,ch2spd:1.08};
+function applyDiff(S){if(!B)return;if(!S.kind){const c2=S.ch===2;B.max=Math.round(B.max*DIFF.hp*(c2?DIFF.ch2hp:1));B.hp=B.max;B.spd=(B.spd||1)*DIFF.spd*(c2?DIFF.ch2spd:1)}}
 function playerDie(){G.mode="dead";G.mt=0;R.deadLine=pick(DEAD_LINES);R.lost=SAVE.bless.length;SAVE.bless=[];saveMeta();SFX.die();MUS.set("none");MENU.i=0;slowmo(.3,.6)}
 function winFight(){const S=STAGES[R.cur],st=P.stats,time=G.fightT,gr=gradeOf(st,time,P.hp);const set=settle(R.cur,gr.gr,R.fmods[0]);const lines=set.out.slice();
  if(S.kind==="run"){const n=RG.coins.filter(c=>c.got).length;lines.unshift(`这关的奶蛙币 ${n}/5（拿到当场就存好了）`)}
@@ -76,7 +83,7 @@ function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,(now-las
 
 /* ---------- 启动 ---------- */
 (async()=>{G.mode="boot";g.fillStyle="#000";g.fillRect(0,0,VW,VH);
- await loadSprites([["hero","assets/sp/hero_hd.webp",32],["world","assets/map/world.png"],["chart","assets/map/chart.png"],["npc_andi","assets/sp/npc/andi.webp",40],["npc_fisher","assets/sp/npc/fisher.webp",40],["npc_keeper","assets/sp/npc/keeper.webp",40],["npc_miller","assets/sp/npc/miller.webp",40],["npc_wood","assets/sp/npc/wood.webp",40],["npc_painter","assets/sp/npc/painter.webp",40],["npc_merchant","assets/sp/npc/merchant.webp",40],["npc_monk","assets/sp/npc/monk.webp",40],["npc_chick","assets/sp/npc/chick.webp",40],["npc_maid","assets/sp/npc/maid.webp",150],["boss","assets/sp/boss.png"],["boss_noshield","assets/sp/boss_noshield.png"],["shield","assets/sp/shield.png"],["boss2","assets/sp/boss2.png"],["boss3","assets/sp/boss3.png"],["boss4","assets/sp/boss4.png"],["fog","assets/bg/fog.png"],["beach","assets/bg/beach.png"],["storm","assets/bg/storm.png"],["ink","assets/bg/ink.png"]]);
+ await loadSprites([["hero","assets/sp/hero_hd.webp",32],["world","assets/map/world.png"],["chart","assets/map/chart.png"],["world2","assets/map/world2.png"],["boss5","assets/sp/boss5.png"],["boss6","assets/sp/boss6.png"],["boss7","assets/sp/boss7.png"],["boss8","assets/sp/boss8.png"],["bg_snow","assets/bg/snow.png"],["bg_icepal","assets/bg/icepal.png"],["bg_lava","assets/bg/lava.png"],["bg_forge","assets/bg/forge.png"],["npc_snowman","assets/sp/npc/snowman.webp",40],["npc_icefish","assets/sp/npc/icefish.webp",40],["npc_smith","assets/sp/npc/smith.webp",40],["npc_station","assets/sp/npc/station.webp",40],["npc_wizard","assets/sp/npc/wizard.webp",40],["npc_spa","assets/sp/npc/spa.webp",40],["npc_andi","assets/sp/npc/andi.webp",40],["npc_fisher","assets/sp/npc/fisher.webp",40],["npc_keeper","assets/sp/npc/keeper.webp",40],["npc_miller","assets/sp/npc/miller.webp",40],["npc_wood","assets/sp/npc/wood.webp",40],["npc_painter","assets/sp/npc/painter.webp",40],["npc_merchant","assets/sp/npc/merchant.webp",40],["npc_monk","assets/sp/npc/monk.webp",40],["npc_chick","assets/sp/npc/chick.webp",40],["npc_maid","assets/sp/npc/maid.webp",150],["boss","assets/sp/boss.png"],["boss_noshield","assets/sp/boss_noshield.png"],["shield","assets/sp/shield.png"],["boss2","assets/sp/boss2.png"],["boss3","assets/sp/boss3.png"],["boss4","assets/sp/boss4.png"],["fog","assets/bg/fog.png"],["beach","assets/bg/beach.png"],["storm","assets/bg/storm.png"],["ink","assets/bg/ink.png"]]);
  try{await document.fonts.load(`12px ${FONT}`,"奶蛙勇者之歌开打击倒准备")}catch(e){}
  newRunState();setupTouch();go("title");MUS.set("title");requestAnimationFrame(frame);
  window.__G={G,get P(){return P},get B(){return B},get R(){return R},step,startFight,newRunState,IN,TOUCH}})();

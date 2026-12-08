@@ -72,7 +72,17 @@ function dlgDraw(){if(!DLG.on)return;const x=14,y=VH-82,w=VW-28,h=70;rect(0,0,VW
 
 /* ================= NPC：台词和小委托 ================= */
 function npcTalk(k){const Q=SAVE.quest,first=!SAVE.talked[k];SAVE.talked[k]=1;const im=SP["npc_"+k];const cl=SAVE.cleared;const give=(n,why)=>{SAVE.coins+=n;saveMeta();SFX.kaching();toast2(why+"：奶蛙币 +"+n)};
- if(k==="andi"){const n=Object.keys(cl).filter(s=>!STAGES[s].kind).length;
+ if(k==="andi"&&MAP.isle==="isle2"){const first2=!SAVE.talked.andi2;SAVE.talked.andi2=1;
+  const L=first2?["呼——好冷！这边是冰火群岛。","西边是冰原，雪王住在极光雪原上；北边的冰宫里住着一条冰龙。","东边是火山，熔岩奶蛙守着岩浆峡谷。三个都打赢了，火山熔炉的门才会开。","这边的家伙比奶黄岛凶多了，小心点！"]
+   :!cl.snow?["雪原上的冰面滑得很，停不住的时候提前松手！"]:!cl.icedrag?["冰龙的寒气打中你不疼，但攒满会被冻住——冻住了就狂按跳！"]:!cl.lava?["岩浆峡谷的岩浆会一直涨，别在一个地方待太久。"]:!cl.forge?["熔炉的门开了……里面那条黑龙，一会儿冰一会儿火。"]:["冰火群岛也搞定了！下一站……马戏城？"];
+  talk("安迪",SP.npc_andi,L,()=>vox("andi",.8))}
+ else if(k==="snowman")talk("雪人奶蛙",im,first?["我不怕冷，我就是雪做的嘛！","雪王扔的雪球会越滚越大，打它几下它就碎了。"]:["冰面上冲刺能刹住车，记住哦。"]);
+ else if(k==="icefish"){if(!Q.icefish){Q.icefish=1;talk("冰钓老蛙",im,["钓了一上午……就钓上来一枚奶蛙币。","给你吧，我钓鱼又不是为了钱。"],()=>give(1,"冰钓老蛙送的"))}else talk("冰钓老蛙",im,["冰湖底下好像有东西在发光……"])}
+ else if(k==="spa"){if(!Q.spa&&cl.lava){Q.spa=1;talk("温泉老板",im,["岩浆退了！温泉的水终于不烫了。","来，这是谢礼，泡完澡再走！"],()=>give(2,"温泉老板的谢礼"))}else talk("温泉老板",im,cl.lava?["欢迎下次再来泡～"]:["岩浆峡谷那个家伙一闹，我的温泉都快煮开了！","它会让岩浆一直涨，你得一路往上跳。"])}
+ else if(k==="smith"){if(!Q.smith&&cl.snow&&cl.lava){Q.smith=1;talk("铁匠奶蛙",im,["冰原的冰和火山的火，你都见识过了。","这块冰火铁送你——卖了能换不少币。"],()=>give(3,"铁匠的冰火铁"))}else talk("铁匠奶蛙",im,["我打铁要用火山的火、冰原的冰。","等你把雪王和熔岩奶蛙都收拾了，再来找我。"])}
+ else if(k==="station")talk("矿车站长",im,first?["矿车一发车就停不下来！","看见断掉的轨道就跳，蝙蝠从岩浆里飞出来的时候要往下压。"]:["坐稳扶好～"]);
+ else if(k==="wizard")talk("神龛巫师",im,SAVE.owned.freeze?["时间慢下来的感觉，不错吧？"]:["冰火神龛的试炼：在空中连续弹反，不能落地。","过了这关，我教你让时间变慢。"]);
+ else if(k==="andi"){const n=Object.keys(cl).filter(s=>STAGES[s]&&!STAGES[s].kind).length;
   const L=first?["你醒啦，小奶蛙！这里是奶黄岛。","岛上有四个大家伙：风暴海的船长、水墨山上的雷霆奶蛙、雾山的岩甲守卫……还有一个，我只听过传说。","打赢一关，就能从三个祝福里挑一个带在身上。不过——被打倒的话，祝福就散了。","营地旁边那家小卖部，店主是从别的世界来的猫耳姑娘，奶蛙币可以在她那换枪和护符。地图上也藏着不少币。累了随时回来烤烤火。"]
    :n===0?["先去码头找船长吧，他拦着不让任何人出海。","记住：粉色的东西，跳起来再按一下跳，能拍回去！"]
    :!cl.ink?["船长服啦？厉害！","北边山顶那个雷霆奶蛙，脾气更大。"]

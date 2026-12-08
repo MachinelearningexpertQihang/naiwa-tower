@@ -29,7 +29,9 @@ function playerUpdate(dt){const p=P;if(p.dead)return;
   p.duck=D&&p.ground&&!IN.lock;const lock=IN.lock&&p.ground;
   let mx=(Rr?1:0)-(L?1:0);if(p.duck||lock)mx=0;
   if(L&&!Rr)p.face=-1;if(Rr&&!L)p.face=1;
-  const tgt=mx*PH.run*(R.mods.wind&&!p.ground?1:1),acc=p.ground?PH.acc:PH.airAcc;
+  const tgt=mx*PH.run*(R.mods.wind&&!p.ground?1:1);let acc=p.ground?PH.acc:PH.airAcc;
+  // 冰面：加速、刹车都很慢（暖暖围巾护符能抓地一点）
+  if(p.ground&&STAGES[R.cur].ice&&(!p.rider||!p.rider.grip))acc*=R.mods.scarf?.45:.16;
   p.vx+=clamp(tgt-p.vx,-acc*dt,acc*dt);
   // 跳：土狼时间 + 缓冲；空中再按 = 弹反 / 二段跳
   if(p.buf>0&&(p.ground||p.coy>0)){p.vy=-PH.jump;p.ground=false;p.coy=0;p.buf=0;p.jumps=1;p.sx=.7;p.sy=1.35;SFX.jump();smoke(p.x,p.y,4)}
