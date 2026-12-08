@@ -931,3 +931,30 @@ button{font-family:inherit;cursor:pointer}
 .sh.wall.B-mkt .tabs button.on{background:#1E2A24;color:#EDEAE3}
 .sh.wall.B-rank .tabs button.on{background:#141210;color:#F2D28C}
 .sh.wall.B-odds .tabs button.on{background:#F3EFE7;color:#1C1A17}
+
+/* ---------- 底部：卡片目录柜抽屉 ---------- */
+.nav.drw{left:10px;right:10px;bottom:8px;height:78px;gap:6px;padding:6px;border-radius:6px;background:#1E1712;box-shadow:inset 0 0 0 2px #120D0A,0 -2px 0 #4A3B30}
+.nav.drw button{position:relative;flex:1;border-radius:3px;background:linear-gradient(#5E4433,#4D372A);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.35),inset 2px 0 0 rgba(255,255,255,.04),inset -2px 0 0 rgba(0,0,0,.2);padding:6px 0 0;gap:0;justify-content:flex-start;transition:transform .08s}
+.nav.drw button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.35)}
+.nav.drw .lbl{display:block;width:88%;padding:4px 0 3px;border-radius:2px;background:#EFE8DA;box-shadow:0 0 0 2px #B88A2E,0 0 0 3px #7A5A1C,inset 0 0 6px rgba(120,90,40,.25);text-align:center}
+.nav.drw .lbl b{display:block;font:900 15px/1.1 "NW Black";color:#2A2420;letter-spacing:2px}
+.nav.drw .lbl small{display:block;margin-top:1px;font:400 10px/1.2 "NW Serif";color:#7A6A55;white-space:nowrap;overflow:hidden}
+.nav.drw .pull{display:block;width:34px;height:9px;margin-top:7px;border-radius:0 0 10px 10px;background:linear-gradient(#E2B95A,#9A7020);box-shadow:0 2px 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+.nav.drw button.dot::after{right:6px;top:2px;width:14px;height:14px;border-radius:50%;background:#D9452B;box-shadow:0 1px 2px rgba(0,0,0,.4),inset -2px -2px 0 rgba(0,0,0,.15);transform:rotate(-8deg)}
+/* ---------- 今日行情：涨跌两栏，卡片贴在黑板上 ---------- */
+.mkB h4{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font:900 22px "NW Black";letter-spacing:4px;color:#EDEAE3}
+.mkB h4 i{font-style:normal;font-size:30px}.mkB h4.up i{color:#FF9A80}.mkB h4.dn i{color:#8FC7E0}
+.mkB h4.dn{margin-top:26px;padding-top:20px;border-top:2px dashed rgba(237,234,227,.2)}
+.mkG{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.mkE{display:flex;gap:12px;align-items:flex-start}
+.mkPh{position:relative;flex:none;width:94px;height:132px;padding:4px;background:#F3EFE7;transform:rotate(var(--r));box-shadow:0 6px 10px rgba(0,0,0,.45);cursor:pointer}
+.mkPh::before{content:"";position:absolute;left:50%;top:-8px;z-index:2;width:44px;height:14px;margin-left:-22px;background:rgba(243,239,231,.6);transform:rotate(-3deg)}
+.mkPh .pc{zoom:.275}
+.mkI{flex:1;min-width:0;padding-top:4px}
+.mkI b{display:block;font:900 16px/1.3 "NW Black";color:#EDEAE3}
+.mkI strong{display:block;margin:6px 0 4px;font:900 34px/1 "NW Black"}.mkE.up strong{color:#FF9A80}.mkE.dn strong{color:#8FC7E0}
+.mkI span{display:block;font:400 12px "NW Serif";color:rgba(237,234,227,.55)}
+.mkTag{position:relative;margin-top:10px;padding:6px 10px 6px 16px;border:none;border-radius:2px 6px 6px 2px;background:#F2D28C;color:#1C1A17;font:900 12px "NW Black";transform:rotate(-2deg);box-shadow:0 3px 5px rgba(0,0,0,.4)}
+.mkTag::before{content:"";position:absolute;left:5px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#1E2A24}
+.mkNote{margin:26px 0 4px;font:400 13px/1.7 "NW Serif";color:rgba(237,234,227,.6)}
+#sheet.full .sh.wall{top:0!important;bottom:0!important;height:auto!important;max-height:none!important}

@@ -1,7 +1,7 @@
 """把录好的镜头合成为同规格的 mp4（1080×1920，30fps，H.264 + AAC），再拼接、垫背景音乐"""
 import json,os,subprocess,sys
 OUT='/tmp/promo'
-ORDER=[('s1_squeeze',.2,3.2),('s2_title',.4,1.6),('s3_cust',.4,4.8),('s4_ex',.2,2.0),('s5_album',.3,5.0),('s6_reno',.5,5.9),('s7_duel',.3,4.4),('s8_end',0,3.1)]
+ORDER=[('s1_squeeze',.2,3.2),('s2_title',.4,1.6),('s3_cust',1.2,4.8),('s4_ex',.2,2.0),('s5_album',.3,5.0),('s6_reno',.5,5.9),('s7_duel',.3,4.4),('s8_end',0,3.1)]
 def run(c):
   r=subprocess.run(c,shell=True,capture_output=True,text=True)
   if r.returncode:print(r.stderr[-1500:]);sys.exit(1)

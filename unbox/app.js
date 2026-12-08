@@ -138,7 +138,9 @@ const UI={
   const m=cu&&!cu.leaving&&!op?stockMatch(cu.o):null,duel=cu&&!cu.leaving&&cu.o.type==="duel";
   h+=`<div class="acts">${duel?`<button class="btn red" id="aDuel">接受挑战！</button>`:`<button class="btn red" id="aShip" ${m?"":"disabled"}>${m?`从库存发货 · ${CARDS[m.c.id].n}`:"库存里没有合适的卡"}</button>`}<button class="btn paper" id="aBye" style="flex:none;width:140px" ${cu&&!cu.leaving&&!op?"":"disabled"}>请离开</button></div>`;
   const k=L?L.n/L.max:0,nx=rankNext(S.fans);h+=`<div class="prog"><span>第 ${S.day} 天 · ${L?Math.min(L.n+1,L.max):0}/${L?L.max:0}</span><div class="bar"><i style="width:${k*100}%"></i></div><span>${nx?`距「${nx[1]}」${nx[0]-S.fans} 粉`:"最高段位"}</span></div>`;
-  h+=`<div class="nav"><button data-ov="inv">${svg("inv")}库存<small>${S.inv.length}/${invCap()}</small></button><button data-ov="album">${svg("album")}图鉴<small>${Object.keys(S.album).length}/${CARD_IDS.length}</small></button><button data-ov="up" class="${UPS.some(u=>S.up[u.k]<u.max&&S.coins>=u.cost[S.up[u.k]])||DECO.some(d=>!S.deco[d.k]&&S.coins>=d.cost)?"dot":""}">${svg("shop")}装修<small>${STAGES[stageOf()][1]}</small></button><button data-ov="ex" class="${exOpen()&&S.ex&&S.ex.buys.some(o=>!o.done&&exMatch(o))?"dot":""}">${svg("mkt")}交易所<small>${exOpen()?"今日挂单":"第 3 天开张"}</small></button></div>`;
+  /* 底部：卡片目录柜的四个抽屉（铜框纸标签 + 铜拉手），有新东西就贴红点贴纸 */
+  const dUp=UPS.some(u=>S.up[u.k]<u.max&&S.coins>=u.cost[S.up[u.k]])||DECO.some(d=>!S.deco[d.k]&&S.coins>=d.cost),dEx=exOpen()&&S.ex&&S.ex.buys.some(o=>!o.done&&exMatch(o));
+  h+=`<div class="nav drw">${[["inv","库存",`${S.inv.length} / ${invCap()}`,0],["album","图鉴",`${Object.keys(S.album).length} / ${CARD_IDS.length}`,0],["up","装修",STAGES[stageOf()][1],dUp],["ex","交易所",exOpen()?"今日挂单":"第 3 天开张",dEx]].map(([k,n,s,dt])=>`<button data-ov="${k}" class="${dt?"dot":""}"><span class="lbl"><b>${n}</b><small>${s}</small></span><i class="pull"></i></button>`).join("")}</div>`;
   P.innerHTML=h;UI.top();
   $$(".prod").forEach(b=>b.onclick=()=>{SFX.ui();buyPack(PACKS.find(p=>p.k===b.dataset.pack))});
   const as_=$("#aShip");if(as_)as_.onclick=()=>{SFX.ui();shipStock()};const ad=$("#aDuel");if(ad)ad.onclick=()=>{SFX.ui();UI.coachOff();DU.pick(L.cust)};$("#aBye").onclick=()=>{SFX.ui();dismiss()};
@@ -221,8 +223,12 @@ const UI={
    <hr><div class="setRow col"><b>重看新手引导</b><p>拆卡、对战、交易所、评级的教学会在用到时重新出现一遍</p><button class="btn paper" id="setTut">重新教我一遍</button></div>
    <hr><div class="setInfo"><p>存档：${CL.st==="on"?(CL.onTxt||"已开启云存档"):"进度保存在这台设备上，清理浏览器数据会丢失"}</p><p>第 ${S.day} 天 · 拆了 ${S.stats.packs||0} 包 · 图鉴 ${Object.keys(S.album).length}/${CARD_IDS.length}</p><p>奶蛙卡牌铺：TCG · 版本 ${VER} · 奶蛙工作室</p></div></div></div>`}
   else if(k==="mkt"){const M=(S.market&&S.market.list)||[];const own=id=>S.inv.filter(c=>c.id===id).length;
-   h=`<div class="sh">${head("今日行情","每天更新 · 影响回收价和顾客出价")}<div class="tabs"><button data-go="ex">交易所</button><button class="on">行情</button><button data-go="odds">概率公示</button><button data-go="rank">排行榜</button></div><div class="shB"><div class="mkt">${M.map(x=>`<div class="mk ${x.m>1?"up":"dn"}" data-id="${x.id}"><div class="mkC">${cardHTML(x.id,CARDS[x.id].r)}</div><div class="mkT"><b>${CARDS[x.id].n}</b><span>${CARDS[x.id].r} · 回收 ${Math.round(RECYCLE[CARDS[x.id].r]*x.m)} 币</span>${own(x.id)?`<em>库存里有 ${own(x.id)} 张</em>`:""}</div><div class="mkM">${x.m>1?"▲":"▼"} ×${x.m}</div></div>`).join("")}</div>
-   <p style="margin:20px 4px;font:400 13px/1.7 NW Serif;color:#8A847A">涨价的卡：回收价跟着涨，还会有顾客专门来高价收。<br>库存里正好有？等收藏家上门，或者直接卖给回收商。</p></div></div>`}
+   const ent=(x,k)=>{const n=own(x.id),up=x.m>1;return`<div class="mkE ${up?"up":"dn"}"><div class="mkPh" data-id="${x.id}" style="--r:${[-4,3,-2,4,-3,2][k%6]}deg">${cardHTML(x.id,CARDS[x.id].r)}</div><div class="mkI"><b>${CARDS[x.id].n}</b><strong>${up?"↑":"↓"} ×${x.m}</strong><span>回收 ${Math.round(RECYCLE[CARDS[x.id].r]*x.m)} 币 · ${CARDS[x.id].r}</span>${n?`<button class="mkTag" data-go="ex">库存有 ${n} 张 · 去卖</button>`:""}</div></div>`};
+   const ups=M.filter(x=>x.m>1),dns=M.filter(x=>x.m<=1);
+   h=`<div class="sh">${head("今日行情","每天开播时更新")}<div class="tabs"><button data-go="ex">交易所</button><button class="on">行情</button><button data-go="odds">概率公示</button><button data-go="rank">排行榜</button></div><div class="shB"><div class="mkB">
+    <h4 class="up">今天涨的<i>↑</i></h4><div class="mkG">${ups.map(ent).join("")}</div>
+    <h4 class="dn">今天跌的<i>↓</i></h4><div class="mkG">${dns.map((x,k)=>ent(x,k+3)).join("")}</div>
+    <p class="mkNote">涨价的卡回收价跟着涨，收藏家也会专门来高价收。<br>手上正好有？去交易所看看谁在收。</p></div></div></div>`}
   else if(k==="rank"){const b=UI.rkB||1;h=`<div class="sh">${head("排行榜",CL.sub||"全服")}<div class="tabs"><button data-go="ex">交易所</button><button data-go="mkt">行情</button><button data-go="odds">概率公示</button><button class="on">排行榜</button></div><div class="rkB">${Object.entries(CL.BOARDS).map(([k2,v])=>`<button data-rb="${k2}" class="${+k2===b?"on":""}">${v.n}</button>`).join("")}</div><div class="shB"><div class="rk"><p class="empty">读取中…</p></div></div><div class="shF">我的成绩：${CL.BOARDS[b].v()} ${CL.BOARDS[b].u}</div></div>`;
    setTimeout(async()=>{const o=await CL.lbGet(b);const el=$("#sheet .rk");if(!el||UI.cur!=="rank")return;el.innerHTML=o.off?`<p class="empty">${CL.offTxt||"排行榜暂未开放"}</p>`:o.err?'<p class="empty">读取失败，稍后再试</p>':!o.list.length?'<p class="empty">还没有人上榜，第一名就是你！</p>':o.list.map((r,i)=>`<div class="rkRow${i<3?" top":""}"><b>${r.rank||i+1}</b><span>${String(r.nickname||"奶蛙").replace(/[<>&"]/g,"").slice(0,12)}</span><em>${(+r.score||0).toLocaleString()}</em></div>`).join("")},30)}
   else if(k==="odds"){const sl=P=>{const out=[];let idx=1;for(const[n,o]of P.slots){out.push(`第 ${idx}${n>1?"～"+(idx+n-1):""} 张：`+Object.entries(o).map(([t,p])=>`${t} ${(p*100).toFixed(p<.1?1:0)}%`).join(" / "));idx+=n}return out.join("<br>")};
@@ -241,7 +247,7 @@ const UI={
    $("#setTut").onclick=()=>{SFX.ui();Object.assign(S,{tutDuel:0,tutEx:0,tutGr:0,tutGrR:0,tutDuelI:0});if(S.tut>=2&&!(L&&L.cust))S.tut=0;save();toast("好的！用到的时候会重新教一遍")}}
   $$("#sheet [data-rb]").forEach(b=>b.onclick=()=>{UI.rkB=+b.dataset.rb;UI.sheet("rank")});
   $$("#sheet [data-go]").forEach(b=>b.onclick=()=>{SFX.ui();UI.sheet(b.dataset.go)});
-  $$("#sheet .mk[data-id]").forEach(b=>b.onclick=()=>UI.big({id:b.dataset.id}));
+  $$("#sheet .mk[data-id],#sheet .mkPh[data-id]").forEach(b=>b.onclick=()=>UI.big({id:b.dataset.id}));
   $$("#sheet .tabs button[data-f]").forEach(b=>b.onclick=()=>{UI.invF=b.dataset.f;UI.sheet("inv")});
   $$("#sheet .bdTabs button[data-set]").forEach(b=>b.onclick=()=>{SFX.ui();UI.albSet=b.dataset.set;UI.albPg=0;UI.sheet("album")});
   const turn=d=>{const pgE=$("#bdPage");if(!pgE)return;const set=UI.albSet||"zhua",pages=Math.ceil(CARD_IDS.filter(id=>CARDS[id].set===set).length/9),np=(UI.albPg||0)+d;if(np<0||np>=pages)return;SFX.slide();pgE.classList.add(d>0?"outL":"outR");setTimeout(()=>{UI.albPg=np;UI.sheet("album");const p2=$("#bdPage");p2.classList.add(d>0?"inR":"inL")},180)};

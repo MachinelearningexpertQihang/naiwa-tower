@@ -80,7 +80,7 @@ const DU={
   const B=DU.B={me:{team:sel.map(mkF),a:0,pz:0,nm:"你",side:"me"},op:{team:(AR?arenaTeam(AR.fl,AR.D,DU.ctx.foe):duelTeamAI(Math.max(1,rk+((S.stats.duelW||0)<2?-.4:(S.stats.duelW||0)>=4?.45:.15)))).map(mkF),a:0,pz:0,nm:cu.def.n,img:cu.def.img,side:"op"},turn:"",over:0,busy:0,n:0,log:"",tut:!S.tutDuel};
   if(AR&&AR.fl>12)B.op.team.forEach(f=>{f.max=f.hp=Math.round(f.hp*(1+(AR.fl-12)*.06)/10)*10});
   DU.el.className="dBoard";AU.bgmMode&&AU.bgmMode("duel");const meFirst=B.tut?true:Math.random()<.5;B.first=meFirst?"me":"op";
-  B.log=`抛硬币……${meFirst?"正面，你先攻！":"反面，"+cu.def.n+" 先攻"}`;DU.draw();SFX.flip();DU.later(()=>DU.turn(B.first),1300)},
+  B.log=`抛硬币……${meFirst?"正面，你先攻！":"反面，"+cu.def.n+" 先攻"}`;DU.draw();SFX.coinflip();DU.later(()=>DU.turn(B.first),1300)},
  act:s=>s.team[s.a],
  foe:s=>s.side==="me"?DU.B.op:DU.B.me,
  coin:()=>Math.random()<.5,
@@ -106,7 +106,7 @@ const DU={
   const go=()=>{if(B.over)return;if(kos.length){const s=kos.shift();return DU.ko(s,go)}DU.turn(nxt)};DU.later(go,msgs.length?900:150)},
  /* ---------- 贴能量 ---------- */
  attach(side,k){const B=DU.B,s=B[side];if(B.over||B.busy||B.ending||B.turn!==side||s.attached)return;const f=s.team[k];if(!f||f.ko)return;f.en++;s.attached=1;
-  B.log=`${side==="me"?"你":s.nm}给 ${CARDS[f.id].n} 贴了 1 个能量`;SFX.coin();DU.draw();const el=DU.el.querySelector(`[data-side="${side}"][data-k="${k}"]`);if(el)el.animate([{transform:"scale(1.12)",filter:"brightness(1.6)"},{transform:"none",filter:"none"}],{duration:420});
+  B.log=`${side==="me"?"你":s.nm}给 ${CARDS[f.id].n} 贴了 1 个能量`;SFX.energy();DU.draw();const el=DU.el.querySelector(`[data-side="${side}"][data-k="${k}"]`);if(el)el.animate([{transform:"scale(1.12)",filter:"brightness(1.6)"},{transform:"none",filter:"none"}],{duration:420});
   if(side==="me"&&B.tut)DU.later(()=>DU.tutStep(),300)},
  /* ---------- 出招（出完回合结束） ---------- */
  use(side,i){const B=DU.B;if(B.busy||B.over||B.ending||B.turn!==side||B.noAtk)return;const s=B[side],o=DU.foe(s),f=DU.act(s),t=DU.act(o),m=f.I.moves[i];
@@ -115,7 +115,7 @@ const DU={
   if(fx===9&&t.hp<t.max){dmg+=30;notes.push("追击 +30")}
   let mul="";if(t.I.weak===f.I.ty){dmg*=2;mul="weak"}else if(t.I.resist===f.I.ty){dmg=Math.max(0,dmg-30);mul="resist"}
   if(t.shield){dmg=Math.max(0,dmg-t.shield);notes.push("被护盾挡掉 20")}
-  DU.lunge(side);DU.later(()=>{SFX.flip();t.hp=Math.max(0,t.hp-dmg);DU.pop(o.side,dmg?"-"+dmg:"0",mul);
+  DU.lunge(side);DU.later(()=>{SFX.hit(dmg,mul==="weak");t.hp=Math.max(0,t.hp-dmg);DU.pop(o.side,dmg?"-"+dmg:"0",mul);
    if(fx===0){if(DU.coin()){t.st="para";notes.push("对手麻痹了")}else notes.push("抛硬币：反面")}
    if(fx===1){f.hp=Math.min(f.max,f.hp+20);notes.push("回复 20")}
    if(fx===2){const bn=o.team.find((x,k)=>k!==o.a&&!x.ko);if(bn){bn.hp=Math.max(0,bn.hp-10);notes.push("备战区也受到 10 点伤害")}}
@@ -125,7 +125,7 @@ const DU={
    if(fx===7){f.hp=Math.max(0,f.hp-10);notes.push("自己也受到 10 点伤害")}
    if(fx===8){t.poison=1;notes.push("对手中毒了")}
    B.log=`${CARDS[f.id].n} 使用「${m.n}」，造成 ${dmg} 点伤害${mul==="weak"?"，打中弱点！":mul==="resist"?"，被抗性挡掉 30":""}${notes.length?"（"+notes.join("，")+"）":""}`;
-   if(mul==="weak")SFX.reveal("SR");DU.draw();
+   DU.draw();
    DU.later(()=>{B.busy=0;const kos=[];if(t.hp<=0)kos.push(o);if(f.hp<=0)kos.push(s);
     o.team.forEach((x,k)=>{if(k!==o.a&&!x.ko&&x.hp<=0){x.ko=1;s.pz=Math.min(PRIZES,s.pz+prizeOf(x))}});
     const go=()=>{if(B.over)return;if(s.pz>=PRIZES)return DU.finish(s.side==="me");if(kos.length)return DU.ko(kos.shift(),go);DU.end()};go()},900)},260)},
@@ -134,7 +134,7 @@ const DU={
   f.en-=f.I.retreat;f.st="";f.poison=0;s.a=j;s.retreated=1;B.log=`${side==="me"?"你":s.nm}丢掉 ${f.I.retreat} 个能量撤退，换上了 ${CARDS[s.team[j].id].n}`;SFX.slide();DU.draw()},
  /* ---------- 被击倒：对方拿奖赏卡，自己换人上场 ---------- */
  ko(s,next){const B=DU.B;if(B.over)return;const f=DU.act(s),o=DU.foe(s);f.ko=1;f.hp=0;const p=prizeOf(f);o.pz=Math.min(PRIZES,o.pz+p);
-  B.log=`${CARDS[f.id].n} 被击倒了！${o.side==="me"?"你":o.nm}拿到 ${p} 张奖赏卡`;DU.draw();SFX.coin();
+  B.log=`${CARDS[f.id].n} 被击倒了！${o.side==="me"?"你":o.nm}拿到 ${p} 张奖赏卡`;DU.draw();SFX.ko();
   const el=DU.el.querySelector(s.side==="me"?".dMe .dAct":".dOp .dAct");if(el)el.animate([{transform:"none",opacity:1},{transform:"rotate(-12deg) translateY(30px)",opacity:.15}],{duration:600,fill:"forwards"});
   DU.later(()=>{if(o.pz>=PRIZES)return DU.finish(o.side==="me");const left=s.team.map((x,k)=>({x,k})).filter(y=>!y.x.ko);if(!left.length)return DU.finish(o.side==="me");
    if(s.side==="op"){const b=left.sort((a,c)=>(c.x.en*40+c.x.hp)-(a.x.en*40+a.x.hp))[0];s.a=b.k;B.log=`${s.nm}派出了 ${CARDS[s.team[b.k].id].n}`;DU.draw();return DU.later(next,800)}

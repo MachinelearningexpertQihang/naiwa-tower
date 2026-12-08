@@ -3,7 +3,7 @@
 const pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 /* ---------- 声音：合成音效 + 奶蛙语音（vox.js 里的 mp3） ---------- */
 const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-mute")}catch(e){return false}})(),
- unlock(){if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume();return}try{this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=.8;this.master.connect(this.ctx.destination);this.sfx=this.ctx.createGain();this.sfx.gain.value=this.sfxVol;this.sfx.connect(this.master);this.loadVox()}catch(e){}},
+ unlock(){if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume();return}try{this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=.8;this.master.connect(this.ctx.destination);this.sfx=this.ctx.createGain();this.sfx.gain.value=this.sfxVol;this.sfx.connect(this.master);setTimeout(()=>this.smpLoad(),0);this.loadVox()}catch(e){}},
  loadVox(){const V=window.__PV||{};for(const k in V){try{const b=Uint8Array.from(atob(V[k]),c=>c.charCodeAt(0)).buffer;this.ctx.decodeAudioData(b,d=>{this.bufs[k]=d},()=>{})}catch(e){}}},
  ok(){return this.ctx&&!this.mute},
  tone(f,d,type="square",v=.15,t0=0,slide=0){if(!this.ok())return;const c=this.ctx,t=c.currentTime+t0,o=c.createOscillator(),gn=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn);gn.connect(this.sfx);o.start(t);o.stop(t+d+.02)},
@@ -20,46 +20,86 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-
   const spb=60/84/2;this.bgT=Math.max(this.bgT||0,c.currentTime+.1);this.bgStep=this.bgStep||0;
   const CH=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59],[46,50,53,57],[45,48,52,55],[43,47,50,53],[48,52,55,60]],BS=[41,40,38,36,34,33,31,36],PEN=[72,74,76,79,81,84];
   const nf=m=>440*Math.pow(2,(m-69)/12);
-  const ep=(m,t,d,v)=>{const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type="sine";o2.type="triangle";o.frequency.value=nf(m);o2.frequency.value=nf(m)*2.001;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(v*.35,t+.4);g.gain.exponentialRampToValueAtTime(.0008,t+d);const g2=c.createGain();g2.gain.value=.18;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(this.bg);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)};
+  const ins=(n,m,t,d,v)=>this.ib&&this.ib[n]&&Object.keys(this.ib[n]).length>2&&this.note(n,m,t,d,v,this.bg,.25);
+  const ep=(m,t,d,v)=>{if(ins(this.bgMode==="duel"?"pizzicato_strings":(m>=72?"kalimba":"marimba"),m,t,Math.min(d,2.2),v*(this.bgMode==="duel"?3.2:2.6)))return;const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type="sine";o2.type="triangle";o.frequency.value=nf(m);o2.frequency.value=nf(m)*2.001;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(v*.35,t+.4);g.gain.exponentialRampToValueAtTime(.0008,t+d);const g2=c.createGain();g2.gain.value=.18;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(this.bg);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)};
   const kick=t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(this.bg);o.start(t);o.stop(t+.3)};
   const hat=(t,v)=>{const n=c.sampleRate*.05|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type="highpass";f.frequency.value=7000;g.gain.value=v;s.connect(f);f.connect(g);g.connect(this.bg);s.start(t)};
   const snare=(t,v)=>{const n=c.sampleRate*.16|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type="bandpass";f.frequency.value=1800;f.Q.value=.7;g.gain.value=v;s.connect(f);f.connect(g);g.connect(this.bg);s.start(t)};
-  const bass=(m,t,d,v)=>{const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type="sawtooth";o.frequency.value=nf(m);f.type="lowpass";f.frequency.value=420;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(f);f.connect(g);g.connect(this.bg);o.start(t);o.stop(t+d+.02)};
+  const bass=(m,t,d,v)=>{if(ins("acoustic_bass",m+12,t,d,v*2.4))return;const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type="sawtooth";o.frequency.value=nf(m);f.type="lowpass";f.frequency.value=420;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(f);f.connect(g);g.connect(this.bg);o.start(t);o.stop(t+d+.02)};
   /* 对战曲：126 BPM，A 小调（Am F G E），低音八分音符推着走 */
   const DCH=[[57,60,64],[53,57,60],[55,59,62],[52,56,59]],DB=[45,41,43,40],DLEAD=[69,72,76,74,72,71,69,76];
   const tick=()=>{if(!this.bgOn)return;while(this.bgT<c.currentTime+.3){
     if(this.bgMode==="duel"){const sp=60/126/2,st=this.bgStep,t=this.bgT,bar=(st>>3)%4,b=st%8;
-     bass(DB[bar],t,sp*.9,.16);if(b%2===0)kick(t);hat(t,b%2?.03:.05);if(b===2||b===6)snare(t,.22);
+     bass(DB[bar],t,sp*.9,.16);if(b%2===0)kick(t);hat(t,b%2?.03:.05);if(b===2||b===6)snare(t,.22);if(b===3||b===7)ins("woodblock",72,t,.1,.25);
      if(b===0||b===3)DCH[bar].forEach((m,k)=>ep(m,t+k*.006,sp*(b?1.4:2.2),.035));
      if((st>>5)%2===1&&b%2===0)ep(DLEAD[(st>>1)%8]+(bar===3?-1:0),t,sp*1.6,.03);
      this.bgStep++;this.bgT+=sp;continue}
     const st=this.bgStep,t=this.bgT,bar=(st>>3)%8,b=st%8,sw=b%2?spb*.16:0;
     if(b===0)CH[bar].forEach((m,k)=>ep(m,t+k*.012,spb*7,.05));
     if(b===5)CH[bar].slice(1).forEach((m,k)=>ep(m+12,t+sw,spb*2.5,.022));
-    if(b===0||b===5){const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=nf(BS[bar]);g.gain.setValueAtTime(.0001,t+sw);g.gain.linearRampToValueAtTime(.2,t+sw+.03);g.gain.exponentialRampToValueAtTime(.001,t+sw+spb*(b?3:4.5));o.connect(g);g.connect(this.bg);o.start(t+sw);o.stop(t+sw+spb*5)}
+    if((b===0||b===5)&&ins("acoustic_bass",BS[bar]+12,t+sw,spb*(b?3:4.5),.34)){}else if(b===0||b===5){const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=nf(BS[bar]);g.gain.setValueAtTime(.0001,t+sw);g.gain.linearRampToValueAtTime(.2,t+sw+.03);g.gain.exponentialRampToValueAtTime(.001,t+sw+spb*(b?3:4.5));o.connect(g);g.connect(this.bg);o.start(t+sw);o.stop(t+sw+spb*5)}
     if(b===0||b===4&&Math.random()<.5)kick(t);hat(t+sw,b%2?.05:.025);if(b===2||b===6)hat(t,.06);
     if(st%32>=16&&Math.random()<.28)ep(pick(PEN),t+sw,spb*3,.03);
     this.bgStep++;this.bgT+=spb}this.bgTimer=setTimeout(tick,90)};tick()},
  bgmStop(){this.bgOn=false;clearTimeout(this.bgTimer);if(this.bg)this.bg.gain.setTargetAtTime(0,this.ctx.currentTime,.3)},
  duck(sec=2){if(!this.bg)return;const c=this.ctx,g=this.bg.gain;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(.04,c.currentTime,.05);g.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime+sec,.6)},
  setMute(m){this.mute=m;try{localStorage.setItem("nwunbox-mute",m?"1":"")}catch(e){}if(this.bg)this.bg.gain.setTargetAtTime(m?0:this.bgVol,this.ctx.currentTime,.1)},
+ /* ---------- 采样引擎（做法和奶蛙之塔一样） ----------
+   采样每种有多个变体轮着放，音高微微浮动；同一个声音 30 毫秒内最多叠两层；带一点小混响；
+   乐器采样按 MIDI 音高弹（就近取样再变速） */
+ smpLoad(){if(this.smpOk||!this.ctx)return;this.smpOk=1;const c=this.ctx;this.sb={};this.sn={};this.sl={};this.sg={};this.ib={};
+  const dec=(b64,cb)=>{try{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const p=c.decodeAudioData(u.buffer,cb,()=>{});if(p&&p.then)p.then(cb).catch(()=>{})}catch(e){}};
+  const W=window.__PS||{};for(const k in W){const m=/^([a-zA-Z]+?)(\d*)$/.exec(k);if(m[2]!=="")this.sn[m[1]]=Math.max(this.sn[m[1]]||0,+m[2]+1);dec(W[k],b=>{this.sb[k]=b})}
+  const I=window.__PI||{};for(const n in I){this.ib[n]={};for(const mm in I[n])dec(I[n][mm],b=>{this.ib[n][mm]=b})}
+  try{this.rev=c.createGain();const d1=c.createDelay(),d2=c.createDelay(),f1=c.createGain(),f2=c.createGain(),lp=c.createBiquadFilter(),o=c.createGain();d1.delayTime.value=.083;d2.delayTime.value=.127;f1.gain.value=.32;f2.gain.value=.28;lp.type="lowpass";lp.frequency.value=3200;o.gain.value=.45;
+   this.rev.connect(lp);lp.connect(d1);lp.connect(d2);d1.connect(f1);f1.connect(d1);d2.connect(f2);f2.connect(d2);d1.connect(o);d2.connect(o);o.connect(this.master)}catch(e){}},
+ sKey(k){if(this.sb[k])return k;const n=this.sn[k];if(!n)return null;let i=Math.floor(Math.random()*n);if(n>1&&i===this.sl[k])i=(i+1)%n;this.sl[k]=i;return this.sb[k+i]?k+i:(this.sb[k+"0"]?k+"0":null)},
+ /* k 采样名；vol 音量；rate 音高；dt 延迟；o:{jit 音高浮动, lp 低通, pan 左右, wet 混响} */
+ smp(k,vol=.5,rate=1,dt=0,o={}){if(!this.ok())return false;this.smpLoad();const key=this.sKey(k);if(!key)return false;const c=this.ctx,at=c.currentTime+dt;
+  this.gate=this.gate||{};const g0=this.gate[k];if(g0&&Math.abs(at-g0.t)<.03){g0.n++;if(g0.n>2)return true;vol*=.7}else this.gate[k]={t:at,n:0};
+  try{const s=c.createBufferSource();s.buffer=this.sb[key];const j=o.jit==null?.06:o.jit;s.playbackRate.value=rate*(1-j+Math.random()*j*2);const g=c.createGain();g.gain.value=vol*((window.__PSG||{})[key]||1);let n=s;
+   if(o.lp){const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=o.lp;n.connect(f);n=f}n.connect(g);let out=g;if(o.pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=o.pan;g.connect(p);out=p}
+   out.connect(this.sfx);if(this.rev&&o.wet!==0){const w=c.createGain();w.gain.value=o.wet==null?.18:o.wet;out.connect(w);w.connect(this.rev)}s.start(at)}catch(e){return false}return true},
+ /* 乐器：inst 名字，m MIDI 音高，at 绝对时间，dur 时长，vol 音量，dest 输出（默认音效） */
+ note(inst,m,at,dur,vol,dest,wet=.22){const I=this.ib&&this.ib[inst];if(!I)return false;const ks=Object.keys(I);if(!ks.length)return false;let k=+ks[0];for(const x of ks)if(Math.abs(+x-m)<Math.abs(k-m))k=+x;
+  const c=this.ctx;try{const s=c.createBufferSource();s.buffer=I[k];s.playbackRate.value=Math.pow(2,(m-k)/12);const g=c.createGain();g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.006);g.gain.setValueAtTime(vol,at+Math.max(.01,dur*.6));g.gain.exponentialRampToValueAtTime(.001,at+dur+.25);
+   s.connect(g);g.connect(dest||this.sfx);if(this.rev&&wet){const w=c.createGain();w.gain.value=wet;g.connect(w);w.connect(this.rev)}s.start(at);s.stop(at+dur+.3)}catch(e){return false}return true},
+ mel(inst,notes,gap,vol,dt=0,dur){if(!this.ok())return false;this.smpLoad();const t=this.ctx.currentTime+dt;let ok=true;notes.forEach((m,i)=>{if(m>0&&!this.note(inst,m,t+i*gap,dur||Math.max(.3,gap*3),vol))ok=false});return ok},
  clip(k,v=1,rate=1,t0=0){if(!this.ok())return;let b=this.bufs[k];if(!b){const alt=Object.keys(this.bufs).filter(x=>x.startsWith(k));if(alt.length)b=this.bufs[pick(alt)]}if(!b)return;const c=this.ctx,s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate;const gn=c.createGain();gn.gain.value=v;s.connect(gn);gn.connect(this.sfx||this.master);s.start(c.currentTime+t0)},
 };
-const SFX={omen(rk){AU.tone(110,.9,"sine",.18,0,2);AU.tone(165,.9,"sine",.1,.05,2);if(rk>=4)AU.noise(1,.08,0,800,.8,"lowpass")},
- rub(p){AU.noise(.07,.07+p/1000,0,1800+p*30,1.5)},
- ui(){AU.tone(880,.05,"square",.06)},
- tick(){AU.tone(1400,.03,"square",.04)},
- door(){AU.tone(1318,.12,"triangle",.12);AU.tone(1046,.22,"triangle",.12,.1)},
- tear(k){AU.noise(.06,.08+k*.08,0,1800+k*3000,3)},
- rip(){AU.noise(.35,.35,0,800,1,"bandpass",5000);AU.tone(200,.2,"sawtooth",.05,0,.4)},
- flip(){AU.noise(.05,.15,0,3000,2);AU.tone(660,.05,"square",.05)},
- slide(){AU.noise(.18,.12,0,1200,1,"bandpass",400)},
- reveal(t){const R={R:[523],UR:[523,659],SR:[523,659,784],SSR:[523,659,784,1046],FSR:[659,784,988,1318],FSSR:[784,988,1175,1568,2093]}[t]||[523];R.forEach((f,i)=>AU.tone(f,.25+i*.05,"square",.08,i*.07));if(t==="SSR"||t==="FSR"||t==="FSSR"){AU.noise(.8,.2,.1,6000,.5,"highpass");AU.tone(130,.5,"sawtooth",.1,.0,2)}},
- coin(){AU.tone(1568,.06,"square",.08);AU.tone(2093,.12,"square",.08,.05)},
- kaching(){[1046,1318,1568,2093].forEach((f,i)=>AU.tone(f,.1,"square",.07,i*.05))},
- cheer(){AU.noise(1.2,.25,0,1500,.6);AU.clip("laugh",.8,1.05,.05)},
- boo(){AU.tone(220,.3,"sawtooth",.08,0,.6);AU.tone(180,.4,"sawtooth",.08,.2,.6)},
- gift(){[784,988,1175].forEach((f,i)=>AU.tone(f,.12,"triangle",.1,i*.06))},
- levelup(){[523,659,784,1046,1318].forEach((f,i)=>AU.tone(f,.18,"square",.08,i*.08))},
- pop(){AU.tone(900,.05,"square",.06,0,1.6)},
+/* ===================== 音效：采样 + 乐器（采样还没加载完时，用合成音兜底） ===================== */
+const S_=(k,v,r,dt,o)=>AU.smp(k,v,r,dt,o),M_=(i,n,g,v,dt,d)=>AU.mel(i,n,g,v,dt,d);
+const SFX={
+ ui(){S_("click",.32,1.08)||AU.tone(880,.05,"triangle",.05)},
+ tick(){S_("tick",.28)||AU.tone(1400,.03,"triangle",.04)},
+ pop(){S_("click",.3,1.35)||AU.tone(900,.05,"triangle",.05,0,1.6)},
+ /* 门铃：钢片琴叮咚 */
+ door(){M_("celesta",[88,84],.16,.32,0,.9)||(AU.tone(1318,.12,"triangle",.12),AU.tone(1046,.22,"triangle",.12,.1));S_("knock",.12,1.3,0,{wet:.05})},
+ tear(k){S_("whoosh",.08+k*.18,1.5+k*.5,0,{lp:2500+k*5000,jit:.1,wet:0})||AU.noise(.06,.08+k*.08,0,1800+k*3000,3)},
+ rip(){S_("slash",.45,1.25);S_("whoosh",.35,.85,.02);M_("kalimba",[79,84],.06,.22,.08,.4)||AU.noise(.35,.35,0,800,1,"bandpass",5000)},
+ flip(){S_("flip",.6)||(AU.noise(.05,.15,0,3000,2),AU.tone(660,.05,"triangle",.05))},
+ slide(){S_("place",.38,.92);S_("whoosh",.12,1.3,0,{wet:0})||AU.noise(.18,.12,0,1200,1,"bandpass",400)},
+ /* 预兆：低沉的一声 + 钢片琴颤音越爬越高 */
+ omen(rk){S_("sub",.45,.9,0,{wet:.3});const top=rk>=5?12:rk>=4?9:6;for(let i=0;i<8;i++)AU.mel("celesta",[76+Math.round(i*top/7)],0,.1+i*.025,i*.085,.35);if(rk>=4)S_("whoosh",.28,.55,.2,{wet:.6});if(!AU.ib||!AU.ib.celesta)AU.tone(110,.9,"sine",.18,0,2)},
+ rub(p){S_("place",.1+p/700,1.5+p/120,0,{jit:.12,wet:0})||AU.noise(.07,.07+p/1000,0,1800+p*30,1.5)},
+ /* 翻出来：按稀有度一层层加料 */
+ reveal(t){S_("place",.5,1);
+  if(t==="UR"){M_("kalimba",[76,83],.07,.32)}
+  if(t==="SR"||t==="FSR"){S_("gem",.5);M_("celesta",[76,79,84],.075,.38);S_("bell",.22,1.2,.18,{wet:.4})}
+  if(t==="SSR"||t==="FSSR"){S_("bigkill",.5,1.05);S_("firew",.32,1,.12,{wet:.5});M_("celesta",[72,76,79,84,88],.06,.42,.05);M_("kalimba",[60,67,72],.0,.3,.05,1.6);S_("bell",.3,1,.35,{wet:.5});AU.duck&&AU.duck(1.8)}
+  if(t==="FSR"||t==="FSSR"){M_("celesta",[88,91,96,100,103],.045,.25,.4,.5);S_("gem",.35,1.4,.45)}
+  if(!AU.ib||!AU.ib.celesta){const R={R:[523],UR:[523,659],SR:[523,659,784],SSR:[523,659,784,1046],FSR:[659,784,988,1318],FSSR:[784,988,1175,1568,2093]}[t]||[523];R.forEach((f,i)=>AU.tone(f,.25,"triangle",.1,i*.07))}},
+ coin(){S_("coins",.42)||AU.tone(1568,.06,"triangle",.08);M_("kalimba",[88],0,.16,.03,.3)},
+ kaching(){S_("coins",.55);S_("coin",.35,1,.08);M_("marimba",[72,76,79,84],.06,.34)||[1046,1318,1568,2093].forEach((f,i)=>AU.tone(f,.1,"triangle",.07,i*.05))},
+ cheer(){AU.noise(1.2,.18,0,1500,.6);S_("firew",.28,1,.05,{wet:.5});AU.clip("laugh",.8,1.05,.05)},
+ boo(){S_("thud",.32,.9);M_("marimba",[67,63,60],.13,.3)||AU.tone(220,.3,"sawtooth",.06,0,.6)},
+ gift(){S_("gem",.38,1.2);M_("celesta",[79,83,86],.06,.3)||[784,988,1175].forEach((f,i)=>AU.tone(f,.12,"triangle",.1,i*.06))},
+ levelup(){S_("levelup",.5);M_("marimba",[60,64,67,72,76],.07,.38)||[523,659,784,1046,1318].forEach((f,i)=>AU.tone(f,.18,"triangle",.08,i*.08))},
+ miss(){S_("thud",.38,.95);M_("marimba",[64,60],.14,.3)},
+ /* 对战 */
+ energy(){S_("gem",.28,1.5,0,{wet:.3});M_("kalimba",[84],0,.22,.02,.4)},
+ hit(dmg,weak){S_(weak?"punchH":"punch",.55,dmg>=80?.85:1);if(dmg>=60)S_("impact",.42,1,.02);if(weak){S_("crit",.5,1,.05,{wet:.4});AU.duck&&AU.duck(.8)}},
+ ko(){S_("kill",.55);S_("thud",.4,.8,.1)||AU.tone(200,.3,"sawtooth",.06,0,.5)},
+ coinflip(){S_("coin",.45,1.1);S_("coin",.3,1.3,.18)},
 };
+
