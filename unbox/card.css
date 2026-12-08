@@ -62,3 +62,23 @@
 .pc.rainbow .pcFoil{opacity:.3}
 .pc.foil .pcArt img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.3)) saturate(1.15)}
 .pc .pcGlare{background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.35),transparent 40%);mix-blend-mode:soft-light;opacity:.8}
+/* ---------- 彩虹SR / 彩虹SSR：特别画风 ---------- 同一个角色，换一套卡面：彩虹水彩背景、角色放大冲出画面、彩虹边框、满卡星光、「彩虹」印章 */
+.pc.sa{background:conic-gradient(from var(--ra,0deg),#ff7ad1,#ffb36a,#ffe86a,#8ff0a8,#6fd0ff,#9a8cff,#e07aff,#ff7ad1);animation:saSpin 6s linear infinite}
+@property --ra{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes saSpin{to{--ra:360deg}}
+.pc.sa .pcIn{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px rgba(0,0,0,.2);
+ background:radial-gradient(circle at 18% 22%,rgba(255,170,215,.95),transparent 42%),radial-gradient(circle at 82% 18%,rgba(255,236,140,.95),transparent 40%),radial-gradient(circle at 78% 70%,rgba(140,220,255,.95),transparent 45%),radial-gradient(circle at 20% 78%,rgba(160,245,190,.95),transparent 45%),linear-gradient(160deg,#ffe3f3,#e6f2ff)}
+.pc.sa .pcIn::before{background:radial-gradient(circle,#fff 0 1.4px,transparent 2px) 0 0/23px 23px,radial-gradient(circle,rgba(255,255,255,.8) 0 1px,transparent 1.6px) 11px 13px/31px 31px;opacity:.9}
+.pc.sa .pcIn::after{content:"彩虹";position:absolute;right:12px;top:44px;z-index:3;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 13px/1 "NW Black",sans-serif;color:#fff;letter-spacing:1px;
+ background:conic-gradient(#ff7ad1,#ffd84a,#7ff0b0,#6fb3ff,#c37aff,#ff7ad1);box-shadow:0 0 0 2px #fff,0 3px 6px rgba(0,0,0,.3);text-shadow:0 1px 2px rgba(0,0,0,.5);transform:rotate(-12deg)}
+.pc.sa .pcArt{position:absolute;inset:0;height:auto;margin:0;border-radius:9px;background:none;box-shadow:none;overflow:visible}
+.pc.sa .pcArt img{height:88%;max-width:118%;bottom:auto;top:2%;filter:drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 10px rgba(60,30,90,.35))}
+.pc.sa .pcHolo{position:absolute;inset:0;mix-blend-mode:soft-light;opacity:.6;pointer-events:none;background:repeating-linear-gradient(115deg,#ff7ad1 0%,#ffd84a 8%,#7ff0b0 16%,#6fb3ff 24%,#c37aff 32%,#ff7ad1 40%);background-size:300% 300%;animation:pcHolo 6s linear infinite}
+.pc.sa .pcHead{padding:0 6px;border-radius:15px;background:linear-gradient(90deg,rgba(255,255,255,.92),rgba(255,255,255,.7))}
+.pc.sa .pcDex{display:none}
+.pc.sa .pcMoves,.pc.sa .pcWRR,.pc.sa .pcFlav{background:rgba(48,28,78,.66);color:#fff}
+.pc.sa .pcMoves{flex:none;margin-top:auto;padding:5px 6px;border-radius:8px 8px 0 0}
+.pc.sa .mvN,.pc.sa .mvD,.pc.sa .mvF,.pc.sa .pcWRR{color:#fff}
+.pc.sa .pcWRR{border-top-color:rgba(255,255,255,.25)}.pc.sa .pcFlav{margin:0;border:none;border-radius:0 0 8px 8px}
+.pc.sa .pcFoot{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8)}.pc.sa .rsym{color:#fff;text-shadow:0 0 6px #ff7ad1}
+.pc.sa .pcFoil{mix-blend-mode:color-dodge;opacity:.18;background:repeating-linear-gradient(120deg,#ff6ab0 0 5%,#ffd84a 10%,#6af0a8 15%,#5aa8ff 20%,#b06aff 25%,#ff6ab0 30%)}

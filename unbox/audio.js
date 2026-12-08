@@ -88,7 +88,7 @@ const SFX={
  omen(rk){S_("sub",.45,.9,0,{wet:.3});const top=rk>=5?12:rk>=4?9:6;for(let i=0;i<8;i++)AU.mel("celesta",[76+Math.round(i*top/7)],0,.1+i*.025,i*.085,.35);if(rk>=4)S_("whoosh",.28,.55,.2,{wet:.6});if(!AU.ib||!AU.ib.celesta)AU.tone(110,.9,"sine",.18,0,2)},
  rub(p){S_("place",.1+p/700,1.5+p/120,0,{jit:.12,wet:0})||AU.noise(.07,.07+p/1000,0,1800+p*30,1.5)},
  /* 翻出来：按稀有度一层层加料 */
- reveal(t){S_("place",.5,1);
+ reveal(t){S_("place",.5,1);if(t==="RSR"||t==="RSSR"){M_("celesta",[84,88,91,96,100,103,108],.04,.3,.55,.6);M_("kalimba",[72,76,79,84],.07,.3,.9);t=t==="RSR"?"FSR":"FSSR"}
   if(t==="UR"){M_("kalimba",[76,83],.07,.32)}
   if(t==="SR"||t==="FSR"){S_("gem",.5);M_("celesta",[76,79,84],.075,.38);S_("bell",.22,1.2,.18,{wet:.4})}
   if(t==="SSR"||t==="FSSR"){S_("bigkill",.5,1.05);S_("firew",.32,1,.12,{wet:.5});M_("celesta",[72,76,79,84,88],.06,.42,.05);M_("kalimba",[60,67,72],.0,.3,.05,1.6);S_("bell",.3,1,.35,{wet:.5});AU.duck&&AU.duck(1.8)}

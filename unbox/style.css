@@ -1099,3 +1099,7 @@ button{font-family:inherit;cursor:pointer}
 .acts{top:360px}.prog{top:422px}
 
 .nav.drw .nvI.img{top:-26px;width:64px;height:56px;margin-left:-32px;object-fit:contain}
+.mc.r-RSR,.mc.r-RSSR{--fr:#fff;background:conic-gradient(#ff7ad1,#ffd84a,#7ff0b0,#6fb3ff,#c37aff,#ff7ad1)}
+.mc.r-RSR .mcA,.mc.r-RSSR .mcA{background:radial-gradient(circle at 25% 25%,#ffc6e6,transparent 50%),radial-gradient(circle at 75% 75%,#bfe8ff,transparent 50%),#fff3d6}
+.txT{font-style:normal;font-family:"NW Black";padding:0 4px;border-radius:3px;color:#fff}.txT.rb{background:linear-gradient(90deg,#ff7ad1,#ffb36a,#6fd0ff,#c37aff)}.txT.fs{background:#5ab8e0}
+.nav.drw .nvI.img{top:-16px;width:52px;height:46px;margin-left:-26px}

@@ -46,11 +46,11 @@ function cardInfo(id){if(GEN[id])return GEN[id];const c=CARDS[id],R=seeded(id),t
  GEN[id]=info;return info}
 /* 系列编号：按稀有度、名字排序 */
 const SETNO={};for(const s of Object.keys(SETS)){const L_=CARD_IDS.filter(k=>CARDS[k].set===s).sort((a,b)=>({R:0,UR:1,SR:2,SSR:3}[CARDS[a].r]-{R:0,UR:1,SR:2,SSR:3}[CARDS[b].r])||CARDS[a].n.localeCompare(CARDS[b].n,"zh"));L_.forEach((k,i)=>SETNO[k]=[i+1,L_.length])}
-const RSYM={R:"●",UR:"◆",SR:"★",SSR:"★★",FSR:"★",FSSR:"★★★"};
+const RSYM={R:"●",UR:"◆",SR:"★",SSR:"★★",FSR:"★",FSSR:"★★★",RSR:"✦",RSSR:"✦✦"};
 const tyIcon=t=>`<i class="ty ty-${t}">${t==="any"?"":TYPES[t].n}</i>`;
 /* 一张卡的 HTML。tier：R UR SR SSR FSR FSSR */
 function cardHTML(id,tier,o={}){const c=CARDS[id],I=cardInfo(id),T=TYPES[I.ty],no=SETNO[id]||[0,0];tier=tier||c.r;
- const cls=`pc t-${I.ty} r-${tier}${tier==="SR"||tier==="FSR"?" holo":""}${tier==="SSR"||tier==="FSSR"?" full":""}${tier==="FSR"||tier==="FSSR"?" foil":""}${tier==="FSSR"?" rainbow":""}`;
+ const cls=`pc t-${I.ty} r-${tier}${tier==="SR"||tier==="FSR"?" holo":""}${tier==="SSR"||tier==="FSSR"?" full":""}${tier==="FSR"||tier==="FSSR"?" foil":""}${tier==="FSSR"?" rainbow":""}${tier==="RSR"||tier==="RSSR"?" sa":""}`;
  const mv=I.moves.map(m=>`<div class="mv"><span class="mvC">${m.cost.map(tyIcon).join("")}</span><b class="mvN">${m.n}</b><em class="mvD">${m.dmg}</em>${m.fx?`<p class="mvF">${m.fx}</p>`:""}</div>`).join("");
  return`<div class="${cls}" style="--c1:${T.c1};--c2:${T.c2};--ink:${T.ink}"><div class="pcIn">
  <div class="pcHead"><span class="pcStage">${I.stage}</span><b class="pcName">${c.n}</b><span class="pcHp"><small>HP</small>${I.hp}</span>${tyIcon(I.ty)}</div>

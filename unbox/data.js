@@ -9,10 +9,13 @@ const RAR={
  SSR: {n:"SSR",    c:"#ffc93c",v:80, star:4,rank:4},
  FSR: {n:"闪卡SR", c:"#7ff0ff",v:150,star:4,rank:5,shiny:1,base:"SR"},
  FSSR:{n:"闪卡SSR",c:"#ffffff",v:400,star:5,rank:6,shiny:1,base:"SSR"},
+ RSR: {n:"彩虹SR", c:"#ff9ad5",v:600, star:5,rank:7,shiny:1,rb:1,base:"SR"},
+ RSSR:{n:"彩虹SSR",c:"#ffd84a",v:1500,star:5,rank:8,shiny:1,rb:1,base:"SSR"},
 };
-const RORDER=["R","UR","SR","SSR","FSR","FSSR"];
+const RORDER=["R","UR","SR","SSR","FSR","FSSR","RSR","RSSR"];
 /* 一张开出来的卡的最终稀有度：SR/SSR 变闪 → 闪卡SR/闪卡SSR */
-const tierOf=c=>c.sh?(CARDS[c.id].r==="SR"?"FSR":"FSSR"):CARDS[c.id].r;
+/* sh=1 闪卡，sh=2 彩虹（同一个角色，特别画风的卡面） */
+const tierOf=c=>c.sh?(c.sh===2?(CARDS[c.id].r==="SR"?"RSR":"RSSR"):(CARDS[c.id].r==="SR"?"FSR":"FSSR")):CARDS[c.id].r;
 /* 卡池：cards.js（抓奶蛙图鉴 + 奶蛙之塔敌人，tools/build_cards.py 生成） */
 const CARDS={};for(const c of CARDLIST)CARDS[c.id]=c;
 const CARD_IDS=CARDLIST.map(c=>c.id);
@@ -87,6 +90,8 @@ const DM={reno:["装修了！！","店变高级了","主播发财了","有排面
  UR:["蓝了","UR 还行","有点东西","{c}！","小保底","还不错","蓝光蓝光","可以可以"],
  SR:["紫了！！","SR！！！","{c}！！！","出货了！","主播今天欧了","紫光闪闪","我酸了","这波可以","好耶！"],
  SSR:["金了金了金了！！！","SSR！！！！！","前方核能！！！","{c}！！！！！","欧皇！！！","awsl","这是我能看的吗","截图了截图了","主播起飞","全体起立！！！","？？？？？"],
+ RSR:["彩虹的！！！","这是彩虹卡？？","卡面都不一样了","彩虹 SR 截图了","这画风绝了"],
+ RSSR:["彩虹 SSR！！！！！","我人傻了","全站第一张彩虹 SSR？","主播原地起飞","这张能换一套房","录屏录屏录屏"],
  FSR:["闪的！！","闪卡SR！！","这光泽！","闪瞎了","这闪我能看一年"],
  FSSR:["闪卡SSR！！！！","我眼睛瞎了","这是传说中的闪 SSR？？","主播今晚别睡了","全站最闪","录屏了录屏了"],
  hit:["拆中了！","恭喜顾客！","主播牛啊","就是这张！","好耶！！","顾客笑开花了","一发入魂","真·欧皇"],
