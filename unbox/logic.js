@@ -2,7 +2,7 @@
    一场直播 = 一天：接若干位顾客 → 下播战报 → 第二天（签到、免费卡包）
    顾客订单：要某个稀有度 / 点名要某张卡 / 包场拆（顾客出钱、拆出来都归他）
    赚钱靠订单和打赏；单纯拆包卖给回收商是亏的 —— 库存经营才是关键 */
-const VER="1.0.1";
+const VER="1.1";
 /* ---------- 存档 ---------- */
 const SKEY="nwunbox2";
 function defSave(){return{v:2,coins:60,fans:0,day:1,inv:[],album:{},up:{light:0,mic:0,sign:0,safe:0,clerk:0},deco:{},pity:{ssr:0,sh:0},
@@ -52,8 +52,10 @@ let L=null;
 function startStream(){const td=today();let bonus=null;
  if(S.lastDate!==td){const y=new Date(Date.now()-864e5),yd=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();S.streak=S.lastDate===yd?S.streak+1:1;S.lastDate=td;const c=15+Math.min(6,S.streak)*5;S.coins+=c;S.tickets+=1;bonus={c,streak:S.streak}}
  if(!S.goals||S.goals.date!==td)newGoals();if(!S.market||S.market.date!==td)newMarket();
+ if(exOpen()&&(!S.ex||S.ex.day!==S.day))newExchange(!S.tutEx);const graded=collectGrades();
  L={n:0,hits:0,max:5+S.up.sign,earned:0,tips:0,fans:0,best:null,cust:null,open:null,clerkGift:0};S.fanGift=0;save();
  UI.live();if(bonus)setTimeout(()=>toast(`第 ${bonus.streak} 天连续开播：奶蛙币 +${bonus.c}，免费补充包 +1`),500);
+ if(graded.length)setTimeout(()=>UI.gradeReveal(graded),1200);else setTimeout(()=>UI.unlocks&&UI.unlocks(),1200);
  dmBurst("enter",3);setTimeout(nextCustomer,900);UI.goals&&UI.goals();
  if(S.fans>=100){const who=pick(FANS);setTimeout(()=>{dmSay(who+"：来了来了，老规矩");giftFrom(who,Math.round(5+Math.min(80,S.fans/40)))},4000)}}
 function nextCustomer(){if(!L||L.cust||L.n>=L.max)return;if(L.req&&L.n>=L.req.until){L.req=null;UI.req&&UI.req()}if(L.n>0)maybeReq();L.cust=newCustomer();SFX.door();dmBurst("enter",2,L.cust.o);UI.custIn();UI.panel()}
@@ -108,6 +110,7 @@ function finishPack(){const op=L.open,cu=L.cust;L.open=null;
   cu.pat--;if(cu.pat<=0){say(cu,pick(cu.def.say.bye));addFans(cu.def.troll?-3:-1);SFX.boo();dmBurst("miss",4);setTimeout(()=>leave(cu),1200)}else{say(cu,pick(cu.def.say.miss));dmBurst("miss",3);SFX.boo()}}
  else if(cu.o.left<=0){if(!cu.hitN){cu.hitN=1;L.hits++}say(cu,pick(cu.def.say.hit));addFans(Math.round(2*(1+.2*S.up.mic)));setTimeout(()=>leave(cu),1200)}
  UI.panel();check();save()}
+function addAlbum(c){const al=S.album[c.id]||(S.album[c.id]={n:0,sh:0});al.n++;if(c.sh)al.sh=1;return al}
 function addInv(c){if(S.inv.length>=invCap()){const r=RECYCLE[tierOf(c)]||0;S.coins+=r;L.overflow=(L.overflow||0)+1;return}S.inv.push({id:c.id,sh:c.sh,u:c.u})}
 function endStream(){S.day++;
  if(S.up.clerk>=2){const byId={};let n=0;S.inv=S.inv.filter(c=>{if(tierOf(c)!=="R"||c.lock)return true;byId[c.id]=(byId[c.id]||0)+1;if(byId[c.id]>2){n++;return false}return true});if(n){S.fans+=Math.ceil(n/3);L.fans+=Math.ceil(n/3);L.clerkGift=n}}
@@ -122,7 +125,36 @@ function newMarket(){const sets=openSets(),ids=[];const pickR=(r)=>{const p=byRa
  const hot=[pickR("SR"),pickR("SR"),pickR("SSR"),pickR("UR")].filter(Boolean).map(id=>({id,m:+(1.5+Math.random()*1.5).toFixed(1)}));
  const cold=[pickR("SR"),pickR("UR")].filter(Boolean).map(id=>({id,m:.5}));S.market={date:today(),list:hot.concat(cold)}}
 const mktMul=id=>{const x=S.market&&S.market.list.find(q=>q.id===id);return x?x.m:1};
-const sellPrice=c=>Math.round(RECYCLE[tierOf(c)]*mktMul(c.id));
+/* ---------- 卡牌评级：送去「奶蛙鉴定所」，第二天开播时拿回一张装在硬壳里的卡 ---------- */
+const GRADE_P=[[10,.07],[9,.22],[8,.31],[7,.2],[6,.12],[5,.05],[4,.03]];
+const GRADE_NAME={10:"完美品相",9:"近乎完美",8:"品相极佳",7:"品相很好",6:"品相不错",5:"品相一般",4:"有点磨损"};
+const gradeMul=g=>!g?1:g>=10?5:g>=9?2.5:g>=8?1.6:g>=7?1.2:g>=6?1:.8;
+const GRADE_COST={UR:5,SR:12,SSR:30,FSR:40,FSSR:60};
+const gradeOpen=()=>S.day>=3;
+const canGrade=c=>c&&!c.g&&tierRank(c)>=2;
+const gradeCost=c=>S.gradeFree?GRADE_COST[tierOf(c)]:0;
+function sendGrade(i){const c=S.inv[i];if(!canGrade(c)||c.lock)return false;const cost=gradeCost(c);if(S.coins<cost)return false;S.coins-=cost;S.gradeFree=1;S.inv.splice(i,1);(S.grading=S.grading||[]).push({c,day:S.day});SFX.coin();save();return true}
+function collectGrades(){const back=[];S.grading=(S.grading||[]).filter(x=>{if(x.day>=S.day)return true;let r=Math.random(),g=4;for(const[q,p]of GRADE_P){if(r<p){g=q;break}r-=p}x.c.g=g;x.c.cert=(S.certN=(S.certN||1000)+1);S.inv.push(x.c);back.push(x.c);return false});if(back.length){S.stats.graded=(S.stats.graded||0)+back.length;save()}return back}
+/* 参考价：稀有度价值 × 今日行情 × 评级分数 */
+const refValue=c=>Math.round(RAR[tierOf(c)].v*mktMul(c.id)*gradeMul(c.g));
+const sellPrice=c=>Math.round(RECYCLE[tierOf(c)]*mktMul(c.id)*gradeMul(c.g));
+/* ---------- 卡牌交易所：游戏里的收藏家挂单（不是真实玩家） ---------- */
+const exOpen=()=>S.day>=2;
+const COLLECTORS=[{n:"收藏家·老王",img:"m6"},{n:"卡牌店·阿花",img:"ct"},{n:"奶蛙博物馆",img:"xs"},{n:"小学生·豆豆",img:"ck"},{n:"金牌鉴赏家",img:"hg"},{n:"夜市摊主",img:"dg"},{n:"富家少爷",img:"hr"},{n:"闪卡猎人",img:"ms"}];
+function newExchange(tut){const sets=openSets(),buys=[],sells=[];const rid=r=>{const p=byRar(r,pick(sets));return p[Math.floor(Math.random()*p.length)]};
+ const mine=S.inv.filter(c=>!c.lock&&tierRank(c)>=2);
+ for(let k=0;k<5;k++){const who=pick(COLLECTORS);let id,minG=0;
+  if(mine.length&&Math.random()<.5)id=pick(mine).id;else{const hot=S.market?S.market.list.filter(x=>x.m>1):[];id=hot.length&&Math.random()<.4?pick(hot).id:rid(wpick(S.fans>=200?{UR:.35,SR:.45,SSR:.2}:{UR:.55,SR:.38,SSR:.07}))}
+  if(gradeOpen()&&tierRank({id})>=3&&Math.random()<.3)minG=pick([7,8,9]);
+  const base=RAR[CARDS[id].r].v*mktMul(id)*(minG?gradeMul(minG):1);buys.push({id,minG,who:who.n,img:who.img,price:Math.max(3,Math.round(base*rnd(.95,1.35)))})}
+ for(let k=0;k<5;k++){const who=pick(COLLECTORS);const id=rid(wpick(S.fans>=200?{UR:.3,SR:.45,SSR:.25}:{UR:.55,SR:.37,SSR:.08}));const c={id,sh:Math.random()<.06?1:0};
+  if(gradeOpen()&&Math.random()<.35){let r=Math.random(),g=4;for(const[q,p]of GRADE_P){if(r<p){g=q;break}r-=p}c.g=g;c.cert=(S.certN=(S.certN||1000)+1)}
+  const deal=Math.random()<.3;sells.push({c,who:who.n,img:who.img,deal,price:Math.max(3,Math.round(refValue(c)*(deal?rnd(.55,.75):rnd(.95,1.3))))})}
+ if(tut&&mine.length){const best=mine.slice().sort((a,b)=>tierRank(b)-tierRank(a))[0];buys.unshift({id:best.id,minG:0,who:"收藏家·老王",img:"m6",price:Math.round(Math.max(RAR[tierOf(best)].v,RECYCLE[tierOf(best)]*3)*1.3)+5,tut:1});buys.length=5}
+ S.ex={date:today(),day:S.day,buys,sells}}
+const exMatch=o=>S.inv.map((c,i)=>({c,i})).filter(x=>!x.c.lock&&x.c.id===o.id&&(!o.minG||(x.c.g||0)>=o.minG)).sort((a,b)=>(a.c.g||0)-(b.c.g||0))[0];
+function exSell(k){const o=S.ex.buys[k];if(!o||o.done)return false;const m=exMatch(o);if(!m)return false;S.inv.splice(m.i,1);S.coins+=o.price;o.done=1;S.stats.exSold=(S.stats.exSold||0)+1;S.stats.earned+=o.price;goal("earn",o.price);SFX.coin();save();return true}
+function exBuy(k){const o=S.ex.sells[k];if(!o||o.done||S.coins<o.price)return false;if(S.inv.length>=invCap())return"full";S.coins-=o.price;o.done=1;const c=Object.assign({u:Date.now()+Math.random()},o.c);S.inv.push(c);addAlbum(c);S.stats.exBought=(S.stats.exBought||0)+1;SFX.coin();save();return true}
 /* ---------- 观众点单 ---------- */
 const FANS=["奶茶不加糖","池塘老板","蛙蛙守护者","抽卡非酋","今天也要出金","深夜拆卡人","收藏家老王","奶蛙后援会"];
 function maybeReq(){if(!L||L.req||Math.random()>.35)return;const ok=PACKS.filter(packOpen);if(ok.length<1)return;const P=pick(ok);L.req={pack:P.k,who:pick(FANS),until:L.n+2};dmSay(`@主播 能拆一包「${P.n}」吗！我打赏！`);UI.req&&UI.req()}

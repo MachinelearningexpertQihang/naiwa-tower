@@ -1,6 +1,6 @@
 """合成卡池：抓奶蛙图鉴（CAT）+ 奶蛙之塔敌人（ENEMY）→ cards.js + art/*.webp
 稀有度：先按原稀有度排序（抓奶蛙 传说>史诗>稀有>普通，特殊/活动/彩蛋靠前；奶蛙之塔 首领>精英>血量），再按金字塔 R40/UR30/SR20/SSR10 切分"""
-import re,json,subprocess,os,base64,io
+import re,json,subprocess,os,sys,base64,io
 from PIL import Image
 ROOT='/home/claude/naiwa-unbox';OUT=ROOT+'/art';os.makedirs(OUT,exist_ok=True)
 Z='/home/claude/zhua-nai-wa-';T='/home/claude/naiwa-tower'
@@ -52,6 +52,11 @@ for e in EN:
     if im is None or not save(img,im):continue
     seen.add(img);r='SSR' if e['boss'] else 'SR' if e['elite'] else ('UR' if e['hp']>=med else 'R')
     cards.append(dict(sc=(30 if e['boss'] else 20 if e['elite'] else 0)+min(9,e['hp']/max(1,med)*4),id='t_'+e['k'],n=e['n'],r=r,img=img,d=e['pd'] or '奶蛙之塔里的'+('首领' if e['boss'] else '精英' if e['elite'] else '小怪'),set='tower',fam=fam(img)))
+# ---- 卡面文字：补上原来太空的描述 ----
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from tower_flavor import FLAVOR
+for c in cards:
+    k=c['id'][2:] if c['id'].startswith('t_') else None
+    if k in FLAVOR:c['d']=FLAVOR[k]
 # ---- 金字塔重分配：R 40% / UR 30% / SR 20% / SSR 10%（奶蛙之塔首领全部保留 SSR）----
 for st in['zhua','tower']:
     L=sorted([c for c in cards if c['set']==st],key=lambda c:-c['sc']);n=len(L)
