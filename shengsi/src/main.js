@@ -29,7 +29,8 @@ function go(mode){G.mode=mode;G.mt=0;MENU.i=0}
 /* ---------- 每个逻辑步 ---------- */
 function step(dt){G.mt+=dt;
  switch(G.mode){
-  case"title":{const r=menuInput();if(r===0){mapEnter();if(!SAVE.talked.andi)setTimeout(()=>npcTalk("andi"),500);else vox("andi",.8)}else if(r===1)go("help");break}
+  case"title":{const r=menuInput();if(r===0){chartEnter();vox("andi",.8)}else if(r===1)go("help");break}
+  case"chart":chartStep(dt);break;
   case"map":mapStep(dt);break;
   case"help":if(PR.jump||PR.start||TAP){TAP=null;consume("jump");go("title")}break;
   case"intro":{STAGES[B.id].update(dt);{const L=STAGES[B.id].lines;if(L)G.say={s:G.mt<1.5?L.i0:L.i1,t:.3}}playerUpdate(dt);fxUpdate(dt);if(G.mt>1.6&&!G.rd){G.rd=1;SFX.ready()}if(G.mt>2.4&&!G.gd){G.gd=1;SFX.go();shake(4)}if(G.mt>3.1){G.rd=G.gd=0;G.mode="fight";B.state="fight";B.t=0}break}
@@ -47,6 +48,7 @@ function render(){const m=G.mode;{const f=m==="fight"||m==="intro"||m==="ko",mp=
  if(m==="title"){titleDraw(G.mt);g.restore();return}
  if(m==="help"){titleDraw(G.mt);helpDraw();g.restore();return}
  if(m==="map"){mapDraw();g.restore();return}
+ if(m==="chart"){chartDraw();g.restore();return}
  if(m==="clear"&&!B){g.restore();return}
  const S=STAGES[B.id];
  // 震屏

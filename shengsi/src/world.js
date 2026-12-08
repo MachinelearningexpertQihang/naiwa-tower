@@ -38,6 +38,7 @@ function mapEnter(atStage){G.mode="map";G.mt=0;MUS.set("map");MAP.ask=null;MAP.p
  // 雾散了 / 退潮了 的提示（只说一次）
  if(SAVE.cleared.sea&&SAVE.cleared.ink&&!SAVE.seenTip.fog){SAVE.seenTip.fog=1;setTimeout(()=>toast2("东边的雾散了一些……雾山遗迹能进去了！"),600)}
  if(sandOpen()&&!SAVE.seenTip.sand){SAVE.seenTip.sand=1;setTimeout(()=>{toast2("退潮了！北边的海里露出一条沙洲……");SFX.wave()},600)}
+ if(!SAVE.talked.andi)setTimeout(()=>{if(G.mode==="map"&&!DLG.on)npcTalk("andi")},600);
  saveMeta()}
 let T2={s:"",t:0};function toast2(s){T2={s,t:2.6}}
 
@@ -55,7 +56,8 @@ function mapStep(dt){MAP.t+=dt;if(T2.t>0)T2.t-=dt;MAP.regT=Math.max(0,MAP.regT-d
   if(TAP){const t=TAP;TAP=null;const s=MAP.ovS,ox=MAP.ovX,oy=MAP.ovY;const wx=(t.x-ox)/s,wy=(t.y-oy)/s;let best=null;for(const n of WD.nodes){const d=Math.hypot(n.x-wx,n.y-wy);if(d<40&&(!best||d<best.d))best={n,d}}
    if(best){MAP.over=false;goTo(best.n.x,best.n.y,{kind:"node",n:best.n,k:best.n.k,x:best.n.x,y:best.n.y})}else MAP.over=false}return}
  // 顶部按钮
- if(TAP){const t=TAP;if(t.y<26&&t.x>VW-120){TAP=null;if(t.x>VW-60){shopOpen(1)}else{MAP.over=true;SFX.ui()}return}}
+ if(TAP){const t=TAP;if(t.y<26&&t.x>VW-178){TAP=null;if(t.x>VW-60){shopOpen(1)}else if(t.x>VW-120){MAP.over=true;SFX.ui()}else{toChart()}return}}
+ if(PR.back){toChart();return}
  if(PR.swap){shopOpen(1);return}if(kd.map||PR.lock){MAP.over=true;SFX.ui();return}
  // 移动：方向键 / 摇杆
  let mx=(IN.r?1:0)-(IN.l?1:0),my=(IN.d?1:0)-(IN.u?1:0);const sp=74;
@@ -166,8 +168,8 @@ function mapDraw(){if(SHOPUI.on){shopDraw();dlgDraw();return}
  // 顶部 HUD
  panel(8,6,104,18,PAL.ink,PAL.gold);circ(20,15,5,PAL.ink);circ(20,15,4,PAL.gold);txt("× "+SAVE.coins,30,9,{c:PAL.gold,shadow:false});
  if(SAVE.bless.length){for(let i=0;i<SAVE.bless.length;i++){const B_=BLESS.find(x=>x.k===SAVE.bless[i]);if(!B_)continue;const x=120+i*14;rect(x,8,12,14,PAL.ink);rect(x+1,9,10,12,RARC[B_.r]);rect(x+4,12,4,6,"#fff")}txt("祝福",120+SAVE.bless.length*14+4,9,{c:PAL.ivory})}
- [["全图",VW-118],["装备",VW-58]].forEach(([s,x])=>{panel(x,6,50,16,PAL.ivory);txt(s,x+25,8,{c:PAL.ink,align:"center",shadow:false})});
- if(!TOUCH.on)txt("方向键走 · Z 互动 · E 全图 · Q 装备",VW/2,VH-14,{c:"rgba(243,234,214,.75)",align:"center"});
+ [["海图",VW-178],["全图",VW-118],["装备",VW-58]].forEach(([s,x])=>{panel(x,6,50,16,PAL.ivory);txt(s,x+25,8,{c:PAL.ink,align:"center",shadow:false})});
+ if(!TOUCH.on)txt("方向键走 · Z 互动 · E 全图 · Q 装备 · Esc 海图",VW/2,VH-14,{c:"rgba(243,234,214,.75)",align:"center"});
  if(MAP.over)overDraw();
  if(MAP.ask)askCard();
  dlgDraw();
@@ -188,3 +190,5 @@ function overDraw(){rect(0,0,VW,VH,"#1d1a22");const s=Math.min((VW-20)/WD.W,(VH-
  for(const n of WD.nodes){const x=ox+n.x*s,y=oy+n.y*s,open=nodeOpen(n),done=SAVE.cleared[n.stage];circ(x,y,4,PAL.ink);circ(x,y,3,n.type!=="level"?PAL.teal:done?PAL.red:open?PAL.ivory:"#6b6a78");txt(n.n,x,n.k==="shop"||n.k==="rg1"?y-16:y+4,{c:PAL.ivory,align:"center"})}
  const px=ox+MAP.x*s,py=oy+MAP.y*s;if(Math.sin(G.t*8)>-.3){circ(px,py,4,PAL.ink);circ(px,py,3,PAL.gold)}
  const found=WD.coins.filter((_,i)=>SAVE.found["m"+i]).length;txt(`地图上的奶蛙币 ${found}/${WD.coins.length}`,ox+4,oy+h-14,{c:PAL.gold})}
+
+function toChart(){SAVE.pos=[Math.round(MAP.x),Math.round(MAP.y)];saveMeta();SFX.bell();chartEnter();toast2("回到航海图")}
