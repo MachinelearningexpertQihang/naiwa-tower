@@ -8,26 +8,24 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <div id="stage">
- <div id="top">
-  <div class="avatar"><img src="art/an.webp" alt=""></div>
-  <div class="chan"><b>奶蛙拆卡直播间</b><small><span class="live"><i></i>直播中</span><span id="view">12 人在看</span><span id="rank">新人主播</span></small></div>
-  <div class="stat coin"><b id="coins">0</b><small>奶蛙币</small></div>
-  <div class="stat"><b id="fans">0</b><small>粉丝</small></div>
- </div>
  <div id="room">
-  <div class="hud"><span class="rec"><i></i>LIVE</span><span id="clock">00:00</span></div>
-  <div class="trophy" id="trophy"></div>
-  <div class="shelves"><div class="shelfRow" id="shelf1"></div><div class="shelfRow" id="shelf2"></div></div>
+  <div id="shop"></div>
   <div id="cust"></div><div id="bubble"></div>
-  <div class="counter"><div class="mat"><b>NAIWA CARDS</b></div></div>
+  <div class="counter"><div class="cTop"></div><div class="mat"><b>NAIWA CARDS</b></div><div id="onCounter"></div></div>
   <div id="dm"></div><div id="gifts"></div>
-  <canvas id="fx" width="720" height="620"></canvas>
+  <canvas id="fx" width="720" height="780"></canvas>
   <div id="play"></div>
  </div>
+ <div id="top">
+  <div class="avatar"><img src="art/an.webp" alt=""></div>
+  <div class="chan"><b>奶蛙卡铺</b><small><span class="rec"><i></i>LIVE</span><span id="view">12</span><span id="clock">00:00</span></small></div>
+  <div class="chip coin"><i></i><b id="coins">0</b></div>
+  <div class="chip fan"><i></i><b id="fans">0</b><small id="rank">新人主播</small></div>
+ </div>
  <div id="panel"></div>
- <div id="sheet"></div>
+<div id="sheet"></div>
  <div id="toast"></div>
- <div id="title"><div class="fan"></div><div class="wm"><h1>奶蛙拆卡直播间</h1><h2>NAIWA CARD SHOP</h2></div><button class="btn" id="tStart">开始直播</button><small id="tInfo"></small><span class="ver">VERSION 0.3</span></div>
+ <div id="title"><div class="fan"></div><div class="wm"><h1>奶蛙拆卡直播间</h1><h2>NAIWA CARD SHOP</h2></div><button class="btn" id="tStart">开始直播</button><small id="tInfo"></small><span class="ver">VERSION 0.4</span></div>
 </div>
 <script src="vox.js"></script>
 <script src="audio.js"></script>

@@ -2,10 +2,10 @@
    一场直播 = 一天：接若干位顾客 → 下播战报 → 第二天（签到、免费卡包）
    顾客订单：要某个稀有度 / 点名要某张卡 / 包场拆（顾客出钱、拆出来都归他）
    赚钱靠订单和打赏；单纯拆包卖给回收商是亏的 —— 库存经营才是关键 */
-const VER="0.2";
+const VER="0.4";
 /* ---------- 存档 ---------- */
 const SKEY="nwunbox2";
-function defSave(){return{v:2,coins:60,fans:0,day:1,inv:[],album:{},up:{light:0,mic:0,sign:0,safe:0,clerk:0},pity:{ssr:0,sh:0},
+function defSave(){return{v:2,coins:60,fans:0,day:1,inv:[],album:{},up:{light:0,mic:0,sign:0,safe:0,clerk:0},deco:{},pity:{ssr:0,sh:0},
  stats:{packs:0,hits:0,orders:0,earned:0,bestV:0,bestId:null,bestT:null,ssr:0,shiny:0},streak:0,lastDate:"",tickets:1,tut:0,fanGift:0,rewards:{},uid:0}}
 let S=defSave();try{const o=JSON.parse(localStorage.getItem(SKEY)||"null");if(o&&o.v===2)S=Object.assign(defSave(),o,{up:Object.assign(defSave().up,o.up||{}),stats:Object.assign(defSave().stats,o.stats||{}),pity:Object.assign({ssr:0,sh:0},o.pity||{})})}catch(e){}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
@@ -15,12 +15,19 @@ const RANKS=[[0,"新人主播"],[50,"小有名气"],[200,"人气主播"],[1000,"
 const rankName=f=>{let n=RANKS[0][1];for(const[a,b]of RANKS)if(f>=a)n=b;return n};
 const rankNext=f=>{for(const[a,b]of RANKS)if(f<a)return[a,b];return null};
 const UPS=[
- {k:"light",n:"环形补光灯",ic:"💡",d:l=>`打赏 +${l*20}%`,max:5,cost:[40,120,300,700,1500]},
- {k:"mic",  n:"直播麦克风",ic:"🎙️",d:l=>`涨粉 +${l*20}%`,max:5,cost:[50,150,350,800,1800]},
+ {k:"light",n:"灯光",ic:"",d:l=>`打赏 +${l*20}%`,max:5,cost:[40,120,300,700,1500]},
+ {k:"mic",  n:"直播麦克风",ic:"",d:l=>`涨粉 +${l*20}%`,max:5,cost:[50,150,350,800,1800]},
  {k:"sign", n:"店铺招牌",  ic:"",d:l=>`每场多 ${l} 位顾客，出价 +${l*5}%`,max:4,cost:[80,250,600,1400]},
- {k:"safe", n:"保险柜",    ic:"🔐",d:l=>`库存上限 ${invCap(l)} 张`,max:4,cost:[60,180,450,1000]},
- {k:"clerk",n:"奶蛙店员",  ic:"🐸",d:l=>["还没请店员","顾客耐心 +1","顾客耐心 +1；下播自动把多出来的 R 卡送给粉丝"][l],max:2,cost:[200,800]},
+ {k:"safe", n:"展示柜",    ic:"",d:l=>`摆出 ${Math.min(5,l+1)} 张好卡，库存上限 ${invCap(l)} 张`,max:4,cost:[60,180,450,1000]},
+ {k:"clerk",n:"店员小咪",  ic:"",d:l=>["还没请店员","顾客耐心 +1","顾客耐心 +1；下播自动把多出来的 R 卡送给粉丝"][l],max:2,cost:[200,800]},
 ];
+/* 店铺档次：所有升级等级加起来决定，直播画面整体换装 */
+const STAGES=[[0,"路边小摊"],[3,"街角小店"],[8,"卡牌专门店"],[14,"奶蛙旗舰店"]];
+const upSum=()=>UPS.reduce((a,u)=>a+S.up[u.k],0);
+const stageOf=(n=upSum())=>{let i=0;STAGES.forEach((s,k)=>{if(n>=s[0])i=k});return i};
+/* 装饰：只为好看，每件让看直播的人多一点 */
+const DECO=[{k:"plant",n:"绿植",d:"柜台边的一盆龟背竹",cost:60},{k:"lights",n:"暖光灯串",d:"挂在墙上的一串小灯",cost:120},{k:"poster",n:"镇店海报",d:"把最好的那张卡印成海报",cost:200},{k:"lucky",n:"招财奶蛙",d:"金色的，据说能出货",cost:500}];
+function buyDeco(k){const d=DECO.find(x=>x.k===k);if(S.deco[k]||S.coins<d.cost)return false;S.coins-=d.cost;S.deco[k]=1;SFX.levelup();save();return true}
 const invCap=(l=S.up.safe)=>60+l*30;
 const CUST_UNLOCK={chick:0,kid:0,horse:0,mouse:0,cat:30,dog:80,gold:200,elder:600};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
@@ -50,7 +57,7 @@ function startStream(){const td=today();let bonus=null;
 function nextCustomer(){if(!L||L.cust||L.n>=L.max)return;L.cust=newCustomer();SFX.door();dmBurst("enter",2,L.cust.o);UI.custIn();UI.panel()}
 function newCustomer(){const pool=CUST.filter(c=>S.fans>=(CUST_UNLOCK[c.k]||0));let c=pick(pool);if(S.tut<1)c=CUST.find(x=>x.k==="chick");
  const okPacks=PACKS.filter(packOpen);let type=wpick(S.fans>=20?{rar:.45,card:.33,party:.22}:{rar:.6,card:.4});if(S.tut<1)type="rar";
- const mul=c.pay*(1+.05*S.up.sign);const O={type};
+ const mul=c.pay*(1+.05*S.up.sign)*(1+.08*stageOf());const O={type};
  if(type==="rar"){const w=S.fans>=300?{UR:.45,SR:.4,SSR:.15}:S.fans>=40?{UR:.6,SR:.37,SSR:.03}:{UR:.85,SR:.15};O.want=S.tut<1?"UR":wpick(w);if(c.k==="gold"&&O.want==="UR")O.want="SR";O.pay=Math.round(RAR[O.want].v*rnd(1.4,1.9)*mul)+2}
  else if(type==="card"){const mine=S.inv.filter(x=>!x.lock&&tierRank(x)<=3);let id;if(mine.length&&Math.random()<.45)id=pick(mine).id;else{const w=S.fans>=300?{R:.2,UR:.4,SR:.3,SSR:.1}:{R:.4,UR:.45,SR:.15};const sets=openSets();id=pick(byRar(wpick(w),pick(sets)))}O.id=id;O.pay=Math.round(RAR[CARDS[id].r].v*rnd(1.8,2.4)*mul)+3}
  else{const P=pick(okPacks);O.pack=P.k;O.n=P.price>=60?1:ri(1,P.price>=25?2:3);O.fee=Math.round(P.price*O.n*rnd(.3,.45)*mul);O.pay=P.price*O.n+O.fee;O.left=O.n}

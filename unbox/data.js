@@ -19,14 +19,14 @@ const CARD_IDS=CARDLIST.map(c=>c.id);
 const SETS={zhua:{n:"奶蛙大集合",short:"大集合",sub:"第一弹"},tower:{n:"奶蛙之塔",short:"奶蛙之塔",sub:"第二弹"}};
 const byRar=(r,set)=>CARD_IDS.filter(k=>CARDS[k].r===r&&(!set||CARDS[k].set===set));
 /* 卡包：价格、张数、各稀有度概率、最后一张保底、SR/SSR 变闪的概率 */
-/* 卡包：标准 10 张 —— 5 张 R 位、3 张 UR 位、1 张闪卡位、1 张稀有位（精选包例外）。sh = 这一包里 SR/SSR 变闪的概率 */
+/* 卡包：每包 5 张 —— 2 张 R 位、1 张 UR 位、1 张闪卡位、1 张稀有位。sh = 这一包里 SR/SSR 变闪的概率 */
 const SLOT_R={R:1},SLOT_U={UR:1};
 const PACKS=[
- {k:"basic", set:"zhua", n:"奶蛙补充包",price:10, cnt:10,slots:[[5,SLOT_R],[3,SLOT_U],[1,{R:.60,UR:.37,SR:.03}],[1,{UR:.62,SR:.32,SSR:.06}]],sh:{SR:.03,SSR:.05},art:"i3",theme:"sun",fans:0},
- {k:"star",  set:"zhua", n:"星空补充包",price:25, cnt:10,slots:[[5,SLOT_R],[3,SLOT_U],[1,{R:.40,UR:.50,SR:.10}],[1,{UR:.35,SR:.53,SSR:.12}]],sh:{SR:.05,SSR:.07},art:"e_nx",theme:"night",fans:200},
- {k:"tower", set:"tower",n:"奶蛙之塔",  price:20, cnt:10,slots:[[5,SLOT_R],[3,SLOT_U],[1,{R:.55,UR:.40,SR:.05}],[1,{UR:.55,SR:.37,SSR:.08}]],sh:{SR:.04,SSR:.06},art:"e_bx",theme:"tower",fans:400},
- {k:"gold",  set:"zhua", n:"黄金典藏包",price:60, cnt:10,slots:[[4,SLOT_R],[3,SLOT_U],[2,{UR:.60,SR:.32,SSR:.08}],[1,{SR:.75,SSR:.25}]],sh:{SR:.07,SSR:.09},art:"e_v_gold",theme:"gold",fans:1000},
- {k:"legend",set:null,   n:"名蛙精选包",price:150,cnt:5, slots:[[2,SLOT_U],[2,{SR:.80,SSR:.20}],[1,{SSR:1}]],sh:{SR:.10,SSR:.12},art:"yjx",theme:"legend",fans:5000},
+ {k:"basic", set:"zhua", n:"奶蛙补充包",price:6,  cnt:5,slots:[[2,SLOT_R],[1,SLOT_U],[1,{R:.60,UR:.37,SR:.03}],[1,{UR:.62,SR:.32,SSR:.06}]],sh:{SR:.03,SSR:.05},art:"i3",theme:"sun",fans:0},
+ {k:"star",  set:"zhua", n:"星空补充包",price:15, cnt:5,slots:[[2,SLOT_R],[1,SLOT_U],[1,{R:.40,UR:.50,SR:.10}],[1,{UR:.35,SR:.53,SSR:.12}]],sh:{SR:.05,SSR:.07},art:"e_nx",theme:"night",fans:200},
+ {k:"tower", set:"tower",n:"奶蛙之塔",  price:12, cnt:5,slots:[[2,SLOT_R],[1,SLOT_U],[1,{R:.55,UR:.40,SR:.05}],[1,{UR:.55,SR:.37,SSR:.08}]],sh:{SR:.04,SSR:.06},art:"e_bx",theme:"tower",fans:400},
+ {k:"gold",  set:"zhua", n:"黄金典藏包",price:36, cnt:5,slots:[[1,SLOT_R],[1,SLOT_U],[2,{UR:.60,SR:.32,SSR:.08}],[1,{SR:.75,SSR:.25}]],sh:{SR:.07,SSR:.09},art:"e_v_gold",theme:"gold",fans:1000},
+ {k:"legend",set:null,   n:"名蛙精选包",price:120,cnt:5,slots:[[2,SLOT_U],[2,{SR:.80,SSR:.20}],[1,{SSR:1}]],sh:{SR:.10,SSR:.12},art:"yjx",theme:"legend",fans:5000},
 ];
 /* 保底：连续 30 包没出 SSR → 下一包最后一张必出 SSR；连续 100 包没出闪卡 → 下一包必出一张闪卡 */
 const PITY={ssr:30,shiny:100};
@@ -44,7 +44,7 @@ const CUST=[
 ];
 
 /* 弹幕（B站 味），{w} = 顾客想要的卡，{c} = 刚翻出来的卡 */
-const DM={
+const DM={reno:["装修了！！","店变高级了","主播发财了","有排面","老板大气","这店越来越像样了","下次来我要拍照打卡","好看！"],
  enter:["来了来了","主播今天手气怎么样","呱呱呱","前排！","晚上好","新来的，这是什么直播间","{w}冲冲冲","我赌五毛出不了{w}","这位顾客好凶","主播加油！"],
  tear:["快撕快撕","我手心出汗了","前方高能","撕慢点！","来了来了来了","屏住呼吸","这包有了","我有预感","祈祷.jpg","主播的手在抖"],
  R:["R……","又是 R","白卡警告","下一张下一张","嘟嘟嘟","N 也是卡","{c}可爱捏","正常发挥","无事发生","这包凉了吗"],
