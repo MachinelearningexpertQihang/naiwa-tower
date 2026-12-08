@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>奶蛙拆卡直播间</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="pack.css">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="stage">
+ <div id="top">
+  <div class="avatar"><img src="art/an.webp" alt=""></div>
+  <div class="chan"><b>奶蛙拆卡直播间</b><small><span class="live"><i></i>LIVE</span><span class="view" id="view">👁 12</span><span id="rank">新人主播</span></small></div>
+  <div class="pill coin"><span class="ic">🪙</span><span id="coins">0</span></div>
+  <div class="pill fan"><span class="ic">♥</span><span id="fans">0</span></div>
+ </div>
+ <div id="room">
+  <div class="wall"></div><div class="wainscot"></div><i class="ring"></i>
+  <div class="neon"><b>奶蛙卡牌店</b><small>NAIWA CARDS</small></div><div class="openSign">OPEN</div>
+  <div class="trophy" id="trophy"></div>
+  <div class="cabinet"><div class="shelfRow" id="shelf1" style="top:30px"></div><div class="shelfRow" id="shelf2" style="top:170px"></div><div class="tag">今日到货 · 新鲜卡包</div></div>
+  <div id="cust"></div><div id="bubble"></div>
+  <div class="counter"><div class="mat"><b>NAIWA CARDS</b></div></div>
+  <div id="dm"></div><div id="gifts"></div>
+  <canvas id="fx" width="720" height="620"></canvas>
+  <div id="play"></div>
+ </div>
+ <div id="panel"></div>
+ <div id="sheet"></div>
+ <div id="toast"></div>
+ <div id="title"><div class="fan"></div><h1>奶蛙拆卡</h1><h2>直 播 间</h2><p>开一家卡牌小店，当着顾客的面拆包</p><button class="btn" id="tStart">开始直播！</button><small id="tInfo"></small></div>
+</div>
+<script src="vox.js"></script>
+<script src="audio.js"></script>
+<script src="cards.js"></script>
+<script src="data.js"></script>
+<script src="cardgen.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body></html>

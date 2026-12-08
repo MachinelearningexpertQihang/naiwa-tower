@@ -1,0 +1,156 @@
+/* ===================== 奶蛙拆卡直播间 · 店面和界面 =====================
+   舞台固定 720×1280，按屏幕等比缩放 */
+html,body{margin:0;height:100%;background:#0c0812;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:"NW Serif","PingFang SC",sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:720px;height:1280px;transform-origin:0 0;overflow:hidden;background:#140d1e;color:#fff}
+button{font-family:inherit;cursor:pointer}
+.hide{display:none!important}
+/* ---------- 顶栏 ---------- */
+#top{position:absolute;left:0;right:0;top:0;height:84px;display:flex;align-items:center;gap:12px;padding:0 18px;box-sizing:border-box;z-index:30;
+ background:linear-gradient(180deg,#2a1838,#1a1024);box-shadow:0 2px 0 #0a0610,0 6px 18px rgba(0,0,0,.4)}
+.avatar{width:56px;height:56px;border-radius:50%;overflow:hidden;background:#ffd86a;box-shadow:0 0 0 3px #ff8fc8,0 0 0 5px #2a1838;flex:none;position:relative}
+.avatar img{position:absolute;left:50%;top:-4%;width:150%;transform:translateX(-50%)}
+.chan{flex:1;min-width:0}.chan b{display:block;font:900 22px/1.1 "NW Black",sans-serif;letter-spacing:1px}.chan small{display:flex;gap:8px;align-items:center;margin-top:5px;font:900 14px/1 "NW Black",sans-serif;color:#ff9ad1}
+.live{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;background:linear-gradient(180deg,#ff4f6a,#c8202c);color:#fff;font:900 13px/1 "NW Black",sans-serif;box-shadow:0 0 12px rgba(255,79,106,.6)}
+.live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.view{color:#d8cfe0;font:900 14px "NW Black"}
+.pill{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 6px;border-radius:19px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);font:900 20px/1 "NW Black",sans-serif}
+.pill .ic{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}
+.pill.coin .ic{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc93c 45%,#c98a1c);box-shadow:0 0 0 2px #7a5210}
+.pill.coin{color:#ffd86a}.pill.fan{color:#ff9ad1}.pill.fan .ic{background:#ff6aa8}
+/* ---------- 直播间 ---------- */
+#room{position:absolute;left:0;right:0;top:84px;height:620px;overflow:hidden;background:#2a1a34}
+.wall{position:absolute;inset:0 0 170px 0;background:
+ radial-gradient(ellipse at 50% 0%,rgba(255,200,140,.18),transparent 60%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 46px),
+ radial-gradient(circle at 23px 23px,rgba(255,170,210,.09) 3px,transparent 4px) 0 0/46px 46px,
+ linear-gradient(180deg,#4a2a52,#3a2244 60%,#2e1a38)}
+.wall::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(180deg,#6a4a3a,#3a2418);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.wainscot{position:absolute;left:0;right:0;bottom:170px;height:120px;background:
+ repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.25) 118px 122px),
+ linear-gradient(180deg,#7a4a2e,#5a3420);box-shadow:inset 0 6px 0 #8a5a3a,inset 0 8px 0 rgba(0,0,0,.25)}
+/* 霓虹招牌 */
+.neon{position:absolute;left:26px;top:34px;padding:12px 18px 10px;border-radius:14px;background:rgba(20,10,30,.6);box-shadow:inset 0 0 0 3px #1a0e22,0 0 0 2px #3a2448}
+.neon b{display:block;font:400 40px/1 "Zhi Mang Xing",cursive;color:#ffe2f2;text-shadow:0 0 6px #ff6ac8,0 0 16px #ff3aa8,0 0 32px #ff3aa8;animation:neon 5s infinite}
+.neon small{display:block;margin-top:6px;font:900 12px/1 "NW Black";letter-spacing:6px;color:#bff6ff;text-shadow:0 0 6px #3ad8ff,0 0 14px #3ad8ff;text-align:center}
+@keyframes neon{0%,18%,22%,60%,100%{opacity:1}20%,61%{opacity:.35}}
+.openSign{position:absolute;left:260px;top:40px;width:70px;height:36px;border-radius:8px;background:#1a0e22;box-shadow:0 0 0 2px #5a3a6a;display:flex;align-items:center;justify-content:center;font:900 16px "NW Black";color:#9fffb0;text-shadow:0 0 8px #3aff7a;transform:rotate(-4deg)}
+.openSign::before{content:"";position:absolute;left:50%;top:-16px;width:2px;height:16px;background:#8a7a90}
+/* 镇店之宝 */
+.trophy{position:absolute;left:26px;top:150px;width:200px;height:250px;border-radius:10px;background:linear-gradient(180deg,#2a1a24,#1a1018);box-shadow:0 0 0 5px #b8862a,0 0 0 8px #5a3a14,0 10px 24px rgba(0,0,0,.5);overflow:hidden}
+.trophy::before{content:"";position:absolute;left:50%;top:-40px;width:240px;height:240px;margin-left:-120px;background:radial-gradient(ellipse at 50% 0%,rgba(255,240,200,.35),transparent 65%)}
+.trophy .tc{position:absolute;left:50%;top:22px;transform:translateX(-50%)}.trophy .tc .pc{zoom:.5}
+.trophy .plq{position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(180deg,#e8c070,#a8782a);color:#3a2408;font:900 14px/26px "NW Black";text-align:center;letter-spacing:3px}
+.trophy .none{position:absolute;inset:40px 16px;display:flex;align-items:center;justify-content:center;text-align:center;color:#8a7a90;font:900 15px/1.5 "NW Black"}
+/* 展示柜 */
+.cabinet{position:absolute;right:22px;top:110px;width:330px;height:300px;border-radius:10px;background:linear-gradient(180deg,rgba(180,220,255,.08),rgba(180,220,255,.02));box-shadow:0 0 0 6px #6a4024,0 0 0 9px #3a2010,inset 0 0 40px rgba(120,200,255,.08),0 12px 24px rgba(0,0,0,.45)}
+.cabinet::after{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.12) 38%,transparent 46%,transparent 62%,rgba(255,255,255,.07) 66%,transparent 70%);pointer-events:none}
+.shelfRow{position:absolute;left:10px;right:10px;height:96px;display:flex;align-items:flex-end;justify-content:space-around}
+.shelfRow::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-8px;height:8px;background:linear-gradient(180deg,#e8f6ff,#9ab8d0);box-shadow:0 4px 14px rgba(140,220,255,.55)}
+.shelfRow .bp{zoom:.17;margin:0 14px}
+.cabinet .tag{position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);padding:5px 14px;border-radius:6px;background:#1a0e22;font:900 14px "NW Black";color:#ffd86a;white-space:nowrap;box-shadow:0 0 0 2px #5a3a6a}
+/* 环形灯 */
+.ring{position:absolute;right:-60px;top:-60px;width:190px;height:190px;border-radius:50%;border:16px solid #fff6dc;box-shadow:0 0 50px 18px rgba(255,246,220,.35),inset 0 0 30px rgba(255,246,220,.4);opacity:.9}
+/* 顾客 */
+#cust{position:absolute;left:236px;bottom:160px;width:250px;height:270px;transition:transform .6s cubic-bezier(.2,1,.3,1),opacity .4s;transform:translateX(-520px)}
+#cust.in{transform:none}#cust.out{transform:translateX(620px);opacity:0}
+#cust img{position:absolute;left:50%;bottom:0;max-height:270px;max-width:250px;transform:translateX(-50%);filter:drop-shadow(0 10px 12px rgba(0,0,0,.45));animation:bob 1.6s ease-in-out infinite}
+#cust.happy img{animation:hop .45s ease-in-out infinite}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-6px)}}@keyframes hop{50%{transform:translateX(-50%) translateY(-22px)}}
+#bubble{position:absolute;left:250px;top:40px;max-width:300px;padding:12px 16px;border-radius:16px;background:#fff;color:#2a1a34;font:900 19px/1.35 "NW Black";box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transform:scale(.6);transform-origin:0 100%;transition:.25s cubic-bezier(.2,1.4,.4,1);z-index:6}
+#bubble.on{opacity:1;transform:none}#bubble::after{content:"";position:absolute;left:24px;bottom:-14px;border:9px solid transparent;border-top:14px solid #fff;border-bottom:0}
+/* 柜台 + 拆卡垫 */
+.counter{position:absolute;left:0;right:0;bottom:0;height:176px;background:linear-gradient(180deg,#8a5a34 0,#6a4024 10px,#4a2a14 100%);box-shadow:0 -4px 0 #a8744a,inset 0 2px 0 #c89060}
+.counter::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(180deg,#c89060,#8a5a34)}
+.mat{position:absolute;left:40px;right:40px;bottom:14px;height:132px;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#2e5a6a,#163440);box-shadow:inset 0 0 0 4px #0e2430,inset 0 0 30px rgba(0,0,0,.5),0 4px 0 #2a1408}
+.mat::before{content:"";position:absolute;inset:9px;border-radius:9px;border:2px dashed rgba(255,230,180,.35)}
+.mat b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:400 34px/1 "Zhi Mang Xing";color:rgba(255,230,180,.16);letter-spacing:6px}
+/* 弹幕 */
+#dm{position:absolute;left:0;right:0;top:8px;height:300px;pointer-events:none;z-index:12;overflow:hidden}
+.dmL{position:absolute;left:0;white-space:nowrap;font:900 22px/1 "NW Black";color:#fff;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;will-change:transform}
+/* 礼物条 */
+#gifts{position:absolute;left:0;top:300px;z-index:14;pointer-events:none}
+.gift{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:6px 18px 6px 10px;border-radius:0 26px 26px 0;background:linear-gradient(90deg,rgba(255,79,140,.92),rgba(160,60,200,.85));box-shadow:0 4px 12px rgba(0,0,0,.35);animation:giftIn 3.2s cubic-bezier(.2,1,.3,1) forwards}
+.gift b{font:900 17px "NW Black"}.gift span{font:900 15px "NW Black";color:#ffe2f2}.gift em{font-style:normal;font-size:34px}.gift i{font:900 26px "NW Black";color:#ffd86a;font-style:italic}
+@keyframes giftIn{0%{transform:translateX(-110%)}12%{transform:none}85%{transform:none;opacity:1}100%{transform:translateX(-30px);opacity:0}}
+#fx{position:absolute;left:0;top:0;width:720px;height:620px;pointer-events:none;z-index:40}
+.fly{position:absolute;z-index:45;pointer-events:none;font:900 30px "NW Black";color:#ffd86a;text-shadow:0 2px 0 #7a4a00,0 0 10px rgba(0,0,0,.6);animation:flyUp 1.4s ease-out forwards}
+.fly.fan{color:#ff9ad1;text-shadow:0 2px 0 #7a1a4a,0 0 10px rgba(0,0,0,.6)}
+@keyframes flyUp{0%{transform:translateY(10px) scale(.6);opacity:0}15%{transform:none;opacity:1}100%{transform:translateY(-90px);opacity:0}}
+/* ---------- 下面的操作区 ---------- */
+#panel{position:absolute;left:0;right:0;top:704px;bottom:0;background:linear-gradient(180deg,#2a1a36,#1c1226);box-shadow:inset 0 3px 0 #0a0610}
+.ticket{position:absolute;left:18px;right:18px;top:16px;height:150px;border-radius:14px;background:#fff8ea;color:#2a1a34;display:flex;align-items:center;gap:14px;padding:0 16px;box-sizing:border-box;box-shadow:0 6px 0 #c8b490,0 10px 20px rgba(0,0,0,.35)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:#241830}.ticket::before{left:-12px}.ticket::after{right:-12px}
+.tAv{width:86px;height:86px;border-radius:50%;overflow:hidden;flex:none;background:#ffe2a8;box-shadow:0 0 0 3px #2a1a34;position:relative}.tAv img{position:absolute;left:50%;top:0;width:170%;transform:translateX(-50%)}
+.tInfo{flex:1;min-width:0}.tInfo .nm{display:flex;align-items:center;gap:8px;font:900 20px "NW Black"}.mood{padding:2px 8px;border-radius:8px;background:#ffe2ef;color:#c8306a;font:900 13px "NW Black"}
+.tInfo .want{margin:8px 0 6px;font:900 21px/1.25 "NW Black";color:#6a2a9a}.tInfo .meta{display:flex;align-items:center;gap:12px;font:900 16px "NW Black";color:#8a6a2a}
+.hearts{display:flex;gap:3px}.hearts i{width:15px;height:14px;background:#e94f6a;clip-path:path("M7.5 14 L1 7.5 A3.6 3.6 0 0 1 7.5 2.6 A3.6 3.6 0 0 1 14 7.5 Z");font-style:normal}.hearts i.off{background:#d8cbd8}
+.tWant{flex:none;width:96px;height:134px;display:flex;align-items:center;justify-content:center}.tWant .pc{zoom:.29}
+.rbadge{width:90px;height:90px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 30px/1 "NW Black";color:#fff;box-shadow:0 0 0 3px #2a1a34,inset 0 -6px 0 rgba(0,0,0,.2)}.rbadge small{font-size:13px;margin-top:6px}
+.ticket.empty{justify-content:center;color:#9a8aa8;font:900 20px "NW Black"}
+/* 卡包货架 */
+.shop{position:absolute;left:0;right:0;top:184px;height:206px;display:flex;gap:10px;padding:0 18px;overflow-x:auto;scrollbar-width:none}
+.shop::-webkit-scrollbar{display:none}
+.prod{position:relative;flex:none;width:124px;height:200px;border-radius:12px;background:linear-gradient(180deg,#3a2a4a,#2a1e36);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);border:none;padding:0;color:#fff}
+.prod .pw{position:absolute;left:50%;top:10px;transform:translateX(-50%)}.prod .bp{zoom:.3}
+.prod .price{position:absolute;left:8px;right:8px;bottom:8px;height:30px;border-radius:8px;background:#ffd86a;color:#3a2408;font:900 18px/30px "NW Black";box-shadow:0 3px 0 #a8782a}
+.prod .price.free{background:#6aeac0;box-shadow:0 3px 0 #2a9a7a}
+.prod.want{box-shadow:0 0 0 3px #ffd86a,0 0 18px rgba(255,216,106,.6)}
+.prod.off{opacity:.38}.prod.lock .pw{filter:grayscale(1) brightness(.4)}
+.prod .lk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 15px/1.4 "NW Black";color:#d8cfe0;text-align:center}.prod .lk b{font-size:34px}
+.acts{position:absolute;left:18px;right:18px;top:402px;display:flex;gap:12px}
+.btn{flex:1;height:58px;border:none;border-radius:14px;font:900 20px "NW Black";color:#2a1a34;background:#ffd86a;box-shadow:0 5px 0 #a8782a;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a8782a}
+.btn.teal{background:#6aeac0;box-shadow:0 5px 0 #2a9a7a}.btn.gray{background:#d8cfe0;box-shadow:0 5px 0 #8a7a98}.btn.pink{background:#ff9ad1;box-shadow:0 5px 0 #b8487a}
+.btn:disabled{opacity:.45}
+.prog{position:absolute;left:18px;right:18px;top:476px;display:flex;align-items:center;gap:10px;font:900 15px "NW Black";color:#b8a8c8}
+.prog .bar{flex:1;height:10px;border-radius:5px;background:#3a2a4a;overflow:hidden}.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9ad1,#ffd86a)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:78px;display:flex;background:#150d1e;box-shadow:0 -2px 0 #0a0610}
+.nav button{flex:1;border:none;background:none;color:#d8cfe0;font:900 15px "NW Black";display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.nav button em{font-style:normal;font-size:26px}.nav button small{font-size:11px;color:#8a7a98}
+/* ---------- 撕包 / 翻牌舞台（盖在直播间上） ---------- */
+#play{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;perspective:1200px}
+#play.on{display:flex}
+#play::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(10,6,16,.55),rgba(10,6,16,.85));animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0}}
+.hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:900 22px "NW Black";color:#fff;text-shadow:0 2px 4px #000;z-index:3;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.skip{position:absolute;right:16px;top:16px;z-index:5;height:44px;padding:0 16px;border:none;border-radius:22px;background:rgba(255,255,255,.18);color:#fff;font:900 17px "NW Black";box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
+.ctr{position:absolute;left:16px;top:16px;z-index:5;padding:8px 14px;border-radius:20px;background:rgba(0,0,0,.4);font:900 17px "NW Black"}
+/* ---------- 弹出层 ---------- */
+#sheet{position:absolute;inset:0;z-index:60;display:none;background:rgba(8,4,14,.78);animation:fadeIn .2s}
+#sheet.on{display:block}
+.sh{position:absolute;left:16px;right:16px;top:60px;bottom:40px;border-radius:20px;background:linear-gradient(180deg,#2e2040,#1e142a);box-shadow:0 0 0 3px #5a3a6a,0 20px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;animation:pop .25s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.shH{display:flex;align-items:center;gap:12px;padding:16px 18px;background:linear-gradient(180deg,#4a3060,#3a2450)}.shH b{flex:1;font:900 24px "NW Black";color:#ffd86a}
+.shH .x{width:44px;height:44px;border:none;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font:900 24px "NW Black"}
+.tabs{display:flex;gap:8px;padding:10px 16px 0;flex-wrap:wrap}.tabs button{height:36px;padding:0 14px;border:none;border-radius:18px;background:#3a2a4a;color:#d8cfe0;font:900 15px "NW Black"}.tabs button.on{background:#ffd86a;color:#2a1a34}
+.shB{flex:1;overflow-y:auto;padding:14px 16px;-webkit-overflow-scrolling:touch}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 8px}
+.cell{position:relative;height:150px;display:flex;justify-content:center}.cell .pc{zoom:.33}
+.cell .cnt{position:absolute;right:4px;bottom:6px;padding:1px 7px;border-radius:8px;background:#2a1a34;color:#ffd86a;font:900 13px "NW Black";box-shadow:0 0 0 2px #ffd86a}
+.cell .lk{position:absolute;left:4px;top:2px;font-size:18px}
+.cell.unk .pc{filter:brightness(0) opacity(.45)}.cell.unk::after{content:"？";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 40px "NW Black";color:#6a5a7a}
+.cell.sel{outline:3px solid #ffd86a;outline-offset:-2px;border-radius:8px}
+.shF{padding:12px 16px 16px;display:flex;gap:10px;background:rgba(0,0,0,.2)}
+.upRow{display:flex;align-items:center;gap:14px;padding:14px;margin-bottom:12px;border-radius:14px;background:#fff8ea;color:#2a1a34}
+.upRow em{font-style:normal;font-size:40px;width:56px;text-align:center}.upRow .u{flex:1}.upRow b{font:900 20px "NW Black"}.upRow p{margin:4px 0 0;font:900 14px/1.4 "NW Black";color:#6a5a7a}.upRow p.nx{color:#2a8a5a}
+.upRow .btn{flex:none;width:120px;height:50px;font-size:18px}
+.odds{background:#fff8ea;color:#2a1a34;border-radius:14px;padding:12px 14px;margin-bottom:12px;font:900 14px/1.6 "NW Black"}.odds b{font-size:18px}.odds .s{color:#6a2a9a}
+.rep{text-align:center}.rep .row{display:flex;justify-content:space-between;padding:12px 18px;margin:0 10px;border-bottom:1px dashed rgba(255,255,255,.15);font:900 20px "NW Black"}.rep .row span:last-child{color:#ffd86a}
+.big{position:absolute;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(8,4,14,.92);animation:fadeIn .2s}
+.big .pcW{perspective:1000px}.big .pc{zoom:1.35;transition:transform .1s}
+.big .acts2{display:flex;gap:12px;width:620px}
+#toast{position:absolute;left:40px;right:40px;top:110px;z-index:80;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:14px 18px;border-radius:14px;background:rgba(30,20,44,.95);box-shadow:0 0 0 2px #ffd86a,0 8px 20px rgba(0,0,0,.4);font:900 18px/1.4 "NW Black";text-align:center;animation:toast 3.6s forwards}
+@keyframes toast{0%{opacity:0;transform:translateY(-10px)}8%{opacity:1;transform:none}88%{opacity:1}100%{opacity:0}}
+/* ---------- 标题 ---------- */
+#title{position:absolute;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:60px;box-sizing:border-box;gap:14px;background:radial-gradient(ellipse at 50% 30%,#4a2a6a,#140d1e 70%)}
+#title .fan{position:relative;width:720px;height:560px;margin-top:-40px}
+#title h1{margin-top:-20px!important}
+#title .fan .pc{zoom:.92}
+#title h1{margin:0;font:400 92px/1 "Zhi Mang Xing";color:#fff;-webkit-text-stroke:6px #2a1238;paint-order:stroke;text-shadow:6px 6px 0 #ff6ab0}
+#title h2{margin:-6px 0 0;font:900 30px "NW Black";letter-spacing:10px;color:#ffd86a}
+#title p{margin:0;font:900 18px "NW Black";color:#c8b8d8}
+#title .btn{flex:none;width:340px;height:76px;font-size:28px;margin-top:10px}
+#title small{font:900 16px "NW Black";color:#8a7a98}

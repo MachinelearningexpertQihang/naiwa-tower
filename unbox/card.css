@@ -1,0 +1,64 @@
+/* ===================== 奶蛙卡牌 · 卡面（标准集换式卡牌版式，63×88） ===================== */
+.pc{--mx:50%;--my:30%;position:relative;width:315px;height:440px;padding:11px;border-radius:17px;box-sizing:border-box;user-select:none;-webkit-user-select:none;
+ background:linear-gradient(135deg,#f4efe4 0%,#c9c0ad 18%,#fffaf0 36%,#a89f8c 55%,#f6f1e6 74%,#bdb39f 100%);box-shadow:0 0 0 2px #2a2420,0 18px 40px rgba(0,0,0,.55);font-family:"NW Serif","PingFang SC",sans-serif;color:var(--ink)}
+.pc .pcIn{position:relative;height:100%;border-radius:9px;overflow:hidden;display:flex;flex-direction:column;padding:7px 10px 6px;box-sizing:border-box;
+ background:linear-gradient(165deg,var(--c1) 0%,var(--c2) 100%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.pc .pcIn::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 6px,transparent 6px 12px);pointer-events:none}
+/* 顶部 */
+.pcHead{position:relative;display:flex;align-items:center;gap:6px;height:30px;z-index:2}
+.pcStage{font:900 9px/1 "NW Black",sans-serif;color:#fff;background:linear-gradient(180deg,#6a6a72,#2f2f36);padding:3px 6px;border-radius:9px 3px 3px 9px;white-space:nowrap;box-shadow:0 1px 0 rgba(255,255,255,.4) inset}
+.pcName{flex:1;font:900 21px/1 "NW Black",sans-serif;color:#1d1a22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.5px}
+.pcHp{font:900 21px/1 "NW Black",sans-serif;color:#c8202c;white-space:nowrap}.pcHp small{font-size:9px;margin-right:1px;vertical-align:2px}
+.ty{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;font:900 11px/1 "NW Black",sans-serif;color:#fff;font-style:normal;vertical-align:middle;
+ box-shadow:0 0 0 1.5px rgba(0,0,0,.55),inset 0 -2px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 1px 0 rgba(0,0,0,.4);margin:0 1px}
+.ty-milk{background:#d9b46a}.ty-water{background:#3b8ad8}.ty-fire{background:#e2552a}.ty-ice{background:#4fc1dc}.ty-thunder{background:#e8b400}.ty-grass{background:#4ea83a}.ty-dark{background:#4f3f78}.ty-light{background:#e0b33a}
+.ty-any{background:radial-gradient(circle,#fff 0 35%,#e8e4dc 36%);box-shadow:0 0 0 1.5px rgba(0,0,0,.45)}
+.pcHead .ty{width:22px;height:22px;font-size:13px}
+/* 插画框 */
+.pcArt{position:relative;height:172px;margin:2px 0 0;border-radius:3px;overflow:hidden;z-index:1;
+ background:radial-gradient(ellipse at 50% 85%,rgba(255,255,255,.85),transparent 60%),linear-gradient(180deg,var(--c2),var(--c1));
+ box-shadow:0 0 0 3px #d9cfb6,0 0 0 4px #6a604a,inset 0 0 18px rgba(0,0,0,.25)}
+.pcArt img{position:absolute;left:50%;bottom:4px;height:92%;max-width:96%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.pcDex{position:relative;z-index:2;margin:6px 6px 0;padding:2px 0;text-align:center;font:italic 9.5px/1.2 "NW Serif",sans-serif;color:#2a2420;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.55) 15%,rgba(255,255,255,.55) 85%,transparent);transform:skewX(-8deg)}
+/* 招式 */
+.pcMoves{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 2px}
+.mv{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:6px}
+.mvC{display:flex;min-width:42px}.mvN{font:900 16px/1.1 "NW Black",sans-serif;color:#1d1a22}.mvD{font:900 19px/1 "NW Black",sans-serif;color:#1d1a22;font-style:normal}
+.mvF{grid-column:1/4;margin:1px 0 0;font:10px/1.3 "NW Serif",sans-serif;color:#2a2420}
+.pcWRR{position:relative;z-index:2;display:flex;justify-content:space-between;gap:4px;padding:3px 4px;border-top:1.5px solid rgba(0,0,0,.35);font:900 9px/1 "NW Black",sans-serif;color:#2a2420}
+.pcWRR .ty{width:14px;height:14px;font-size:8px}
+.pcFlav{position:relative;z-index:2;margin:3px 2px 0;padding:3px 6px;min-height:26px;font:italic 9px/1.35 "NW Serif",sans-serif;color:#2a2420;border:1.5px solid rgba(122,96,48,.55);border-radius:3px;background:rgba(255,255,255,.35);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcFoot{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;margin-top:3px;font:8px/1 "NW Black",sans-serif;color:#3a3020}
+.pcSet{display:flex;align-items:center;gap:3px}.rsym{font-size:10px;color:#1d1a22;margin-left:3px}
+.setSym{display:inline-block;width:10px;height:10px;border-radius:2px;background:#1d1a22;transform:rotate(45deg)}.setSym.s-tower{border-radius:50% 50% 0 0;transform:none;background:#2a3a7a}
+/* ---------- 稀有度 ---------- */
+.pc.r-UR{background:linear-gradient(135deg,#eef4ff,#a9bde0 20%,#ffffff 40%,#8fa6d0 60%,#eef4ff 80%,#a9bde0)}
+.pc.r-SR{background:linear-gradient(135deg,#f6ecff,#bba0e0 20%,#ffffff 40%,#9a7ad0 60%,#f6ecff 80%,#bba0e0)}
+/* SR：插画框闪 */
+.pc.holo .pcHolo{position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.55;pointer-events:none;
+ background:repeating-linear-gradient(115deg,#ff7ad1 0%,#ffd84a 8%,#7ff0b0 16%,#6fb3ff 24%,#c37aff 32%,#ff7ad1 40%);background-size:300% 300%;background-position:var(--mx) var(--my);animation:pcHolo 6s linear infinite}
+@keyframes pcHolo{to{background-position:300% 300%}}
+/* SSR：全图卡 —— 插画铺满整张，文字压在画上 */
+.pc.full{background:linear-gradient(135deg,#fff6d0,#e0b84a 18%,#fffbe8 36%,#c9962a 55%,#fff3c4 74%,#d8a838)}
+.pc.full .pcArt{position:absolute;inset:0;height:auto;margin:0;border-radius:9px;box-shadow:none;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.75),transparent 55%),linear-gradient(170deg,var(--c1),var(--c2) 60%,var(--ink))}
+.pc.full .pcArt::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,.16) 0 6deg,transparent 6deg 15deg)}
+.pc.full .pcArt img{height:74%;bottom:auto;top:8%}
+.pc.full .pcHead{padding:0 4px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.75),rgba(255,255,255,.35))}
+.pc.full .pcDex{margin-top:auto;opacity:.95}
+.pc.full .pcMoves,.pc.full .pcWRR,.pc.full .pcFlav{background:rgba(20,16,28,.62);color:#fff}
+.pc.full .pcMoves{flex:none;margin-top:4px;padding:5px 6px;border-radius:6px 6px 0 0}
+.pc.full .mvN,.pc.full .mvD,.pc.full .mvF,.pc.full .pcWRR{color:#fff}
+.pc.full .pcWRR{border-top-color:rgba(255,255,255,.25)}.pc.full .pcFlav{margin:0;border:none;border-radius:0 0 6px 6px}
+.pc.full .pcFoot{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8)}.pc.full .rsym{color:#ffd84a}
+/* 闪卡：整张卡流光 */
+.pc .pcFoil,.pc .pcGlare{position:absolute;inset:0;border-radius:17px;pointer-events:none;z-index:5}
+.pc.foil .pcFoil{mix-blend-mode:color-dodge;opacity:.24;background:repeating-linear-gradient(120deg,#ff6ab0 0 5%,#ffd84a 10%,#6af0a8 15%,#5aa8ff 20%,#b06aff 25%,#ff6ab0 30%),radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.6),transparent 45%);background-size:250% 250%,100% 100%;background-position:var(--mx) var(--my),0 0;animation:pcHolo 8s linear infinite}
+.pc.foil .pcFoil::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.5px);background-size:13px 13px;opacity:.5;mix-blend-mode:overlay}
+.pc.r-FSR{background:linear-gradient(135deg,#e8fdff,#7fd8f0 20%,#ffffff 40%,#5ab8e0 60%,#e8fdff 80%,#7fd8f0)}
+/* 闪卡SSR：彩虹秘稀，框流动彩虹 */
+.pc.rainbow{background:linear-gradient(120deg,#ff7ad1,#ffd84a,#7ff0b0,#6fb3ff,#c37aff,#ff7ad1);background-size:300% 300%;animation:pcRb 4s linear infinite}
+@keyframes pcRb{to{background-position:300% 0}}
+.pc.rainbow .pcFoil{opacity:.3}
+.pc.foil .pcArt img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.3)) saturate(1.15)}
+.pc .pcGlare{background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.35),transparent 40%);mix-blend-mode:soft-light;opacity:.8}
