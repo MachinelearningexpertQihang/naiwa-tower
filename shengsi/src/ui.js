@@ -11,6 +11,7 @@ function hud(){if(!P)return;const x=8,y=VH-22;
   else{rect(cx,y,9,15,"#3a3342");if(part>0)rect(cx,y+15-15*part,9,15*part,"#8a7a52")}}
  txt(WEAP[P.wep[P.wi]].n,x+108,y+2,{c:PAL.ivory,size:12});
  if(P.ex>=MAXEX&&Math.floor(G.t*4)%2)txt("超必杀就绪！按大招键",x+44,y-15,{c:PAL.gold});
+ if((P.frost||0)>1||P.frozen>0){const fx=x,fy=y-12;rect(fx-1,fy-1,38,6,PAL.ink);rect(fx,fy,36*(P.frozen>0?1:P.frost/100),4,P.frozen>0?"#ffffff":"#7fc6ef");txt("冻",fx+40,fy-5,{c:"#bfe4ff"})}
  if(B&&B.mod){const m=MODS[B.mod];txt("塔况："+m.n,VW-8,6,{c:PAL.mist,align:"right"})}}
 
 /* ---------- 开场字卡 ---------- */

@@ -23,8 +23,12 @@ const SHOP=[
  {k:"dashInv",t:"charm",n:"烟雾冲刺",p:4,d:"冲刺的时候变成一团烟，子弹穿身而过"},
  {k:"magnet",t:"charm",n:"弹反磁铁",p:3,d:"弹反的判定范围变大"},
  {k:"smile",t:"charm",n:"笑一笑",p:4,d:"受伤时 25% 机率笑着躲开"},
- {k:"fastEX",t:"charm",n:"能量饮料",p:4,d:"EX 能量涨得快 40%"}];
-const SUPERS={beam:{n:"奶泡光柱",d:"一道横扫全场的大光柱"},andi:{n:"安迪来帮忙",d:"安迪飞过来，6 秒里一直帮你打（神龛试炼的奖励）"}};
+ {k:"fastEX",t:"charm",n:"能量饮料",p:4,d:"EX 能量涨得快 40%"},
+ {k:"ice",t:"wep",n:"冰弹枪",p:6,d:"冰锥穿过一个敌人，Boss 会变慢",ch2:1},
+ {k:"flame",t:"wep",n:"火焰喷枪",p:6,d:"射程很短，贴脸伤害最高",ch2:1},
+ {k:"scarf",t:"charm",n:"暖暖围巾",p:4,d:"冻结槽涨得慢一半，冰面抓得住",ch2:1},
+ {k:"boots",t:"charm",n:"熔岩靴",p:4,d:"每场第一次踩岩浆不掉血",ch2:1}];
+const SUPERS={beam:{n:"奶泡光柱",d:"一道横扫全场的大光柱"},freeze:{n:"冰冻时间",d:"4 秒里所有敌人和子弹都慢下来（冰火神龛的奖励）"},andi:{n:"安迪来帮忙",d:"安迪飞过来，6 秒里一直帮你打（神龛试炼的奖励）"}};
 const CHARMN=Object.fromEntries(SHOP.filter(s=>s.t==="charm").map(s=>[s.k,s.n]));
 
 /* ---------- 出海祝福（小小的加成） ---------- */
@@ -114,12 +118,12 @@ function npcTalk(k){const Q=SAVE.quest,first=!SAVE.talked[k];SAVE.talked[k]=1;co
    「装备」：上排四个装备格，下排是这一格能换的东西；手机直接点 */
 const SHOPUI={on:false,tab:0,i:0,t:0,row:0,slot:0,opt:0,say:"",sayT:0,bounce:0,sold:-1,soldT:0,coinFx:[],rects:[]};
 const KEEPER_HI=["欢迎光临异世界小卖部喵～","今天也要加油哦！","这个世界的奶蛙币，本店都收喵。","慢慢挑，不着急～"];
-const ITEM_SAY={spread:"贴脸打的时候最痛喵！",homing:"不用瞄，会自己去找坏人～",bottle:"扔出去还会飞回来哦。",heart:"多一颗心，安心一点～",dbl:"空中再跳一次，像猫一样！",dashInv:"变成一团烟，子弹都打不中喵。",magnet:"粉色的东西更容易拍到～",smile:"笑一笑，坏运气就躲开了喵。",fastEX:"喝了它，EX 涨得飞快！"};
+const ITEM_SAY={ice:"冰火群岛进的新货～打中了 Boss 会变慢！",flame:"烫烫烫！要贴着打哦。",scarf:"我亲手织的，暖和吧喵～",boots:"岩浆？踩一脚也没事！",spread:"贴脸打的时候最痛喵！",homing:"不用瞄，会自己去找坏人～",bottle:"扔出去还会飞回来哦。",heart:"多一颗心，安心一点～",dbl:"空中再跳一次，像猫一样！",dashInv:"变成一团烟，子弹都打不中喵。",magnet:"粉色的东西更容易拍到～",smile:"笑一笑，坏运气就躲开了喵。",fastEX:"喝了它，EX 涨得飞快！"};
 function keeperSay(s,t=2.6){SHOPUI.say=s;SHOPUI.sayT=t;SHOPUI.bounce=1;for(let i=0;i<4;i++)tone(900+Math.random()*300,{type:"triangle",d:.04,v:.03,dl:i*.06})}
 function shopOpen(tab){const S=SHOPUI;S.on=true;S.tab=tab||0;S.i=0;S.t=0;S.row=0;S.slot=0;S.opt=0;S.sold=-1;keeperSay(pick(KEEPER_HI));MUS.set("shop");SFX.door()}
 function shopClose(){SHOPUI.on=false;MUS.set("map");SFX.door()}
 const SLOTK=["w1","w2","charm","sup"],SLOTN=["武器 1","武器 2","护符","大招"];
-function eqItems(slot){if(slot<2){const L=["pea","spread","homing","bottle"].filter(k=>SAVE.owned[k]);return slot===1?[null].concat(L):L}if(slot===2)return[null].concat(SHOP.filter(s=>s.t==="charm"&&SAVE.owned[s.k]).map(s=>s.k));return Object.keys(SUPERS).filter(k=>SAVE.owned[k])}
+function eqItems(slot){if(slot<2){const L=["pea","spread","homing","bottle","ice","flame"].filter(k=>SAVE.owned[k]);return slot===1?[null].concat(L):L}if(slot===2)return[null].concat(SHOP.filter(s=>s.t==="charm"&&SAVE.owned[s.k]).map(s=>s.k));return Object.keys(SUPERS).filter(k=>SAVE.owned[k])}
 function itemName(k){return k?(WEAP[k]?WEAP[k].n:CHARMN[k]||(SUPERS[k]&&SUPERS[k].n)||k):"空着"}
 function itemDesc(k){return k?(WEAP[k]?WEAP[k].d:(SHOP.find(s=>s.k===k)||{}).d||(SUPERS[k]&&SUPERS[k].d)||""):"不装东西"}
 function equip(slot,v){const key=SLOTK[slot];if(slot<2){const other=SAVE.eq[slot?"w1":"w2"];if(v&&v===other){SAVE.eq[slot?"w1":"w2"]=SAVE.eq[key]||(slot?"pea":null)}}if(slot===0&&!v)v="pea";SAVE.eq[key]=v;if(!SAVE.eq.w1)SAVE.eq.w1="pea";saveMeta();SFX.card();SHOPUI.bounce=.6}
@@ -128,16 +132,18 @@ function shopStep(dt){const S=SHOPUI;if(!S.on)return false;S.t+=dt;S.sayT=Math.m
  for(const c of S.coinFx){c.t+=dt}S.coinFx=S.coinFx.filter(c=>c.t<.7);
  if(PR.back){shopClose();return true}
  if(PR.swap||PR.lock){S.tab=1-S.tab;S.i=0;S.row=0;SFX.ui()}
- if(S.tab===0){const n=SHOP.length,o=S.i;if(PR.r)S.i=(S.i+1)%n;if(PR.l)S.i=(S.i+n-1)%n;if(PR.d)S.i=Math.min(n-1,S.i+3);if(PR.u)S.i=Math.max(0,S.i-3);if(S.i!==o){SFX.ui();keeperSay(ITEM_SAY[SHOP[S.i].k]||"",2)}if(PR.jump||PR.start){consume("jump");buy(S.i)}}
+ if(S.tab===0){const V=SHOPV(),n=V.length,cols=n>9?4:3,o=S.i;if(PR.r)S.i=(S.i+1)%n;if(PR.l)S.i=(S.i+n-1)%n;if(PR.d)S.i=Math.min(n-1,S.i+cols);if(PR.u)S.i=Math.max(0,S.i-cols);if(S.i!==o){SFX.ui();keeperSay(ITEM_SAY[V[S.i].k]||"",2)}if(PR.jump||PR.start){consume("jump");buy(S.i)}}
  else{const opts=eqItems(S.slot);if(S.row===0){if(PR.r){S.slot=(S.slot+1)%4;SFX.ui()}if(PR.l){S.slot=(S.slot+3)%4;SFX.ui()}if(PR.d||PR.jump){consume("jump");S.row=1;S.opt=Math.max(0,opts.indexOf(SAVE.eq[SLOTK[S.slot]]));SFX.ui()}}
   else{if(PR.r){S.opt=(S.opt+1)%opts.length;SFX.ui()}if(PR.l){S.opt=(S.opt+opts.length-1)%opts.length;SFX.ui()}if(PR.jump){consume("jump");equip(S.slot,opts[S.opt])}if(PR.u){S.row=0;SFX.ui()}}}
  if(TAP){const t=TAP;TAP=null;for(const r of S.rects)if(t.x>=r.x&&t.x<=r.x+r.w&&t.y>=r.y&&t.y<=r.y+r.h){r.f();break}}
  return true}
-function buy(i){const S=SHOPUI,it=SHOP[i];S.i=i;if(SAVE.owned[it.k]){keeperSay("这个你已经有啦～去「装备」里换上吧！");SFX.tele();return}
+function buy(i){const S=SHOPUI,it=SHOPV()[i];S.i=i;if(SAVE.owned[it.k]){keeperSay("这个你已经有啦～去「装备」里换上吧！");SFX.tele();return}
  if(SAVE.coins<it.p){keeperSay(`钱不够喵……还差 ${it.p-SAVE.coins} 枚，再去打打 Boss 吧`);SFX.tele();return}
  SAVE.coins-=it.p;SAVE.owned[it.k]=1;if(it.t==="wep"&&!SAVE.eq.w2)SAVE.eq.w2=it.k;if(it.t==="charm"&&!SAVE.eq.charm)SAVE.eq.charm=it.k;saveMeta();
  SFX.kaching();keeperSay(pick(["谢谢惠顾喵！","好眼光～","要好好用哦！"]));S.sold=i;S.soldT=1.2;const p=shelfPos(i);for(let k=0;k<it.p;k++)S.coinFx.push({x0:212,y0:34,x1:150,y1:VH-66,t:-k*.06})}
-function shelfPos(i){return{x:250+(i%3)*80,y:78+Math.floor(i/3)*46}}
+// 货架上摆哪些：第二章的新货要等冰火群岛开了才上架；武器在前、护符在后
+function SHOPV(){const o2=!!(SAVE.cleared.sea&&SAVE.cleared.ink&&SAVE.cleared.rock);const L=SHOP.filter(it=>!it.ch2||o2);return L.filter(i=>i.t==="wep").concat(L.filter(i=>i.t==="charm"))}
+function shelfPos(i){const n=SHOPV().length,c=n>9?4:3;return c===4?{x:236+(i%4)*64,y:72+Math.floor(i/4)*36}:{x:250+(i%3)*80,y:78+Math.floor(i/3)*46}}
 function coinIcon(x,y,r=5){circ(x,y,r+1,PAL.ink);circ(x,y,r,PAL.gold);rect(x-1,y-r+2,2,r*2-4,"#fff3c4")}
 function woodBtn(x,y,w,h,label,on,f){const S=SHOPUI;rect(x,y+2,w,h,"rgba(0,0,0,.35)");rect(x,y,w,h,PAL.ink);rect(x+1,y+1,w-2,h-2,on?PAL.red:"#8a5a3a");rect(x+1,y+1,w-2,3,on?"#e35a5f":"#a8743e");txt(label,x+w/2,y+(h-12)/2,{c:PAL.ivory,align:"center",shadow:false});S.rects.push({x,y,w,h,f})}
 function shopDraw(){const S=SHOPUI;if(!S.on)return;S.rects=[];const t=S.t,T=G.t;
@@ -174,19 +180,18 @@ function shopDraw(){const S=SHOPUI;if(!S.on)return;S.rects=[];const t=S.t,T=G.t;
  for(const c of S.coinFx){if(c.t<0)continue;const u=c.t/.7,x=lerp(c.x0,c.x1,u),y=lerp(c.y0,c.y1,u)-Math.sin(u*Math.PI)*40;coinIcon(x,y,4)}
  if(!TOUCH.on)txt(S.tab===0?"方向键挑 · Z 买 · Q 换到装备 · Esc 离开":"左右选 · 下/Z 换 · Q 回货架 · Esc 离开",330,VH-11,{c:"rgba(243,234,214,.6)",align:"center"})}
 function buyDraw(){const S=SHOPUI,T=G.t;
- // 三层货架
- for(let r=0;r<3;r++){const y=98+r*46;rect(190,y,280,6,PAL.ink);rect(190,y,278,4,"#a8743e");rect(190,y+4,278,2,"#5a3a26");rect(196,y+6,4,8,"#5a3a26");rect(458,y+6,4,8,"#5a3a26")}
- [["武",PAL.teal,72],["护",PAL.deep,118],["符",PAL.deep,164]].forEach(([s,c,y])=>{rect(192,y-10,18,20,PAL.ink);rect(193,y-9,16,18,c);txt(s,201,y-7,{c:PAL.ivory,align:"center",shadow:false})});
- SHOP.forEach((it,i)=>{const p=shelfPos(i),on=S.i===i,own=SAVE.owned[it.k],lift=on?-3-Math.sin(T*5)*1.5:0,x=p.x,y=p.y+lift;
-  if(on){g.globalAlpha=.3;circ(x,y,20,"#ffe2a0");g.globalAlpha=1}
-  circ(x,y,16,PAL.ink);circ(x,y,15,own?"#5a4a44":on?"#fff3dc":PAL.ivory);circ(x,y,12,own?"#3a2e2c":it.t==="wep"?"#2d4f55":"#4a3550");itemIcon(it.k,x,y,1.2);
-  if(on){g.strokeStyle=PAL.gold;g.lineWidth=2;g.beginPath();g.arc(x,y,17,0,7);g.stroke();if(Math.sin(T*4)>.6){rect(x+8,y-14,2,2,"#fff");rect(x+7,y-13,4,1,"#fff")}}
+ const V=SHOPV(),small=V.length>9,TR=small?13:16;
+ // 货架（三层或四层）
+ const rows=Math.ceil(V.length/(small?4:3));for(let r=0;r<rows;r++){const y=(small?72+r*36:78+r*46)+TR+(small?11:12);rect(190,y,280,5,PAL.ink);rect(190,y,278,3,"#a8743e");rect(190,y+3,278,2,"#5a3a26")}V.forEach((it,i)=>{const p=shelfPos(i),on=S.i===i,own=SAVE.owned[it.k],lift=on?-3-Math.sin(T*5)*1.5:0,x=p.x,y=p.y+lift;
+  if(on){g.globalAlpha=.3;circ(x,y,TR+4,"#ffe2a0");g.globalAlpha=1}
+  circ(x,y,TR,PAL.ink);circ(x,y,TR-1,own?"#5a4a44":on?"#fff3dc":PAL.ivory);circ(x,y,TR-4,own?"#3a2e2c":it.t==="wep"?"#2d4f55":"#4a3550");itemIcon(it.k,x,y,small?1:1.2);if(it.ch2&&!own){rect(x+TR-8,y-TR,10,8,PAL.red);txt("新",x+TR-3,y-TR-3,{c:"#fff",align:"center",shadow:false})}
+  if(on){g.strokeStyle=PAL.gold;g.lineWidth=2;g.beginPath();g.arc(x,y,TR+1,0,7);g.stroke();if(Math.sin(T*4)>.6){rect(x+8,y-14,2,2,"#fff");rect(x+7,y-13,4,1,"#fff")}}
   // 价签
-  const tw=own?30:24;rect(x-tw/2,y+15,tw,12,PAL.ink);rect(x-tw/2+1,y+16,tw-2,10,own?"#3a3342":"#e9dcc0");if(own)txt("已有",x,y+15,{c:"#9aa3ad",align:"center",shadow:false});else{coinIcon(x-6,y+21,3);txt(String(it.p),x+5,y+15,{c:PAL.ink,align:"center",shadow:false})}
+  const tw=own?30:24;rect(x-tw/2,y+TR-1,tw,12,PAL.ink);rect(x-tw/2+1,y+TR,tw-2,10,own?"#3a3342":"#e9dcc0");if(own)txt("已有",x,y+TR-1,{c:"#9aa3ad",align:"center",shadow:false});else{coinIcon(x-6,y+TR+5,3);txt(String(it.p),x+5,y+TR-1,{c:PAL.ink,align:"center",shadow:false})}
   if(S.sold===i&&S.soldT>0){const k=easeOB(clamp((1.2-S.soldT)/.25,0,1));g.save();g.translate(x,y);g.rotate(-.3);g.scale(k*1.3,k*1.3);rect(-16,-7,32,14,PAL.red);rect(-15,-6,30,12,"#fff3dc");txt("售出",0,-6,{c:PAL.red,align:"center",shadow:false});g.restore()}
   S.rects.push({x:x-18,y:y-18,w:36,h:46,f:()=>{if(S.i===i)buy(i);else{S.i=i;SFX.ui();keeperSay(ITEM_SAY[it.k]||"",2)}}})});
  // 说明卡
- const it=SHOP[S.i],own=SAVE.owned[it.k],cx=190,cy=212,cw=280,ch=44;rect(cx+3,cy+4,cw,ch,"rgba(0,0,0,.35)");rect(cx-1,cy-1,cw+2,ch+2,PAL.ink);rect(cx,cy,cw,ch,PAL.ivory);rect(cx,cy,4,ch,it.t==="wep"?PAL.teal:PAL.deep);
+ const it=V[S.i]||V[0],own=SAVE.owned[it.k],cx=190,cy=214,cw=280,ch=44;rect(cx+3,cy+4,cw,ch,"rgba(0,0,0,.35)");rect(cx-1,cy-1,cw+2,ch+2,PAL.ink);rect(cx,cy,cw,ch,PAL.ivory);rect(cx,cy,4,ch,it.t==="wep"?PAL.teal:PAL.deep);
  txt(it.n,cx+10,cy+4,{c:PAL.ink,shadow:false});rect(cx+12+it.n.length*12,cy+5,28,12,it.t==="wep"?PAL.teal:PAL.deep);txt(it.t==="wep"?"武器":"护符",cx+26+it.n.length*12,cy+5,{c:PAL.ivory,align:"center",shadow:false});
  txt(it.d,cx+10,cy+24,{c:"#6a5a6a",shadow:false});
  const bx=cx+cw-74,by=cy+8;if(own){rect(bx,by,66,28,"#3a3342");txt("已拥有",bx+33,by+8,{c:"#9aa3ad",align:"center",shadow:false})}
@@ -219,6 +224,11 @@ function itemIcon(k,x,y,s=1){if(!k)return;g.save();g.translate(x,y);g.scale(s,s)
  else if(k==="magnet"){rect(-7,-7,4,12,PAL.red);rect(3,-7,4,12,PAL.red);rect(-7,3,14,4,PAL.red);rect(-7,-7,4,3,"#fff");rect(3,-7,4,3,"#fff")}
  else if(k==="smile"){circ(0,0,8,"#160f1c");circ(0,0,7,PAL.gold);rect(-3,-3,2,2,"#160f1c");rect(2,-3,2,2,"#160f1c");rect(-3,2,6,1,"#160f1c");rect(-4,1,1,1,"#160f1c");rect(3,1,1,1,"#160f1c")}
  else if(k==="fastEX"){rect(-4,-8,8,16,"#160f1c");rect(-3,-7,6,14,PAL.teal);rect(-3,-2,6,3,PAL.gold)}
+ else if(k==="ice"){g.fillStyle="#1d1a22";g.beginPath();g.moveTo(8,0);g.lineTo(-7,-4);g.lineTo(-7,4);g.fill();g.fillStyle="#bfe4ff";g.beginPath();g.moveTo(7,0);g.lineTo(-6,-3);g.lineTo(-6,3);g.fill()}
+ else if(k==="flame"){circ(0,2,6,"#e8602a");circ(0,0,4,"#ffb04a");circ(0,-2,2,"#fff3c4")}
+ else if(k==="scarf"){rect(-7,-4,14,5,PAL.red);rect(-7,-4,14,1,"#e35a5f");rect(2,1,4,7,PAL.red);rect(2,6,4,2,"#f3ead6")}
+ else if(k==="boots"){rect(-6,-6,6,10,"#5a3a30");rect(-6,2,9,4,"#3a2a22");rect(-6,-6,6,2,"#e8602a")}
+ else if(k==="freeze"){circ(0,0,7,"#bfe4ff");for(let i=0;i<6;i++){const a=i*1.047;rect(Math.cos(a)*5-1,Math.sin(a)*5-1,2,2,"#fff")}}
  else if(k==="beam"){rect(-9,-3,18,6,"#ffb84d");rect(-9,-2,18,4,"#fff3c4")}
  else if(k==="andi"&&SP.npc_andi)spr(SP.npc_andi,0,9,{sx:.45,sy:.45});
  else{rect(-6,-1,12,2,"#8b8090")}g.restore()}

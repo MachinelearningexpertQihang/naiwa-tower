@@ -60,7 +60,7 @@ function pollInput(){const gp=navigator.getGamepads?[...navigator.getGamepads()]
 function consume(k){PR[k]=false}
 
 /* ---------- 全局状态、震屏、顿帧、闪屏 ---------- */
-const CAM={x:0,W:0};   // 跑酷关的镜头（Boss 战一直是 0）
+const CAM={x:0,W:0,auto:0};   // 跑酷关的镜头（Boss 战一直是 0）
 const G={t:0,mode:"boot",shake:0,shakeX:0,shakeY:0,stop:0,flash:0,flashC:"#fff",slow:1,slowT:0,cam:{x:0,y:0,z:1}};
 function shake(a){G.shake=Math.max(G.shake,a)}
 function hitstop(t){G.stop=Math.max(G.stop,t)}

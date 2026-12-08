@@ -35,7 +35,7 @@ function findPath(sx,sy,tx,ty){const W=WD.gw,H=WD.gh,c=WD.cell;const s=[Math.flo
 function lineOK(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/2);for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(!walkable(x,y))return false}return true}
 
 /* ---------- 进出地图 ---------- */
-function mapEnter(atStage,isle){if(atStage){for(const k in ISLES)if(ISLES[k].data.nodes.some(n=>n.stage===atStage))isle=k}setIsle(isle||SAVE.isle||"isle1");G.mode="map";G.mt=0;MUS.set(ISLES[MAP.isle].song);MAP.ask=null;MAP.path=null;MAP.over=false;CAM.x=0;CAM.W=0;
+function mapEnter(atStage,isle){if(atStage){for(const k in ISLES)if(ISLES[k].data.nodes.some(n=>n.stage===atStage))isle=k}setIsle(isle||SAVE.isle||"isle1");G.mode="map";G.mt=0;MUS.set(ISLES[MAP.isle].song);MAP.ask=null;MAP.path=null;MAP.over=false;CAM.x=0;CAM.W=0;CAM.auto=0;
  if(atStage){const n=nodeOf(atStage);if(n){MAP.x=n.x;MAP.y=n.y+10;if(!walkable(MAP.x,MAP.y)){MAP.x=n.x;MAP.y=n.y}}}
  else if(SAVE.posI&&SAVE.posI[MAP.isle]){MAP.x=SAVE.posI[MAP.isle][0];MAP.y=SAVE.posI[MAP.isle][1]}else{const n=nodeOf("camp");MAP.x=n.x+14;MAP.y=n.y+8}
  if(!walkable(MAP.x,MAP.y)){const n=nodeOf("camp");MAP.x=n.x;MAP.y=n.y}
@@ -111,7 +111,7 @@ function askCard(){const A=MAP.ask,n=nodeOf(A.k),S=STAGES[n.stage],boss=!S.kind,
  const L=S.lines;if(L){rect(rx,y+68,rw,16,"#eadfc6");rect(rx,y+68,2,16,PAL.red);txt("「"+L.i1+"」",rx+5,y+70,{c:PAL.deep,shadow:false})}
  txt(n.desc,rx,L?y+88:y+70,{c:"#7a6f80",shadow:false});
  if(S.kind==="run"){const got=[0,1,2,3,4].filter(i=>SAVE.found[n.stage+"_c"+i]).length;txt(`藏着的奶蛙币 ${got}/5`,rx,y+86,{c:PAL.gold,shadow:false})}
- if(S.kind==="trial")txt(SAVE.owned.andi?"已经拿到「安迪来帮忙」":"过关奖励：新大招「安迪来帮忙」",rx,y+86,{c:PAL.teal,shadow:false});
+ if(S.kind==="trial"){const fz=n.stage==="shrine2",own=SAVE.owned[fz?"freeze":"andi"],nm=fz?"冰冻时间":"安迪来帮忙";txt(own?`已经拿到「${nm}」`:`过关奖励：新大招「${nm}」`,rx,y+86,{c:PAL.teal,shadow:false})}
  const b=SAVE.best[n.stage];if(b&&boss){const sx=x+w-26,sy=y+44;g.save();g.translate(sx,sy);g.rotate(-.18);circ(0,0,15,PAL.red);circ(0,0,13,PAL.ivory);circ(0,0,11,PAL.red);txt(b,0,-6,{c:PAL.ivory,align:"center",thick:true,shadow:false});g.restore()}
  const items=MENU.items;MENU.rects=[];items.forEach((s,i)=>{const on=MENU.i===i,bw=i===0?118:96,bh=17,bx=rx,by=y+h-(items.length===3?64:44)+i*21;MENU.rects.push({x:bx,y:by,w:bw,h:bh,i});
   if(i===0){rect(bx-1,by-1,bw+2,bh+2,PAL.ink);rect(bx,by,bw,bh,on?hc:"#e7dcc4");txt(s,bx+bw/2,by+3,{c:on?PAL.ivory:PAL.ink,align:"center",shadow:false})}

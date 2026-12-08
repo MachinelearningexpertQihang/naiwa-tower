@@ -43,7 +43,7 @@ function lavaUpdate(dt){const b=B;b.t+=dt;b.hit=Math.max(0,b.hit-dt);b.hitCD=Mat
  // 浮石：站上去会慢慢沉，离开会浮回来
  for(const s of SOL){if(!s.sink)continue;const on=P.ground&&P.rider===s;s.dy=clamp((s.dy||0)+(on?18:-14)*dt,0,30);const ny=s.by+s.dy+Math.sin(G.t*1.3+s.x)*2;s.vy=(ny-s.y)/dt;s.y=ny}
  // 踩到岩浆：扣血、弹起来
- if(P&&!P.dead&&P.y>LV.lvl-2&&G.mode==="fight"){if(P.inv<=0&&P.superT<=0)playerHurt(true);else SFX.splash();P.vy=-PH.jump*1.3;P.y=LV.lvl-4;burst(P.x,LV.lvl,10,{cols:["#ffd07a","#e8602a"],ang:-1.57,spread:1,s0:60,s1:160})}
+ if(P&&!P.dead&&P.y>LV.lvl-2&&G.mode==="fight"){if(R.mods.boots&&!P.bootUsed){P.bootUsed=1;pop(P.x,P.y-40,"熔岩靴！","#ffb04a");P.inv=Math.max(P.inv,.6)}else if(P.inv<=0&&P.superT<=0)playerHurt(true);else SFX.splash();P.vy=-PH.jump*1.3;P.y=LV.lvl-4;burst(P.x,LV.lvl,10,{cols:["#ffd07a","#e8602a"],ang:-1.57,spread:1,s0:60,s1:160})}
  // 喷泉
  for(const q of LV.gey){q.t+=dt;if(q.t>0&&q.t<.8){if(Math.random()<.5)burst(q.x+rnd(-5,5),lvFloorAt(q.x),1,{cols:["#ffb04a"],ang:-1.57,spread:.4,s0:20,s1:60})}else if(q.t>=.8&&q.t<1.6){if(!q.f){q.f=1;SFX.boom()}if(overlap(pBox(P),{x:q.x-9,y:0,w:18,h:lvFloorAt(q.x)})&&P.inv<=0&&P.superT<=0)playerHurt()}}LV.gey=LV.gey.filter(q=>q.t<1.7);
  if(b.state==="ko"){b.koT+=dt;b.vis=1;if(Math.random()<dt*14){const hb=b.hurtBox();const x=rnd(hb.x,hb.x+hb.w),y=rnd(hb.y,hb.y+hb.h);burst(x,y,8,{cols:["#fff","#ffb04a","#3a2020"],s0:40,s1:160});ring(x,y,ri(8,18),"#fff",.3,2);if(Math.random()<.5)SFX.boom()}b.y+=dt*(b.koT>1.2?50:4);LV.tlvl=VH+20;return}
