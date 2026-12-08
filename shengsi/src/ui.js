@@ -34,7 +34,7 @@ function deadDraw(){const s=STAGES[R.cur];rect(0,0,VW,VH,"rgba(20,16,26,.72)");
  spr(SP.hero,bx+bw*prog,by-1,{sx:.6,sy:.6});const bi={sea:SP.boss,ink:SP.boss2,rock:SP.boss3,cup:SP.boss4,snow:SP.boss5,icedrag:SP.boss6,lava:SP.boss7,forge:SP.boss8}[B.id];if(bi)spr(bi,bx+bw,by+6,{sx:.16,sy:.16});else{rect(bx+bw-1,by-22,2,22,PAL.ink);rect(bx+bw+1,by-22,12,8,PAL.red)}
  txt(s.kind==="run"?`跑了 ${Math.round(prog*100)}%`:s.kind==="trial"?`守住了 ${Math.round(prog*100)}%`:`打掉了 ${Math.round(prog*100)}%`,VW/2,by+12,{c:PAL.deep,align:"center",shadow:false});
  if(R.lost)txt(`这次出海带的 ${R.lost} 个祝福散了……`,VW/2,y+90,{c:PAL.red,align:"center",shadow:false});
- menuDraw(["重打这一战","回地图"],VW/2,y+108,true)}
+ menuDraw(["重打这一战","回到海上"],VW/2,y+108,true)}
 function pick2(a){return a}
 
 /* ---------- 菜单（键盘上下 + 跳/确认；触屏直接点） ---------- */
@@ -49,12 +49,12 @@ function menuInput(){const n=MENU.items.length;if(!n)return-1;if(PR.u){MENU.i=(M
 function gradeOf(st,time,hp){let pts=0;pts+=time<100?2:time<150?1:0;pts+=Math.min(3,hp);pts+=Math.min(3,st.parry);pts+=Math.min(3,st.ex+st.sup*2);const max=11;
  const gr=pts>=11?"S":pts>=10?"A+":pts>=8?"A":pts>=6?"B+":pts>=4?"B":"C";return{gr,pts,max}}
 function resultDraw(t){const r=R.last,S=STAGES[r.stage];rect(0,0,VW,VH,"rgba(20,16,26,.8)");const w=340,h=214,x=VW/2-w/2,y=VH/2-h/2-4;panel(x,y,w,h);
- txt(S.kind==="run"?"到 终 点 ！":S.kind==="trial"?"试 炼 成 功 ！":"胜 利 ！",VW/2,y+8,{c:PAL.red,align:"center",size:24,shadow:false});txt(S.kind?S.place:S.boss+" 被打败了",VW/2,y+34,{c:PAL.deep,align:"center",shadow:false});
+ txt(S.kind==="run"?"到 终 点 ！":S.kind==="tut"?"毕 业 ！":S.kind==="trial"?"试 炼 成 功 ！":"胜 利 ！",VW/2,y+8,{c:PAL.red,align:"center",size:24,shadow:false});txt(S.kind?S.place:S.boss+" 被打败了",VW/2,y+34,{c:PAL.deep,align:"center",shadow:false});
  const rows=[["用时",fmtT(r.time)],["剩余生命",r.hp+" / "+R.maxhp],["弹反",r.st.parry+" 次"],["EX / 超必杀",r.st.ex+" / "+r.st.sup]];
  rows.forEach(([a,b],i)=>{const k=clamp((t-.3-i*.15)/.2,0,1);if(k<=0)return;g.globalAlpha=k;txt(a,x+26,y+54+i*16,{c:PAL.deep,shadow:false});txt(b,x+w-26,y+54+i*16,{c:PAL.ink,align:"right",shadow:false});rect(x+26,y+67+i*16,w-52,1,"#d8cdb4");g.globalAlpha=1});
  const L=r.lines.length?r.lines:["这次没有新的奶蛙币（首杀和第一次 A 才给）"];L.slice(0,3).forEach((l,i)=>{const k=clamp((t-1-i*.2)/.2,0,1);if(k<=0)return;g.globalAlpha=k;txt(l,x+26,y+122+i*15,{c:r.lines.length?"#a8743e":"#8b8090",shadow:false});g.globalAlpha=1});
  if(t>1.4){const k=easeOB((t-1.4)/.3);g.save();g.translate(x+w-38,y+24);g.rotate(-.18);g.scale(k*1.25,k*1.25);rect(-22,-16,44,32,PAL.red);rect(-20,-14,40,28,PAL.ivory);txt(r.gr.gr,0,-12,{c:PAL.red,align:"center",size:24,shadow:false});g.restore()}
- if(t>1.9)menuDraw([S.kind==="trial"||SAVE.bless.length>=5?"回地图":"挑一个祝福，回地图"],VW/2,y+h-24,true)}
+ if(t>1.9)menuDraw([S.kind==="trial"||S.kind==="tut"||SAVE.bless.length>=5?"回到海上":"挑一个祝福，回到海上"],VW/2,y+h-24,true)}
 function fmtT(s){s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 
 /* ---------- 三选一（肉鸽） ---------- */
@@ -93,7 +93,7 @@ function titleDraw(t){g.drawImage(SP.storm,0,0,VW,VH);rect(0,0,VW,VH,"rgba(20,16
  txt("键盘：方向键移动 Z跳 X射 C冲刺 V大招 Q换枪",VW/2,VH-16,{c:PAL.mist,align:"center"})}
 function helpDraw(){rect(0,0,VW,VH,"rgba(20,16,26,.9)");const L=[["移动 / 瞄准","方向键（手机：左边摇杆）"],["跳","Z / 空格"],["射击","X（手机默认自动连射）"],["冲刺","C / Shift（冲刺时可以穿过子弹要靠护符）"],["蹲","下（躲高处的攻击）"],["弹反","空中碰到粉色东西时再按一次跳"],["EX","V：用 1 张卡放大招"],["超必杀","5 张卡全满时按 V"],["换枪","Q"],["锁定原地瞄准","E"]];
  txt("操作说明",VW/2,14,{c:PAL.gold,align:"center",size:24,thick:true});L.forEach(([a,b],i)=>{txt(a,90,52+i*18,{c:PAL.ivory});txt(b,190,52+i*18,{c:PAL.mist})});txt("按跳 / 点屏幕返回",VW/2,VH-20,{c:PAL.gold,align:"center"})}
-function pauseDraw(){rect(0,0,VW,VH,"rgba(20,16,26,.75)");txt("暂停",VW/2,70,{c:PAL.gold,align:"center",size:24,thick:true});menuDraw(["继续","重打这一战",TOUCH.on?"操作："+CTRLS[CTRL]:"回地图"].concat(TOUCH.on?["回地图"]:[]),VW/2,112,false)}
+function pauseDraw(){rect(0,0,VW,VH,"rgba(20,16,26,.75)");txt("暂停",VW/2,70,{c:PAL.gold,align:"center",size:24,thick:true});menuDraw(["继续","重打这一战",TOUCH.on?"操作："+CTRLS[CTRL]:"回到海上"].concat(TOUCH.on?["回到海上"]:[]),VW/2,112,false)}
 function clearDraw(t){rect(0,0,VW,VH,"rgba(20,16,26,.85)");const k=easeOB(clamp(t/.5,0,1));g.save();g.translate(VW/2,64);g.scale(k,k);txt("这一局通关了！",0,-14,{c:PAL.gold,align:"center",size:24,thick:true});g.restore();
  txt(`一共用时 ${fmtT(R.total)} · 弹反 ${R.parry} 次 · 奶蛙币 +${R.coins}`,VW/2,96,{c:PAL.ivory,align:"center"});
  txt("样章就到这里，后面的 Boss 正在做～",VW/2,118,{c:PAL.mist,align:"center"});spr(SP.hero,VW/2,190+Math.sin(t*6)*3,{sx:2.2,sy:2.2});menuDraw(["再来一局","回主页"],VW/2,206,false)}

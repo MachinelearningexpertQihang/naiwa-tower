@@ -55,7 +55,7 @@ function DMG(){const b=R.b||{};let m=1+(b.dmg||0);if(R.mods.heart)m*=.95;if(b.fu
 
 /* ---------- 奖励结算（winFight 里调用） ---------- */
 function settle(stage,gr,mod){const out=[];let c=0;const S=STAGES[stage];
- if(!SAVE.cleared[stage]){SAVE.cleared[stage]=1;if(!S.kind){c+=3;out.push("第一次打败 "+S.boss+"：+3")}}
+ if(!SAVE.cleared[stage]){SAVE.cleared[stage]=1;if(!S.kind){c+=3;out.push("第一次打败 "+S.boss+"：+3")}if(S.kind==="tut"){c+=2;out.push("新手岛毕业：+2")}}
  if(!S.kind&&["A","A+","S"].includes(gr)&&!SAVE.gotA[stage]){SAVE.gotA[stage]=1;c+=1;out.push("第一次拿到 A 以上：+1")}
  if(mod&&!S.kind&&!SAVE.modWin[stage]){SAVE.modWin[stage]=1;c+=1;out.push("第一次带塔况打赢：+1")}
  const rank=x=>["C","B","B+","A","A+","S"].indexOf(x);if(!SAVE.best[stage]||rank(gr)>rank(SAVE.best[stage]))SAVE.best[stage]=gr;

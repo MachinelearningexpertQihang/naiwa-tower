@@ -90,7 +90,7 @@ function moveBy(dx,dy){let moved=false;if(walkable(MAP.x+dx,MAP.y)){MAP.x+=dx;mo
 function goTo(x,y,goal){const p=findPath(MAP.x,MAP.y,x,y);if(!p){SFX.tele();toast2("那边走不过去……");return}MAP.path=p;MAP.goal=goal||null;SFX.ui()}
 
 /* ---------- 进关卡卡片 ---------- */
-const STARS={sea:2,rg1:1,ink:3,rg2:2,shrine:2,rock:3,cup:4,snow:3,icedrag:4,lava:4,forge:4,rg3:3,rg4:3,shrine2:3};const MODK=[null,"wind","rage","fog"],MODN=["无","狂风","暴怒","浓雾"];
+const STARS={tut:1,sea:2,rg1:1,ink:3,rg2:2,shrine:2,rock:3,cup:4,snow:3,icedrag:4,lava:4,forge:4,rg3:3,rg4:3,shrine2:3};const MODK=[null,"wind","rage","fog"],MODN=["无","狂风","暴怒","浓雾"];
 function askStep(){const A=MAP.ask,n=nodeOf(A.k),S=STAGES[n.stage],boss=!S.kind;const items=boss?["进去打！","塔况："+MODN[A.mod],"再想想"]:["出发！","再想想"];
  MENU.items=items;const r=menuInput();
  if(r===0){MAP.ask=null;SAVE.posI=SAVE.posI||{};SAVE.posI[MAP.isle]=[Math.round(MAP.x),Math.round(MAP.y)];saveMeta();R.cur=n.stage;R.fmods=[MODK[A.mod]];R.fight=1;startFight(n.stage)}
@@ -104,7 +104,7 @@ function askCard(){const A=MAP.ask,n=nodeOf(A.k),S=STAGES[n.stage],boss=!S.kind,
  const st=STARS[n.k]||1;txt("难度",x+w-70,y+4,{c:"#f6d9c9",shadow:false});for(let i=0;i<4;i++)star(x+w-36+i*8,y+10,i<st?PAL.gold:"rgba(255,255,255,.25)");
  const px=x+10,py=y+28,pw=84,ph=122;rect(px-2,py-2,pw+4,ph+4,PAL.ink);rect(px,py,pw,ph,boss?"#2b2433":"#2b4a4e");
  g.save();g.beginPath();g.rect(px,py,pw,ph);g.clip();const cx=px+pw/2,cy=py+ph*.42;g.globalAlpha=.22;g.fillStyle=boss?PAL.gold:"#9fd6c8";for(let i=0;i<12;i++){const a=i/12*6.283+MAP.t*.3;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*130,cy+Math.sin(a)*130);g.lineTo(cx+Math.cos(a+.22)*130,cy+Math.sin(a+.22)*130);g.fill()}g.globalAlpha=1;
- const im={sea:SP.boss,ink:SP.boss2,rock:SP.boss3,cup:SP.boss4,shrine:SP.npc_monk,snow:SP.boss5,icedrag:SP.boss6,lava:SP.boss7,forge:SP.boss8,shrine2:SP.npc_wizard}[n.stage]||SP.hero;const sc=Math.min((ph+6)/im.height,(pw+10)/im.width)*(im.hdK?1/im.hdK*.9:1.05);
+ const im={tut:SP.npc_andi,sea:SP.boss,ink:SP.boss2,rock:SP.boss3,cup:SP.boss4,shrine:SP.npc_monk,snow:SP.boss5,icedrag:SP.boss6,lava:SP.boss7,forge:SP.boss8,shrine2:SP.npc_wizard}[n.stage]||SP.hero;const sc=Math.min((ph+6)/im.height,(pw+10)/im.width)*(im.hdK?1/im.hdK*.9:1.05);
  spr(im,cx+(boss?4:0),py+ph+(boss?8:-6)+Math.sin(MAP.t*2.4)*1.5,{sx:sc,sy:sc});g.restore();
  const rx=px+pw+14,rw=x+w-rx-10;
  txt(boss?"BOSS":S.kind==="run"?"跑跑打打":"试炼",rx,y+26,{c:PAL.mist,shadow:false});txt(S.boss,rx,y+40,{c:PAL.ink,size:24,thick:true,shadow:false});

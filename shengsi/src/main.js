@@ -22,6 +22,7 @@ const STAGES={
  rg3:{place:"冰川滑道",boss:"冲到终点！",kind:"run",ch:2,ice:1,init(){rgReset("rg3");B=newRun("rg3")},update:dt=>rgUpdate(dt),back(){rgBack()},mid(){rgGround()},bossD(){rgBossDraw()},front(){rgFront()},hud(){rgHud()},rain:0,song:"rungun",koTxt:"到 终 点 ！"},
  rg4:{place:"火山矿车",boss:"冲到终点！",kind:"run",ch:2,init(){rgReset("rg4");B=newRun("rg4")},update:dt=>rgUpdate(dt),back(){rgBack()},mid(){rgGround()},bossD(){rgBossDraw()},front(){rgFront()},hud(){rgHud()},rain:0,song:"lava",koTxt:"到 终 点 ！"},
  shrine2:{place:"冰火神龛",boss:"弹反连跳",kind:"trial",noShoot:1,ch:2,init(){shrine2Reset();B=newShrine2()},update:dt=>shrine2Update(dt),back(){shrine2Back()},mid(){shrine2Ground()},bossD(){},front(){shrine2Front()},rain:0,song:"shrine",koTxt:"试 炼 成 功 ！"},
+ tut:{place:"新手岛",boss:"安迪的训练",kind:"tut",init(){tutReset();B=newTut()},update:dt=>tutUpdate(dt),back(){tutBack()},mid(){tutGround()},bossD(){tutBoss()},front(){tutFront()},rain:0,song:"map",koTxt:"毕 业 ！"},
  ink:{place:"水墨山河",boss:"雷霆奶蛙",init(mod){inkReset();B=newBoss2(mod)},update:dt=>inkUpdate(dt),back(){inkBack()},mid(){inkGround()},bossD(){inkBossDraw()},front(){inkFront()},rain:0,song:"ink",
   lines:{i0:"这片山水，由我守着！",i1:"想过去？先挨我一道雷！",p2:"泼墨！",p3:"雷云，来！",ko:"……好、好雷……"},voice:["gaga",.8]}};
 const MODS={wind:{n:"狂风（子弹会被吹偏）"},rage:{n:"暴怒（Boss 更快更硬）"},fog:{n:"浓雾（看不太远）"}};
@@ -47,22 +48,24 @@ function step(dt){G.mt+=dt;
   case"title":{const r=menuInput();if(r===0){chartEnter();vox("andi",.8)}else if(r===1)go("help");break}
   case"chart":chartStep(dt);break;
   case"map":mapStep(dt);break;
+  case"sea":seaStep(dt);break;
   case"help":if(PR.jump||PR.start||TAP){TAP=null;consume("jump");go("title")}break;
   case"intro":{STAGES[B.id].update(dt);{const L=STAGES[B.id].lines;if(L)G.say={s:G.mt<1.5?L.i0:L.i1,t:.3}}playerUpdate(dt);fxUpdate(dt);if(G.mt>1.6&&!G.rd){G.rd=1;SFX.ready()}if(G.mt>2.4&&!G.gd){G.gd=1;SFX.go();shake(4)}if(G.mt>3.1){G.rd=G.gd=0;G.mode="fight";B.state="fight";B.t=0}break}
   case"fight":{G.fightT+=dt;{const L=STAGES[B.id].lines;if(L&&B.phase!==G.sayPh){G.sayPh=B.phase;if(L["p"+B.phase])G.say={s:L["p"+B.phase],t:2.2}}}if(G.say)G.say.t-=dt;if(PR.back){go("pause");break}STAGES[B.id].update(dt*(P&&P.freezeT>0?.35:1)*(B.chill?1-B.chill*.25:1));if(B.chill)B.chill=Math.max(0,B.chill-dt*.12);playerUpdate(dt);bulletsUpdate(dt);fxUpdate(dt);break}
   case"ko":{STAGES[B.id].update(dt);{const L=STAGES[B.id].lines;if(L&&G.mt>.6)G.say={s:L.ko,t:.3}}playerUpdate(dt);fxUpdate(dt);if(G.mt>3.2)winFight();break}
   case"dead":{fxUpdate(dt);if(G.mt>.8){const r=menuInput();if(r===0)startFight();else if(r===1)mapEnter(R.cur)}break}
   case"pause":{const r=menuInput();if(r===0||PR.back)G.mode="fight";else if(r===1)startFight();else if(r===2&&TOUCH.on){nextCtrl();SFX.ui()}else if(r===2||r===3)mapEnter(R.cur);break}
-  case"result":{if(G.mt>1.9){const r=menuInput();if(r===0){if(STAGES[R.cur].kind==="trial"||SAVE.bless.length>=5)mapEnter(R.cur);else{R.picks=rollBless(!!R.fmods[0]);go("pick");MENU.i=1}}}break}
+  case"result":{if(G.mt>1.9){const r=menuInput();if(r===0){if(STAGES[R.cur].kind==="trial"||STAGES[R.cur].kind==="tut"||SAVE.bless.length>=5)mapEnter(R.cur);else{R.picks=rollBless(!!R.fmods[0]);go("pick");MENU.i=1}}}break}
   case"pick":{const r=pickInput();if(r>=0){const p=R.picks[r];SAVE.bless.push(p.k);saveMeta();SFX.pick();mapEnter(R.cur);toast2("带上了祝福「"+p.n+"」："+p.d)}break}
   case"clear":{const r=G.mt>1?menuInput():-1;if(r===0){newRunState();mapEnter()}else if(r===1){go("title");MUS.set("title")}break}}
  TAP=null}
 
 /* ---------- 画面 ---------- */
-function render(){const m=G.mode;{const f=m==="fight"||m==="intro"||m==="ko",mp=m==="map"&&!SHOPUI.on&&!MAP.over&&!MAP.ask&&!DLG.on;const key=f+"|"+mp;if(document.body._f!==key){document.body._f=key;document.body.classList.toggle("nofight",!f&&!mp);document.body.classList.toggle("mapmode",mp)}}g.save();
+function render(){const m=G.mode;{const f=m==="fight"||m==="intro"||m==="ko",mp=(m==="map"&&!MAP.over||m==="sea"&&!OC.over&&!OC.hb)&&!SHOPUI.on&&!MAP.ask&&!DLG.on;const key=f+"|"+mp;if(document.body._f!==key){document.body._f=key;document.body.classList.toggle("nofight",!f&&!mp);document.body.classList.toggle("mapmode",mp)}}g.save();
  if(m==="title"){titleDraw(G.mt);g.restore();return}
  if(m==="help"){titleDraw(G.mt);helpDraw();g.restore();return}
  if(m==="map"){mapDraw();g.restore();return}
+ if(m==="sea"){seaDraw();g.restore();return}
  if(m==="chart"){chartDraw();g.restore();return}
  if(m==="clear"&&!B){g.restore();return}
  const S=STAGES[B.id];
@@ -91,7 +94,7 @@ function frame(now){requestAnimationFrame(frame);const raw=Math.min(.05,(now-las
 
 /* ---------- 启动 ---------- */
 (async()=>{G.mode="boot";g.fillStyle="#000";g.fillRect(0,0,VW,VH);
- await loadSprites([["hero","assets/sp/hero_hd.webp",32],["world","assets/map/world.png"],["chart","assets/map/chart.png"],["world2","assets/map/world2.png"],["boss5","assets/sp/boss5.png"],["boss6","assets/sp/boss6.png"],["boss7","assets/sp/boss7.png"],["boss8","assets/sp/boss8.png"],["bg_snow","assets/bg/snow.png"],["bg_icepal","assets/bg/icepal.png"],["bg_lava","assets/bg/lava.png"],["bg_forge","assets/bg/forge2.webp"],["npc_snowman","assets/sp/npc/snowman.webp",40],["npc_icefish","assets/sp/npc/icefish.webp",40],["npc_smith","assets/sp/npc/smith.webp",40],["npc_station","assets/sp/npc/station.webp",40],["npc_wizard","assets/sp/npc/wizard.webp",40],["npc_spa","assets/sp/npc/spa.webp",40],["npc_andi","assets/sp/npc/andi.webp",40],["npc_fisher","assets/sp/npc/fisher.webp",40],["npc_keeper","assets/sp/npc/keeper.webp",40],["npc_miller","assets/sp/npc/miller.webp",40],["npc_wood","assets/sp/npc/wood.webp",40],["npc_painter","assets/sp/npc/painter.webp",40],["npc_merchant","assets/sp/npc/merchant.webp",40],["npc_monk","assets/sp/npc/monk.webp",40],["npc_chick","assets/sp/npc/chick.webp",40],["npc_maid","assets/sp/npc/maid.webp",150],["boss","assets/sp/boss.png"],["boss_noshield","assets/sp/boss_noshield.png"],["shield","assets/sp/shield.png"],["boss2","assets/sp/boss2.png"],["boss3","assets/sp/boss3.png"],["boss4","assets/sp/boss4.png"],["fog","assets/bg/fog.png"],["beach","assets/bg/beach.png"],["storm","assets/bg/storm.png"],["ink","assets/bg/ink.png"]]);
+ await loadSprites([["isle_tut","assets/sea/tut.png"],["isle_harbor1","assets/sea/harbor1.png"],["isle_ink","assets/sea/ink.png"],["isle_sakura","assets/sea/sakura.png"],["isle_shrine","assets/sea/shrine.png"],["isle_ruin","assets/sea/ruin.png"],["isle_treasure","assets/sea/treasure.png"],["isle_harbor2","assets/sea/harbor2.png"],["isle_snow","assets/sea/snow.png"],["isle_glacier","assets/sea/glacier.png"],["isle_icepal","assets/sea/icepal.png"],["isle_volcano","assets/sea/volcano.png"],["isle_mine","assets/sea/mine.png"],["isle_split","assets/sea/split.png"],["isle_forge","assets/sea/forge.png"],["isle_circus","assets/sea/circus.png"],["isle_castle","assets/sea/castle.png"],["hero","assets/sp/hero_hd.webp",32],["world","assets/map/world.png"],["chart","assets/map/chart.png"],["world2","assets/map/world2.png"],["boss5","assets/sp/boss5.png"],["boss6","assets/sp/boss6.png"],["boss7","assets/sp/boss7.png"],["boss8","assets/sp/boss8.png"],["bg_snow","assets/bg/snow.png"],["bg_icepal","assets/bg/icepal.png"],["bg_lava","assets/bg/lava.png"],["bg_forge","assets/bg/forge2.webp"],["npc_snowman","assets/sp/npc/snowman.webp",40],["npc_icefish","assets/sp/npc/icefish.webp",40],["npc_smith","assets/sp/npc/smith.webp",40],["npc_station","assets/sp/npc/station.webp",40],["npc_wizard","assets/sp/npc/wizard.webp",40],["npc_spa","assets/sp/npc/spa.webp",40],["npc_andi","assets/sp/npc/andi.webp",40],["npc_fisher","assets/sp/npc/fisher.webp",40],["npc_keeper","assets/sp/npc/keeper.webp",40],["npc_miller","assets/sp/npc/miller.webp",40],["npc_wood","assets/sp/npc/wood.webp",40],["npc_painter","assets/sp/npc/painter.webp",40],["npc_merchant","assets/sp/npc/merchant.webp",40],["npc_monk","assets/sp/npc/monk.webp",40],["npc_chick","assets/sp/npc/chick.webp",40],["npc_maid","assets/sp/npc/maid.webp",150],["boss","assets/sp/boss.png"],["boss_noshield","assets/sp/boss_noshield.png"],["shield","assets/sp/shield.png"],["boss2","assets/sp/boss2.png"],["boss3","assets/sp/boss3.png"],["boss4","assets/sp/boss4.png"],["fog","assets/bg/fog.png"],["beach","assets/bg/beach.png"],["storm","assets/bg/storm.png"],["ink","assets/bg/ink.png"]]);
  try{await document.fonts.load(`12px ${FONT}`,"奶蛙勇者之歌开打击倒准备")}catch(e){}
  newRunState();setupTouch();go("title");MUS.set("title");requestAnimationFrame(frame);
  window.__G={G,get P(){return P},get B(){return B},get R(){return R},step,startFight,newRunState,IN,TOUCH}})();
