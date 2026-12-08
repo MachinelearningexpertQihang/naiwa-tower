@@ -8,11 +8,18 @@ try{VER="6.4"}catch(e){}
 
 /* ---------- 1. 省电：闲置时暂停循环动画 ---------- */
 (function(){const st=document.createElement("style");
- st.textContent="body.nwIdle *,body.nwIdle *::before,body.nwIdle *::after{animation-play-state:paused!important}";document.head.appendChild(st);
+ /* 6.4.2 修「进关只有背景」：以前闲置时连界面的淡入动画也一起暂停了，新界面就卡在透明度 0。
+    现在：界面、弹窗、对话框永远不暂停；画面上一出现新东西（进战斗、弹窗、出牌）就马上醒来 */
+ st.textContent="body.nwIdle *,body.nwIdle *::before,body.nwIdle *::after{animation-play-state:paused!important}"+
+  "body.nwIdle .scr,body.nwIdle .scr.on,body.nwIdle #ov,body.nwIdle #talk,body.nwIdle .ov,body.nwIdle #top{animation-play-state:running!important}";document.head.appendChild(st);
  let t=0;const arm=()=>{clearTimeout(t);t=setTimeout(()=>{try{if(typeof busy!=="undefined"&&busy)return arm()}catch(e){}document.body.classList.add("nwIdle")},25000)};
  const wake=()=>{if(document.body.classList.contains("nwIdle"))document.body.classList.remove("nwIdle");arm()};
  ["pointerdown","keydown","wheel","touchstart"].forEach(e=>addEventListener(e,wake,{passive:true,capture:true}));
- if(document.body)arm();else addEventListener("DOMContentLoaded",arm)})();
+ const watch=()=>{arm();try{new MutationObserver(ms=>{if(!document.body.classList.contains("nwIdle"))return;for(const m of ms){if([...m.addedNodes].some(n=>n.nodeType===1&&!(m.target.closest&&m.target.closest("#fx,#tPlay"))&&!(n.classList&&n.classList.contains("bubble")))||m.attributeName==="class"&&m.target.classList&&(m.target.classList.contains("scr")||m.target.id==="ov"||m.target.id==="talk")){wake();return}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]})}catch(e){}};
+ window.nwWake=wake;
+ if(document.body)watch();else addEventListener("DOMContentLoaded",watch)})();
+/* 切界面一定先醒 */
+{const _sh=show;show=function(){try{window.nwWake&&window.nwWake()}catch(e){}return _sh.apply(this,arguments)}}
 
 /* ---------- 2. 图鉴：天赋 / 遗物 / 塔况 ---------- */
 {const _gr=gainRelic;gainRelic=function(id){try{if(id&&!PREV){M.relSeen=M.relSeen||{};if(!M.relSeen[id]){M.relSeen[id]=1;saveMeta()}}}catch(e){}return _gr.apply(this,arguments)}}
@@ -127,3 +134,14 @@ function petRestBtn(){const R=$("#rest");if(!R||!M||!M.pet)return;let b=R.queryS
  const on=petOn();b.innerHTML=`<img src="${IMG(PET.img)}" style="${on?"":"filter:grayscale(1);opacity:.5"}"><span>${on?"让小安迪离开":"叫小安迪回来"}</span>`;
  const sc=R.querySelector(".restScene");let pi=R.querySelector(".rsPet");if(on&&sc&&!pi){pi=document.createElement("img");pi.className="rsPet";pi.src=IMG(PET.img);[["position","absolute"],["left","196px"],["bottom","-4px"],["width","80px"],["height","88px"],["z-index","3"]].forEach(([k,v])=>pi.style.setProperty(k,v,"important"));sc.appendChild(pi)}else if(!on&&pi)pi.remove()}
 {const _rs=restSite;restSite=async function(){const r=await _rs.apply(this,arguments);try{petRestBtn()}catch(e){}return r}}
+
+/* ---------- 6.4.1 提速 ----------
+   · 配置一般的手机（4 核以下 / 内存 4G 以下）第一次打开默认开「省电模式」（设置里可以关）
+   · 省电模式更省：战斗里角色的待机呼吸、描边阴影（drop-shadow 每帧都要重画）、混合模式都关掉 */
+try{if(M&&M.lite==null){const hc=navigator.hardwareConcurrency||8,dm=navigator.deviceMemory||8;if(hc<=4||dm<=4)liteSet(true,true)}}catch(e){}
+(function(){const st=document.createElement("style");st.textContent=`
+html.lite #battle .body img,html.lite #player .body img,html.lite #petEl img{animation:none!important;filter:none!important}
+html.lite #battle .en,html.lite #battle .en *,html.lite #hand .card,html.lite #hand .card *{filter:none!important}
+html.lite *{mix-blend-mode:normal!important}
+html.lite .card,html.lite .en{contain:layout style}
+#hand .card{contain:layout style}`;document.head.appendChild(st)})();

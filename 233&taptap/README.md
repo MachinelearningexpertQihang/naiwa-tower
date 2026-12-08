@@ -2,7 +2,7 @@
 
 | 游戏 | 233乐园 | TapTap |
 |---|---|---|
-| 奶蛙之塔 | tower-233-v6.4.zip | tower-taptap-v6.4.0.zip |
+| 奶蛙之塔 | tower-233-v6.4.2.zip | tower-taptap-v6.4.2.zip |
 | 奶蛙牌 | pai-233-v2.8.zip | pai-taptap-v2.8.0.zip |
 | 数字门 · 奶蛙军团 | gates-233-v1.5.1.zip | gates-taptap-v1.5.1.zip |
 | 抓奶蛙 | zhua-233-v2026.12.07.zip | zhua-taptap-v12.7.0.zip |

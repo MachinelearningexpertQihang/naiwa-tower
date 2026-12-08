@@ -9,7 +9,7 @@ with zipfile.ZipFile(SRC) as z:
         if n.endswith("/"):continue
         p=os.path.join(OUT,n);os.makedirs(os.path.dirname(p),exist_ok=True);open(p,"wb").write(z.read(n))
 idx=os.path.join(OUT,"index.html");h=open(idx,encoding="utf8").read()
-h=re.sub(r'<script src="(https?:)?//s1\.hdslb\.com/bfs/seed/toy/app/sdk/toy-sdk\.js"></script>\n?',"",h)
+h=re.sub(r'<script (?:async )?src="(https?:)?//s1\.hdslb\.com/bfs/seed/toy/app/sdk/toy-sdk\.js"></script>\n?',"",h)
 h=re.sub(r'<script src="(follow|bili)\.js[^"]*"></script>\n?',"",h)
 h=h.replace('t.src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"','t.src=""')
 for f in ("follow.js","bili.js"):
