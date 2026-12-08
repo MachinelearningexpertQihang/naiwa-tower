@@ -1,8 +1,8 @@
-/* ===================== 奶蛙拆卡直播间 · 规则和经营 =====================
+/* ===================== 奶蛙卡牌铺：TCG · 规则和经营 =====================
    一场直播 = 一天：接若干位顾客 → 下播战报 → 第二天（签到、免费卡包）
    顾客订单：要某个稀有度 / 点名要某张卡 / 包场拆（顾客出钱、拆出来都归他）
    赚钱靠订单和打赏；单纯拆包卖给回收商是亏的 —— 库存经营才是关键 */
-const VER="1.0";
+const VER="1.0.1";
 /* ---------- 存档 ---------- */
 const SKEY="nwunbox2";
 function defSave(){return{v:2,coins:60,fans:0,day:1,inv:[],album:{},up:{light:0,mic:0,sign:0,safe:0,clerk:0},deco:{},pity:{ssr:0,sh:0},
@@ -70,7 +70,11 @@ function matchCard(O,c){if(O.type==="rar")return tierRank(c)>=RAR[O.want].rank;i
 function stockMatch(O){if(O.type==="party")return null;const L_=S.inv.map((c,i)=>({c,i})).filter(x=>!x.c.lock&&matchCard(O,x.c)).sort((a,b)=>tierRank(a.c)-tierRank(b.c));return L_[0]||null}
 
 /* ---------- 订单操作 ---------- */
-function buyPack(P){const cu=L.cust;if(!cu||L.open||cu.leaving)return;
+/* 关注门（只有带 follow.js 的包才有）：第一包免费，从第二包开始要先关注主播 */
+function followGate(P){if(S.followed||typeof window.FOLLOW_GATE!=="function"||(S.stats.packs||0)<1)return true;if(followGate.busy)return false;followGate.busy=1;
+ window.FOLLOW_GATE({title:"关注主播，继续拆卡",desc:"第一包是免费体验～<br>关注 {who}，<br>就能一直拆下去！",noTxt:"先不拆了",
+  ok:()=>{followGate.busy=0;S.followed=1;save();toast("谢谢关注！继续拆卡吧");try{AU.clip("laugh",.9,1,0)}catch(e){}buyPack(P)},no:()=>{followGate.busy=0}});return false}
+function buyPack(P){const cu=L.cust;if(!cu||L.open||cu.leaving)return;if(!followGate(P))return;
  const party=cu.o.type==="party";const free=P.k==="basic"&&S.tickets>0&&!party;
  if(party){if(P.k!==cu.o.pack){toast("顾客指定要拆「"+PACKS.find(p=>p.k===cu.o.pack).n+"」");return}if(cu.o.left<=0)return;if(!cu.o.paid){cu.o.paid=1;S.coins+=cu.o.pay;L.earned+=cu.o.fee;goal("earn",cu.o.fee);S.stats.earned+=cu.o.fee;UI.coinFly("+"+cu.o.pay);SFX.kaching()}cu.o.left--}
  else{if(!free&&S.coins<P.price){toast("奶蛙币不够了……接点包场单，或者把库存卖给回收商");SFX.boo();return}if(free)S.tickets--;else S.coins-=P.price;cu.tries++}

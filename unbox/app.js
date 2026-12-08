@@ -1,4 +1,4 @@
-/* ===================== 奶蛙拆卡直播间 · 界面 ===================== */
+/* ===================== 奶蛙卡牌铺：TCG · 界面 ===================== */
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const stage=$("#stage");
 function fit(){const s=Math.min(innerWidth/720,innerHeight/1280);stage.style.transform=`translate(-50%,-50%) scale(${s})`;stage.style.left="50%";stage.style.top="50%";stage.style.transformOrigin="50% 50%"}
@@ -29,7 +29,7 @@ function fxLoop(){requestAnimationFrame(fxLoop);if(!PFX.g)return;const g=PFX.g;g
 const UI={
  title(){$("#title").classList.remove("hide");const ids=[byRar("SSR","zhua")[3],byRar("SR","tower")[2],byRar("SSR","tower")[0],byRar("UR","zhua")[5],byRar("SSR","zhua")[10]];const tiers=["FSSR","SR","SSR","UR","FSR"];
   $("#title .fan").innerHTML=ids.map((id,i)=>`<div style="position:absolute;left:50%;top:60px;margin-left:-158px;transform:rotate(${(i-2)*9}deg) translateY(${Math.abs(i-2)*14}px) scale(.9);transform-origin:50% 140%;z-index:${5-Math.abs(i-2)}">${cardHTML(id,tiers[i])}</div>`).join("");
-  $("#tStart").textContent=S.day>1?`继续直播 · 第 ${S.day} 天`:"开始直播";$("#tSign").textContent=STAGES[stageOf()][1]==="路边小摊"?"奶蛙卡铺":"奶蛙卡铺";$("#shutter").className="shutter";setTimeout(()=>$("#shutter").classList.add("peek"),600);$("#tInfo").textContent=`粉丝 ${S.fans} · ${rankName(S.fans)} · 奶蛙币 ${S.coins}`},
+  $("#tStart").textContent=S.day>1?`继续直播 · 第 ${S.day} 天`:"开始直播";$("#shutter").className="shutter";setTimeout(()=>$("#shutter").classList.add("peek"),600);$("#tInfo").textContent=`粉丝 ${S.fans} · ${rankName(S.fans)} · 奶蛙币 ${S.coins}`},
  live(){$("#title").classList.add("hide");UI.top();UI.room();UI.panel();UI.goals();UI.req()},
  top(){roll("#coins",S.coins);roll("#fans",S.fans);$("#rank").textContent=rankName(S.fans);$("#view").textContent=(12+Math.round(S.fans*1.6)+Object.keys(S.deco).length*9+(L?Math.max(0,L.fans)*3:0))+" 人在看"},
  room(){const st=stageOf(),U=S.up,D=S.deco;
@@ -39,7 +39,7 @@ const UI={
   else cab=`<div class="cab" data-k="safe"><div class="cabBox">${Array.from({length:n},(_,k)=>best[k]?`<div class="slot">${cardOf(best[k])}</div>`:`<div class="slot e"></div>`).join("")}</div><div class="lab">展示柜</div></div>`;
   const ps=PACKS.filter(packOpen),row=o=>[0,1,2].slice(0,st===0?2:3).map(k=>packHTML(ps[(k+o)%ps.length])).join("");
   const lamps=U.light===0?`<div class="bulb" style="left:560px"><i></i></div>`:[...Array(Math.min(3,U.light))].map((_,k,A)=>`<div class="lamp" style="left:${A.length===1?560:A.length===2?[160,560][k]:[160,560,360][k]}px;height:${k===2?40:U.light>=4?60:76}px"><i></i></div>`).join("");
-  const signT=["","奶蛙卡铺","奶 蛙 卡 铺","奶蛙卡铺<small>NAIWA CARD SHOP</small>","奶蛙卡铺<small>NAIWA CARD SHOP</small>"][U.sign];
+  const signT=["","奶蛙卡牌铺","奶蛙卡牌铺","奶蛙卡牌铺<small>NAIWA CARD SHOP · TCG</small>","奶蛙卡牌铺<small>NAIWA CARD SHOP · TCG</small>"][U.sign];
   const micSvg=U.mic?`<svg viewBox="0 0 56 110"><path d="M28 60v40M14 104h28" stroke="${U.mic>=5?"#B88A2E":"#111"}" stroke-width="4" stroke-linecap="round" fill="none"/>${U.mic>=3?'<path d="M28 60 C 28 50, 40 46, 40 40" stroke="#111" stroke-width="3" fill="none"/>':""}<rect x="16" y="${U.mic>=3?6:14}" width="24" height="44" rx="12" fill="${U.mic>=5?"#B88A2E":U.mic>=3?"#2B2B2B":"#3A3A3A"}"/><path d="M18 ${U.mic>=3?20:28}h20M18 ${U.mic>=3?28:36}h20M18 ${U.mic>=3?36:44}h20" stroke="rgba(255,255,255,.25)" stroke-width="2"/>${U.mic>=2?`<circle cx="28" cy="${U.mic>=3?62:66}" r="3" fill="#D9452B"/>`:""}</svg>`:"";
   const lightsSvg=`<svg viewBox="0 0 680 40" preserveAspectRatio="none"><path d="M0 4 Q 170 34 340 8 T 680 4" stroke="#111" stroke-width="2" fill="none"/>${[...Array(15)].map((_,k)=>{const x=20+k*46,y=k<8?4+Math.sin(k/7*Math.PI)*24:8+Math.sin((k-7)/8*Math.PI)*18;return`<circle cx="${x}" cy="${y+6}" r="5" fill="#FFD98E" style="filter:drop-shadow(0 0 6px #FFC86B);animation:blink ${2+k%3*.6}s ${k*.2}s infinite"/>`}).join("")}</svg>`;
   $("#shop").className="st"+st;$("#room").className="st"+st;

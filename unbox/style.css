@@ -1,4 +1,4 @@
-/* ===================== 奶蛙拆卡直播间 · 界面（极简） =====================
+/* ===================== 奶蛙卡牌铺：TCG · 界面（极简） =====================
    配色：暖纸 #F3EFE7 / 白 #FFF / 细线 #E4DED3 / 墨 #1C1A17 / 暖灰 #8A847A / 朱红 #D9452B（唯一强调色）/ 赭金 #B88A2E（金币）
    直播画面：炭灰 #1F1D1B + 一束暖光。卡牌是画面里唯一鲜艳的东西 */
 :root{--paper:#F3EFE7;--card:#FFFFFF;--line:#E4DED3;--ink:#1C1A17;--mute:#8A847A;--red:#D9452B;--gold:#B88A2E;--dark:#1F1D1B;--dark2:#2A2724}
@@ -53,7 +53,7 @@ button{font-family:inherit;cursor:pointer}
 .sign.l2{padding:14px 30px;border-radius:4px;background:#5A4231;color:#F3EFE7;font:900 30px/1 "NW Black";letter-spacing:10px;box-shadow:inset 0 0 0 3px #4A3527,0 8px 18px rgba(0,0,0,.45)}
 .sign.l3{padding:14px 34px;border-radius:6px;background:#F3EFE7;color:var(--red);font:900 32px/1 "NW Black";letter-spacing:10px;box-shadow:0 0 0 4px #1C1A17,0 0 40px rgba(255,240,210,.35)}
 .sign.l3 small,.sign.l4 small{display:block;margin-top:8px;font:400 11px/1 "NW Serif";letter-spacing:6px;color:inherit;opacity:.6}
-.sign.l4{padding:4px 0;color:#F2D28C;font:900 44px/1 "NW Black";letter-spacing:16px;text-shadow:0 0 18px rgba(242,196,107,.65),0 2px 0 #6B4E16}
+.sign.l4{padding:4px 0;color:#F2D28C;font:900 42px/1 "NW Black";letter-spacing:12px;text-shadow:0 0 18px rgba(242,196,107,.65),0 2px 0 #6B4E16}
 /* 展示柜 */
 .cab{position:absolute;left:30px;top:196px;width:200px}
 .cab .lab{margin-top:10px;font:400 12px/1 "NW Serif";letter-spacing:4px;color:rgba(255,255,255,.4)}
@@ -416,3 +416,13 @@ button{font-family:inherit;cursor:pointer}
 .cTip p{margin:0;font:400 16px/1.55 "NW Serif";color:var(--ink)}.cTip p b{font-family:"NW Black";font-weight:900;color:var(--red)}
 .rkB{display:flex;gap:8px;padding:14px 28px 0}.rkB button{flex:1;height:40px;border:none;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font:900 14px "NW Black";color:var(--mute)}.rkB button.on{background:var(--ink);color:#fff;box-shadow:none}
 .rkRow{display:flex;align-items:center;gap:14px;padding:14px 6px;border-bottom:1px solid var(--line);font:400 16px "NW Serif"}.rkRow b{width:34px;font:900 18px "NW Black";color:var(--mute);text-align:center}.rkRow.top b{color:var(--gold)}.rkRow span{flex:1}.rkRow em{font:900 18px "NW Black";font-style:normal}
+/* 关注弹窗换成本游戏的配色（纸色卡片 + 墨黑 + 朱红） */
+#frOv{background:rgba(14,12,11,.78)!important;font-family:"NW Serif",sans-serif!important}
+#frOv .frB{background:#F3EFE7!important;color:#1C1A17!important;border-radius:6px!important;box-shadow:0 20px 50px rgba(0,0,0,.55)!important;transform:rotate(-.6deg)}
+#frOv .frB h3{color:#1C1A17!important;font-family:"NW Black"!important;letter-spacing:1px}
+#frOv .frB p{color:#5A554F!important}#frOv .frB p b{color:#D9452B!important}
+#frOv .frAv{background:#1C1A17!important;color:#F3EFE7!important;box-shadow:0 0 0 3px #F3EFE7,0 0 0 4px #1C1A17!important}
+#frOv .frGo{background:#D9452B!important;color:#fff!important;box-shadow:0 5px 0 #8E2A18!important;border-radius:10px!important;font-family:"NW Black"!important}
+#frOv .frOk{background:#1C1A17!important;color:#fff!important;box-shadow:0 5px 0 #000!important;border-radius:10px!important;font-family:"NW Black"!important}
+#frOv .frNo{color:#8A847A!important}#frOv .frMsg{color:#D9452B!important}
+#title h1 em{display:inline-block;margin-left:12px;padding:6px 10px 5px;border-radius:6px;background:var(--red);color:#fff;font:900 26px/1 "NW Black";font-style:normal;letter-spacing:2px;vertical-align:middle;transform:translateY(-6px) rotate(-4deg)}

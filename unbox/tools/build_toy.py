@@ -25,9 +25,10 @@ for f in ["audio.js","cards.js","data.js","cardgen.js","logic.js","cloud.js","ap
 shutil.copytree("art",D+"/art")
 h=open("index.html",encoding="utf8").read()
 SDK='<script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>'
-h=h.replace('<meta charset="utf-8">','<meta charset="utf-8">'+SDK,1)
+h=h.replace('<meta charset="utf-8">','<meta charset="utf-8">'+SDK+'<script src="follow.js"></script>',1)
+shutil.copy("tools/toyjs/follow.js",D)  # 关注门：第二包起要关注主播（只有 B站 包有）
 open(D+"/index.html","w",encoding="utf8").write(h)
-os.makedirs("download",exist_ok=True);out=f"download/naiwa-unbox-bilibili-toy-v{VER}.zip"
+os.makedirs("download",exist_ok=True);out=f"download/naiwa-cardshop-tcg-bilibili-v{VER}.zip"
 with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as z:
     for r,_,fs in os.walk(D):
         for f in fs:p=os.path.join(r,f);z.write(p,os.path.relpath(p,D))
