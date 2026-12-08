@@ -1097,3 +1097,5 @@ button{font-family:inherit;cursor:pointer}
 .nav.drw .lbl small{margin-top:4px;font:400 11px/1.2 "NW Serif";color:rgba(246,235,211,.65);max-width:150px}
 .nav.drw button.dot::after{content:"新";right:-4px;top:-8px;width:24px;height:24px;border-radius:50%;background:#D9452B;color:#fff;font:900 12px/24px "NW Black";text-align:center;box-shadow:0 2px 3px rgba(0,0,0,.45),inset 0 -2px 0 rgba(0,0,0,.18);transform:rotate(10deg);z-index:2}
 .acts{top:360px}.prog{top:422px}
+
+.nav.drw .nvI.img{top:-26px;width:64px;height:56px;margin-left:-32px;object-fit:contain}
