@@ -1247,3 +1247,5 @@ button{font-family:inherit;cursor:pointer}
 .dField{width:180px;left:14px;padding:8px 10px}.dField b{font-size:16px}
 #cam .hatC{position:absolute;width:66px;left:19px;top:-12px;transform:none;animation:none;z-index:3}
 #cam .hatC{width:60px;left:24px;top:-21px}
+.dEnd p b{display:inline;margin:0;font:900 17px/1.6 "NW Black";color:#F2D28C;letter-spacing:0}
+.dEnd p b{display:inline!important;font:900 17px/1.6 "NW Black"!important;color:#F2D28C!important;animation:none!important}

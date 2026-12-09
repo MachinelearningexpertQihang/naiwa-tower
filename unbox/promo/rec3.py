@@ -70,7 +70,7 @@ async def main(which):
       await shop()
       await pg.evaluate("DU.daily()");await pg.wait_for_timeout(600)
       async def a(t0):
-        await pg.evaluate("__cap('每日挑战：所有人打同一组对手',1090)")
+        await pg.evaluate("__cap('每日挑战：大家打同一组',1090)")
       await scene(pg,'d_daily',a,3.0)
     if 'clear' in which:
       await shop()
@@ -100,7 +100,7 @@ async def main(which):
       await shop(MK)
       await pg.evaluate("const x=S.mkt.list.find(q=>q.t==='RSSR');UI.sheet('mkt');UI.txDet(x.id)");await pg.wait_for_timeout(700)
       async def a(t0):
-        await pg.evaluate("__toastOk=1;__cap('预约收购：先付定金，锁住今天的价',150)")
+        await pg.evaluate("__toastOk=1;__cap('预约收购：定金锁住今天的价',150)")
         await at(t0,.9);await pg.evaluate("document.querySelector('#tdFut').click()")
       await scene(pg,'f_fut',a,2.7)
     if 'due' in which:
