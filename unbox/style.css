@@ -1453,3 +1453,4 @@ button{font-family:inherit;cursor:pointer}
 #duel.lb .lbMore .lb4 .dt{position:static;display:inline-block;margin-top:10px;transform:rotate(-3deg)}
 #duel.lb .lbMore button.lb4{height:120px;padding-top:18px}
 #duel.lb .lbMore .lb4.dy small{margin-top:8px;max-width:150px}
+#play.scene::before{transition:none!important}

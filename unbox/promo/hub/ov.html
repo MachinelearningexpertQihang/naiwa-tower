@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../fonts.css">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+body{position:relative;background:radial-gradient(ellipse 90% 45% at 50% 0%,#4A3366,transparent 70%),linear-gradient(#2B2140,#1A1426 60%,#120E1B);font-family:"NW Black",sans-serif;color:#fff}
+body::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.06) 0 2px,transparent 3px) 0 0/44px 44px}
+.hd{position:absolute;left:70px;right:70px;top:120px}
+.no{display:flex;align-items:center;gap:18px;font:900 34px/1 "NW Black";color:#FFC94A;letter-spacing:4px}
+.no i{flex:1;height:3px;background:linear-gradient(90deg,rgba(255,201,74,.6),transparent)}
+.t{margin-top:22px;font:900 118px/1.05 "NW Black";letter-spacing:4px;text-shadow:0 8px 0 rgba(0,0,0,.35)}
+.t small{display:inline-block;vertical-align:middle;margin-left:16px;padding:8px 14px;border-radius:12px;background:#E8473B;font-size:34px;letter-spacing:1px;transform:translateY(-14px) rotate(-4deg)}
+.h{margin-top:22px;font:900 46px/1.3 "NW Black";color:rgba(255,255,255,.86)}
+.tg{margin-top:22px;display:flex;gap:12px}
+.tg b{padding:10px 20px;border-radius:30px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);font:900 28px/1 "NW Black";color:#FFE3A0}
+.hole{position:absolute;border-radius:28px;box-shadow:0 0 0 6px #FFC94A,0 0 0 12px #2B2140,0 30px 60px rgba(0,0,0,.6),0 0 80px rgba(255,201,74,.25)}
+.ft{position:absolute;left:0;right:0;bottom:56px;text-align:center;font:900 30px/1 "NW Black";color:rgba(255,255,255,.45);letter-spacing:6px}
+/* 开场 / 结尾 */
+.big{position:absolute;left:0;right:0;text-align:center}
+.lg{position:absolute;left:50%;top:330px;width:420px;margin-left:-210px;filter:drop-shadow(0 20px 30px rgba(0,0,0,.5))}
+.cv{position:absolute;left:60px;right:60px;top:560px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.cv img{width:100%;border-radius:20px;box-shadow:0 0 0 4px rgba(255,201,74,.7),0 16px 30px rgba(0,0,0,.5)}
+.srch{display:inline-block;padding:26px 46px;border-radius:24px;background:#FFC94A;color:#3A2400;font:900 58px/1 "NW Black";box-shadow:0 10px 0 #B8861E}
+.srch em{font-style:normal;color:#E8473B}
+</style><body><script>
+const q=new URLSearchParams(location.search),k=q.get("k");
+const G={
+ tower:["01","奶蛙之塔","肉鸽卡牌爬塔，六百多张牌自由组",["肉鸽","卡牌","爬塔"],""],
+ poker:["02","奶蛙牌","掼蛋遇上肉鸽，一手炸弹翻好几倍",["掼蛋","肉鸽","卡牌"],""],
+ zhua:["03","抓奶蛙","满满一锅奶蛙，三个一样就消掉",["三消","3D","收集"],""],
+ gates:["04","数字门","广告里的数字门，这次真能玩",["跑酷","选门","叠罗汉"],""],
+ pusher:["05","奶蛙推币机","一枚硬币，推到停不下来",["推币","休闲","收集"],""],
+ unbox:["06","奶蛙卡牌铺","开一家卡牌店，搓出彩虹 SSR",["拆卡","经营","对战","交易"],"2.0 新版"]};
+const H=JSON.parse(q.get("holes")||"[]");
+if(k==="intro"){document.body.innerHTML+=`<img class="lg" src="logo.webp"><div class="big" style="top:1010px;font-size:150px;letter-spacing:10px;text-shadow:0 10px 0 rgba(0,0,0,.35)">奶蛙游戏厅</div><div class="big" style="top:1210px;font-size:50px;color:#FFE3A0;letter-spacing:4px">两个人做的 6 款小游戏</div><div class="big" style="top:1300px;font-size:40px;color:rgba(255,255,255,.6)">都在这里</div>`}
+else if(k==="end"){document.body.innerHTML+=`<div class="big" style="top:170px;font-size:120px;letter-spacing:8px">奶蛙游戏厅</div><div class="big" style="top:340px;font-size:44px;color:#FFE3A0">肉鸽 · 掼蛋 · 三消 · 跑酷 · 推币 · 拆卡</div><div class="cv">${["tower","poker","zhua","gates","pusher","unbox"].map(x=>`<img src="${x}.webp">`).join("")}</div><div class="big" style="top:1540px"><span class="srch">B站搜「<em>奶蛙游戏厅</em>」</span></div><div class="big" style="top:1700px;font-size:38px;color:rgba(255,255,255,.65)">点「开始玩」直接进游戏</div>`}
+else{const g=G[k];document.body.innerHTML+=`<div class="hd"><div class="no">${g[0]} / 06<i></i></div><div class="t">${g[1]}${g[4]?`<small>${g[4]}</small>`:""}</div><div class="h">${g[2]}</div><div class="tg">${g[3].map(x=>`<b>${x}</b>`).join("")}</div></div>${H.map(h=>`<div class="hole" style="left:${h[0]}px;top:${h[1]}px;width:${h[2]}px;height:${h[3]}px"></div>`).join("")}<div class="ft">奶 蛙 游 戏 厅</div>`}
+</script></body>
