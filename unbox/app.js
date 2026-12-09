@@ -256,7 +256,7 @@ const UI={
   const stk=$("#stk");let y0=null,moved=false;
   stk.onpointerdown=e=>{if(sq&&sq.el.classList.contains("sq")){y0=e.clientY;moved=false;stk.setPointerCapture(e.pointerId)}};
   stk.onpointermove=e=>{if(y0===null||!sq)return;const sc=stage.getBoundingClientRect().width/720;const d=(y0-e.clientY)/sc;if(d>6)moved=true;if(moved)setP(d/357*100*.95+sq.base)};
-  stk.onpointerup=()=>{if(sq)sq.base=sq.p;y0=null};
+  stk.onpointerup=stk.onpointercancel=()=>{if(sq)sq.base=sq.p;y0=null};
   stk.onclick=()=>{UI.coachOff();if(fin)return;if(moved){moved=false;return}if(opened)return next();if(sq){if(!sq.el.classList.contains("sq"))return;sq.base=(sq.base||0);setP(sq.p+24);if(sq)sq.base=sq.p;return}flip()};
   const next=()=>{const el=cur();el.classList.add("gone");pl.querySelectorAll(".rays,.tierTag,.hitTag,.slam").forEach(x=>x.remove());i++;opened=false;if(i>=n){fin=1;return setTimeout(()=>UI.summary(),300)}$("#rvN").textContent=(i+1)+"/"+n;cur().style.transform="translate(0,0)";$("#rvHint").textContent="点一下翻牌";SFX.slide();prep()};
   prep();if(S.tut<1)UI.coach("#stk","点一下翻开卡牌，再点一下看下一张。<br>遇到<b>发光的卡</b>，要按住<b>往上慢慢搓开</b>！",{at:"below",pad:6});

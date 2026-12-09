@@ -162,3 +162,7 @@ const SCENE=false;
  else if(du){if(du.classList.contains("lb"))m="lobby";else if(DU.B)m=DU.run&&DU.run.fl%5===0?"boss":"duel";else m=last||"lobby"}
  else if(sh&&sh.classList.contains("on")&&UI.cur==="ex")m="market";
  if(m!==last){last=m;AU.bgmMode(m)}},400)})();
+
+/* 2.1.1 装修页：底部加一个明显的「完成装修」返回键（原来右上角的「完成」会被热点挡住） */
+(function(){const DP=UI.dpanel;UI.dpanel=function(){const r=DP.apply(this,arguments);const P=document.getElementById("panel");
+ if(P&&document.getElementById("stage").classList.contains("dmode")&&!P.querySelector("#dBack")){P.insertAdjacentHTML("beforeend",'<button id="dBack" class="dBack"><b>←</b>完成装修，回到店里</button>');P.querySelector("#dBack").onclick=()=>{SFX.ui();UI.deco(false)}}return r}})();

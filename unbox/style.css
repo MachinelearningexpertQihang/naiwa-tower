@@ -1509,3 +1509,7 @@ button{font-family:inherit;cursor:pointer}
 #panel .nav.drw .nvI.img{top:12px;width:54px;height:48px;margin-left:-27px}
 #panel .nav.drw .lbl b{font-size:20px;letter-spacing:2px}
 #panel .nav.drw button.dot::after{right:18%;top:4px}
+#panel .dBack{position:absolute;left:24px;right:24px;bottom:20px;height:84px;border:none;border-radius:20px;background:#F3EFE7;color:#2A2420;font:900 26px/1 "NW Black";letter-spacing:2px;box-shadow:0 6px 0 #B9AE9C,0 12px 20px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:14px}
+#panel .dBack b{font-size:30px}
+#panel .dBack:active{transform:translateY(4px);box-shadow:0 2px 0 #B9AE9C}
+.dmode #dDone{display:none}

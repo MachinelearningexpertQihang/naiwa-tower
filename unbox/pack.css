@@ -128,3 +128,5 @@
 #play .pkTilt.th-tower{--a:#ff6a5a;--b:#7a1a3a;--c:#24081a}
 #play .pkTilt.th-gold{--a:#fff2a8;--b:#e8b030;--c:#8a5a10}
 #play .pkTilt.th-legend{--a:#ff9ad1;--b:#9a6aff;--c:#3a2a8a}
+/* 2.1.1 手机上往上搓会被浏览器当成滚动手势抢走：拆包区域里的手势全部交给游戏 */
+#play,#play *{touch-action:none;-webkit-user-select:none;user-select:none}
