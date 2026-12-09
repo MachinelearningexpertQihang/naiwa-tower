@@ -86,3 +86,6 @@
 .slam{position:absolute;left:0;right:0;top:46%;z-index:7;text-align:center;font:900 96px/1 "NW Black";letter-spacing:6px;color:#fff;pointer-events:none;text-shadow:0 6px 0 rgba(0,0,0,.35);animation:slam 1.6s cubic-bezier(.2,1.4,.3,1) forwards}
 .slam.s4{color:#ffd86a}.slam.s5,.slam.s6{background:linear-gradient(90deg,#ff9ad1,#ffd86a,#9ff3a8,#7fd7ff,#c79bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
 @keyframes slam{0%{transform:scale(3);opacity:0}18%{transform:scale(1);opacity:1}70%{opacity:1}100%{transform:scale(1.05) translateY(-30px);opacity:0}}
+.slam.s7,.slam.s8{background:linear-gradient(90deg,#ff7ad1,#ffb36a,#ffe86a,#8ff0a8,#6fd0ff,#c37aff,#ff7ad1) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35));font-size:118px;animation:slam 1.6s cubic-bezier(.2,1.4,.3,1) forwards,slamRb 1s linear infinite}
+@keyframes slamRb{to{background-position:200% 0}}
+.slam.s2,.slam.s3{}
