@@ -40,7 +40,9 @@ DU.practice=()=>{const old=document.getElementById("duel");if(old)old.remove();D
  const P=pracS();const draw=()=>{const nA=Object.keys(S.album).length,nI=duelPool().length;
   d.innerHTML=`<div class="lbTabs"><button id="prX">← 擂台大厅</button></div><div class="lbBoard"><h2>练习室</h2><p class="lbSub">随便打 · 不掉卡 · 不算战绩</p>
    <div class="lbSlips">${PRAC_D.map((x,k)=>`<button class="lbSlip${k===P.d?" on":""}" data-d="${k}" style="--r:${[-2,1.5,-1][k]}deg"><img src="art/${x.img}.webp"><small>陪练 No.0${k+1}</small><b>${x.n}</b><p>${x.d}</p>${k===P.d?'<i class="pin"></i>':""}</button>`).join("")}</div>
-   <div class="prPool"><small>用哪些卡</small><div><button data-b="0" class="${P.borrow?"":"on"}"><b>我的库存</b><span>${nI} 种卡</span></button><button data-b="1" class="${P.borrow?"on":""}"><b>借图鉴里的卡</b><span>收集过的 ${nA} 种都能用</span></button></div><p>想试新卡组？借图鉴里收集过的卡来打，不用真的拥有它。</p></div></div>
+   <div class="prPool"><small>用哪些卡</small><div>${[[0,"我的库存",`${nI} 种卡`,duelPool()],[1,"借图鉴里的卡",`收集过的 ${nA} 种都能用`,borrowPool()]].map(([v,n,s,pl])=>`<button data-b="${v}" class="${+!!P.borrow===v?"on":""}"><span class="prFan">${pl.slice(0,3).map((c,i)=>`<i style="--i:${i}">${miniCard(c,{bare:1})}</i>`).join("")}</span><b>${n}</b><span>${s}</span></button>`).join("")}</div></div>
+   <div class="prMat"><small>${P.borrow?"借来的卡里":"你的库存里"}最能打的 4 张 · 开打前还能换</small><div class="prDeck">${(P.borrow?borrowPool():duelPool()).slice(0,4).map((c,i)=>`<div class="prC" style="--r:${[-5,-1.5,2,5.5][i]}deg">${miniCard(c)}</div>`).join("")||'<p class="prE">还不够 4 张卡</p>'}</div>
+    <div class="prStat"><span>练了 <b>${P.n||0}</b> 局</span><span>赢了 <b>${S.stats.pracW||0}</b> 局</span><span>今天胜利奖励 <b>${Math.max(0,10-P.w)}</b>/10</span></div></div></div>
    <div class="lbDesk"><button class="btn red" id="prGo">开始练习 · ${PRAC_D[P.d].n}</button><small>${P.w<10?`今天还能拿 ${10-P.w} 次胜利奖励（每次 +3 奶蛙币）`:"今天的胜利奖励领完了，还可以继续练"}</small></div>`;
   $$("#duel .lbSlip").forEach(x=>x.onclick=()=>{SFX.ui();P.d=+x.dataset.d;draw()});$$("#duel [data-b]").forEach(x=>x.onclick=()=>{SFX.ui();P.borrow=+x.dataset.b;draw()});
   $("#prX").onclick=()=>{SFX.ui();DU.lobby()};
@@ -59,11 +61,12 @@ function dailyFoes(){const seed=daySeed(),boss=withSeed(seed,()=>pick(byRar("SSR
  const L_=[1,2,3,4,5].map(fl=>{const sd=seed+fl*7919;return{fl,foe:withSeed(sd,()=>arenaFoe(fl)),field:withSeed(sd+3,()=>pick(FIELDS))}});DU.run=keep;return{seed,boss,L:L_}}
 DU.daily=()=>{const old=document.getElementById("duel");if(old)old.remove();DU.B=null;const d=document.createElement("div");d.id="duel";d.className="lb dy";stage.appendChild(d);DU.el=d;AU.bgmMode&&AU.bgmMode("duel");
  const DS=dailyS(),F=dailyFoes();const dt=new Date();
- d.innerHTML=`<div class="lbTabs"><button id="dyX">← 擂台大厅</button></div><div class="lbBoard"><h2>每日挑战</h2><p class="lbSub">${dt.getMonth()+1} 月 ${dt.getDate()} 日 · 所有人今天打的都是这 5 位</p>
-  <div class="lbScore"><div><small>今日最佳</small><b>${DS.best}</b></div><div><small>今天挑战</small><b>${DS.tries}</b></div><div><small>通关奖励</small><b style="font-size:20px">${DS.clear?"已领取":"补充包+1"}</b></div></div>
-  <div class="dyList">${F.L.map(x=>`<div class="dyRow${x.fl===5?" boss":""}"><span class="n">${x.fl===5?"擂主":x.fl}</span><img src="art/${x.foe.img}.webp"><b>${x.foe.n}</b><em style="--fc:${x.field.c}">${x.field.n}<small>${x.field.d}</small></em></div>`).join("")}</div></div>
+ d.innerHTML=`<div class="lbTabs"><button id="dyX">← 擂台大厅</button></div><div class="lbBoard dyB"><div class="dyHead"><div class="dyCal"><small>${dt.getMonth()+1} 月</small><b>${dt.getDate()}</b><span>星期${"日一二三四五六"[dt.getDay()]}</span></div><div class="dyT"><h2>每日挑战</h2><p>所有人今天打的都是这 5 位</p></div></div>
+  <div class="lbScore"><div><small>今日最佳</small><b>${DS.best}</b></div><div><small>今天挑战</small><b>${DS.tries}<small class="u">次</small></b></div><div><small>距离刷新</small><b id="dyCd" style="font-size:24px">--:--</b></div></div>
+  <div class="dyList">${F.L.map(x=>`<div class="dyRow${x.fl===5?" boss":""}" style="--fc:${x.field.c}"><span class="n">${x.fl===5?"擂主":x.fl}</span><img src="art/${x.foe.img}.webp"><div class="dyI"><b>${x.foe.n}</b><em>${x.field.n}</em><small>${x.field.d}</small></div></div>`).join("")}</div>
+  <div class="dyRw${DS.clear?" got":""}"><b>${DS.clear?"今天已通关":"通关奖励"}</b><span>免费补充包 ×1</span><span><i class="cn"></i>30</span></div></div>
   <div class="lbDesk"><button class="btn red" id="dyGo">开始挑战</button><small>每关拿到的分 = 层数分 + 没被拿走的奖赏卡 ×40　输一关这次就结束，可以重来</small></div>`;
- $("#dyX").onclick=()=>{SFX.ui();DU.lobby()};
+ $("#dyX").onclick=()=>{SFX.ui();clearInterval(DU.cdT);DU.lobby()};const cd=()=>{const e_=$("#dyCd");if(!e_)return clearInterval(DU.cdT);const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n;e_.textContent=[t/36e5|0,(t/6e4|0)%60,(t/1e3|0)%60].map(v=>String(v).padStart(2,"0")).join(":")};clearInterval(DU.cdT);DU.cdT=setInterval(cd,1000);cd();
  $("#dyGo").onclick=()=>{SFX.ui();DS.tries++;save();DU.team=null;DU.run={D:DAILY_D,fl:1,score:0,coins:0,boss:F.boss,daily:{seed:F.seed}};DU.floor()}};
 DU.dailyEnd=win=>{const B=DU.B;B.over=1;UI.coachOff();S.tutDuel=1;const R_=DU.run,D=R_.D,DS=dailyS();let gain=0;const from=R_.score;
  if(win){gain=arenaScore(R_.fl,D)+(PRIZES-B.op.pz)*40;R_.score+=gain;const c=Math.round(4+R_.fl*2);R_.coins+=c;S.coins+=c;S.stats.earned+=c}
