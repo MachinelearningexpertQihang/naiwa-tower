@@ -82,3 +82,19 @@
 .pc.sa .pcWRR{border-top-color:rgba(255,255,255,.25)}.pc.sa .pcFlav{margin:0;border:none;border-radius:0 0 8px 8px}
 .pc.sa .pcFoot{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8)}.pc.sa .rsym{color:#fff;text-shadow:0 0 6px #ff7ad1}
 .pc.sa .pcFoil{mix-blend-mode:color-dodge;opacity:.18;background:repeating-linear-gradient(120deg,#ff6ab0 0 5%,#ffd84a 10%,#6af0a8 15%,#5aa8ff 20%,#b06aff 25%,#ff6ab0 30%)}
+/* ---------- 黑白R / 黑白UR：R/UR 的升级版 —— 银框、网点纸、高对比黑白插画、黑色名条、「黑白」印章 ---------- */
+.pc.bw{background:linear-gradient(135deg,#ffffff,#9a9a9a 18%,#f4f4f4 36%,#6e6e6e 55%,#ffffff 74%,#a8a8a8)}
+.pc.bw .pcIn{background:radial-gradient(circle,rgba(0,0,0,.13) 0 1px,transparent 1.4px) 0 0/6px 6px,linear-gradient(165deg,#fbfbf8,#e4e4e0);box-shadow:inset 0 0 0 2px #111}
+.pc.bw .pcIn::before{background:none}
+.pc.bw .pcIn::after{content:"黑白";position:absolute;right:14px;top:44px;z-index:3;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 12px/1 "NW Black",sans-serif;color:#fff;letter-spacing:1px;background:#111;box-shadow:0 0 0 2px #fff,0 0 0 3px #111;transform:rotate(-10deg)}
+.pc.bw .pcHead{padding:0 6px;border-radius:4px;background:#111}
+.pc.bw .pcName,.pc.bw .pcHp{color:#fff}
+.pc.bw .pcStage{background:#fff;color:#111}
+.pc.bw .ty{filter:grayscale(1) contrast(1.3)}
+.pc.bw .pcArt{background:repeating-linear-gradient(135deg,rgba(0,0,0,.07) 0 2px,transparent 2px 7px),radial-gradient(ellipse at 50% 85%,#fff,transparent 60%),#ececea;box-shadow:0 0 0 3px #111,0 0 0 4px #fff}
+.pc.bw .pcArt img{filter:grayscale(1) contrast(1.45) brightness(1.04) drop-shadow(0 4px 0 rgba(0,0,0,.85))}
+.pc.bw .pcDex{color:#111;background:linear-gradient(90deg,transparent,rgba(0,0,0,.08) 15%,rgba(0,0,0,.08) 85%,transparent)}
+.pc.bw .mvN,.pc.bw .mvD,.pc.bw .mvF,.pc.bw .pcWRR,.pc.bw .pcFlav,.pc.bw .pcFoot{color:#111}
+.pc.bw .pcWRR{border-top-color:#111}.pc.bw .pcFlav{border-color:#111}
+.pc.bw .pcFoil{opacity:.35;mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.9) 45%,transparent 60%) -150% 0/250% 100% no-repeat;animation:bwShine 3.5s ease-in-out infinite}
+@keyframes bwShine{60%,100%{background-position:150% 0}}

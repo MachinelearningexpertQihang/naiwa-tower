@@ -2,7 +2,7 @@
    一场直播 = 一天：接若干位顾客 → 下播战报 → 第二天（签到、免费卡包）
    顾客订单：要某个稀有度 / 点名要某张卡 / 包场拆（顾客出钱、拆出来都归他）
    赚钱靠订单和打赏；单纯拆包卖给回收商是亏的 —— 库存经营才是关键 */
-const VER="1.6.1";
+const VER="1.7.0";
 /* ---------- 存档 ---------- */
 const SKEY="nwunbox2";
 function defSave(){return{v:2,coins:60,fans:0,day:1,inv:[],album:{},up:{light:0,mic:0,sign:0,safe:0,clerk:0},deco:{},pity:{ssr:0,sh:0},
@@ -10,7 +10,7 @@ function defSave(){return{v:2,coins:60,fans:0,day:1,inv:[],album:{},up:{light:0,
 let S=defSave();try{const o=JSON.parse(localStorage.getItem(SKEY)||"null");if(o&&o.v===2)S=Object.assign(defSave(),o,{up:Object.assign(defSave().up,o.up||{}),stats:Object.assign(defSave().stats,o.stats||{}),pity:Object.assign({ssr:0,sh:0},o.pity||{})})}catch(e){}
 function save(){S.t=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 /* ---------- 数值 ---------- */
-const RECYCLE={R:0,UR:1,SR:5,SSR:25,FSR:45,FSSR:120,RSR:160,RSSR:400};
+const RECYCLE={R:0,UR:1,BR:3,BUR:4,SR:5,SSR:25,FSR:45,FSSR:120,RSR:160,RSSR:400};
 const RANKS=[[0,"新人主播"],[50,"小有名气"],[200,"人气主播"],[1000,"大主播"],[5000,"顶流主播"],[20000,"传奇主播"]];
 const rankName=f=>{let n=RANKS[0][1];for(const[a,b]of RANKS)if(f>=a)n=b;return n};
 const rankNext=f=>{for(const[a,b]of RANKS)if(f<a)return[a,b];return null};
@@ -54,6 +54,8 @@ const openSets=()=>[...new Set(PACKS.filter(packOpen).map(p=>p.set).filter(Boole
 
 /* ---------- 抽卡：按位置出卡，含保底 ---------- */
 function wpick(o){let r=Math.random(),acc=0;const ks=Object.keys(o);for(const k of ks){acc+=o[k];if(r<acc)return k}return ks[ks.length-1]}
+/* 黑白卡：R/UR 的升级版。每包期望数 ≈ SR 的八成 */
+function bwRate(P){let sr=0,lo=0;for(const[n,o]of P.slots){sr+=n*(o.SR||0);lo+=n*((o.R||0)+(o.UR||0))}return lo?Math.max(.015,Math.min(.3,.8*sr/lo)):0}
 function rollPack(P){const out=[];let gotSSR=false,gotSh=false;const slots=[];for(const[n,o]of P.slots)for(let i=0;i<n;i++)slots.push(o);
  slots.forEach((o,i)=>{const last=i===slots.length-1;let t=wpick(o);
   if(last&&!gotSSR&&S.pity.ssr+1>=PITY.ssr)t="SSR";
@@ -62,7 +64,8 @@ function rollPack(P){const out=[];let gotSSR=false,gotSh=false;const slots=[];fo
   if(sh&&Math.random()<.2)sh=2; /* 闪卡里五分之一升级成彩虹 */
   if(t==="SSR")gotSSR=true;if(sh)gotSh=true;
   const sets=P.set?[P.set]:openSets();let pool=byRar(t,pick(sets));if(!pool.length)pool=byRar(t);
-  out.push({id:pick(pool),sh:sh===2?2:sh?1:0,u:++S.uid})});
+  const bw=(t==='R'||t==='UR')&&Math.random()<bwRate(P);
+  out.push({id:pick(pool),sh:bw?3:sh===2?2:sh?1:0,u:++S.uid})});
  S.pity.ssr=gotSSR?0:S.pity.ssr+1;S.pity.sh=gotSh?0:S.pity.sh+1;S.stats.packs++;return out}
 
 /* ---------- 直播 ---------- */
@@ -127,8 +130,8 @@ function say(cu,s){cu.say=s;UI.bubble(s)}
 function onFlip(c){if(!L||!L.open||c.flipped)return;c.flipped=1;const op=L.open,t=tierOf(c),R=RAR[t],cu=L.cust;SFX.reveal(t);if(R.rank>=4&&S.deco.beacon&&typeof UI!=="undefined"&&UI.beacon)setTimeout(()=>UI.beacon(),350);
  dmBurst(t,R.rank>=4?6:R.rank===3?3:(Math.random()<.3?1:0),cu&&cu.o,c);
  if(R.rank>=3){goal("sr");addFans(Math.round(R.rank*R.rank*(1+.2*S.up.mic)));if(R.rank>=4)AU.clip("laugh",.9,1,.1)}
- if(R.rank>=4)S.stats.ssr++;if(c.sh)S.stats.shiny++;if(R.v>S.stats.bestV){S.stats.bestV=R.v;S.stats.bestId=c.id;S.stats.bestT=t}if(!L.best||R.v>RAR[tierOf(L.best)].v)L.best=c;
- const al=S.album[c.id]||(S.album[c.id]={n:0,sh:0});al.n++;if(c.sh)al.sh=1;if(c.sh===2)al.rb=1;c.isNew=al.n===1;
+ if(R.rank>=4)S.stats.ssr++;if(c.sh===1||c.sh===2)S.stats.shiny++;if(c.sh===3)S.stats.bw=(S.stats.bw||0)+1;if(R.v>S.stats.bestV){S.stats.bestV=R.v;S.stats.bestId=c.id;S.stats.bestT=t}if(!L.best||R.v>RAR[tierOf(L.best)].v)L.best=c;
+ const al=S.album[c.id]||(S.album[c.id]={n:0,sh:0});al.n++;if(c.sh===1||c.sh===2)al.sh=1;if(c.sh===2)al.rb=1;if(c.sh===3)al.bw=1;c.isNew=al.n===1;
  if(cu&&!op.party&&op.hit<0&&matchCard(cu.o,c)){op.hit=op.cards.indexOf(c);say(cu,pick(["就是它！！","这张！！","哇！！就要这张！"]));cu.happy=1}
  if(cu&&op.party&&R.rank>=3){const tip=Math.round(R.v*.35*cu.def.tip*(1+.2*S.up.light));S.coins+=tip;L.tips+=tip;L.earned+=tip;giftFrom(cu.def.n,tip);say(cu,pick(cu.def.say.hit))}}
 /* 一包拆完 */
@@ -139,7 +142,7 @@ function finishPack(){const op=L.open,cu=L.cust;if(!op)return;L.open=null;
   cu.pat--;if(cu.pat<=0){say(cu,pick(cu.def.say.bye));addFans(cu.def.troll?-3:-1);SFX.boo();dmBurst("miss",4);setTimeout(()=>leave(cu),1200)}else{say(cu,pick(cu.def.say.miss));dmBurst("miss",3);SFX.boo()}}
  else if(cu.o.left<=0){if(!cu.hitN){cu.hitN=1;L.hits++}say(cu,pick(cu.def.say.hit));addFans(Math.round(2*(1+.2*S.up.mic)));setTimeout(()=>leave(cu),1200)}
  UI.panel();check();save()}
-function addAlbum(c){const al=S.album[c.id]||(S.album[c.id]={n:0,sh:0});al.n++;if(c.sh)al.sh=1;if(c.sh===2)al.rb=1;return al}
+function addAlbum(c){const al=S.album[c.id]||(S.album[c.id]={n:0,sh:0});al.n++;if(c.sh===1||c.sh===2)al.sh=1;if(c.sh===3)al.bw=1;if(c.sh===2)al.rb=1;return al}
 function addInv(c){if(S.inv.length>=invCap()){const r=RECYCLE[tierOf(c)]||0;S.coins+=r;L.overflow=(L.overflow||0)+1;return}S.inv.push({id:c.id,sh:c.sh,u:c.u})}
 function endStream(){S.day++;
  if(S.up.clerk>=2){const byId={};let n=0;S.inv=S.inv.filter(c=>{if(tierOf(c)!=="R"||c.lock)return true;byId[c.id]=(byId[c.id]||0)+1;if(byId[c.id]>2){n++;return false}return true});if(n){S.fans+=Math.ceil(n/3);L.fans+=Math.ceil(n/3);L.clerkGift=n}}
@@ -195,7 +198,7 @@ function mkSell(id){const w=mkSh(id);const L_=S.inv.map((c,i)=>({c,i})).filter(x
 const GRADE_P=[[10,.07],[9,.22],[8,.31],[7,.2],[6,.12],[5,.05],[4,.03]];
 const GRADE_NAME={10:"完美品相",9:"近乎完美",8:"品相极佳",7:"品相很好",6:"品相不错",5:"品相一般",4:"有点磨损"};
 const gradeMul=g=>!g?1:g>=10?5:g>=9?2.5:g>=8?1.6:g>=7?1.2:g>=6?1:.8;
-const GRADE_COST={UR:5,SR:12,SSR:30,FSR:40,FSSR:60,RSR:80,RSSR:120};
+const GRADE_COST={UR:5,BR:6,BUR:8,SR:12,SSR:30,FSR:40,FSSR:60,RSR:80,RSSR:120};
 const gradeOpen=()=>S.day>=4;
 const canGrade=c=>c&&!c.g&&tierRank(c)>=2;
 const gradeCost=c=>S.gradeFree?GRADE_COST[tierOf(c)]:0;

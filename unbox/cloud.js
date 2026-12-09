@@ -9,7 +9,7 @@ const CL={st:"off",onTxt:"已同步 B站 云存档，换手机也不会丢",sub:
  async wait(){if(!document.querySelector('script[src*="toy-sdk"]'))return false;for(let i=0;i<60&&!window.toy;i++)await new Promise(r=>setTimeout(r,300));return !!window.toy},
  pack(){return JSON.stringify(S).replace(/[\u007f-￿]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"))},
  merge(c){if(!c||typeof c!=="object"||c.v!==2)return false;const before=JSON.stringify(S);
-  const album=Object.assign({},S.album);for(const id in c.album||{}){const a=album[id],b=c.album[id];album[id]=a?{n:Math.max(a.n||1,b.n||1),sh:(a.sh||b.sh)?1:0}:b}
+  const album=Object.assign({},S.album);for(const id in c.album||{}){const a=album[id],b=c.album[id];album[id]=a?{n:Math.max(a.n||1,b.n||1),sh:(a.sh||b.sh)?1:0,rb:(a.rb||b.rb)?1:0,bw:(a.bw||b.bw)?1:0}:b}
   const stats=Object.assign({},S.stats);for(const k in c.stats||{})if(typeof c.stats[k]==="number"&&typeof stats[k]==="number")stats[k]=Math.max(stats[k],c.stats[k]);
   const rewards=Object.assign({},c.rewards||{},S.rewards);
   if((c.t||0)>(S.t||0))S=Object.assign(defSave(),c,{up:Object.assign(defSave().up,c.up||{}),pity:Object.assign({ssr:0,sh:0},c.pity||{})});
