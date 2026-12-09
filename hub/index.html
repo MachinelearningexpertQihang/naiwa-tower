@@ -89,17 +89,17 @@ h2::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--y
 <script>
 /* ===== 游戏列表：toy 填各个 Toy 的 id（从 B站 Toy 后台复制）；没填就按名字搜索 ===== */
 const GAMES=[
- {k:"unbox",n:"奶蛙卡牌铺：TCG",v:"1.9",nw:"新游戏",toy:"",q:"奶蛙卡牌铺",tags:["拆卡","经营","对战","交易"],
+ {k:"unbox",n:"奶蛙卡牌铺：TCG",v:"1.9",nw:"新游戏",toy:"card-shop",q:"奶蛙卡牌铺",tags:["拆卡","经营","对战","交易"],
   ds:"开一家卡牌直播店：给客人拆卡、装修店铺、和客人打牌、在交易所低买高卖。394 张卡，还有闪卡、彩虹卡和黑白卡。",up:"<b>1.9 更新</b>：圣诞限定活动、练习室、每日挑战、擂台九种场地，交易所新增预约收购和行情竞猜。"},
- {k:"gates",n:"数字门 · 奶蛙军团",v:"1.5",nw:"新世界",toy:"",q:"奶蛙数字门",tags:["跑酷","选门","叠罗汉"],
+ {k:"gates",n:"数字门 · 奶蛙军团",v:"1.5",nw:"新世界",toy:"naiwa_door",q:"奶蛙数字门",tags:["跑酷","选门","叠罗汉"],
   ds:"带着奶蛙冲门：×2、+50、÷3，选对了一只变一万只。广告里那种数字门，这次是真的能玩。",up:"<b>1.5 更新</b>：熔岩裂谷、镜之迷宫、奶蛙王座三个新世界，新门、新伙伴、新事件。"},
- {k:"tower",n:"奶蛙之塔",v:"6.4",nw:"小安迪",toy:"",q:"奶蛙之塔",tags:["肉鸽","卡牌","爬塔"],
+ {k:"tower",n:"奶蛙之塔",v:"6.4",nw:"小安迪",toy:"nai-wa-zhi-ta",q:"奶蛙之塔",tags:["肉鸽","卡牌","爬塔"],
   ds:"六位奶蛙主角、六百多张牌，自由组牌一层一层爬到塔顶，打倒奶蛙大魔王。",up:"<b>6.4 更新</b>：宠物「小安迪」陪你一起打，图鉴新增天赋、遗物、塔况，手机更凉快、打开更快。"},
- {k:"pusher",n:"奶蛙推币机",v:"1.5",toy:"",q:"奶蛙推币机",tags:["推币","休闲","收集"],
+ {k:"pusher",n:"奶蛙推币机",v:"1.5",toy:"naiwa_pusher",q:"奶蛙推币机",tags:["推币","休闲","收集"],
   ds:"3D 推币机：14 种奶蛙币、老虎机大奖、限时挑战。推到停不下来。",up:""},
- {k:"poker",n:"奶蛙牌",v:"2.8",toy:"",q:"奶蛙牌",tags:["掼蛋","肉鸽","卡牌"],
+ {k:"poker",n:"奶蛙牌",v:"2.8",toy:"nai-wa-pai",q:"奶蛙牌",tags:["掼蛋","肉鸽","卡牌"],
   ds:"掼蛋打法加肉鸽成长：凑牌型、拿小丑、一路打到首领连战。",up:""},
- {k:"zhua",n:"抓奶蛙",v:"12.07",toy:"",q:"抓奶蛙",tags:["三消","3D","收集"],
+ {k:"zhua",n:"抓奶蛙",v:"12.07",toy:"zhua-nai-wa",q:"抓奶蛙",tags:["三消","3D","收集"],
   ds:"三个一样就消除：345 种奶蛙和朋友，帮奶蛙之神找回灵魂碎片。",up:""}];
 const UP_MID="";   // UP 主的 mid（数字）；留空就按 UP 主昵称搜索
 const $=s=>document.querySelector(s);
@@ -115,7 +115,7 @@ let tt=0;function toast(s){const t=$("#toast");t.textContent=s;t.classList.add("
 /* ===== 跳转 ===== */
 async function go(g){blip(660,.05);blip(990,.08);const t=window.toy;
  if(!t||typeof t.navigate!=="function"){toast("请在 B站 App 里打开，就能直接进游戏");return}
- try{if(g.toy)await t.navigate({type:"toy",id:String(g.toy)});else await t.navigate({type:"search",id:g.q})}catch(e){toast("没跳过去，可以在 B站 搜索「"+g.q+"」")}}
+ try{if(g.toy){try{await t.navigate({type:"toy",id:String(g.toy)});return}catch(e){}}await t.navigate({type:"search",id:g.q})}catch(e){toast("没跳过去，可以在 B站 搜索「"+g.q+"」")}}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-i]");if(el)go(GAMES[+el.dataset.i])});
 /* ===== 关注 ===== */
 let nick="";

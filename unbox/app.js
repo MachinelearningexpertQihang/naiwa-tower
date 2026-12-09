@@ -1,3 +1,17 @@
+/* 手机 App 内置浏览器有「最小字号」：用 zoom 缩小的卡牌、卡包，字会被强制放大挤成一团。
+   启动时把样式表里卡牌（.pc 315×440）、卡包（.bp 300×500）上小于 1 的 zoom，换成 transform 缩放 + 负边距：占位大小不变，字的计算大小保持原样 */
+/* 安卓系统「字体大小」调大后，App 内置浏览器会把所有字号整体放大（textZoom），卡面挤爆。测出放大倍数，把样式表里的 px 字号按比例缩回去 */
+(function fixTextZoom(){const p=document.createElement("i");p.style.cssText="position:absolute;left:-999px;top:0;display:inline-block;width:1em;height:1px;font-size:100px;visibility:hidden";document.documentElement.appendChild(p);
+ let r=p.getBoundingClientRect().width/100;p.remove();try{const f=parseFloat(localStorage.getItem("nwTZ"));if(f)r=f}catch(e){}
+ window.TZ=r;if(!(r>0)||Math.abs(r-1)<.03)return;
+ const walk=rs=>{for(const x of rs){if(x.cssRules&&!x.style){walk(x.cssRules);continue}if(!x.style)continue;const fs=x.style.fontSize;const m=fs&&fs.match(/^([\d.]+)px$/);if(m)x.style.setProperty("font-size",(parseFloat(m[1])/r).toFixed(2)+"px",x.style.getPropertyPriority("font-size"))}};
+ for(const sh of document.styleSheets){try{walk(sh.cssRules)}catch(e){}}
+ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;for(const e of [n,...n.querySelectorAll("[style*='font']")]){const mm=e.style&&e.style.fontSize.match(/^([\d.]+)px$/);if(mm&&!e.dataset.tz){e.dataset.tz=1;e.style.fontSize=(parseFloat(mm[1])/r).toFixed(2)+"px"}}}}).observe(document.documentElement,{childList:true,subtree:true})})();
+(function fixZoom(){const B={pc:[315,440],bp:[300,500]};for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}
+ for(const r of rs){if(!r.style||!r.style.zoom)continue;const z=parseFloat(r.style.zoom);if(!(z>0&&z<1))continue;let k=null;
+  for(const part of r.selectorText.split(",")){const last=part.trim().split(/[\s>+~]+/).pop();const m=last.match(/\.(pc|bp)(?![\w-])/);if(!m){k=null;break}k=m[1]}
+  if(!k)continue;const[w,h]=B[k];r.style.removeProperty("zoom");r.style.setProperty("transform",`scale(${z})`);r.style.setProperty("transform-origin","0 0");
+  r.style.setProperty("margin-right",`${(-(1-z)*w).toFixed(1)}px`);r.style.setProperty("margin-bottom",`${(-(1-z)*h).toFixed(1)}px`)}}})();
 /* ===================== 奶蛙卡牌铺：TCG · 界面 ===================== */
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const stage=$("#stage");
@@ -196,7 +210,7 @@ const UI={
  fanPop(n){const e=document.createElement("div");e.className="fly fan";e.textContent=(n>0?"粉丝 +":"粉丝 ")+n;e.style.left="560px";e.style.top="110px";stage.appendChild(e);setTimeout(()=>e.remove(),1500)},
  confetti(n,cols){cols=cols||["#ffd86a","#ff6ab0","#6aeac0","#fff","#9a6aff"];for(let i=0;i<n;i++)PFX.p.push({x:360+rnd(-80,80),y:300,vx:rnd(-420,420),vy:rnd(-700,-250),r:rnd(0,6),vr:rnd(-10,10),s:rnd(8,14),c:pick(cols),t:0,l:rnd(1.2,2)})},
  panel(){if(stage.classList.contains("dmode"))return UI.dpanel();const P=$("#panel");const cu=L&&L.cust,op=L&&L.open;let h="";
-  if(cu&&!cu.leaving){const O=cu.o;const want=O.type==="duel"?`<div class="tWant"><div class="rbadge vs">VS<small>对战</small></div></div>`:O.type==="card"?`<div class="tWant">${cardHTML(O.id,CARDS[O.id].r)}</div>`:O.type==="rar"?`<div class="tWant"><div class="rbadge">${RAR[O.want].n}<small>及以上</small></div></div>`:`<div class="tWant">${packHTML(PACKS.find(p=>p.k===O.pack)).replace('class="bp','style="zoom:.22" class="bp')}</div>`;
+  if(cu&&!cu.leaving){const O=cu.o;const want=O.type==="duel"?`<div class="tWant"><div class="rbadge vs">VS<small>对战</small></div></div>`:O.type==="card"?`<div class="tWant">${cardHTML(O.id,CARDS[O.id].r)}</div>`:O.type==="rar"?`<div class="tWant"><div class="rbadge">${RAR[O.want].n}<small>及以上</small></div></div>`:`<div class="tWant">${packHTML(PACKS.find(p=>p.k===O.pack)).replace('class="bp','class="bpz22 bp')}</div>`;
    const meta=O.type==="duel"?`<span>赢了奖励 <b>${O.pay}</b></span><span>每人 4 张卡 · 3 张奖赏卡</span>`:O.type==="party"?`<span>已付 <b>${O.pay}</b></span><span>手续费 ${O.fee} · 还剩 ${O.left} 包</span>`:`<span>出价 <b>${O.pay}</b></span><span class="hearts">${Array.from({length:cu.patMax},(_,i)=>`<i class="${i<cu.pat?"":"off"}"></i>`).join("")}</span>`;
    h+=`<div class="ticket"><span class="tNo">NO.${String(S.stats.orders+1).padStart(4,"0")}</span><div class="tAv"><img src="art/${cu.def.img}.webp"></div><div class="tInfo"><div class="nm">${cu.def.n}<span class="mood${cu.def.gm?" gst":""}">${cu.def.gm?"来自《"+cu.def.gm+"》":cu.def.mood}</span>${cu.reg?`<span class="tHearts">${"♥".repeat(cu.reg)}<span class="e">${"♥".repeat(5-cu.reg)}</span></span>`:""}</div><div class="want">${O.type==="party"?wantText(O):O.type==="duel"?"想"+wantText(O):"想要"+wantText(O)}</div><div class="meta">${meta}</div></div>${want}</div>`}
   else h+=`<div class="ticket empty">${L&&L.n>=L.max?"今天的顾客都招待完了":"等下一位顾客进店"}</div>`;
@@ -313,7 +327,7 @@ const UI={
    <div class="odds">保底：连续 ${PITY.ssr} 包没出 SSR，下一包最后一张必出 SSR（现在 ${S.pity.ssr}/${PITY.ssr}）<br>连续 ${PITY.shiny} 包没出闪卡，下一包必出闪卡（现在 ${S.pity.sh}/${PITY.shiny}）</div></div></div>`}
   else if(k==="report"){h=`<div class="sh">${head("下播战报","第 "+(S.day-1)+" 天")}<div class="shB rep">
    <div class="row"><span>招待顾客</span><span>${L.n} 位</span></div><div class="row"><span>收入（含打赏）</span><span>${L.earned} 币</span></div><div class="row"><span>其中打赏</span><span>${L.tips} 币</span></div><div class="row"><span>涨粉</span><span>${L.fans>=0?"+":""}${L.fans}</span></div>${L.clerkGift?`<div class="row"><span>店员把多余的 R 卡送给粉丝</span><span>${L.clerkGift} 张</span></div>`:""}${L.overflow?`<div class="row"><span>库存满了直接回收</span><span>${L.overflow} 张</span></div>`:""}<div class="row"><span>现在</span><span>${rankName(S.fans)} · 粉丝 ${S.fans}</span></div>
-   ${L.best?`<p class="bestT">今日最欧一抽</p><div style="display:flex;justify-content:center"><div style="zoom:.85">${cardOf(L.best)}</div></div>`:""}</div><div class="shF"><button class="btn" id="nextDay">明天继续开播</button></div></div>`}
+   ${L.best?`<p class="bestT">今日最欧一抽</p><div style="display:flex;justify-content:center"><div class="zw85">${cardOf(L.best)}</div></div>`:""}</div><div class="shF"><button class="btn" id="nextDay">明天继续开播</button></div></div>`}
   if(["odds","rank"].includes(k)){sh.className="on full";h=h.replace('<div class="sh">',`<div class="sh wall B-${k}">`)}
   sh.innerHTML=h;UI.cur=k;const x=$("#shX");if(x)x.onclick=()=>{SFX.ui();UI.coachOff();UI.onBig=UI.onGradeSent=UI.onExSold=UI.onExTab=null;sh.className="";UI.panel();UI.room()};
   $$("#sheet [data-ext]").forEach(b=>b.onclick=()=>{SFX.ui();UI.exTab=b.dataset.ext;UI.sheet("ex");UI.onExTab&&UI.onExTab(b.dataset.ext)});

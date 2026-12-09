@@ -141,3 +141,22 @@ const _det=UI.txDet;UI.txDet=function(id){const r=_det.apply(this,arguments);con
 /* 信箱红点、圣诞装饰：进店后刷新一次 */
 setTimeout(()=>{try{xmasRoom()}catch(e){}},500);
 try{const v=document.querySelector("#title .ver");if(v)v.textContent="VERSION "+VER}catch(e){}
+
+/* ===== 2.0 全屏拆包场景：整个屏幕切进拆包，聚光 + 旋转光束 + 飘浮光点，卡包颜色定场景色调 ===== */
+(function(){const pl=document.getElementById("play"),st=document.getElementById("stage");if(!pl||!st)return;st.appendChild(pl);
+ const deco=()=>{if(!pl.querySelector(".scSp")){pl.insertAdjacentHTML("afterbegin",'<i class="scSp"></i><i class="scRay"></i><div class="scAn"><img src="art/an.webp" alt=""><b></b></div>')}};
+ const tint=()=>{const bp=pl.querySelector(".bp");let c=bp?getComputedStyle(bp).getPropertyValue("--b").trim():"";if(!c)return;pl.style.setProperty("--sc",c)};
+ const say=(t)=>{const b=pl.querySelector(".scAn b");if(!b)return;b.textContent=t||"";b.parentNode.classList.toggle("on",!!t)};
+ const T=UI.tear,R=UI.reveal,Su=UI.summary,cam=UI.cam;
+ UI.tear=function(){pl.style.removeProperty("--sc");const r=T.apply(this,arguments);pl.classList.add("scene","enter");setTimeout(()=>pl.classList.remove("enter"),700);tint();deco();say("撕开看看！");return r};
+ UI.reveal=function(){const r=R.apply(this,arguments);pl.classList.add("scene");deco();say("");return r};
+ UI.summary=function(){const r=Su.apply(this,arguments);if(pl.classList.contains("on")){pl.classList.add("scene");deco();say("这包不错嘛")}return r};
+ UI.cam=function(m,t){if(pl.classList.contains("scene"))say(t);return cam.apply(this,arguments)};
+})();
+
+/* ===== 2.0 音乐跟着场景走：拆包 / 交易所 / 擂台大厅 / 对战 / 擂主战 / 店里（多首轮换） ===== */
+(function(){let last="";setInterval(()=>{if(!AU.bgOn)return;const pl=document.getElementById("play"),du=document.getElementById("duel"),sh=document.getElementById("sheet");let m="shop";
+ if(pl&&pl.classList.contains("on"))m="pack";
+ else if(du){if(du.classList.contains("lb"))m="lobby";else if(DU.B)m=DU.run&&DU.run.fl%5===0?"boss":"duel";else m=last||"lobby"}
+ else if(sh&&sh.classList.contains("on")&&UI.cur==="ex")m="market";
+ if(m!==last){last=m;AU.bgmMode(m)}},400)})();

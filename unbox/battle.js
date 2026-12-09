@@ -46,15 +46,17 @@ const DU={
  lobby(){const A=arenaS();const old=document.getElementById("duel");if(old)old.remove();DU.B=null;const d=document.createElement("div");d.id="duel";d.className="lb";stage.appendChild(d);DU.el=d;
   let sel=DU.lastD&&arenaUnlocked(ARENA_D.find(x=>x.k===DU.lastD))?DU.lastD:"n";const boss=DU.nextBoss||(DU.nextBoss=pick(byRar("SSR","tower")));
   const draw=()=>{const D=ARENA_D.find(x=>x.k===sel);const top=Math.max(0,...Object.values(A.fl));
+   const dy=dailyS(),dyDone=dy.date===today()&&dy.best;
    d.innerHTML=`<div class="lbTabs"><button id="alX">← 回店里</button>${CL.BOARDS&&CL.BOARDS[4]?`<button id="alRank">擂台榜</button>`:""}</div>
-   <div class="lbBoard">
-    <h2>奶蛙擂台</h2><p class="lbSub">一层层往上爬 · 每 5 层一个擂主</p>
-    <div class="lbScore"><div><small>最高分</small><b>${A.best}</b></div><div><small>最高层数</small><b>${top}</b></div><div><small>挑战次数</small><b>${A.runs||0}</b></div></div>
-    <div class="lbSlips">${ARENA_D.map((x,k)=>{const ok=arenaUnlocked(x);return`<button class="lbSlip${x.k===sel?" on":""}${ok?"":" lock"}" data-d="${x.k}" style="--r:${[-2.5,1.5,-1][k]}deg" ${ok?"":"disabled"}><img src="art/${x.img}.webp"><small>报名表 No.0${k+1}</small><b>${x.n}</b><em>积分 ×${x.mul}</em><p>${x.d}</p><span>${ok?`最高到第 ${A.fl[x.k]||0} 层`:`${ARENA_D.find(q=>q.k===x.need[0]).n}打到第 ${x.need[1]} 层解锁`}</span>${ok?"":'<i class="stamp">未解锁</i>'}${x.k===sel?'<i class="pin"></i>':""}</button>`}).join("")}</div>
-    <div class="lbRoute"><small>${D.n}难度 · 爬塔路线</small><div class="lbSteps">${[1,2,3,4].map(n=>`<b>${n}</b>`).join("<i></i>")}<i></i><div class="lbPhoto"><img src="art/${CARDS[boss].img}.webp"><span>擂主</span></div></div><p>第 5 层擂主：${CARDS[boss].n}　打败它送免费卡包</p></div>
-   </div>
-   <div class="lbMore"><button id="alPr"><b>练习室</b><small>随便打，不掉卡</small></button><button id="alDy"><b>每日挑战</b><small>${dailyS().date===today()&&dailyS().best?`今日最佳 ${dailyS().best} 分`:"今天的 5 位对手已就位"}</small></button></div>
-   <div class="lbDesk"><button class="btn red" id="alGo">报名挑战 · ${D.n}</button><small>每过一层 +${arenaScore(1,D)} 分起　输一局这轮结束，中途可以见好就收</small></div>`;
+   <div class="lb2Hero"><i class="lb2Spot l"></i><i class="lb2Spot r"></i><div class="lb2Sign"><b>奶蛙擂台</b></div>
+    <div class="lb2Boss"><img src="art/${CARDS[boss].img}.webp" alt=""></div>
+    <div class="lb2Ring"><i></i><i></i><i></i><span class="p l"></span><span class="p r"></span></div>
+    <div class="lb2Plate"><small>第 5 层擂主</small><b>${CARDS[boss].n}</b></div>
+    <div class="lb2Steps">${[1,2,3,4].map(n=>`<b${n<=Math.min(4,A.fl[sel]||0)?' class="ok"':""}>${n}</b>`).join("")}<b class="k">主</b></div></div>
+   <div class="lb2Stat"><div><b>${A.best}</b><small>最高分</small></div><div><b>${top}</b><small>最高层</small></div><div><b>${A.runs||0}</b><small>挑战次数</small></div></div>
+   <div class="lb2Diff">${ARENA_D.map((x,k)=>{const ok=arenaUnlocked(x);return`<button class="lbSlip${x.k===sel?" on":""}${ok?"":" lock"}" data-d="${x.k}" ${ok?"":"disabled"}><img src="art/${x.img}.webp" alt=""><b>${x.n}</b><em>${ok?"积分 ×"+x.mul:`${ARENA_D.find(q=>q.k===x.need[0]).n}第 ${x.need[1]} 层解锁`}</em></button>`}).join("")}</div>
+   <div class="lbMore"><button id="alPr" class="lb4 pr"><i class="tape"></i><img class="fg" src="art/n1.webp" alt=""><b>练习室</b><small>随便打，不掉卡</small></button><button id="alDy" class="lb4 dy${dyDone?" done":""}"><i class="tape"></i><img class="fg" src="art/m4.webp" alt=""><b>每日挑战</b><small>${dyDone?`今日最佳 ${dy.best} 分`:"今天的 5 位对手已就位"}</small><span class="dt">${new Date().getMonth()+1}/${new Date().getDate()}</span></button></div>
+   <div class="lbDesk"><button id="alGo" class="lb3Tk"><span class="main"><small>奶蛙擂台 · 入场券</small><b>报名挑战</b><em>${D.n}难度 · 积分 ×${D.mul}</em></span><span class="stub"><small>No.</small><b>${String((A.runs||0)+1).padStart(4,"0")}</b><em>撕票入场</em></span></button><small>每过一层 +${arenaScore(1,D)} 分起 · 输一局结束 · 可以见好就收</small></div>`;
    $$("#duel .lbSlip").forEach(x=>x.onclick=()=>{if(x.disabled)return;SFX.ui();sel=x.dataset.d;draw()});
    $("#alX").onclick=()=>{SFX.ui();d.remove();AU.bgmMode&&AU.bgmMode("shop")};$("#alPr").onclick=()=>{SFX.ui();DU.practice()};$("#alDy").onclick=()=>{SFX.ui();DU.daily()};const rb=$("#alRank");if(rb)rb.onclick=()=>{UI.rkB=4;UI.sheet("rank")};
    $("#alGo").onclick=()=>{SFX.ui();DU.lastD=sel;const D2=ARENA_D.find(x=>x.k===sel);DU.run={D:D2,fl:1,score:0,coins:0,boss};DU.nextBoss=null;arenaS().runs++;DU.floor()}};draw()},

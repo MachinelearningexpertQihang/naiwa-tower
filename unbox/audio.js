@@ -14,13 +14,19 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-
  ...(()=>{let v={m:.42,s:.85};try{Object.assign(v,JSON.parse(localStorage.getItem("nwunbox-vol")||"{}"))}catch(e){}return{bgVol:v.m,sfxVol:v.s}})(),
  setVol(m,s){if(m!=null)this.bgVol=m;if(s!=null)this.sfxVol=s;try{localStorage.setItem("nwunbox-vol",JSON.stringify({m:this.bgVol,s:this.sfxVol}))}catch(e){}if(this.ctx){if(this.bg)this.bg.gain.setTargetAtTime(this.mute?0:this.bgVol,this.ctx.currentTime,.1);if(this.sfx)this.sfx.gain.setTargetAtTime(this.sfxVol,this.ctx.currentTime,.05)}},
  /* 切换曲子：shop 小店 lo-fi / duel 对战 */
- bgmMode(m){if(this.bgMode===m)return;this.bgMode=m;this.bgStep=0;if(this.bg&&this.ctx){const g=this.bg.gain,c=this.ctx;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(.02,c.currentTime,.08);g.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime+.5,.3)}},
+ /* 曲目：店铺三首轮换（圣诞期间多一首铃儿响叮当），拆包、交易所、擂台大厅、对战、擂主战各一首 */
+ SHOPS:["shop","jazz","isle"],shopI:0,
+ isShop(m){return m==="shop"||m==="jazz"||m==="isle"||m==="xmas"},
+ shopList(){return(typeof xmasOn==="function"&&xmasOn())?["xmas",...this.SHOPS]:this.SHOPS},
+ bgmMode(m){if(m==="shop"){if(this.isShop(this.bgMode))return;const L=this.shopList();m=L[this.shopI%L.length]}
+  if(this.bgMode===m)return;this.bgMode=m;this.bgStep=0;if(this.bg&&this.ctx){const g=this.bg.gain,c=this.ctx;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(.02,c.currentTime,.08);g.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime+.5,.3)}},
+ shopNext(){const L=this.shopList();this.shopI=(this.shopI+1)%L.length;const m=L[this.shopI];this.bgMode="";this.bgmMode(m)},
  bgmStart(){if(!this.ctx||this.bgOn)return;this.bgOn=true;const c=this.ctx;if(!this.bg){this.bg=c.createGain();this.bg.gain.value=0;const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;this.bg.connect(lp);lp.connect(this.master)}
   this.bg.gain.cancelScheduledValues(c.currentTime);this.bg.gain.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime,.8);
   const spb=60/104/2;this.bgT=Math.max(this.bgT||0,c.currentTime+.1);this.bgStep=this.bgStep||0;
   const CH=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59],[46,50,53,57],[45,48,52,55],[43,47,50,53],[48,52,55,60]],BS=[41,40,38,36,34,33,31,36],PEN=[72,74,76,79,81,84];
   const nf=m=>440*Math.pow(2,(m-69)/12);
-  const ins=(n,m,t,d,v)=>this.ib&&this.ib[n]&&Object.keys(this.ib[n]).length>2&&this.note(n,m,t,d,v,this.bg,.25);
+  const ins=(n,m,t,d,v)=>this.ib&&this.ib[n]&&Object.keys(this.ib[n]).length>=1&&this.note(n,m,t,d,v,this.bg,.25);
   const ep=(m,t,d,v)=>{if(ins(this.bgMode==="duel"?"pizzicato_strings":(m>=72?"kalimba":"marimba"),m,t,Math.min(d,2.2),v*(this.bgMode==="duel"?3.2:2.6)))return;const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type="sine";o2.type="triangle";o.frequency.value=nf(m);o2.frequency.value=nf(m)*2.001;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(v*.35,t+.4);g.gain.exponentialRampToValueAtTime(.0008,t+d);const g2=c.createGain();g2.gain.value=.18;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(this.bg);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)};
   const kick=t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(this.bg);o.start(t);o.stop(t+.3)};
   const hat=(t,v)=>{const n=c.sampleRate*.05|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type="highpass";f.frequency.value=7000;g.gain.value=v;s.connect(f);f.connect(g);g.connect(this.bg);s.start(t)};
@@ -29,6 +35,19 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-
   /* 对战曲：126 BPM，A 小调（Am F G E），低音八分音符推着走 */
   const DCH=[[57,60,64],[53,57,60],[55,59,62],[52,56,59]],DB=[45,41,43,40],DLEAD=[69,72,76,74,72,71,69,76];
   const tick=()=>{if(!this.bgOn)return;while(this.bgT<c.currentTime+.3){
+    const SG=this.SONGS[this.bgMode];if(SG){const sp=60/SG.bpm/2,st=this.bgStep,t=this.bgT,nb=SG.ch.length,bar=(st>>3)%nb,b=st%8,sw=b%2?sp*(SG.sw||0):0,pass=Math.floor(st/(nb*8));
+     const C=SG.ch[bar],R=SG.bs[bar];
+     if(SG.pad&&b===0)C.forEach((m,k)=>ins(SG.pad,m,t+k*.01,sp*8,SG.pv||.12));
+     if(SG.cp&&SG.cp.includes(b))C.forEach((m,k)=>ins(SG.ci,m+(SG.co||0),t+sw+k*.008,sp*(SG.cd||1.5),SG.cv||.14)||ep(m,t+sw,sp*1.5,.03));
+     if(SG.arp){const n=C[(SG.arpP||[0,1,2,1,0,1,2,1])[b]%C.length]+(SG.arpO||12);ins(SG.arp,n,t+sw,sp*2.5,SG.av||.14)}
+     const bo=SG.bp[b];if(bo!=null)bass(R+bo,t+sw,sp*(SG.bd||1.6),SG.bv||.16);
+     const dr=SG.dr||{};if(dr.k&&dr.k[b]==="x")kick(t);if(dr.s&&dr.s[b]!==".")snare(t+sw,dr.s[b]==="o"?.06:.16);if(dr.h&&dr.h[b]!==".")hat(t+sw,dr.h[b]==="o"?.055:.028);
+     if(dr.b&&dr.b[b]!=="."){hat(t+sw,.05);hat(t+sw+.03,.03)}if(dr.w&&dr.w[b]==="x")ins("woodblock",dr.wm||76,t+sw,.1,.22);
+     if(SG.tp&&SG.tp[b]==="x")ins("timpani",R<36?R+12:R,t,sp*3,.5);
+     const ML=SG.mel[bar%SG.mel.length],mn=ML[b];
+     if(mn>0){let k=1;while(b+k<8&&ML[b+k]===-1)k++;const alt=SG.mi2&&pass%2===1;const inst=alt?SG.mi2:SG.mi;if(!ins(inst,mn+(alt?SG.mo2||0:0),t+sw,sp*k*.95,alt?(SG.mv2||SG.mv):SG.mv))ep(mn,t+sw,sp*k,.045);if(SG.dbl&&!alt)ins(SG.dbl,mn+12,t+sw+.01,sp*k*.8,SG.dv||.1)}
+     if(SG.spk&&b===6&&Math.random()<.5)ins(SG.spk,pick(C)+24,t+sw,sp*2,.1);
+     this.bgStep++;this.bgT+=sp;if(this.isShop(this.bgMode)&&this.bgStep>=nb*8*(SG.loops||3))this.shopNext();continue}
     if(this.bgMode==="duel"){const sp=60/126/2,st=this.bgStep,t=this.bgT,bar=(st>>3)%4,b=st%8;
      bass(DB[bar],t,sp*.9,.16);if(b%2===0)kick(t);hat(t,b%2?.03:.05);if(b===2||b===6)snare(t,.22);if(b===3||b===7)ins("woodblock",72,t,.1,.25);
      if(b===0||b===3)DCH[bar].forEach((m,k)=>ep(m,t+k*.006,sp*(b?1.4:2.2),.035));
@@ -45,7 +64,7 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-
     const mn=MEL[bar][b];
     if(!sec&&mn){if(!ins("marimba",mn,t+sw,spb*1.6,.5))ep(mn,t+sw,spb*1.6,.05);ins("kalimba",mn+12,t+sw+.01,spb*1.2,.16)}
     if(sec){if(b%2===0&&MEL[bar][b])ep(MEL[bar][b]-12,t,spb*2.2,.035);if(b===6&&Math.random()<.6)ep(pick(PEN)+12,t+sw,spb*2,.022)}
-    this.bgStep++;this.bgT+=spb}this.bgTimer=setTimeout(tick,90)};tick()},
+    this.bgStep++;this.bgT+=spb;if(this.bgStep>=256)this.shopNext()}this.bgTimer=setTimeout(tick,90)};tick()},
  bgmStop(){this.bgOn=false;clearTimeout(this.bgTimer);if(this.bg)this.bg.gain.setTargetAtTime(0,this.ctx.currentTime,.3)},
  duck(sec=2){if(!this.bg)return;const c=this.ctx,g=this.bg.gain;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(.04,c.currentTime,.05);g.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime+sec,.6)},
  setMute(m){this.mute=m;try{localStorage.setItem("nwunbox-mute",m?"1":"")}catch(e){}if(this.bg)this.bg.gain.setTargetAtTime(m?0:this.bgVol,this.ctx.currentTime,.1)},
@@ -55,7 +74,7 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-
  smpLoad(){if(this.smpOk||!this.ctx)return;this.smpOk=1;const c=this.ctx;this.sb={};this.sn={};this.sl={};this.sg={};this.ib={};
   const dec=(b64,cb)=>{try{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const p=c.decodeAudioData(u.buffer,cb,()=>{});if(p&&p.then)p.then(cb).catch(()=>{})}catch(e){}};
   const W=window.__PS||{};for(const k in W){const m=/^([a-zA-Z]+?)(\d*)$/.exec(k);if(m[2]!=="")this.sn[m[1]]=Math.max(this.sn[m[1]]||0,+m[2]+1);dec(W[k],b=>{this.sb[k]=b})}
-  const I=window.__PI||{};for(const n in I){this.ib[n]={};for(const mm in I[n])dec(I[n][mm],b=>{this.ib[n][mm]=b})}
+  const I=Object.assign({},window.__PI||{},window.__PI2||{});for(const n in I){this.ib[n]={};for(const mm in I[n])dec(I[n][mm],b=>{this.ib[n][mm]=b})}
   try{this.rev=c.createGain();const d1=c.createDelay(),d2=c.createDelay(),f1=c.createGain(),f2=c.createGain(),lp=c.createBiquadFilter(),o=c.createGain();d1.delayTime.value=.083;d2.delayTime.value=.127;f1.gain.value=.32;f2.gain.value=.28;lp.type="lowpass";lp.frequency.value=3200;o.gain.value=.45;
    this.rev.connect(lp);lp.connect(d1);lp.connect(d2);d1.connect(f1);f1.connect(d1);d2.connect(f2);f2.connect(d2);d1.connect(o);d2.connect(o);o.connect(this.master)}catch(e){}},
  sKey(k){if(this.sb[k])return k;const n=this.sn[k];if(!n)return null;let i=Math.floor(Math.random()*n);if(n>1&&i===this.sl[k])i=(i+1)%n;this.sl[k]=i;return this.sb[k+i]?k+i:(this.sb[k+"0"]?k+"0":null)},
@@ -71,6 +90,45 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-
    s.connect(g);g.connect(dest||this.sfx);if(this.rev&&wet){const w=c.createGain();w.gain.value=wet;g.connect(w);w.connect(this.rev)}s.start(at);s.stop(at+dur+.3)}catch(e){return false}return true},
  mel(inst,notes,gap,vol,dt=0,dur){if(!this.ok())return false;this.smpLoad();const t=this.ctx.currentTime+dt;let ok=true;notes.forEach((m,i)=>{if(m>0&&!this.note(inst,m,t+i*gap,dur||Math.max(.3,gap*3),vol))ok=false});return ok},
  clip(k,v=1,rate=1,t0=0){if(!this.ok())return;let b=this.bufs[k];if(!b){const alt=Object.keys(this.bufs).filter(x=>x.startsWith(k));if(alt.length)b=this.bufs[pick(alt)]}if(!b)return;const c=this.ctx,s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate;const gn=c.createGain();gn.gain.value=v;s.connect(gn);gn.connect(this.sfx||this.master);s.start(c.currentTime+t0)},
+};
+
+/* ---------- 曲库（8 步一小节；旋律里 0 休止、-1 延长） ---------- */
+AU.SONGS={
+ /* 爵士小店：颤音琴 + 电钢琴，摇摆 */
+ jazz:{bpm:96,sw:.3,ch:[[53,57,60,64],[54,57,60,62],[55,58,62,65],[52,55,58,60],[55,57,60,64],[54,57,60,62],[55,58,62,65],[53,57,60,62]],bs:[29,26,31,24,33,26,31,24],
+  bp:[0,null,4,null,7,null,9,null],bd:1.8,bv:.15,ci:"electric_piano_1",cp:[1,5],cd:1.2,cv:.16,mi:"vibraphone",mv:.4,mi2:"electric_piano_1",mo2:0,mv2:.34,
+  mel:[[72,-1,76,77,79,-1,77,76],[74,-1,72,-1,69,-1,0,0],[70,72,74,-1,77,-1,74,72],[70,-1,67,-1,64,0,67,0],[72,-1,76,-1,79,77,76,74],[78,-1,74,-1,72,-1,69,0],[74,-1,77,-1,76,74,72,70],[69,-1,-1,-1,0,0,72,0]],
+  dr:{k:"x...x...",s:"..o...o.",h:"x.ox.xo."},loops:3},
+ /* 海岛小铺：钢鼓 + 马林巴，卡利普索 */
+ isle:{bpm:112,sw:.08,ch:[[60,64,67],[60,65,69],[59,62,67],[60,64,67],[57,60,64],[60,65,69],[59,62,67],[60,64,67]],bs:[36,41,43,36,45,41,43,36],
+  bp:[0,null,null,7,null,null,12,null],bv:.17,ci:"marimba",cp:[2,6],cd:.8,cv:.2,mi:"steel_drums",mv:.34,mi2:"marimba",mo2:0,mv2:.42,
+  mel:[[76,0,79,0,0,76,74,72],[77,-1,77,76,77,0,81,-1],[79,0,74,0,0,71,74,77],[76,-1,72,-1,0,0,0,0],[72,0,76,0,0,79,81,79],[77,-1,76,74,72,0,69,-1],[71,0,74,0,77,0,79,0],[84,-1,-1,0,79,0,72,0]],
+  dr:{k:"x..x..x.",s:"....x...",h:"xoxoxoxo",w:"..x...x."},loops:3},
+ /* 圣诞：铃儿响叮当（公版旋律），钟琴 + 雪橇铃 */
+ xmas:{bpm:120,sw:.05,ch:[[60,64,67],[60,64,67],[60,64,67],[60,64,67],[60,65,69],[60,64,67],[62,66,69],[59,62,67],[60,64,67],[60,64,67],[60,64,67],[60,64,67],[60,65,69],[60,64,67],[59,62,67],[60,64,67]],
+  bs:[36,36,36,36,41,36,38,43,36,36,36,36,41,36,43,36],bp:[0,null,7,null,0,null,7,null],bv:.17,ci:"pizzicato_strings",cp:[2,6],cd:.6,cv:.22,
+  mi:"glockenspiel",mv:.3,dbl:"celesta",dv:.12,mi2:"music_box",mo2:0,mv2:.36,
+  mel:[[76,-1,76,-1,76,-1,-1,-1],[76,-1,76,-1,76,-1,-1,-1],[76,-1,79,-1,72,-1,-1,74],[76,-1,-1,-1,-1,-1,-1,-1],[77,-1,77,-1,77,-1,-1,77],[77,-1,76,-1,76,-1,76,76],[76,-1,74,-1,74,-1,76,-1],[74,-1,-1,-1,79,-1,-1,-1],
+   [76,-1,76,-1,76,-1,-1,-1],[76,-1,76,-1,76,-1,-1,-1],[76,-1,79,-1,72,-1,-1,74],[76,-1,-1,-1,-1,-1,-1,-1],[77,-1,77,-1,77,-1,-1,77],[77,-1,76,-1,76,-1,76,76],[79,-1,79,-1,77,-1,74,-1],[72,-1,-1,-1,0,0,0,0]],
+  dr:{k:"x...x...",h:"........",b:"xxxxxxxx",s:"..o...o."},loops:2},
+ /* 拆包：八音盒琶音 + 弦乐垫底，有点紧张、有点期待 */
+ pack:{bpm:92,ch:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],bs:[33,29,36,31],bp:[0,null,null,null,null,null,null,null],bd:6,bv:.13,
+  pad:"string_ensemble_1",pv:.09,arp:"music_box",arpP:[0,1,2,1,0,2,1,2],arpO:12,av:.16,mi:"glockenspiel",mv:.0,mel:[[0,0,0,0,0,0,0,0]],spk:"glockenspiel",dr:{k:"x..x...."}},
+ /* 交易所：放克电钢琴 + 拨弦贝斯 */
+ market:{bpm:100,sw:.12,ch:[[53,57,60,62],[53,55,59,62]],bs:[38,43],bp:[0,null,0,12,null,10,null,7],bd:.9,bv:.17,ci:"electric_piano_1",cp:[1,3,6],cd:.5,cv:.15,
+  mi:"electric_piano_1",mv:.32,mi2:"vibraphone",mo2:0,mv2:.38,
+  mel:[[74,0,77,0,0,79,77,74],[71,-1,0,74,-1,0,0,0],[69,0,72,74,0,77,0,74],[79,-1,-1,77,74,-1,0,0],[81,0,79,77,0,74,0,77],[79,-1,0,0,74,0,71,0],[74,0,77,0,81,-1,79,0],[77,-1,74,-1,-1,0,0,0]],
+  dr:{k:"x..x..x.",s:"..x...x.",h:"xoxxxoxx"}},
+ /* 擂台大厅：小号进行曲 */
+ lobby:{bpm:112,ch:[[60,64,67],[60,65,69],[59,62,67],[60,64,67],[57,60,64],[60,65,69],[59,62,67],[59,62,67]],bs:[36,41,43,36,45,41,43,43],bp:[0,null,null,null,7,null,null,null],bv:.16,
+  pad:"string_ensemble_1",pv:.08,ci:"pizzicato_strings",cp:[2,6],cd:.6,cv:.18,mi:"trumpet",mv:.3,mi2:"vibraphone",mo2:0,mv2:.36,tp:"x.......",
+  mel:[[67,-1,72,-1,76,-1,-1,72],[77,-1,-1,76,74,-1,72,-1],[74,-1,79,-1,-1,-1,77,-1],[76,-1,-1,-1,72,0,67,0],[69,-1,72,-1,76,-1,-1,74],[77,-1,81,-1,-1,79,77,-1],[79,-1,-1,77,76,-1,74,-1],[74,-1,-1,-1,79,0,79,0]],
+  dr:{k:"x...x...",s:"o.xxo.x.",h:"........"}},
+ /* 擂主战：D 小调，弦乐 + 定音鼓 + 小号 */
+ boss:{bpm:132,ch:[[50,53,57,62],[46,50,53,58],[48,52,55,60],[49,52,57,61]],bs:[38,34,36,33],bp:[0,0,12,0,0,12,0,0],bd:.8,bv:.17,
+  pad:"string_ensemble_1",pv:.12,ci:"pizzicato_strings",cp:[0,3,6],cd:.5,cv:.2,mi:"trumpet",mv:.34,mi2:"string_ensemble_1",mo2:0,mv2:.2,tp:"x...x.x.",
+  mel:[[74,-1,-1,77,76,-1,74,-1],[70,-1,-1,-1,0,0,70,72],[72,-1,-1,76,74,-1,72,-1],[73,-1,-1,-1,69,-1,-1,-1],[74,-1,77,-1,81,-1,-1,79],[77,-1,74,-1,70,-1,72,74],[76,-1,79,-1,76,-1,72,-1],[73,-1,-1,-1,76,-1,73,69]],
+  dr:{k:"x...x.x.",s:"..x...x.",h:"xxxxxxxx"}},
 };
 /* ===================== 音效：采样 + 乐器（采样还没加载完时，用合成音兜底） ===================== */
 const S_=(k,v,r,dt,o)=>AU.smp(k,v,r,dt,o),M_=(i,n,g,v,dt,d)=>AU.mel(i,n,g,v,dt,d);
