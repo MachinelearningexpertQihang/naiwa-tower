@@ -15,9 +15,9 @@ for plat,outdir in (("233","/home/claude/p233"),("taptap","/home/claude/p233/tap
     if os.path.exists(D+"/follow.js"):os.remove(D+"/follow.js")
     open(D+"/index.html","w",encoding="utf8").write(h)
     open(D+"/cloud.js","w",encoding="utf8").write(STUB)
+    dj=open(D+"/data.js",encoding="utf8").read();dj=dj.replace("，还多了一格「排行」，想看自己排第几，点一下就到","");open(D+"/data.js","w",encoding="utf8").write(dj)
     a=open(D+"/app.js",encoding="utf8").read()
-    n=a.count('<button data-go="rank">排行榜</button>');assert n==2,n
-    a=a.replace('<button data-go="rank">排行榜</button>','')
+    a,n=re.subn(r'<button data-go="rank">[^<]*</button>','',a);assert n>=2,n
     open(D+"/app.js","w",encoding="utf8").write(a)
     bad=[]
     for r,_,fs in os.walk(D):

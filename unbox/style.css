@@ -1164,3 +1164,84 @@ button{font-family:inherit;cursor:pointer}
 .lSign{margin:12px 0 0;text-align:right;font:400 15px "NW Serif";color:#7A6A55}
 /* 五格抽屉 */
 .nav.drw{gap:6px}.nav.drw .lbl b{font-size:16px;letter-spacing:1px}
+/* ===================== 1.8 ===================== */
+/* 通用弹窗 */
+.xm{position:absolute;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(10,8,6,.62);animation:fadeIn .2s}
+.xmBox{width:600px;max-height:1080px;overflow-y:auto;padding:34px 34px 28px;border-radius:10px;background:#F3EDE0;color:#2A2420;box-shadow:0 20px 50px rgba(0,0,0,.55);animation:up .3s cubic-bezier(.2,1.4,.4,1);box-sizing:border-box}
+.xmBtns{display:flex;gap:12px;margin-top:24px}.xmBtns .btn{height:64px;font-size:18px}
+.xmBox small{display:block;font:400 13px "NW Serif";letter-spacing:4px;color:#8A7A65}
+.xmBox>div>b{display:block;margin-top:6px;font:900 30px/1.25 "NW Black"}
+/* 熟客 */
+.regC{text-align:center}.regC img{width:170px;height:170px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.hearts{display:block;margin:8px 0 4px;font-size:30px;letter-spacing:4px;color:#E8473B}.hearts .e{color:rgba(42,36,32,.18)}
+.regC p{margin:16px 0 8px;font:400 21px/1.7 "NW Serif";color:#3A322B}.regC em{display:block;font:900 15px "NW Black";font-style:normal;color:#B88A2E}
+.tHearts{margin-left:8px;font-size:14px;letter-spacing:1px;color:#E8473B}.tHearts .e{color:rgba(42,36,32,.2)}
+/* 交易所入口 */
+.txMore{display:flex;gap:10px;margin:12px 20px 0}
+.txMore button{position:relative;flex:1;padding:12px 14px;border:none;border-radius:8px;text-align:left;background:#1B2321;box-shadow:inset 0 0 0 1px #2A3633}
+.txMore b{display:block;font:900 18px "NW Black";color:#F3EFE7}.txMore small{display:block;margin-top:4px;font:400 12px "NW Serif";color:rgba(243,239,231,.55)}
+.txMore button.qzNew{background:linear-gradient(135deg,#3A2A12,#1B2321 70%);box-shadow:inset 0 0 0 1px #B88A2E}.txMore button.qzNew::after{content:"新";position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;background:#E8473B;color:#fff;font:900 12px/22px "NW Black";text-align:center}
+.tdFut{width:100%;margin-top:14px;padding:12px 16px;border:none;border-radius:10px;background:#1B2321;box-shadow:inset 0 0 0 1px #B88A2E;text-align:left;color:#F3EFE7}
+.tdFut b{font:900 18px "NW Black";color:#F2D28C;margin-right:10px}.tdFut span{font:400 14px "NW Serif";color:rgba(243,239,231,.75)}
+/* 预约收购 */
+.xm.ft .xmBox,.xm.qz .xmBox{background:#101614;color:#F3EFE7;box-shadow:0 0 0 2px #2A3633,0 20px 50px rgba(0,0,0,.6)}
+.xm.ft small,.xm.qz small{color:rgba(243,239,231,.5)}
+.ftD{margin:14px 0 18px;font:400 15px/1.7 "NW Serif";color:rgba(243,239,231,.8)}.ftD em,.qzW em{font-style:normal;font-family:"NW Black";color:#F2D28C}
+.ftRow{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #22302C}
+.ftC{flex:none;width:58px;height:81px}.ftI{flex:1;min-width:0}.ftI b{display:block;font:900 19px "NW Black"}.ftI small{display:block;margin-top:2px;letter-spacing:0!important}
+.ftI span{display:block;margin-top:5px;font:400 14px "NW Serif";color:rgba(243,239,231,.75)}.ftI u,.ftDue u{text-decoration:none;font-family:"NW Black";color:#fff}
+.ftP{font:900 24px "NW Black"}.ftP.up{color:#F0503F}.ftP.dn{color:#2FB36B}
+.ftE{padding:24px 0;text-align:center;font:400 15px "NW Serif";color:rgba(243,239,231,.5)}
+.ftDue{text-align:center}.ftBig{display:flex;justify-content:center;margin:16px 0}.ftBig .pc{zoom:.62}
+.ftDue>b{display:block;font:900 26px "NW Black"}.ftDue p{font:400 17px/1.8 "NW Serif";color:rgba(243,239,231,.85)}.ftDue u.up{color:#F0503F}.ftDue u.dn{color:#2FB36B}
+.xm.ft .btn.paper,.xm.qz .btn.paper{background:#2A3633;color:#F3EFE7;box-shadow:0 5px 0 #141C1A}
+/* 行情竞猜 */
+.qzW{text-align:center}.qzW>b{display:block;margin-top:6px;font:900 28px/1.3 "NW Black"}
+.qzC{width:110px;height:154px;margin:18px auto 10px}
+.qzW p{font:400 17px/1.8 "NW Serif";color:rgba(243,239,231,.85)}.qzW u{text-decoration:none;font-family:"NW Black";color:#fff}.qzW u.up,.qzW em.up{color:#F0503F}.qzW u.dn,.qzW em.dn{color:#2FB36B}
+.qzDir{display:flex;gap:14px;margin:8px 0 14px}.qzDir button{flex:1;height:76px;border:none;border-radius:12px;font:900 30px "NW Black";color:#fff;background:#1B2321;box-shadow:inset 0 0 0 2px #2A3633;opacity:.75}
+.qzDir button.up.on{background:#F0503F;box-shadow:0 5px 0 #9C2A1E;opacity:1}.qzDir button.dn.on{background:#2FB36B;box-shadow:0 5px 0 #1D7A47;opacity:1}
+.qzStake{display:flex;gap:10px}.qzStake button{flex:1;height:50px;border:none;border-radius:25px;background:#1B2321;color:#F3EFE7;font:900 18px "NW Black";box-shadow:inset 0 0 0 1px #2A3633}
+.qzStake button.on{background:#F2D28C;color:#2A2420}.qzStake button:disabled{opacity:.3}
+.qzStake button::before{content:"";display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-3px;background:url(art/coin.webp) center/cover}
+.qzRule{margin-top:14px!important;font-size:13px!important;color:rgba(243,239,231,.5)!important}
+/* 对战：场地 */
+.dField{position:absolute;left:18px;top:96px;width:200px;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,.35);box-shadow:inset 3px 0 0 var(--fc);z-index:2}
+.dField b{display:block;font:900 17px "NW Black";color:#fff}.dField small{display:block;margin-top:3px;font:400 12px/1.4 "NW Serif";color:rgba(255,255,255,.75)}
+.vsF{display:block;margin-top:18px;padding:10px 18px;border-radius:8px;background:var(--fc);font:900 24px "NW Black";font-style:normal;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.vsF small{display:block;margin-top:4px;font:400 14px "NW Serif";color:rgba(255,255,255,.9)}
+/* 擂台大厅：练习室、每日挑战入口 */
+.lbMore{position:absolute;left:44px;right:44px;bottom:222px;display:flex;gap:14px}
+.lbMore button{flex:1;padding:14px 16px;border:none;border-radius:4px;text-align:left;background:#EFE8DA;color:#2A2420;box-shadow:0 6px 12px rgba(0,0,0,.35);transform:rotate(-1deg)}
+.lbMore button+button{transform:rotate(1.2deg);background:#F6D77A}
+.lbMore b{display:block;font:900 22px "NW Black"}.lbMore small{display:block;margin-top:4px;font:400 13px "NW Serif";color:#6A5A45}
+/* 练习室 */
+.prPool{margin-top:30px}.prPool>small{display:block;font:400 13px "NW Serif";letter-spacing:2px;color:rgba(237,234,227,.6)}
+.prPool>div{display:flex;gap:12px;margin-top:10px}.prPool button{flex:1;padding:16px;border:none;border-radius:8px;text-align:left;background:rgba(237,234,227,.08);color:#EDEAE3;box-shadow:inset 0 0 0 2px rgba(237,234,227,.18)}
+.prPool button.on{background:#EDEAE3;color:#1E2A24}.prPool b{display:block;font:900 20px "NW Black"}.prPool span{display:block;margin-top:4px;font:400 13px "NW Serif";opacity:.7}
+.prPool p{margin:14px 0 0;font:400 14px/1.6 "NW Serif";color:rgba(237,234,227,.7)}
+/* 每日挑战 */
+.dyList{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.dyRow{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:6px;background:rgba(237,234,227,.07)}
+.dyRow .n{flex:none;width:44px;height:44px;border-radius:50%;background:#EDEAE3;color:#1E2A24;font:900 20px/44px "NW Black";text-align:center}.dyRow.boss .n{background:#D9452B;color:#fff;font-size:14px}
+.dyRow img{flex:none;width:52px;height:52px;object-fit:contain}.dyRow>b{flex:1;font:900 19px "NW Black";color:#EDEAE3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dyRow em{flex:none;max-width:210px;padding:6px 10px;border-radius:5px;background:var(--fc);font:900 15px "NW Black";font-style:normal;color:#fff;text-align:right}
+.dyRow em small{display:block;font:400 11px "NW Serif";opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 圣诞 */
+#snow{position:absolute;inset:0;z-index:6;pointer-events:none;background-image:radial-gradient(circle,#fff 0 2px,transparent 2.6px),radial-gradient(circle,rgba(255,255,255,.8) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.6) 0 1px,transparent 1.6px);
+ background-size:140px 140px,90px 90px,60px 60px;background-position:0 0,40px 20px,10px 50px;animation:snow 9s linear infinite;opacity:.75}
+@keyframes snow{to{background-position:30px 140px,80px 200px,30px 230px}}
+.hat{position:absolute;z-index:2;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:hatB 2.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes hatB{50%{transform:translateY(-4px)}}#cust.happy .hat{animation:hatH .5s ease-in-out infinite}@keyframes hatH{50%{transform:translateY(-16px)}}
+.camIn{position:relative}.hatC{width:70px;left:52px;top:-14px;transform:rotate(14deg);animation:none}
+.d-xtree{position:absolute;left:8px;bottom:112px;width:84px;pointer-events:auto;cursor:pointer;z-index:4;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.d-xtree.jig{animation:jig .5s}@keyframes jig{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+#room.wp7 .wall{background:radial-gradient(circle,#fff 0 1.5px,transparent 2px) 0 0/48px 48px,linear-gradient(#1D2A48,#2B3B5E)}
+#room.wp7 .wall::after{content:"";position:absolute;left:250px;top:150px;width:220px;height:200px;border:none;border-radius:6px;background:radial-gradient(circle at 30% 70%,#fff 0 2px,transparent 3px) 0 0/30px 30px,linear-gradient(#5C7BB0,#AFC4E6);box-shadow:0 0 0 10px #E9E2D2,0 0 0 12px #8A7A65,inset 0 -30px 0 #F3F6FB}
+#room.ct6 .counter::after{background:repeating-linear-gradient(135deg,#C8372D 0 16px,#F3EFE7 16px 32px);box-shadow:inset 0 0 0 1000px rgba(0,0,0,.12)}
+#room.ct6 .cTop{background:#2E7D4A;box-shadow:inset 0 2px 0 #4FA86A,0 2px 0 #1C4F2E}
+#room.ct6 .counter::before{content:"";position:absolute;left:0;right:0;top:10px;height:14px;z-index:1;background:radial-gradient(circle,#E8473B 0 4px,transparent 5px) 0 0/40px 14px,radial-gradient(circle,#F2C14E 0 4px,transparent 5px) 20px 0/40px 14px,linear-gradient(#2E7D4A,#2E7D4A) 0 5px/100% 4px no-repeat}
+.bp.th-xmas{--a:#FF6A5A;--b:#C8372D;--c:#6A1410;--ink:#3A0A08}
+.bp.th-xmas .bpBody::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 0 2px,transparent 3px) 0 0/34px 34px,radial-gradient(circle,rgba(255,255,255,.7) 0 1.5px,transparent 2.5px) 17px 17px/34px 34px;opacity:.55}
+.bp.th-xmas .bpBadge::before{content:"圣诞限定 · "}
+.dField{width:180px;left:14px;padding:8px 10px}.dField b{font-size:16px}
