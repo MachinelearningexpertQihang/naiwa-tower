@@ -1245,3 +1245,5 @@ button{font-family:inherit;cursor:pointer}
 .bp.th-xmas .bpBody::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 0 2px,transparent 3px) 0 0/34px 34px,radial-gradient(circle,rgba(255,255,255,.7) 0 1.5px,transparent 2.5px) 17px 17px/34px 34px;opacity:.55}
 .bp.th-xmas .bpBadge::before{content:"圣诞限定 · "}
 .dField{width:180px;left:14px;padding:8px 10px}.dField b{font-size:16px}
+#cam .hatC{position:absolute;width:66px;left:19px;top:-12px;transform:none;animation:none;z-index:3}
+#cam .hatC{width:60px;left:24px;top:-21px}

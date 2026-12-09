@@ -21,7 +21,7 @@ function xmasRoom(){const r=$("#room");if(!r)return;let sn=$("#snow");if(xmasOn(
  const t=$("#onCounter");if(S.deco.xtree&&t&&!t.querySelector(".d-xtree")){const e=document.createElement("div");e.className="deco d-xtree";e.dataset.k="xtree";
   e.innerHTML=`<svg viewBox="0 0 80 120"><rect x="34" y="96" width="12" height="16" fill="#7A4A26"/><path d="M40 8 70 52H54l18 26H50l20 22H10l20-22H8l18-26H10z" fill="#2E7D4A"/><path d="M40 8 70 52H54l18 26H50l20 22H40z" fill="#256B3E"/>${[[30,46,"#E8473B"],[50,60,"#F2C14E"],[26,74,"#6FB3FF"],[56,86,"#E8473B"],[38,92,"#F2C14E"],[44,36,"#fff"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`).join("")}<path d="M40 0l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L31 7l6-1z" fill="#FFD84A"/><rect x="22" y="108" width="36" height="8" rx="2" fill="#B83A2E"/></svg>`;
   e.onclick=ev=>{if(stage.classList.contains("dmode"))return;ev.stopPropagation();e.classList.remove("jig");void e.offsetWidth;e.classList.add("jig");AU.mel&&AU.mel("celesta",[84,83,81,79],.09,.35);dmSay(pick(["圣诞快乐！","Merry Christmas！","主播圣诞快乐","许个愿：出彩虹卡"]))};t.appendChild(e)}
- const cam=$("#cam .camIn");if(xmasOn()&&cam&&!cam.querySelector(".hatC"))cam.insertAdjacentHTML("beforeend",SANTA.replace('class="hat"','class="hat hatC"'))}
+ const cam=$("#cam");if(xmasOn()&&cam&&!cam.querySelector(".hatC"))cam.insertAdjacentHTML("beforeend",SANTA.replace('class="hat"','class="hat hatC"'))}
 const SANTA='<svg class="hat" viewBox="0 0 100 80"><path d="M14 62C22 30 44 8 70 10c14 1 22 12 20 26-6-8-14-10-20-6 4 10 2 22-2 32z" fill="#D7302A"/><path d="M70 10c14 1 22 12 20 26-6-8-14-10-20-6" fill="#B8241F"/><rect x="6" y="56" width="74" height="18" rx="9" fill="#fff"/><circle cx="88" cy="40" r="10" fill="#fff"/></svg>';
 const hatPos={};function hatFor(img,el){const k=img.getAttribute("src");const put=p=>{if(!p||!el.isConnected)return;let h=el.querySelector(".hat");if(!h){el.insertAdjacentHTML("beforeend",SANTA);h=el.querySelector(".hat")}
   const r=img.getBoundingClientRect(),c=el.getBoundingClientRect(),s=(parseFloat(stage.style.transform.replace(/[^0-9.]/g,""))||1)||1,sc=r.width/c.width;
@@ -29,7 +29,7 @@ const hatPos={};function hatFor(img,el){const k=img.getAttribute("src");const pu
  if(hatPos[k])return put(hatPos[k]);const go=()=>{try{const cv=document.createElement("canvas"),W=64,H=Math.round(64*img.naturalHeight/img.naturalWidth);cv.width=W;cv.height=H;const x=cv.getContext("2d");x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
   for(let y=0;y<H;y++){let a=-1,b=-1;for(let i=0;i<W;i++)if(d[(y*W+i)*4+3]>40){if(a<0)a=i;b=i}if(a>=0){let y2=Math.min(H-1,y+Math.round(H*.12)),a2=-1,b2=-1;for(let i=0;i<W;i++)if(d[(y2*W+i)*4+3]>40){if(a2<0)a2=i;b2=i}
    hatPos[k]={x:((a2+b2)/2)/W,y:y/H,w:(b2-a2)/W};return put(hatPos[k])}}}catch(e){}};if(img.complete&&img.naturalWidth)go();else img.addEventListener("load",go,{once:true})}
-const _custIn=UI.custIn;UI.custIn=function(){const r=_custIn.apply(this,arguments);if(xmasOn()){const el=$("#cust"),im=el&&el.querySelector("img");if(im)setTimeout(()=>hatFor(im,el),30);if(Math.random()<.25)setTimeout(()=>dmSay(pick(["圣诞快乐！","客人戴圣诞帽了","圣诞包冲冲冲","Merry Christmas！","许愿出彩虹卡"])),900)}return r};
+const _custIn=UI.custIn;UI.custIn=function(){const r=_custIn.apply(this,arguments);if(xmasOn()){if(Math.random()<.25)setTimeout(()=>dmSay(pick(["圣诞快乐！","客人戴圣诞帽了","圣诞包冲冲冲","Merry Christmas！","许愿出彩虹卡"])),900)}return r};
 const _room=UI.room;UI.room=function(){const r=_room.apply(this,arguments);try{xmasRoom()}catch(e){}return r};
 
 /* ===================== 练习室 ===================== */
