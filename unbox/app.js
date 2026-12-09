@@ -47,7 +47,8 @@ function packHTML(P,o={}){const S_=P.set?SETS[P.set]:{n:"全系列精选",sub:"�
  <div class="bpBody"><i class="bpRays"></i>${P.theme==="tower"?'<i class="tw"></i>':""}<i class="bpGlow"></i><img class="bpArt" src="art/${P.art}.webp" draggable="false"><div class="bpLogo"><b>奶蛙卡牌</b><small>${S_.sub||""} · ${S_.n}</small></div><div class="bpName">${P.n}</div><div class="bpBadge">${P.cnt} 张卡牌</div><i class="bpSheen"></i></div><i class="bpCrimp bot"></i></div>`}
 /* 小卡：备战区、展示柜、订单这些小尺寸的地方只画「图 + 名字 + HP」。整张卡缩得太小，手机会把字强制放大，图就被挤没了 */
 /* 底部抽屉上的小实物：纸箱、卡册、锤子、行情牌 */
-const NAV_I={inv:'<rect x="8" y="10" width="11" height="15" rx="1.5" fill="#F3EFE7" transform="rotate(-10 13 17)"/><rect x="17" y="7" width="11" height="15" rx="1.5" fill="#E8473B"/><rect x="26" y="9" width="11" height="15" rx="1.5" fill="#F2C14E" transform="rotate(8 31 16)"/><path d="M5 20h38l-3 22H8z" fill="#C8955A"/><path d="M5 20h38l-2 6H7z" fill="#A9773F"/><rect x="19" y="30" width="10" height="4" rx="1" fill="#8A5E2E"/>',
+const NAV_I={rank:'<path d="M14 8h20v10a10 10 0 0 1-20 0z" fill="#F2C14E"/><path d="M14 8h20v3H14z" fill="#FFE08A"/><path d="M14 11H8a6 6 0 0 0 7 9M34 11h6a6 6 0 0 1-7 9" fill="none" stroke="#D9A21F" stroke-width="3"/><rect x="21" y="27" width="6" height="7" fill="#C8901C"/><rect x="15" y="34" width="18" height="6" rx="1.5" fill="#8A5E2E"/><path d="M24 11l1.6 3.4 3.6.4-2.7 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.5 3.6-.4z" fill="#fff" opacity=".9"/>',
+ inv:'<rect x="8" y="10" width="11" height="15" rx="1.5" fill="#F3EFE7" transform="rotate(-10 13 17)"/><rect x="17" y="7" width="11" height="15" rx="1.5" fill="#E8473B"/><rect x="26" y="9" width="11" height="15" rx="1.5" fill="#F2C14E" transform="rotate(8 31 16)"/><path d="M5 20h38l-3 22H8z" fill="#C8955A"/><path d="M5 20h38l-2 6H7z" fill="#A9773F"/><rect x="19" y="30" width="10" height="4" rx="1" fill="#8A5E2E"/>',
  album:'<rect x="9" y="6" width="30" height="37" rx="3" fill="#3E5A8C"/><rect x="12" y="6" width="27" height="37" rx="2" fill="#4D6EA8"/><rect x="17" y="12" width="9" height="12" rx="1" fill="#F3EFE7"/><rect x="28" y="12" width="9" height="12" rx="1" fill="#F2C14E"/><rect x="17" y="27" width="9" height="12" rx="1" fill="#B56BFF"/><rect x="28" y="27" width="9" height="12" rx="1" fill="#F3EFE7" opacity=".5"/><g fill="#C9C2B4"><circle cx="11" cy="13" r="2"/><circle cx="11" cy="24" r="2"/><circle cx="11" cy="35" r="2"/></g>',
  up:"art/nv_up.webp",
  ex:'<rect x="5" y="8" width="38" height="30" rx="3" fill="#0E1312"/><rect x="5" y="8" width="38" height="30" rx="3" fill="none" stroke="#5A4635" stroke-width="2"/><path d="M10 31l7-7 5 4 8-10 6 4" fill="none" stroke="#F0503F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 16h4v4" fill="none" stroke="#F0503F" stroke-width="2" stroke-linecap="round"/><rect x="20" y="38" width="8" height="6" fill="#5A4635"/><rect x="14" y="43" width="20" height="3" rx="1" fill="#5A4635"/>'};
@@ -206,7 +207,7 @@ const UI={
   const k=L?L.n/L.max:0,nx=rankNext(S.fans);h+=`<div class="prog"><span>第 ${S.day} 天 · ${L?Math.min(L.n+1,L.max):0}/${L?L.max:0}</span><div class="bar"><i style="width:${k*100}%"></i></div><span>${nx?`距「${nx[1]}」${nx[0]-S.fans} 粉`:"最高段位"}</span></div>`;
   /* 底部：卡片目录柜的四个抽屉（铜框纸标签 + 铜拉手），有新东西就贴红点贴纸 */
   const dUp=UPS.some(u=>S.up[u.k]<u.max&&S.coins>=u.cost[S.up[u.k]])||DECO.some(d=>!S.deco[d.k]&&S.coins>=d.cost),dEx=exOpen()&&S.ex&&S.ex.buys.some(o=>!o.done&&exMatch(o));
-  h+=`<div class="nav drw">${[["inv","库存",`${S.inv.length} / ${invCap()}`,0],["album","图鉴",`${Object.keys(S.album).length} / ${CARD_IDS.length}`,0],["up","装修",STAGES[stageOf()][1],dUp],["ex","交易所",exOpen()?"今日挂单":"第 3 天开张",dEx]].map(([k,n,s,dt])=>`<button data-ov="${k}" class="${dt?"dot":""}">${NAV_I[k].startsWith("art/")?`<img class="nvI img" src="${NAV_I[k]}" alt="">`:`<svg class="nvI" viewBox="0 0 48 48">${NAV_I[k]}</svg>`}<span class="lbl"><b>${n}</b><small>${s}</small></span></button>`).join("")}</div>`;
+  h+=`<div class="nav drw">${[["inv","库存",`${S.inv.length} / ${invCap()}`,0],["album","图鉴",`${Object.keys(S.album).length} / ${CARD_IDS.length}`,0],["up","装修",STAGES[stageOf()][1],dUp],["ex","交易所",exOpen()?"今日挂单":"第 3 天开张",dEx],["rank","排行","",0]].map(([k,n,s,dt])=>`<button data-ov="${k}" class="${dt?"dot":""}">${NAV_I[k].startsWith("art/")?`<img class="nvI img" src="${NAV_I[k]}" alt="">`:`<svg class="nvI" viewBox="0 0 48 48">${NAV_I[k]}</svg>`}<span class="lbl"><b>${n}</b><small>${s}</small></span></button>`).join("")}</div>`;
   P.innerHTML=h;UI.top();
   $$(".prod").forEach(b=>b.onclick=()=>{SFX.ui();buyPack(PACKS.find(p=>p.k===b.dataset.pack))});
   const as_=$("#aShip");if(as_)as_.onclick=()=>{SFX.ui();shipStock()};const ad=$("#aDuel");if(ad)ad.onclick=()=>{SFX.ui();UI.coachOff();DU.pick(L.cust)};$("#aBye").onclick=()=>{SFX.ui();dismiss()};
@@ -282,6 +283,9 @@ const UI={
    <div class="exTabs"><button data-ext="buy" class="${tab==="buy"?"on":""}">收藏家求购${nb?`<u>${nb}</u>`:""}</button><button data-ext="sell" class="${tab==="sell"?"on":""}">收藏家出售</button><button data-go="mkt">行情</button><button data-go="odds">概率</button><button data-go="rank">排行</button></div>
    <p class="exNote">${tab==="buy"?"你库存里有他们要的卡，就能直接卖掉，通常比回收商给的多得多":"价格低于参考价的，买下来再卖给求购的人，就能赚差价"}<br><span>这里的买家和卖家都是游戏里的收藏家，每天开播时换一批新挂单</span></p>
    <div class="exL">${body}</div></div>`}
+  else if(k==="mail"){sh.className="on full";S.mailSeen=MAIL[0].v;save();UI.mailDot();
+   h=`<div class="setW mailW"><div class="boxH"><div><small>信 箱</small><b>奶蛙工作室的来信</b></div><button class="btn paper xb" id="shX">收起</button></div>
+   <div class="mailL">${MAIL.map((m,i)=>`<article class="letter${i===0?" new":""}"><div class="lH"><span class="lV">${m.v}</span><b>${m.t}</b></div><ul>${m.p.map(x=>`<li>${x}</li>`).join("")}</ul>${i===0?`<p class="lSign">—— 奶蛙工作室 · 安迪</p>`:""}</article>`).join("")}</div></div>`}
   else if(k==="set"){sh.className="on full";h=`<div class="setW"><div class="boxH"><div><small>设 置</small><b>店铺设置</b></div><button class="btn paper xb" id="shX">收起</button></div>
    <div class="setP"><div class="setRow"><b>背景音乐</b><input type="range" min="0" max="100" value="${Math.round(AU.bgVol*100/.8)}" id="setM"><span id="setMv">${Math.round(AU.bgVol*100/.8)}</span></div>
    <div class="setRow"><b>音效</b><input type="range" min="0" max="100" value="${Math.round(AU.sfxVol*100)}" id="setS"><span id="setSv">${Math.round(AU.sfxVol*100)}</span></div>
@@ -357,6 +361,8 @@ const UI={
 (async()=>{PFX.cv=$("#fx");PFX.g=PFX.cv.getContext("2d");fxLoop();
  try{await Promise.race([Promise.all([document.fonts.load("900 20px 'NW Black'","奶蛙卡牌")]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  UI.title();CL.init();$("#tStart").onclick=()=>{if($("#title").classList.contains("go"))return;AU.unlock();SFX.ui();AU.bgmStart();const sh_=$("#shutter");sh_.className="shutter up";$("#title").classList.add("go");AU.noise(1,.12,0,900,.7);AU.tone(80,.9,"sawtooth",.04,0,1.6);setTimeout(()=>{$("#title").classList.remove("go");startStream()},1400)};
+$("#mailB").onclick=e=>{e.stopPropagation();AU.unlock();SFX.ui();UI.sheet("mail")};
+UI.mailDot=()=>$("#mailB").classList.toggle("dot",S.mailSeen!==MAIL[0].v);UI.mailDot();
 $("#gear").onclick=e=>{e.stopPropagation();AU.unlock();SFX.ui();UI.sheet("set")};
 $("#snd").onclick=e=>{e.stopPropagation();AU.unlock();AU.setMute(!AU.mute);$("#snd").classList.toggle("off",AU.mute);if(!AU.mute)AU.bgmStart()};$("#snd").classList.toggle("off",AU.mute);
 document.addEventListener("visibilitychange",()=>{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()});
