@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>intro</title><link rel="stylesheet" href="../fonts.css">
+<style>
+html,body{margin:0;width:720px;height:1280px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#4A3626,#1A1410 75%);font-family:"NW Black",sans-serif}
+.snow{position:absolute;inset:0;background-image:radial-gradient(circle,#fff 0 2px,transparent 2.6px),radial-gradient(circle,rgba(255,255,255,.7) 0 1.5px,transparent 2px);background-size:140px 140px,90px 90px;background-position:0 0,40px 20px;animation:sn 8s linear infinite;opacity:.6}
+@keyframes sn{to{background-position:30px 140px,80px 200px}}
+.cam{position:absolute;left:50%;top:230px;width:400px;height:330px;margin-left:-200px;border-radius:26px;overflow:visible;animation:pop .6s cubic-bezier(.2,1.5,.4,1) both}
+.cam .in{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:linear-gradient(#3A4A5A,#26303B);box-shadow:0 0 0 7px #F3EFE7,0 24px 50px rgba(0,0,0,.55)}
+.cam .in img{position:absolute;left:50%;top:22px;width:510px;transform:translateX(-50%)}
+.cam svg{position:absolute;width:204px;left:82px;top:-70px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.4))}
+.live{position:absolute;left:50%;top:592px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;font-size:24px;color:#fff;animation:up .5s .3s both}.live i{width:14px;height:14px;border-radius:50%;background:#D9452B;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+h1{position:absolute;left:0;right:0;top:680px;margin:0;text-align:center;font-size:110px;line-height:1;letter-spacing:8px;color:#F3EFE7;text-shadow:0 6px 0 rgba(0,0,0,.4);animation:up .5s .35s cubic-bezier(.2,1.4,.4,1) both}
+.s{position:absolute;left:0;right:0;top:820px;text-align:center;font:400 26px "NW Serif",sans-serif;letter-spacing:10px;color:rgba(243,239,231,.7);animation:up .5s .55s both}
+.diary{position:absolute;left:50%;top:900px;transform:translateX(-50%) rotate(-2deg);padding:14px 30px;border-radius:4px;background:#F3EDE0;color:#2A2420;font-size:28px;box-shadow:0 10px 20px rgba(0,0,0,.4);animation:up .5s .75s both}
+@keyframes pop{from{transform:scale(.3);opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:0}}
+</style></head><body><div class="snow"></div>
+<div class="cam"><div class="in"><img src="../art/an.webp"></div><svg viewBox="0 0 100 80"><path d="M14 62C22 30 44 8 70 10c14 1 22 12 20 26-6-8-14-10-20-6 4 10 2 22-2 32z" fill="#D7302A"/><path d="M70 10c14 1 22 12 20 26-6-8-14-10-20-6" fill="#B8241F"/><rect x="6" y="56" width="74" height="18" rx="9" fill="#fff"/><circle cx="88" cy="40" r="10" fill="#fff"/></svg></div>
+<div class="live"><i></i>奶蛙卡牌铺 · 主播</div>
+<h1>安迪的一天</h1><div class="s">从 开 播 到 下 播</div><div class="diary">主播日记 · 12 月</div>
+<script src="../vox.js"></script><script src="../audio.js"></script>
+</body></html>
