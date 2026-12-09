@@ -15,7 +15,7 @@ import debili
 G = sys.argv[1]
 SRC = {"gates": "/home/claude/naiwa-gates/download/naiwa-gates-bilibili-toy-v1.6.zip",
        "pusher": "/home/claude/pusher3d/download/naiwa-pusher-bilibili-toy-v1.7.zip",
-       "unbox": "/home/claude/p233/naiwa-cardshop-tcg-233-v2.0.0.zip"}[G]
+       "unbox": "/home/claude/p233/naiwa-cardshop-tcg-233-v2.0.1.zip"}[G]
 NAME = {"gates": "naiwa-gates", "pusher": "naiwa-pusher", "unbox": "naiwa-cardshop-tcg"}[G]
 VER = re.search(r"v([\d.]+)\.zip$", SRC).group(1)
 OUT = os.path.join(HERE, "out", G)

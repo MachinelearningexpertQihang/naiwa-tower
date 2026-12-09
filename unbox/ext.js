@@ -143,7 +143,9 @@ setTimeout(()=>{try{xmasRoom()}catch(e){}},500);
 try{const v=document.querySelector("#title .ver");if(v)v.textContent="VERSION "+VER}catch(e){}
 
 /* ===== 2.0 全屏拆包场景：整个屏幕切进拆包，聚光 + 旋转光束 + 飘浮光点，卡包颜色定场景色调 ===== */
-(function(){const pl=document.getElementById("play"),st=document.getElementById("stage");if(!pl||!st)return;st.appendChild(pl);
+/* 2.0.1：手机上太卡，全屏拆包场景先关掉（SCENE=false），拆包回到店里进行 */
+const SCENE=false;
+(function(){const pl=document.getElementById("play"),st=document.getElementById("stage");if(!SCENE||!pl||!st)return;st.appendChild(pl);
  const deco=()=>{if(!pl.querySelector(".scSp")){pl.insertAdjacentHTML("afterbegin",'<i class="scSp"></i><i class="scRay"></i><div class="scAn"><img src="art/an.webp" alt=""><b></b></div>')}};
  const tint=()=>{const bp=pl.querySelector(".bp");let c=bp?getComputedStyle(bp).getPropertyValue("--b").trim():"";if(!c)return;pl.style.setProperty("--sc",c)};
  const say=(t)=>{const b=pl.querySelector(".scAn b");if(!b)return;b.textContent=t||"";b.parentNode.classList.toggle("on",!!t)};

@@ -1307,7 +1307,6 @@ button{font-family:inherit;cursor:pointer}
 .lbScore b small.u{display:inline;margin-left:4px;font:400 14px "NW Serif";color:rgba(237,234,227,.6)}
 .bp.bpz22{zoom:.22}.zw85 .pc{zoom:.85}
 /* ===== 2.0 全屏拆包场景 ===== */
-#play{z-index:55}
 #play.scene{--sc:#e8503a;overflow:hidden}
 #play.scene::before{background:radial-gradient(ellipse 62% 40% at 50% 50%,color-mix(in srgb,var(--sc) 55%,transparent),transparent 70%),radial-gradient(ellipse at 50% 50%,#1c1612 0,#0b0908 62%,#000 100%);animation:fadeIn .35s}
 #play.scene.tense::before{background:radial-gradient(ellipse 50% 32% at 50% 50%,color-mix(in srgb,var(--sc) 30%,transparent),transparent 70%),#030303}
@@ -1332,7 +1331,6 @@ button{font-family:inherit;cursor:pointer}
 #play .scAn img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
 #play .scAn b{margin-bottom:46px;padding:8px 14px;border-radius:14px 14px 14px 2px;background:#fff;color:#1C1A17;font:900 18px/1 "NW Black";white-space:nowrap}
 #play.scene ~ #toast{z-index:80}
-#fx{z-index:56;pointer-events:none}
 #play.scene:not(.enter)::before{animation:none}
 #play .scAn{bottom:196px}
 #play.scene .sum .newTag{left:auto;right:-6px;top:-10px}
@@ -1454,3 +1452,60 @@ button{font-family:inherit;cursor:pointer}
 #duel.lb .lbMore button.lb4{height:120px;padding-top:18px}
 #duel.lb .lbMore .lb4.dy small{margin-top:8px;max-width:150px}
 #play.scene::before{transition:none!important}
+/* ===== 2.0.1 手机适配：主页字和按钮放大，柜台下面的空地让给底部操作区 ===== */
+#stage #panel{top:630px}
+#top .chan b{font-size:26px}
+#top .chan small{font-size:15px}
+#top .chan small .rec{font-size:13px}
+#top #gear,#top #mailB{width:48px;height:48px}
+#top #gear svg,#top #mailB svg{width:26px;height:26px}
+#top .chip b{font-size:27px}
+#top .chip{height:52px}
+#goals{width:236px;padding:12px 14px 10px}
+#goals b{font-size:15px}
+#goals p{font-size:15px;margin:4px 0}
+#goals p i{width:11px;height:11px}
+#goals p span{font-size:13px}
+#panel .ticket{top:16px;height:150px}
+#panel .ticket .tNo{font-size:13px}
+#panel .ticket .nm{font-size:17px}
+#panel .ticket .nm .mood{font-size:14px}
+#panel .ticket .want{font-size:27px;line-height:1.25}
+#panel .ticket .meta{font-size:17px}
+#panel .ticket .meta b{font-size:23px}
+#panel .ticket .tAv{width:84px;height:84px}
+#panel .shopH{top:182px;font-size:16px}
+#panel .shop{top:206px;height:178px}
+#panel .prod{width:134px;height:176px}
+#panel .prod .bp{transform:scale(.25);margin-right:-225px;margin-bottom:-375px}
+#panel .prod .pw{bottom:40px}
+#panel .prod .price{font-size:19px;padding:7px 12px}
+#panel .prod .lk{font-size:15px;bottom:46px}
+#panel .acts{top:398px}
+#panel .acts .btn{min-height:94px}
+#panel .acts .shT b{font-size:24px}
+#panel .acts .shT small{font-size:17px}
+#panel .acts #aBye{font-size:24px}
+#panel .prog{top:506px;font-size:15px}
+#panel .nav{height:106px;bottom:12px}
+#panel .nav button .lbl b{font-size:21px}
+#panel .nav button .lbl small{font-size:13px}
+#panel .nav button svg,#panel .nav button .nvI{transform:scale(1.15)}
+#stage #panel{z-index:12}
+#room #play{bottom:90px}
+#panel .prog{top:494px}
+#room #play{top:60px}
+#room #play .bp{zoom:1}
+#room #play .sum{margin-top:0;transform:scale(.92)}
+#room:has(#play .sum) #cam{opacity:0;transition:opacity .2s}
+/* 2.0.1 底部菜单：一整条玻璃，按钮之间只用细线分开 */
+#panel .nav.drw{left:14px;right:14px;bottom:12px;height:104px;gap:0;padding:0;border-radius:26px;overflow:visible;
+ background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.45)}
+#panel .nav.drw button{flex:1;border-radius:0;background:none!important;box-shadow:none!important;padding:0 0 12px;flex-direction:column;justify-content:flex-end}
+#panel .nav.drw button+button::before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:1px;background:linear-gradient(transparent,rgba(255,255,255,.28),transparent)}
+#panel .nav.drw button:first-child{border-radius:26px 0 0 26px}#panel .nav.drw button:last-child{border-radius:0 26px 26px 0}
+#panel .nav.drw button:active{transform:none;background:rgba(255,255,255,.12)!important}
+#panel .nav.drw button svg,#panel .nav.drw .nvI{position:absolute;left:50%;top:10px;width:52px;height:52px;margin-left:-26px;transform:none}
+#panel .nav.drw .nvI.img{top:12px;width:54px;height:48px;margin-left:-27px}
+#panel .nav.drw .lbl b{font-size:20px;letter-spacing:2px}
+#panel .nav.drw button.dot::after{right:18%;top:4px}
