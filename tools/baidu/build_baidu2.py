@@ -3,7 +3,7 @@
 用法：python3 build_baidu2.py gates|pusher|unbox
  - 卡牌铺从 233 包出发（已经没有 B站 痕迹、排行榜、关注门槛）；数字门、推币机从最新 B站 包出发，去掉 SDK / 关注 / 排行 / 赞赏 / 一切 B站 字样
  - webp 图片全部转成 png（百度推荐格式），代码里的引用一起改
- - 加 baidu_safe.js（最先加载：手机上画面让出底部 86px 安全区）和 baidu.js（最后加载：运行时再扫一遍文字、藏掉排行/云存档/赞赏入口）
+ - 加 baidu_safe.js（最先加载：全面屏，顶部让出刘海和右上角返回键那一行）和 baidu.js（最后加载：运行时再扫一遍文字、藏掉排行/云存档/赞赏入口）
  - 打 zip：index.html 在包根，文件名全 ASCII，Deflate
 """
 import os, re, sys, io, glob, shutil, zipfile
@@ -13,9 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, "/home/claude/p233")
 import debili
 G = sys.argv[1]
-SRC = {"gates": "/home/claude/naiwa-gates/download/naiwa-gates-bilibili-toy-v1.6.zip",
-       "pusher": "/home/claude/pusher3d/download/naiwa-pusher-bilibili-toy-v1.7.zip",
-       "unbox": "/home/claude/p233/naiwa-cardshop-tcg-233-v2.0.1.zip"}[G]
+SRC = {"gates": "/home/claude/naiwa-gates/download/naiwa-gates-bilibili-toy-v1.6.1.zip",
+       "pusher": "/home/claude/pusher3d/download/naiwa-pusher-bilibili-toy-v1.7.1.zip",
+       "unbox": "/home/claude/p233/naiwa-cardshop-tcg-233-v2.3.0.zip"}[G]
 NAME = {"gates": "naiwa-gates", "pusher": "naiwa-pusher", "unbox": "naiwa-cardshop-tcg"}[G]
 VER = re.search(r"v([\d.]+)\.zip$", SRC).group(1)
 OUT = os.path.join(HERE, "out", G)
