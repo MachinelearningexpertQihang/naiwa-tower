@@ -47,45 +47,7 @@ const ground=document.createElement("canvas"),decal=document.createElement("canv
 function hash(x,y,s){let h=x*374761393+y*668265263+s*1442695041;h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967296}
 function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
  const a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
-function bakeGround(bi,seed){const W=WW,H=WH;ground.width=decal.width=W;ground.height=decal.height=H;const g=ground.getContext("2d"),B=BIOMES[bi];let s=seed;const R=()=>(s=(s*16807)%2147483647)/2147483647;
- const TS=genTerrain(bi,seed),WC=TS.water.map(c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]),SH=[parseInt(TS.shore.slice(1,3),16),parseInt(TS.shore.slice(3,5),16),parseInt(TS.shore.slice(5,7),16)];
- const wb=WATER.map(w=>[w.x-w.r-12,w.x+w.r+12,w.y-w.r-12,w.y+w.r+12]);
- const img=g.createImageData(W,H),D=img.data;const hex=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
- const GC=B.g.map(hex),DC=B.d.map(hex);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const n=vnoise(x/30,y/30,seed)*.65+vnoise(x/9,y/9,seed+1)*.35,j=hash(x,y,seed+2);
-  const dn=vnoise(x/38,y/38,seed+3)*.7+vnoise(x/90,y/90,seed+5)*.3;let c;
-  if(dn>.71){c=DC[dn>.76?(j<.5?1:0):(j<.3?2:0)]}            // 泥地
-  else if(dn>.695){c=DC[2]}                                 // 泥地边
-  else{const t=n+(j-.5)*.18;c=GC[t<.36?2:t<.55?0:t<.7?1:3]}
-  c=zonePixel(x,y,j,c);
-  if(wb.some(b=>x>b[0]&&x<b[1]&&y>b[2]&&y<b[3])){const wd=waterAt(x,y);
-   if(wd<DEEP){c=WC[wd<.42?0:1];if(hash(x>>2,y,seed+9)<(TS.lava?.05:.025))c=WC[3]}
-   else if(wd<1){c=TS.lava?(j<.15?[255,150,40]:[120,40,30]):(wd>.94?WC[2].map(v=>Math.min(255,v+18)):WC[2]);if(!TS.lava&&hash(x>>1,y,seed+11)<.02)c=WC[3]}
-   else if(wd<1.13){c=wd<1.04?SH.map(v=>v*.82|0):SH.map(v=>v*(0.95+j*.1)|0)}}
-  const i=(y*W+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}
- g.putImageData(img,0,0);
- const px=(x,y,c)=>{g.fillStyle=c;g.fillRect(x|0,y|0,1,1)};
- // 草叶
- for(let i=0;i<5200;i++){const x=R()*W|0,y=R()*H|0;if(waterAt(x,y)<1.2)continue;const dn=vnoise(x/38,y/38,seed+3)*.7+vnoise(x/90,y/90,seed+5)*.3;if(dn>.69)continue;const c=R()<.5?B.g[3]:B.g[2];px(x,y,c);px(x,y-1,c);if(R()<.4){px(x+1,y-1,c);px(x+2,y-2,c)}}
- // 小石头
- for(let i=0;i<90;i++){const x=R()*W|0,y=(R()*H)|0,w=2+(R()*3|0);if(waterAt(x,y)<1.3)continue;g.fillStyle="rgba(0,0,0,.25)";g.fillRect(x-w,y+1,w*2+1,2);g.fillStyle="#7E7A86";g.fillRect(x-w,y-2,w*2+1,3);g.fillRect(x-w+1,y-3,w*2-1,1);g.fillStyle="#A9A5B2";g.fillRect(x-w+1,y-3,w,1);g.fillStyle="#5C5866";g.fillRect(x-w,y,w*2+1,1)}
- // 花丛
- const FL=TSTYLE[bi].flower;
- for(let i=0;i<70;i++){const cx0=R()*W,cy0=R()*H;if(waterAt(cx0,cy0)<1.4)continue;for(let k=0;k<4+(R()*4|0);k++){const x=cx0+R()*16-8|0,y=cy0+R()*12-6|0,c=FL[(R()*FL.length)|0];px(x,y+1,B.g[2]);px(x,y+2,B.g[2]);g.fillStyle=c;g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3);px(x,y,"#FFF6C8")}}
- // 蘑菇
- for(let i=0;i<26;i++){const x=R()*W|0,y=(R()*H)|0;if(waterAt(x,y)<1.3)continue;g.fillStyle="#F3EFE7";g.fillRect(x,y-2,2,3);g.fillStyle=bi===3?"#B57BFF":"#E8473B";g.fillRect(x-2,y-4,6,2);g.fillRect(x-1,y-5,4,1);px(x-1,y-4,"#FFF");px(x+2,y-5,"#FFF")}
- zoneDecor(g,R,bi);
- // 荷叶 / 芦苇
- if(!TS.lava)for(let i=0;i<26;i++){const w=WATER[(R()*WATER.length)|0];if(!w)break;const a=R()*TAU,d=w.r*(.45+R()*.4),x=w.x+Math.cos(a)*d|0,y=w.y+Math.sin(a)*d|0;if(waterAt(x,y)>.85)continue;g.fillStyle="#1D1A22";g.fillRect(x-3,y-2,7,5);g.fillRect(x-4,y-1,9,3);g.fillStyle="#4E9A4A";g.fillRect(x-2,y-1,5,3);g.fillRect(x-3,y,7,1);px(x,y,"#2E6B3A");px(x-1,y-1,"#7BC86A");if(R()<.25){px(x,y-2,"#FF8FB1");px(x+1,y-2,"#FFD0DC")}}
- if(!TS.lava)for(let i=0;i<120;i++){const w=WATER[(R()*WATER.length)|0];if(!w)break;const a=R()*TAU,x=w.x+Math.cos(a)*(w.r+3)|0,y=w.y+Math.sin(a)*(w.r+3)|0;const wd=waterAt(x,y);if(wd<1||wd>1.15)continue;const c=TSTYLE[bi].bush[1];for(let k=0;k<4;k++)px(x,y-k,c);px(x+1,y-3,c);px(x,y-4,"#8A5A3A")}
- // 障碍的影子
- for(const o of OBS){if(!o.block)continue;g.fillStyle="rgba(0,0,0,.28)";g.beginPath();g.ellipse(o.x+2,o.y+1,o.r+3,(o.r+3)*.45,0,0,TAU);g.fill()}
- // 场边：一圈灌木
- g.fillStyle=B.edge;g.fillRect(0,H-8,W,8);g.fillRect(0,0,W,8);g.fillRect(0,0,8,H);g.fillRect(W-8,0,8,H);
- for(let x=0;x<W;x+=7){const r=4+(hash(x,1,seed)*4|0);g.beginPath();g.arc(x+3,H-7,r,0,TAU);g.arc(x+3,7,r,0,TAU);g.fill()}
- for(let y=0;y<H;y+=7){const r=4+(hash(1,y,seed)*4|0);g.beginPath();g.arc(6,y,r,0,TAU);g.arc(W-6,y+3,r,0,TAU);g.fill()}
- if(B.sky){g.fillStyle=B.sky;g.fillRect(0,0,W,H)}
- decal.getContext("2d").clearRect(0,0,W,H)}
+function bakeGround(bi,seed){mapBake(bi,seed)}
 function splat(x,y,col){if(SET.lite)return;const g=decal.getContext("2d");g.globalAlpha=.55;g.fillStyle=col;
  for(let i=0;i<5;i++){const a=rnd(0,TAU),d=rnd(0,7),r=rnd(1.5,3.5);const px0=Math.round(x+Math.cos(a)*d),py0=Math.round(y+Math.sin(a)*d*.6);for(let yy=-r;yy<=r;yy++)for(let xx=-r;xx<=r;xx++)if(xx*xx+yy*yy<=r*r)g.fillRect(px0+xx,py0+(yy*.6|0),1,1)}
  g.globalAlpha=1}
@@ -146,12 +108,12 @@ requestAnimationFrame(frame);
 
 function update(dt){const s=ST();WV.t+=dt;
  const v=INPUT.vec();P.slowT=Math.max(0,(P.slowT||0)-dt);const sp=66*Math.max(.3,1+s.speed/100)*(P.slowT>0?.55:1)*terrainSlow(P.x,P.y);
- const ice=onIce(P.x,P.y),kk=ice?Math.min(1,dt*2.2):1;P.vx=(P.vx||0)+(v.x*sp-(P.vx||0))*kk;P.vy=(P.vy||0)+(v.y*sp-(P.vy||0))*kk;if(ice){P.x+=P.vx*dt;P.y+=P.vy*dt}
+ const opx=P.x,opy=P.y,ice=onIce(P.x,P.y),kk=ice?Math.min(1,dt*2.2):1;P.vx=(P.vx||0)+(v.x*sp-(P.vx||0))*kk;P.vy=(P.vy||0)+(v.y*sp-(P.vy||0))*kk;if(ice){P.x+=P.vx*dt;P.y+=P.vy*dt}
  if(onHot(P.x,P.y)){P.burn=(P.burn||0)-dt;if(P.burn<=0){P.burn=.6;hurt(Math.max(1,Math.round(G.wave/4)));AU.sfx("sizzle")}}
  P.hidden=inBush(P.x,P.y);
  P.mv=hyp(v.x,v.y);if(P.mv>.05){if(!ice){P.x+=v.x*sp*dt;P.y+=v.y*sp*dt}if(Math.abs(v.x)>.1)P.face=v.x>0?1:-1;P.dust-=dt;if(P.dust<=0){P.dust=.14;WV.fx.push({dust:1,x:P.x-v.x*6,y:P.y,t:.35,T:.35})}}
  P.tilt+=((P.mv>.05?Math.sin(TIME*16)*.12:0)-P.tilt)*.3;
- pushOut(P,6);P.x=clamp(P.x,14,WW-14);P.y=clamp(P.y,HUD_H+16,WH-12);
+ pushOut(P,6);gridFix(P,opx,opy,8);P.x=clamp(P.x,14,WW-14);P.y=clamp(P.y,HUD_H+16,WH-12);
  CAM.x+=(P.x-W/2-CAM.x)*Math.min(1,dt*7);CAM.y+=(P.y-H/2-14-CAM.y)*Math.min(1,dt*7);camClamp();P.inv=Math.max(0,P.inv-dt);P.hurt=Math.max(0,P.hurt-dt);
  if(s.regen>0&&P.hp<s.hp){P.rg+=dt;const iv=Math.max(.5,5/(1+s.regen*.45));if(P.rg>=iv){P.rg=0;heal(1)}}
  if(G.pcT>0){G.pcT-=dt;if(G.pcT<=0)G.pc=0}
@@ -212,7 +174,7 @@ function buildGrid(){grid.clear();for(const e of WV.en){const k=((e.x/GRID)|0)*1
 function near(x,y,r,f){const x0=((x-r)/GRID)|0,x1=((x+r)/GRID)|0,y0=((y-r)/GRID)|0,y1=((y+r)/GRID)|0;
  for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const a=grid.get(gx*1000+gy);if(a)for(const e of a)f(e)}}
 function updEnemies(dt){buildGrid();
- for(const e of WV.en){e.t+=dt;e.fl=Math.max(0,e.fl-dt);e.flCd=(e.flCd||0)-dt;e.sq=Math.max(0,e.sq-dt);e.fireSq=Math.max(0,e.fireSq-dt);
+ for(const e of WV.en){const eox=e.x,eoy=e.y;e.t+=dt;e.fl=Math.max(0,e.fl-dt);e.flCd=(e.flCd||0)-dt;e.sq=Math.max(0,e.sq-dt);e.fireSq=Math.max(0,e.fireSq-dt);
   if(e.sp<1){e.sp=Math.min(1,e.sp+dt/.35);continue}
   if(e.kb>0){e.x+=e.kbx*dt*8;e.y+=e.kby*dt*8;e.kb-=dt}
   if(e.stun>0){e.stun-=dt;continue}
@@ -236,7 +198,7 @@ function updEnemies(dt){buildGrid();
    case"decoy":{e.stT+=dt;if(e.stT>2.6){e.stT=0;e.fireSq=.2;const b=Math.atan2(uy,ux);for(let i=-2;i<=2;i++)ebullet(e.x,e.y-14,Math.cos(b+i*.25),Math.sin(b+i*.25),90,e.dmg,"ice")}break}
   }
   let px=0,py=0;near(e.x,e.y,e.r+12,o=>{if(o===e||o.sp<1)return;const ox=e.x-o.x,oy=e.y-o.y,od=hyp(ox,oy);const m=e.r+o.r-2;if(od>0&&od<m){px+=ox/od*(m-od);py+=oy/od*(m-od)}});
-  e.x+=mx*sp*dt+px*.25;e.y+=my*sp*dt+py*.25;e.mvs=sp;pushOut(e,e.r*.7);
+  e.x+=mx*sp*dt+px*.25;e.y+=my*sp*dt+py*.25;e.mvs=sp;pushOut(e,e.r*.7);if(!(e.z<-5))gridFix(e,eox,eoy,e.r*.8);
   e.x=clamp(e.x,12,WW-12);e.y=clamp(e.y,16,WH-10);
   if(d<e.r+8&&!(e.z<-10))hurt(e.dmg)}
  WV.en=WV.en.filter(e=>{if(!e.gone)return true;poof(e.x,e.y,14,"#FFD23E");UI.banner("土豪跑掉了……","下次手快点");if(WV.boss===e){WV.boss=null;UI.bossBar(null)}return false});
@@ -387,9 +349,7 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;
  const sx=SHK?Math.round(rnd(-SHK,SHK)/3):0,sy=SHK?Math.round(rnd(-SHK,SHK)/3):0;cx.translate(sx,sy);
  const camX=Math.round(CAM.x),camY=Math.round(CAM.y);cx.drawImage(ground,camX,camY,W,H,0,0,W,H);cx.drawImage(decal,camX,camY,W,H,0,0,W,H);cx.translate(-camX,-camY);
  const vis=(x,y,m)=>x>camX-m&&x<camX+W+m&&y>camY-m&&y<camY+H+m;
- // 水面闪光、岩浆冒泡
- for(const w of WATER){if(!vis(w.x,w.y,w.r))continue;const n=Math.ceil(w.r/12);for(let k=0;k<n;k++){const ph=TIME*1.3+k*2.3+w.x,a=k*2.4+w.y,d=w.r*(.2+.6*((k*.37)%1));const x=Math.round(w.x+Math.cos(a)*d),y=Math.round(w.y+Math.sin(a)*d*.8),on=Math.sin(ph);if(on<.3)continue;
-  if(G.biome===3){cx.fillStyle=on>.8?"#FFF2A8":"#FFD23E";cx.fillRect(x,y-(on*3|0),2,2)}else{cx.fillStyle="rgba(255,255,255,.7)";cx.fillRect(x,y,on>.8?3:2,1)}}}
+ mapDrawLive(vis);
  // 毒圈
  for(const p of WV.pools){const a=Math.min(1,p.t/.6)*Math.min(1,(p.T-p.t)/.3);cx.globalAlpha=a*.55;cx.fillStyle=p.kind==="fire"||p.own?"#FF7A2E":p.kind==="ice"?"#9FE8FF":"#5AC85A";cx.beginPath();cx.ellipse(p.x,p.y,p.r,p.r*.6,0,0,TAU);cx.fill();
   cx.globalAlpha=a*.8;cx.fillStyle="#B8F7A0";for(let k=0;k<3;k++){const bx=p.x+Math.cos(p.t*2+k*2)*p.r*.5,by=p.y+Math.sin(p.t*3+k)*p.r*.25;cx.fillRect(bx|0,by|0,2,2)}cx.globalAlpha=1}
@@ -447,6 +407,7 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;
  // 暗角 + 天色
  cx.drawImage(VIG,0,0);
  // 飘的东西
+ birdShadow(1/60);
  if(!SET.lite)for(const a of WV.amb){if(a.k==="fly"){const on=.5+.5*Math.sin(a.ph*4);cx.globalAlpha=on;cx.fillStyle="#E8FF9A";cx.fillRect(a.x|0,a.y|0,2,2);cx.globalAlpha=on*.3;cx.fillRect((a.x|0)-1,(a.y|0)-1,4,4);cx.globalAlpha=1}
   else if(a.k==="ember"){cx.fillStyle=(a.ph*3|0)%2?"#FF8A3D":"#FFD23E";cx.fillRect(a.x|0,a.y|0,1,2)}
   else{cx.fillStyle=(a.ph*2|0)%2?"#FFD0DC":"#FFFFFF";cx.fillRect(a.x|0,a.y|0,2,1)}}
@@ -477,7 +438,7 @@ function drawEnemy(e){const a=ATLAS[e.E.spr];if(e.E.ai==="bossx")drawBossExtra(e
 function drawObs(o){const im=o.img;if(!im)return;let x=Math.round(o.x-im.width/2),y=Math.round(o.y-im.height+3);if(o.fl>0){o.fl-=1/60;x+=Math.round(rnd(-2,2))}
  if(o.kind==="landmark"&&LANDMARK&&LANDMARK.aura){const a=.12+.06*Math.sin(TIME*2);cx.globalAlpha=a;cx.fillStyle="#6FD3FF";cx.beginPath();cx.ellipse(o.x,o.y,LANDMARK.aura,LANDMARK.aura*.6,0,0,TAU);cx.fill();cx.globalAlpha=1}
  if(o.glow){cx.globalAlpha=.18+.12*Math.sin(TIME*2+o.x);cx.fillStyle="#7AD8FF";cx.beginPath();cx.ellipse(o.x,o.y-4,(o.r||5)+8,(o.r||5)*.7+6,0,0,TAU);cx.fill();cx.globalAlpha=1}
- const behind=(o.kind==="tree"||o.kind==="landmark")&&P.y<o.y-2&&P.y>o.y-im.height&&Math.abs(P.x-o.x)<im.width/2;if(behind)cx.globalAlpha=.5;cx.drawImage(im,x,y);cx.globalAlpha=1;
+ const behind=(o.kind==="tree"||o.kind==="landmark"||o.kind==="house")&&P.y<o.y-2&&P.y>o.y-im.height&&Math.abs(P.x-o.x)<im.width/2;if(behind)cx.globalAlpha=.5;cx.drawImage(im,x,y);cx.globalAlpha=1;
  if(o.kind==="landmark"&&LANDMARK&&LANDMARK.mill){cx.save();cx.translate(o.x,o.y-im.height+20);cx.rotate(TIME*1.2);for(let k=0;k<4;k++){cx.rotate(Math.PI/2);cx.fillStyle="#1D1A22";cx.fillRect(-2,-30,5,30);cx.fillStyle="#E8D6B0";cx.fillRect(-1,-29,3,28);cx.fillStyle="#C9B28A";cx.fillRect(1,-28,5,16)}cx.restore()}}
 function drawEgg(g){if(g.sp<1)g.sp=Math.min(1,g.sp+1/40);shadow(g.x,g.y,g.gold?11:7);if(g.gold){cx.globalAlpha=.3+.2*Math.sin(TIME*5);cx.fillStyle="#FFD23E";cx.beginPath();cx.arc(g.x,g.y-12,16,0,TAU);cx.fill();cx.globalAlpha=1;for(let i=0;i<3;i++){const a=TIME*2+i*2.1;cx.fillStyle="#FFF6A8";cx.fillRect(Math.round(g.x+Math.cos(a)*14),Math.round(g.y-12+Math.sin(a)*10),2,2)}}const wob=g.fl>0?Math.sin(TIME*60)*.15:Math.sin(TIME*2+g.x)*.04;spr("egg",g.x,g.y,0,1,g.sp,wob);
  if(g.fl>0){g.fl-=1/60;if(atlasW){cx.globalAlpha=.8;spr("egg",g.x,g.y,0,1,1,wob,atlasW);cx.globalAlpha=1}}

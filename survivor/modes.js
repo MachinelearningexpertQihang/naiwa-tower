@@ -37,7 +37,8 @@ function buzz(ms){if(!SET.vib)return;try{navigator.vibrate&&navigator.vibrate(ms
 const MM={c:null,t:0,bg:null};
 function bakeMini(){const c=document.createElement("canvas");c.width=60;c.height=105;const g=c.getContext("2d");g.fillStyle="rgba(20,18,30,.75)";g.fillRect(0,0,60,105);const k=60/WW;
  g.fillStyle=biomeOf(G.wave).g[1];g.globalAlpha=.55;g.fillRect(1,1,58,103);g.globalAlpha=1;
- for(const w of WATER){g.fillStyle=TSTYLE[G.biome].lava?"#FF6A2E":"#6FC8F2";g.beginPath();g.arc(w.x*k,w.y*k,Math.max(1.5,w.r*DEEP*k),0,TAU);g.fill()}
+ const lava=TSTYLE[G.biome].lava;for(let gy=0;gy<GH;gy+=2)for(let gx=0;gx<GW;gx+=2){const i=gy*GW+gx;if(WG[i]){g.fillStyle=lava?"#FF6A2E":"#6FC8F2";g.fillRect(gx*GS*k|0,gy*GS*k|0,1,1)}else if(SOLID[i]===2){g.fillStyle="#3A3446";g.fillRect(gx*GS*k|0,gy*GS*k|0,1,1)}}
+ g.strokeStyle="rgba(240,220,170,.5)";g.lineWidth=1;for(const r of ROADS){g.beginPath();r.forEach((p,i)=>i?g.lineTo(p[0]*k,p[1]*k):g.moveTo(p[0]*k,p[1]*k));g.stroke()}
  g.fillStyle="rgba(0,0,0,.45)";for(const o of OBS)if(o.block&&o.kind==="tree")g.fillRect(o.x*k|0,o.y*k|0,1,1);
  if(LANDMARK){g.fillStyle="#FFF6A8";g.fillRect(LANDMARK.x*k-2,LANDMARK.y*k-2,4,4)}MM.bg=c}
 function drawMini(){if(!MM.c||!MM.bg||!G||!WV)return;const g=MM.c.getContext("2d"),k=60/WW;g.clearRect(0,0,60,105);g.drawImage(MM.bg,0,0);
