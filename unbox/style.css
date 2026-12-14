@@ -1739,3 +1739,4 @@ button{font-family:inherit;cursor:pointer}
 .dBan.op{background:linear-gradient(90deg,transparent,var(--bR,#FE5F55) 15%,var(--bR,#FE5F55) 85%,transparent)}
 @keyframes dBan{0%{transform:translateX(-100%) skewX(-12deg);opacity:0}18%{transform:none;opacity:1}78%{transform:none;opacity:1}100%{transform:translateX(100%) skewX(12deg);opacity:0}}
 #duel.dBoard .dMe .dHp b{font-size:20px}#duel.dBoard .dMe .dHp u{margin:6px 0 4px;height:14px}#duel.dBoard .dMe .dHp span{font-size:13px}
+#duel .dEnd{z-index:60}
