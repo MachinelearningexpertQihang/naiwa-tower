@@ -1513,12 +1513,12 @@ button{font-family:inherit;cursor:pointer}
 #panel .dBack b{font-size:30px}
 #panel .dBack:active{transform:translateY(4px);box-shadow:0 2px 0 #B9AE9C}
 .dmode #dDone{display:none}
-/* 2.1.2 被击倒的卡：变灰、歪倒，盖「击倒」章 */
+/* 被击倒的卡：只变灰、歪倒，不盖章 */
 .dB.ko{opacity:.75;filter:grayscale(1) brightness(.7)}
-.dB.ko::after{content:"击倒";position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-14deg);padding:2px 6px;border:2px solid #E8473B;border-radius:4px;color:#E8473B;font:900 14px/1 "NW Black";background:rgba(255,255,255,.85);z-index:3}
+.dB.ko::after{content:none}
 .dAct.ko .pc{filter:grayscale(1) brightness(.65);transition:filter .4s}
 .dAct.ko{transform:rotate(-8deg) translateY(10px);transition:transform .5s cubic-bezier(.4,1.6,.5,1)}
-.dAct.ko::after{content:"击倒";position:absolute;left:50%;top:42%;z-index:5;transform:translate(-50%,-50%) rotate(-14deg);padding:6px 16px;border:4px solid #E8473B;border-radius:8px;color:#E8473B;font:900 36px/1 "NW Black";background:rgba(255,255,255,.9);letter-spacing:4px}
+.dAct.ko::after{content:none}
 /* ===== 2.2 对战：职业、加成条、召唤师、选目标 ===== */
 .dB .dRo{position:absolute;left:-4px;top:-8px;z-index:4;padding:2px 5px;border-radius:5px;font:900 11px/1 "NW Black";font-style:normal;color:#fff;background:#666}
 .dB.ro-tank .dRo{background:#4F79D8}.dB.ro-war .dRo{background:#D9452B}.dB.ro-asn .dRo{background:#7A4FD8}.dB.ro-sup .dRo{background:#3FA86A}
