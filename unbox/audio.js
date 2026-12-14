@@ -15,6 +15,12 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-
  setVol(m,s){if(m!=null)this.bgVol=m;if(s!=null)this.sfxVol=s;try{localStorage.setItem("nwunbox-vol",JSON.stringify({m:this.bgVol,s:this.sfxVol}))}catch(e){}if(this.ctx){if(this.bg)this.bg.gain.setTargetAtTime(this.mute?0:this.bgVol,this.ctx.currentTime,.1);if(this.sfx)this.sfx.gain.setTargetAtTime(this.sfxVol,this.ctx.currentTime,.05)}},
  /* 切换曲子：shop 小店 lo-fi / duel 对战 */
  /* 曲目：店铺三首轮换（圣诞期间多一首铃儿响叮当），拆包、交易所、擂台大厅、对战、擂主战各一首 */
+ /* 2.3 对战曲的主旋律：两个轻微跑调的锯齿波 + 方波低八度，低通滤波，颤音 + 老磁带那样的慢摇晃 */
+ wob(m,t,d,v){const c=this.ctx,out=this.bg;if(!c||!out)return;const f=440*Math.pow(2,(m-69)/12),g=c.createGain(),lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.setValueAtTime(900,t);lp.frequency.linearRampToValueAtTime(2400,t+.06);lp.frequency.exponentialRampToValueAtTime(1100,t+d);lp.Q.value=3;
+  const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=5.2;lg.gain.value=14;lfo.connect(lg);const wow=c.createOscillator(),wg=c.createGain();wow.frequency.value=.35;wg.gain.value=18;wow.connect(wg);
+  const os=[["sawtooth",-8,1],["sawtooth",9,1],["square",-1200,.5]].map(([ty,dt,a])=>{const o=c.createOscillator(),og=c.createGain();o.type=ty;o.frequency.value=f;o.detune.value=dt;lg.connect(o.detune);wg.connect(o.detune);og.gain.value=a;o.connect(og);og.connect(lp);return o});
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v*.8,t+Math.max(.04,d-.08));g.gain.linearRampToValueAtTime(0,t+d+.12);lp.connect(g);g.connect(out);
+  const end=t+d+.2;[lfo,wow,...os].forEach(o=>{o.start(t);o.stop(end)})},
  SHOPS:["shop","jazz","isle"],shopI:0,
  isShop(m){return m==="shop"||m==="jazz"||m==="isle"||m==="xmas"},
  shopList(){return(typeof xmasOn==="function"&&xmasOn())?["xmas",...this.SHOPS]:this.SHOPS},
@@ -45,7 +51,7 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwunbox-
      if(dr.b&&dr.b[b]!=="."){hat(t+sw,.05);hat(t+sw+.03,.03)}if(dr.w&&dr.w[b]==="x")ins("woodblock",dr.wm||76,t+sw,.1,.22);
      if(SG.tp&&SG.tp[b]==="x")ins("timpani",R<36?R+12:R,t,sp*3,.5);
      const ML=SG.mel[bar%SG.mel.length],mn=ML[b];
-     if(mn>0){let k=1;while(b+k<8&&ML[b+k]===-1)k++;const alt=SG.mi2&&pass%2===1;const inst=alt?SG.mi2:SG.mi;if(!ins(inst,mn+(alt?SG.mo2||0:0),t+sw,sp*k*.95,alt?(SG.mv2||SG.mv):SG.mv))ep(mn,t+sw,sp*k,.045);if(SG.dbl&&!alt)ins(SG.dbl,mn+12,t+sw+.01,sp*k*.8,SG.dv||.1)}
+     if(mn>0){let k=1;while(b+k<8&&ML[b+k]===-1)k++;const alt=SG.mi2&&pass%2===1;const inst=alt?SG.mi2:SG.mi;if(inst==="wob")this.wob(mn+(alt?SG.mo2||0:0),t+sw,sp*k*.92,alt?(SG.mv2||SG.mv):SG.mv);else if(!ins(inst,mn+(alt?SG.mo2||0:0),t+sw,sp*k*.95,alt?(SG.mv2||SG.mv):SG.mv))ep(mn,t+sw,sp*k,.045);if(SG.dbl&&!alt)ins(SG.dbl,mn+12,t+sw+.01,sp*k*.8,SG.dv||.1)}
      if(SG.spk&&b===6&&Math.random()<.5)ins(SG.spk,pick(C)+24,t+sw,sp*2,.1);
      this.bgStep++;this.bgT+=sp;if(this.isShop(this.bgMode)&&this.bgStep>=nb*8*(SG.loops||3))this.shopNext();continue}
     if(this.bgMode==="duel"){const sp=60/126/2,st=this.bgStep,t=this.bgT,bar=(st>>3)%4,b=st%8;
@@ -124,6 +130,11 @@ AU.SONGS={
   pad:"string_ensemble_1",pv:.08,ci:"pizzicato_strings",cp:[2,6],cd:.6,cv:.18,mi:"trumpet",mv:.3,mi2:"vibraphone",mo2:0,mv2:.36,tp:"x.......",
   mel:[[67,-1,72,-1,76,-1,-1,72],[77,-1,-1,76,74,-1,72,-1],[74,-1,79,-1,-1,-1,77,-1],[76,-1,-1,-1,72,0,67,0],[69,-1,72,-1,76,-1,-1,74],[77,-1,81,-1,-1,79,77,-1],[79,-1,-1,77,76,-1,74,-1],[74,-1,-1,-1,79,0,79,0]],
   dr:{k:"x...x...",s:"o.xxo.x.",h:"........"}},
+/* 对战：A 小调四和弦循环，摇摆的弹跳贝斯，摇晃风琴绕着往下走；第二遍换电钢琴高八度接 */
+ duel:{bpm:94,sw:.34,ch:[[57,60,64],[57,60,65],[57,62,65],[56,59,64]],bs:[33,29,26,28],bp:[0,null,7,null,12,null,7,null],bd:1.2,bv:.15,
+  pad:"string_ensemble_1",pv:.07,ci:"electric_piano_1",cp:[2,6],cd:.45,cv:.1,mi:"wob",mv:.032,mi2:"wob",mo2:12,mv2:.022,
+  mel:[[76,-1,74,72,-1,71,72,-1],[69,-1,-1,72,71,-1,69,-1],[74,-1,72,71,-1,69,71,-1],[68,-1,-1,71,74,-1,76,-1],[81,-1,79,76,-1,74,76,-1],[77,-1,-1,76,74,-1,72,-1],[74,-1,77,76,-1,74,72,-1],[71,-1,68,-1,64,-1,-1,-1]],
+  dr:{k:"x...x...",h:".o.o.o.o",s:"......x."}},
  /* 擂主战：D 小调，弦乐 + 定音鼓 + 小号 */
  boss:{bpm:132,ch:[[50,53,57,62],[46,50,53,58],[48,52,55,60],[49,52,57,61]],bs:[38,34,36,33],bp:[0,0,12,0,0,12,0,0],bd:.8,bv:.17,
   pad:"string_ensemble_1",pv:.12,ci:"pizzicato_strings",cp:[0,3,6],cd:.5,cv:.2,mi:"trumpet",mv:.34,mi2:"string_ensemble_1",mo2:0,mv2:.2,tp:"x...x.x.",

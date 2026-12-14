@@ -98,3 +98,6 @@
 .pc.bw .pcWRR{border-top-color:#111}.pc.bw .pcFlav{border-color:#111}
 .pc.bw .pcFoil{opacity:.35;mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.9) 45%,transparent 60%) -150% 0/250% 100% no-repeat;animation:bwShine 3.5s ease-in-out infinite}
 @keyframes bwShine{60%,100%{background-position:150% 0}}
+/* 2.2 卡面职业标 */
+.pcStage.ro-tank{background:#4F79D8!important;color:#fff!important}.pcStage.ro-war{background:#D9452B!important;color:#fff!important}
+.pcStage.ro-asn{background:#7A4FD8!important;color:#fff!important}.pcStage.ro-sup{background:#3FA86A!important;color:#fff!important}

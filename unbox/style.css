@@ -1513,3 +1513,229 @@ button{font-family:inherit;cursor:pointer}
 #panel .dBack b{font-size:30px}
 #panel .dBack:active{transform:translateY(4px);box-shadow:0 2px 0 #B9AE9C}
 .dmode #dDone{display:none}
+/* 2.1.2 被击倒的卡：变灰、歪倒，盖「击倒」章 */
+.dB.ko{opacity:.75;filter:grayscale(1) brightness(.7)}
+.dB.ko::after{content:"击倒";position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-14deg);padding:2px 6px;border:2px solid #E8473B;border-radius:4px;color:#E8473B;font:900 14px/1 "NW Black";background:rgba(255,255,255,.85);z-index:3}
+.dAct.ko .pc{filter:grayscale(1) brightness(.65);transition:filter .4s}
+.dAct.ko{transform:rotate(-8deg) translateY(10px);transition:transform .5s cubic-bezier(.4,1.6,.5,1)}
+.dAct.ko::after{content:"击倒";position:absolute;left:50%;top:42%;z-index:5;transform:translate(-50%,-50%) rotate(-14deg);padding:6px 16px;border:4px solid #E8473B;border-radius:8px;color:#E8473B;font:900 36px/1 "NW Black";background:rgba(255,255,255,.9);letter-spacing:4px}
+/* ===== 2.2 对战：职业、加成条、召唤师、选目标 ===== */
+.dB .dRo{position:absolute;left:-4px;top:-8px;z-index:4;padding:2px 5px;border-radius:5px;font:900 11px/1 "NW Black";font-style:normal;color:#fff;background:#666}
+.dB.ro-tank .dRo{background:#4F79D8}.dB.ro-war .dRo{background:#D9452B}.dB.ro-asn .dRo{background:#7A4FD8}.dB.ro-sup .dRo{background:#3FA86A}
+.dBuff{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:5px;z-index:6;pointer-events:none}
+.dOp .dBuff{top:auto;bottom:-30px}
+.dMe .dBuff{top:-34px}
+.dBuff i{padding:4px 8px;border-radius:12px;font:900 12px/1 "NW Black";font-style:normal;color:#fff;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.dBuff i.ro-war{background:#D9452B}.dBuff i.ro-tank{background:#4F79D8}.dBuff i.ro-sup{background:#3FA86A}.dBuff i.ro-asn{background:#7A4FD8}
+.dBuff i.bd{background:#C9922E}.dBuff i.sm{display:flex;align-items:center;gap:4px;background:#2A2420}.dBuff i.sm img{width:16px;height:16px;object-fit:contain}
+.dSm.ult{position:relative;padding-left:44px;background:#F2C14E;color:#3A2400}
+.dSm.ult img{position:absolute;left:6px;top:50%;width:34px;height:34px;margin-top:-17px;object-fit:contain}
+.dSm.ult:disabled{background:#6a6058;color:#bbb}
+.dB.tgt,.dAct.tgt{outline:4px solid #E8473B;outline-offset:3px;animation:tgtP .8s ease-in-out infinite alternate;cursor:pointer}
+@keyframes tgtP{to{outline-color:#FFC94A}}
+.dPop.heal{color:#5CE08A}
+#duel .dBuff{position:absolute;z-index:6;display:flex;flex-wrap:wrap;gap:5px;pointer-events:none;top:auto;bottom:auto;right:auto}
+#duel .dBuff.op{left:470px;width:230px;top:362px}
+#duel .dBuff.me{left:466px;width:240px;top:752px}
+#duel .dBuff i{font-size:13px;padding:5px 8px}
+/* 2.2 选卡页：羁绊、职业、召唤师 */
+.pkInfo{position:absolute;top:38px;width:236px;color:#F3EFE7;z-index:2}
+.pkInfo.l{left:14px}.pkInfo.r{right:14px;width:226px}
+.pkInfo b{display:block;margin:0 0 6px;font:900 17px/1 "NW Black";color:#F2C14E;letter-spacing:2px}
+.pkInfo p{margin:0 0 12px;font:400 14px/1.45 "NW Serif";color:rgba(243,239,231,.75)}
+.pkInfo p.on{color:#fff;font:900 16px/1.3 "NW Black"}.pkInfo p.on em{display:block;font:400 13px "NW Serif";font-style:normal;color:#F2C14E}
+.pkInfo p em{font-style:normal;color:#F2C14E}
+.pkInfo .ros{display:flex;flex-wrap:wrap;gap:4px}.pkInfo .ros i{padding:3px 7px;border-radius:10px;font:900 12px/1 "NW Black";font-style:normal;color:#fff}
+.pkInfo i.ro-tank{background:#4F79D8}.pkInfo i.ro-war{background:#D9452B}.pkInfo i.ro-asn{background:#7A4FD8}.pkInfo i.ro-sup{background:#3FA86A}
+.pkSums{display:flex;gap:8px;margin-bottom:8px}
+.pkSums button{position:relative;flex:1;height:84px;border:none;border-radius:12px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 2px 6px;font:900 13px/1 "NW Black"}
+.pkSums button img{position:absolute;top:4px;left:50%;width:50px;height:50px;margin-left:-25px;object-fit:contain}
+.pkSums button.on{background:rgba(242,193,78,.22);box-shadow:inset 0 0 0 3px #F2C14E}
+.pkSums button.lock{opacity:.45}.pkSums button.lock img{filter:grayscale(1)}
+#duel .dLog2{z-index:40}
+/* 2.2 战报框 */
+#duel .dLog2{position:absolute;left:24px;right:24px;top:452px;height:76px;z-index:40;pointer-events:none}
+.dLog2 .prev{position:absolute;left:30px;right:30px;top:0;height:22px;font:400 14px/22px "NW Serif";color:rgba(255,255,255,.45);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0}
+.dLog2 .prev.in{animation:lgPrev .5s forwards}
+@keyframes lgPrev{from{opacity:.9;transform:translateY(14px)}to{opacity:1;transform:none}}
+.dLog2 .cur{position:absolute;left:0;right:0;top:24px;min-height:50px;display:flex;align-items:center;gap:12px;padding:8px 16px 8px 10px;border-radius:14px;background:linear-gradient(90deg,rgba(20,16,14,.9),rgba(20,16,14,.76));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.35);opacity:0}
+.dLog2 .cur.in{animation:lgIn .38s cubic-bezier(.2,.9,.3,1.1) forwards}
+@keyframes lgIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.dLog2 .cur.me{box-shadow:inset 4px 0 0 #4F9BE8,inset 0 0 0 1.5px rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.35)}
+.dLog2 .cur.op{box-shadow:inset 4px 0 0 #E8473B,inset 0 0 0 1.5px rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.35)}
+.dLog2 .cur span{flex:1;font:900 17px/1.35 "NW Black";color:#F7F2EA}
+.dLog2 .cur i{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:#444 center/20px no-repeat}
+.dLog2 .ic-atk i{background-color:#D9452B;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M14 4l6 6M4 20l10-10M17 7l-3 3'/%3E%3C/svg%3E")}
+.dLog2 .ic-en i{background-color:#E0A526;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M13 2L4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E")}
+.dLog2 .ic-ko i{background-color:#2A2420;box-shadow:inset 0 0 0 2px #E8473B;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8473B' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+.dLog2 .ic-heal i{background-color:#3FA86A;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+.dLog2 .ic-sw i{background-color:#4F79D8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 8h14l-4-4M20 16H6l4 4'/%3E%3C/svg%3E")}
+.dLog2 .ic-ult i{background-color:#F2C14E;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233A2400'%3E%3Cpath d='M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z'/%3E%3C/svg%3E")}
+.dLog2 .ic-info i{background-color:#5A514A;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 8h.01M11 12h1v5h1'/%3E%3C/svg%3E")}
+#duel .dBg{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.92}
+#duel .dBg{will-change:transform;transform:translateZ(0)}
+/* 2.2 新手课堂 */
+#duel .lsW{margin:8px 0 14px}#duel .lsW>small{display:block;margin-bottom:8px;font:900 15px/1 "NW Black";color:#C8372D;letter-spacing:2px}
+#duel .lsRow{display:flex;gap:8px}
+#duel .lsRow .ls{position:relative;flex:1;height:92px;border:none;border-radius:10px;background:#FBF7EE;box-shadow:0 3px 0 #D6CCB8;color:#2A2420;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 4px}
+#duel .lsRow .ls em{width:28px;height:28px;border-radius:50%;background:#2A2420;color:#fff;font:900 16px/28px "NW Black";font-style:normal}
+#duel .lsRow .ls b{font:900 14px/1.2 "NW Black"}
+#duel .lsRow .ls.nx{background:#F6D77A;box-shadow:0 3px 0 #C9A13A,0 0 0 3px #C8372D}
+#duel .lsRow .ls.done em{background:#3FA86A}#duel .lsRow .ls.done::after{content:"已过关";position:absolute;right:4px;top:4px;font:900 10px/1 "NW Black";color:#3FA86A}
+/* 教程手册 */
+.hbW{position:absolute;inset:0;z-index:90;background:rgba(20,16,12,.72);display:flex;align-items:center;justify-content:center}
+.hbBox{width:600px;padding:34px 36px 30px;border-radius:18px;background:#FBF7EE;box-shadow:0 20px 50px rgba(0,0,0,.5);color:#2A2420}
+.hbH small{display:block;font:900 15px/1 "NW Black";color:#C8372D;letter-spacing:4px}.hbH b{display:block;margin-top:10px;font:900 38px/1.15 "NW Black"}
+.hbPage{min-height:190px;margin-top:22px;padding:22px 24px;border-radius:12px;background:#F1EADB}
+.hbPage p{margin:0;font:400 24px/1.65 "NW Serif"}.hbPage b{color:#C8372D}
+.hbDots{display:flex;justify-content:center;gap:8px;margin:16px 0}.hbDots i{width:10px;height:10px;border-radius:50%;background:#D6CCB8}.hbDots i.on{background:#2A2420}
+.hbBtns{display:flex;gap:12px}.hbBtns .btn{flex:1;height:72px;font-size:24px}
+.hbList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}
+.hbList button{display:flex;align-items:center;gap:10px;height:64px;padding:0 14px;border:none;border-radius:10px;background:#F1EADB;color:#2A2420;font:900 19px/1.2 "NW Black";text-align:left}
+.hbList button em{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:#2A2420;color:#fff;font:900 15px/30px "NW Black";font-style:normal;text-align:center}
+.hbBox #hbX{width:100%;height:68px;font-size:22px}
+/* 2.3 经营：口碑、耐心条、营业时间光线、刁难客人、抢回来 */
+#top .rep{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:9px;font:900 13px/1.2 "NW Black";color:#fff;vertical-align:middle}
+#top .rep.rhi{background:#3FA86A}#top .rep.rmd{background:#8A7A5A}#top .rep.rlo{background:#C8372D;animation:pul .8s infinite alternate}
+#panel .ticket .tTime{position:absolute;left:18px;right:18px;bottom:8px;height:7px;border-radius:4px;background:rgba(0,0,0,.08);overflow:hidden}
+#panel .ticket .tTime b{display:block;height:100%;width:100%;border-radius:4px;background:#3FA86A;transition:width .25s linear,background .3s}
+#panel .ticket .tTime.hurry b{background:#E8473B;animation:pul .4s infinite alternate}
+#panel .ticket.demand{box-shadow:0 0 0 3px #C8372D,0 10px 20px rgba(0,0,0,.35)}
+#panel .ticket.demand::after{content:"刁难";position:absolute;right:120px;top:10px;padding:2px 8px;border:2px solid #C8372D;border-radius:5px;color:#C8372D;font:900 15px/1.2 "NW Black";transform:rotate(-6deg)}
+#room::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;transition:background 6s;background:transparent}
+#room[data-tod="am"]::after{background:rgba(255,236,190,.07)}
+#room[data-tod="pm"]::after{background:rgba(255,140,60,.13)}
+#room[data-tod="night"]::after{background:rgba(30,40,110,.22)}
+.xm .xmT{margin:0 0 12px;font:900 30px/1.2 "NW Black";color:#2A2420}
+.xm.grab .grC{display:flex;justify-content:center;margin:4px 0 12px}.xm.grab .grC .pc{transform:scale(.62);transform-origin:50% 0;margin-bottom:-170px}
+.xm .sm{font-size:15px;color:#7A6A55}
+#top .chan small{white-space:nowrap}
+#top #clock{margin-left:6px}
+#top .rep{margin-left:6px;padding:1px 6px;font-size:12px}
+/* ===== 2.3 踢馆 ===== */
+#duel.gy{background:linear-gradient(#1B1626,#120E1A)}
+#duel.gy .gyH,#duel.tv .tvH{position:absolute;left:36px;right:36px;top:92px;color:#F3EFE7}
+#duel.gy .gyH small,#duel.tv .tvH small{font:900 15px/1 "NW Black";letter-spacing:4px;color:#F2C14E}
+#duel.gy .gyH b,#duel.tv .tvH b{display:block;margin-top:8px;font:900 46px/1.1 "NW Black"}
+#duel.gy .gyH p,#duel.tv .tvH p{margin:8px 0 0;font:400 17px/1.5 "NW Serif";color:rgba(243,239,231,.7)}
+#duel.tv .tvH p b{display:inline;font-size:17px;color:#F2C14E}
+#duel.gy .gyList{position:absolute;left:28px;right:28px;top:250px;bottom:30px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+.gyC{position:relative;flex-shrink:0;min-height:220px;padding:22px 22px 18px 200px;border-radius:18px;background:linear-gradient(110deg,var(--gb),#16121F 75%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gc) 60%,transparent),0 10px 24px rgba(0,0,0,.4);color:#fff;overflow:hidden}
+.gyC .ld{position:absolute;left:4px;bottom:0;width:190px;height:200px;object-fit:contain;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--gc) 70%,transparent))}
+.gyC.lock .ld{filter:brightness(0) opacity(.5)}
+.gyT small{font:900 14px/1 "NW Black";color:var(--gc);letter-spacing:2px}.gyT b{display:block;margin:6px 0;font:900 36px/1.1 "NW Black"}
+.gyT p{margin:0 0 6px;font:400 16px/1.4 "NW Serif";color:rgba(255,255,255,.75)}.gyT em{display:block;font:900 14px/1.4 "NW Black";font-style:normal;color:#F2C14E}
+.gyC .gyGo{margin-top:14px;width:100%;height:64px;font-size:22px;background:var(--gc)}
+.gyC .gyLk{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.06);font:900 15px/1.4 "NW Black";color:rgba(255,255,255,.55)}
+.gyC .gyLk::before{content:"🔒 "}
+.gyBadge{position:absolute;right:16px;top:16px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,var(--gc) 60%,#3a1a0a);box-shadow:0 0 0 3px #F2C14E,0 4px 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font:900 18px/1 "NW Black";color:#fff;text-shadow:0 1px 2px #000}
+.gyBadge.big{position:relative;right:auto;top:auto;width:110px;height:110px;margin:0 auto 14px;font-size:34px}
+.gyBr{display:flex;align-items:center;gap:10px;margin-top:12px}.gyBr span{font:900 15px "NW Black";color:#F2C14E}
+.gyBr button{flex:1;height:48px;border:none;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:900 15px "NW Black"}.gyBr button.on{background:var(--gc)}
+/* ===== 2.3 酒馆 ===== */
+#duel.tv{background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 64px),linear-gradient(#3A2416,#1F130B)}
+#duel.tv .tvCp{position:absolute;right:0;top:0;padding:10px 18px;border-radius:14px;background:#F2C14E;color:#3A2400;font:900 16px/1.2 "NW Black";text-align:center}
+#duel.tv .tvCp b{display:block;margin:2px 0 0;font-size:34px;color:#3A2400}
+#duel.tv .tvList{position:absolute;left:28px;right:28px;top:262px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tvP{position:relative;height:118px;border:none;border-radius:14px;background:#F3E6CC;box-shadow:0 4px 0 #A8875A;color:#2A2420;display:flex;align-items:center;gap:10px;padding:0 12px;text-align:left}
+.tvP img{width:76px;height:86px;object-fit:contain;flex-shrink:0}.tvP span{flex:1;min-width:0}.tvP b{display:block;font:900 17px/1.25 "NW Black"}
+.tvP i{display:block;margin-top:6px;font-style:normal;color:#E0A526;font-size:16px;letter-spacing:1px}.tvP i s{text-decoration:none;color:#D8C8A8}
+.tvP em{position:absolute;right:10px;top:10px;font:900 14px/1 "NW Black";font-style:normal;color:#C8372D}
+.tvP.done{opacity:.55}.tvP.done em{color:#3FA86A}
+#duel.tv .tvBar{position:absolute;left:28px;right:28px;bottom:40px;padding:18px;border-radius:16px;background:linear-gradient(#6B4425,#4A2D16);box-shadow:inset 0 3px 0 rgba(255,255,255,.12),0 10px 20px rgba(0,0,0,.4)}
+#duel.tv .tvBar small{display:block;margin-bottom:12px;font:900 15px/1 "NW Black";letter-spacing:4px;color:#F2C14E}
+#duel.tv .tvBar>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#duel.tv .tvBar button{height:78px;border:none;border-radius:12px;background:#F3E6CC;color:#2A2420;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#duel.tv .tvBar button b{font:900 18px/1 "NW Black"}#duel.tv .tvBar button span{font:900 15px/1 "NW Black";color:#C8372D}
+#duel.tv .tvBar button:disabled{opacity:.45}
+/* ===== 2.3 主线任务（挂在今日目标下面） ===== */
+#goals .mainQ{display:block;width:100%;margin-top:8px;padding:8px 10px;border:none;border-radius:6px;background:#C8372D;color:#fff;font:900 14px/1.3 "NW Black";text-align:left;animation:mqP 1.6s ease-in-out infinite}
+#goals .mainQ small{display:inline-block;margin-right:6px;padding:1px 5px;border-radius:4px;background:#fff;color:#C8372D;font-size:11px}
+@keyframes mqP{50%{box-shadow:0 0 0 4px rgba(200,55,45,.25)}}
+/* ===== 2.3 店铺风格（接手的分店） ===== */
+#room.th-fire::before,#room.th-water::before,#room.th-thunder::before,#room.th-grass::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:color;opacity:.38}
+#room.th-fire::before{background:#C8372D}#room.th-water::before{background:#2F6BC8}#room.th-thunder::before{background:#D8A400}#room.th-grass::before{background:#3F9A3A}
+#duel.lb .lbTabs #toTav,#duel.lb .lbTabs #toGym{background:#F2C14E;color:#3A2400;box-shadow:none}
+/* 2.3 排行榜 */
+#sheet .rkB{display:flex;gap:0;margin:0 18px 10px;padding:4px;border-radius:14px;background:rgba(0,0,0,.08)}
+#sheet .rkB button{flex:1;height:44px;border:none;border-radius:10px;background:none;font:900 16px/1 "NW Black";color:#7A6A55}
+#sheet .rkB button.on{background:#2A2420;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.rkPod{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:16px 8px 0}
+.rkPod .pd{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.rkPod .pdAv{position:relative;width:92px;height:92px;border-radius:50%;background:#FBF7EE;box-shadow:0 0 0 4px var(--md),0 6px 14px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.rkPod .pdAv img{width:78px;height:78px;object-fit:contain}
+.rkPod .pdAv i{position:absolute;bottom:-10px;left:50%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--md);color:#fff;font:900 18px/34px "NW Black";font-style:normal;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.rkPod .pd b{margin-top:18px;font:900 18px/1.2 "NW Black";color:#2A2420;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkPod .pd em{margin-top:4px;font:900 22px/1 "NW Black";font-style:normal;color:#C8372D}
+.rkPod .pdBase{display:block;width:100%;margin-top:10px;border-radius:10px 10px 0 0;background:var(--md);color:#fff;font:900 18px/1 "NW Black";padding-top:14px;letter-spacing:4px}
+.rkPod .p1{--md:#E0A526}.rkPod .p1 .pdBase{height:110px}.rkPod .p1 .pdAv{width:110px;height:110px}.rkPod .p1 .pdAv img{width:94px;height:94px}
+.rkPod .p2{--md:#9AA3AE}.rkPod .p2 .pdBase{height:80px}
+.rkPod .p3{--md:#C07A44}.rkPod .p3 .pdBase{height:60px}
+.rkList{margin-top:0;padding:10px 4px;border-radius:0 0 12px 12px;background:#F1EADB}
+.rkR{display:flex;align-items:center;gap:12px;height:60px;padding:0 14px;border-bottom:1px dashed #D6CCB8}
+.rkR b{width:40px;font:900 20px/1 "NW Black";color:#7A6A55;text-align:center}
+.rkR img{width:40px;height:40px;object-fit:contain}
+.rkR span{flex:1;font:900 18px/1 "NW Black";color:#2A2420;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkR em{font:900 20px/1 "NW Black";font-style:normal;color:#C8372D}
+#sheet .shF{margin:12px 18px 18px;padding:16px 18px;border-radius:14px;background:#2A2420;color:#F2C14E;font:900 19px/1.2 "NW Black";box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.rkPod .pd b{color:#F3EFE7}.rkPod .pd em{color:#F2C14E}
+/* 2.3 底部栏中间的擂台大按钮 */
+#panel .nav.drw button.nvA{flex:1.15;overflow:visible}
+#panel .nav.drw button.nvA .nvVS{position:absolute;left:50%;top:-40px;width:92px;height:92px;margin-left:-46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF8A6A,#D9452B 55%,#8E2416);box-shadow:0 0 0 5px #2E2620,0 0 0 8px #F2C14E,0 10px 22px rgba(0,0,0,.5),0 0 30px rgba(217,69,43,.5);display:flex;align-items:center;justify-content:center;animation:nvA 2.4s ease-in-out infinite}
+#panel .nav.drw button.nvA .nvVS i{font:900 38px/1 "NW Black";font-style:italic;color:#fff;letter-spacing:-2px;text-shadow:0 3px 0 #6E1810}
+@keyframes nvA{50%{transform:translateY(-4px)}}
+#panel .nav.drw button.nvA .lbl b{color:#F2C14E;font-size:22px}
+#panel .nav.drw button.nvA .lbl small{color:rgba(242,193,78,.8)}
+#panel .nav.drw button.nvA.dot::after{right:auto;left:calc(50% + 26px);top:-38px;z-index:3}
+#panel .nav.drw button.nvA+button::before,#panel .nav.drw button.nvA::before{opacity:.5}
+/* ===================== 2.3 对战换肤：饱和、厚实、对比强（小丑牌那个方向） ===================== */
+#duel.dBoard{--bR:#FE5F55;--bB:#009DFF;--bO:#FDA200;--bG:#4BC292;--bP:#16202A;--bE:#2E4A5C;background:#0D1218}
+#duel.dBoard::after{content:"";position:absolute;inset:0;z-index:55;pointer-events:none;background:radial-gradient(ellipse 85% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.6)),repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 2px,transparent 2px 4px)}
+#duel .dBg{opacity:1}
+/* 顶栏 */
+#duel.dBoard .dTop{background:linear-gradient(#16202A,rgba(22,32,42,.85));box-shadow:inset 0 -3px 0 var(--bR)}
+#duel.dBoard .dTop b{font-size:22px;color:#fff;text-shadow:0 2px 0 #000}
+#duel.dBoard .dTurn{padding:10px 18px;border-radius:10px;font:900 19px "NW Black";color:#fff;background:#3A4A58;box-shadow:0 5px 0 #0a0f14}
+#duel.dBoard .dTurn.me{background:var(--bB);box-shadow:0 5px 0 #00578F}
+#duel.dBoard .dTurn.op{background:var(--bR);box-shadow:0 5px 0 #A3302A}
+/* 场上的卡：属性色光圈 */
+#duel.dBoard .dAct{filter:drop-shadow(0 0 16px var(--tg)) drop-shadow(0 10px 10px rgba(0,0,0,.6))}
+#duel.dBoard .dAct.ko{filter:none}
+/* 名字和血条 */
+#duel.dBoard .dHp b{font-size:24px;color:#fff;text-shadow:0 2px 0 #000}
+#duel.dBoard .dHp u{height:18px;border-radius:9px;background:#0a0f14;box-shadow:0 0 0 3px var(--bE);margin:10px 0 8px;overflow:hidden}
+#duel.dBoard .dHp u i{border-radius:9px;background:linear-gradient(#6FE0AE,var(--bG));box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+#duel.dBoard .dHp u i.low{background:linear-gradient(#FF8A80,var(--bR))}
+#duel.dBoard .dHp span{font:900 15px "NW Black";color:#fff}
+/* 招式：深色厚卡 + 属性色边 + 金色伤害牌 */
+#duel.dBoard .dMv{background:linear-gradient(#22303C,#16202A);box-shadow:0 0 0 3px var(--mc),0 7px 0 #05080b,inset 0 2px 0 rgba(255,255,255,.12);border-radius:14px}
+#duel.dBoard .dMv b{color:#fff;font-size:22px;text-shadow:0 2px 0 #000}
+#duel.dBoard .dMv strong{padding:4px 12px;border-radius:10px;background:var(--bO);color:#2A1600;font:900 30px/1 "NW Black";box-shadow:0 4px 0 #9A6200}
+#duel.dBoard .dMv small{color:rgba(255,255,255,.65)}
+#duel.dBoard .dMv b em{background:var(--bR);color:#fff}
+#duel.dBoard .dMv .c i{background:#0a0f14;box-shadow:inset 0 0 0 2px #3A4A58}
+#duel.dBoard .dMv.off{opacity:.45;box-shadow:0 0 0 2px #3A4A58,0 5px 0 #05080b}
+#duel.dBoard .dMv:active:not(:disabled){transform:translateY(5px);box-shadow:0 0 0 3px var(--mc),0 2px 0 #05080b}
+/* 左边的按钮：结束回合橙、撤退蓝、大招紫红 */
+#duel.dBoard .dSm{border:none;border-radius:14px;color:#fff;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.35);background:var(--bB);box-shadow:0 6px 0 #00578F}
+#duel.dBoard .dSm.end{background:var(--bO);color:#2A1600;text-shadow:none;box-shadow:0 6px 0 #9A6200}
+#duel.dBoard .dSm.ult{background:linear-gradient(90deg,#8E44AD,#D9452B);box-shadow:0 0 0 3px #F2C14E,0 6px 0 #5A1F3A;color:#fff}
+#duel.dBoard .dSm small{color:rgba(255,255,255,.8)}#duel.dBoard .dSm.end small{color:rgba(42,22,0,.7)}
+#duel.dBoard .dSm:disabled{background:#2A3642;color:rgba(255,255,255,.35);box-shadow:0 4px 0 #0a0f14;text-shadow:none}
+#duel.dBoard .dSm:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.5)}
+#duel.dBoard .dHint{color:#FDA200;font-weight:900}
+/* 奖赏卡 */
+#duel.dBoard .dPz i{background:#16202A;box-shadow:0 0 0 3px var(--bE),0 5px 0 #05080b}
+#duel.dBoard .dPz i.got{background:linear-gradient(#FFE08A,var(--bO));box-shadow:0 0 0 3px #fff,0 0 18px var(--bO),0 5px 0 #9A6200}
+#duel.dBoard .dPz small{color:#fff;font-weight:900}
+/* 战报框 */
+#duel .dLog2 .cur{background:linear-gradient(90deg,#16202A,#1D2A36);box-shadow:0 0 0 3px var(--bE),0 7px 0 #05080b}
+#duel .dLog2 .cur.me{box-shadow:inset 6px 0 0 var(--bB),0 0 0 3px var(--bE),0 7px 0 #05080b}
+#duel .dLog2 .cur.op{box-shadow:inset 6px 0 0 var(--bR),0 0 0 3px var(--bE),0 7px 0 #05080b}
+/* 回合横幅 */
+.dBan{position:absolute;left:0;right:0;top:470px;z-index:58;height:110px;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:dBan 1.3s cubic-bezier(.2,.8,.3,1) forwards}
+.dBan b{font:900 64px/1 "NW Black";color:#fff;letter-spacing:10px;text-shadow:0 5px 0 rgba(0,0,0,.4)}
+.dBan.me{background:linear-gradient(90deg,transparent,var(--bB,#009DFF) 15%,var(--bB,#009DFF) 85%,transparent)}
+.dBan.op{background:linear-gradient(90deg,transparent,var(--bR,#FE5F55) 15%,var(--bR,#FE5F55) 85%,transparent)}
+@keyframes dBan{0%{transform:translateX(-100%) skewX(-12deg);opacity:0}18%{transform:none;opacity:1}78%{transform:none;opacity:1}100%{transform:translateX(100%) skewX(12deg);opacity:0}}
+#duel.dBoard .dMe .dHp b{font-size:20px}#duel.dBoard .dMe .dHp u{margin:6px 0 4px;height:14px}#duel.dBoard .dMe .dHp span{font-size:13px}
