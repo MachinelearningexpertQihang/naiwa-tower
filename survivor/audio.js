@@ -40,7 +40,7 @@ const AU={ctx:null,cur:null,want:null,step:0,next:0,last:{},vox:{},waves:{},
   const pw=d=>{const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)re[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*d);return c.createPeriodicWave(re,im)};
   this.waves.pulse25=pw(.25);this.waves.pulse12=pw(.125);this.waves.pulse50=pw(.5);
   for(const k in window.__VOX||{}){const b=Uint8Array.from(atob(__VOX[k]),ch=>ch.charCodeAt(0));c.decodeAudioData(b.buffer.slice(0),buf=>this.vox[k]=buf,()=>{})}
-  setInterval(()=>this.tick(),30);if(this.want)this.music(this.want)},
+  setInterval(()=>this.tick(),30);this.setVol();if(this.want)this.music(this.want)},
  osc(type,f){const o=this.ctx.createOscillator();if(this.waves[type])o.setPeriodicWave(this.waves[type]);else o.type=type==="tri"?"triangle":type==="saw"?"sawtooth":type;o.frequency.value=f;return o},
  /* 一个音：波形、频率、开始、时长、音量、输出；opt: slide 滑到的频率、a 起音、lp 低通、rev 混响量、dly 回声量、vib 颤音 */
  tone(type,f,t,d,v,out,o){o=o||{};const c=this.ctx,os=this.osc(type,f),g=c.createGain();
@@ -85,6 +85,11 @@ const AU={ctx:null,cur:null,want:null,step:0,next:0,last:{},vox:{},waves:{},
    case"card":this.nz(t,.08,.1,{type:"bandpass",f:2500,f2:5000,q:2});this.tone("tri",660,t,.06,.1);break;
    case"pickcard":[784,1046,1568].forEach((f,i)=>this.tone("pulse25",f,t+i*.06,.2,.08,null,{rev:.5,dly:.25}));this.tone("tri",196,t,.3,.2);break;
    // 怪
+   case"heart":this.tone("sine",62,t,.12,.55,null,{slide:45});this.tone("sine",58,t+.16,.12,.4,null,{slide:42});break;
+   case"charge":this.tone("pulse12",300,t,.9,.05,null,{slide:1600});break;
+   case"elaser":this.tone("saw",1200,t,.3,.1,null,{slide:300,lp:3000,rev:.3});this.nz(t,.2,.12,{type:"bandpass",f:3000,q:2});break;
+   case"evolve":[523,659,784,1046,1318,1568,2093].forEach((f,i)=>this.tone("pulse25",f,t+i*.06,.3,.08,null,{rev:.6,dly:.3}));this.nz(t,.6,.15,{type:"highpass",f:4000,rev:.5});break;
+   case"unlock":[784,988,1175,1568].forEach((f,i)=>this.tone("pulse25",f,t+i*.08,.25,.08,null,{rev:.5}));break;
    case"spit":this.tone("tri",500,t,.08,.12,null,{slide:250});break;
    case"dash":this.nz(t,.25,.18,{type:"bandpass",f:400,f2:2000,q:1});break;
    case"fire":this.nz(t,.35,.3,{type:"lowpass",f:900,f2:3000});this.tone("saw",90,t,.3,.15,null,{slide:60,lp:800});break;
@@ -104,8 +109,9 @@ const AU={ctx:null,cur:null,want:null,step:0,next:0,last:{},vox:{},waves:{},
  /* 捡奶滴：连着捡，音一个比一个高（五声音阶） */
  pick(n){if(!this.ctx)return;const now=this.ctx.currentTime;if(this.last.pick&&now-this.last.pick<.025)return;this.last.pick=now;
   const sc=[0,2,4,7,9],i=Math.min(n-1,19),m=72+12*Math.floor(i/5)+sc[i%5];this.tone("pulse25",mf(Math.min(m,103)),now,.07,.06,null,{rev:.2});this.tone("sine",mf(m+12),now,.05,.04)},
- laugh(){if(!this.ctx)return;const b=this.vox[Math.random()<.5?"laugh1":"laugh2"];if(!b)return;const s=this.ctx.createBufferSource();s.buffer=b;const g=this.ctx.createGain();g.gain.value=1.2;s.connect(g);g.connect(this.master);s.start()},
+ laugh(){if(!this.ctx||!SET.sfx)return;const b=this.vox[Math.random()<.5?"laugh1":"laugh2"];if(!b)return;const s=this.ctx.createBufferSource();s.buffer=b;const g=this.ctx.createGain();g.gain.value=1.2;s.connect(g);g.connect(this.master);s.start()},
  /* ---------- 音乐 ---------- */
+ setVol(){if(!this.ctx)return;this.mus.gain.value=SET.music?.36:0;this.sfxG.gain.value=SET.sfx?.6:0},
  music(k){this.want=k;if(!this.ctx)return;if(this.cur===k)return;this.cur=k;this.step=0;this.next=this.ctx.currentTime+.1},
  tick(){if(!this.ctx||!this.cur)return;const S=SONGS[this.cur],c=this.ctx,sp=60/S.bpm/4,out=this.mus;
   while(this.next<c.currentTime+.12){const i=this.step,pos=i%16,bar=Math.floor(i/16),t=this.next+(pos%2?sp*S.sw:0),ch=S.chN[bar%S.chN.length],G=S.gain;

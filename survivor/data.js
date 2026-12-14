@@ -1,6 +1,6 @@
 /* ===================== 奶蛙幸存者 · 数据表 =====================
    内部画布宽 360 像素（高度随手机比例 640–800），显示时放大 2 倍。速度单位：像素/秒。 */
-const VER="0.2.1";
+const VER="0.3.0";
 const W=360,TOP=0;
 /* 画布高度跟着手机屏幕比例变：最矮 640，最高 800，手机上不留黑边 */
 const H=(()=>{const a=(innerHeight||640)/(innerWidth||360);return Math.round(Math.min(800,Math.max(640,360*a))/2)*2})();
@@ -115,3 +115,68 @@ const biomeOf=w=>BIOMES[Math.min(3,Math.floor((w-1)/5))];
 
 /* 安迪在小店里的台词 */
 const ANDI_LINES=["欢迎光临！今天的货都是新到的～","刷到好东西，记得锁住哦","两把一样的武器能合成更厉害的！","奶滴不够？下一波多捡点！","同一类武器越多，加成越高","嘎嘎嘎嘎嘎！","再撑几波，就能见到魔王了","小心紫奶蛙，它会冲过来！"];
+
+/* ===================== 0.3：角色 / 危险等级 / 新怪 / 武器进化 / 解锁 ===================== */
+const CHARS={
+ xs:{n:"小奶蛙",spr:"p_xs",s:{},d:"什么武器都能用，适合第一次玩。",lock:null},
+ hr:{n:"奶马",spr:"p_hr",s:{speed:25,dodge:5,hp:-5},d:"跑得飞快，但血少。",lock:{t:"wave",v:8,d:"到达第 8 波解锁"}},
+ hp:{n:"肌肉奶蛙",spr:"p_hp",s:{hp:12,armor:3,melee:3,ranged:-3,speed:-10},d:"皮厚，近战更痛，远程打不准。",lock:{t:"wave",v:15,d:"到达第 15 波解锁"}},
+};
+/* 危险等级：通关当前等级解锁下一级 */
+const DANGER=[
+ {n:"0 · 普通",d:"标准难度"},
+ {n:"1 · 有点危险",d:"怪的血量和伤害 +15%"},
+ {n:"2 · 危险",d:"怪 +30%，刷得更多"},
+ {n:"3 · 很危险",d:"怪 +45%，精英翻倍"},
+ {n:"4 · 超危险",d:"怪 +60%，首领更硬"},
+ {n:"5 · 地狱",d:"怪 +80%，什么都多"},
+];
+const dangerHp=d=>[1,1.15,1.3,1.45,1.6,1.8][d],dangerSpawn=d=>1+d*.1;
+
+/* 新怪（第 11 波以后） */
+Object.assign(ENEMIES,{
+ bomb:{n:"鼓鼓奶团",spr:"e_bomb",ai:"bomb",hp:8,hpw:4,dmg:6,dmgw:1.1,spd:70,r:10,drop:1,col:"#4FA0E8"},
+ split:{n:"分身粉蛙",spr:"e_split",ai:"chase",hp:26,hpw:8,dmg:2,dmgw:1,spd:38,r:12,drop:2,split:1,col:"#FF8FB1"},
+ splits:{n:"小粉蛙",spr:"e_splits",ai:"chase",hp:8,hpw:2.6,dmg:1,dmgw:.7,spd:72,r:8,drop:1,col:"#FF8FB1"},
+ laser:{n:"激光蛙",spr:"e_laser",ai:"laser",hp:18,hpw:6,dmg:3,dmgw:1,spd:34,r:11,drop:3,col:"#6FD3FF"},
+});
+SPAWN.push(["bomb",4,11],["split",4,11],["laser",2,13]);
+
+/* 武器进化：红色（满级）武器 + 指定装备 → 进化（在小店里点武器进化） */
+TIER[5]={n:"进化",c:"#FFD23E",d:"#8A6A12"};
+const EVOS=[
+ {from:"pistol",item:"crown",to:"gatling"},{from:"tongue",item:"candy",to:"rtongue"},{from:"hammer",item:"lid",to:"quake"},
+ {from:"sling",item:"magnet",to:"msling"},{from:"knife",item:"straw",to:"vknife"},{from:"dart",item:"scope",to:"sdart"},
+ {from:"shotgun",item:"chili",to:"flamer"},{from:"laser",item:"glass",to:"flaser"},{from:"sword",item:"feather",to:"wsword"},
+ {from:"claw",item:"piggy",to:"gclaw"},{from:"bomb",item:"rocket",to:"cbomb"},
+];
+const E5=(v)=>[0,0,0,0,0,v];
+Object.assign(WEAPONS,{
+ gatling:{n:"奶油加特林",cls:"gun",kind:"shot",m:"ranged",dmg:E5(16),sc:.7,cd:E5(.16),rng:170,spd:340,price:0,evo:"pistol",d:"突突突突突！"},
+ rtongue:{n:"彩虹长舌",cls:"blunt",kind:"thrust",m:"melee",dmg:E5(48),sc:1.2,cd:E5(.6),rng:120,price:0,evo:"tongue",d:"舌头伸到半个屏幕外。"},
+ quake:{n:"地震奶瓶锤",cls:"blunt",kind:"swing",m:"melee",dmg:E5(70),sc:1.6,cd:E5(1),rng:52,kb:34,quake:70,price:0,evo:"hammer",d:"每一锤都震出一圈冲击波。"},
+ msling:{n:"磁力弹弓",cls:"throw",kind:"shot",m:"ranged",dmg:E5(30),sc:.9,cd:E5(.6),rng:160,spd:280,bnc:E5(8),price:0,evo:"sling",d:"石子能弹 8 次。"},
+ vknife:{n:"吸血小刀",cls:"blade",kind:"thrust",m:"melee",dmg:E5(26),sc:1,cd:E5(.28),rng:50,vamp:12,price:0,evo:"knife",d:"每刀有 12% 回 1 血。"},
+ sdart:{n:"狙击飞刀",cls:"throw",kind:"shot",m:"ranged",dmg:E5(40),sc:1,cd:E5(.75),rng:280,spd:520,pr:E5(99),price:0,evo:"dart",d:"一路扎穿到底。"},
+ flamer:{n:"火焰奶枪",cls:"gun",kind:"spread",m:"ranged",dmg:E5(12),sc:.6,cd:E5(.5),rng:100,spd:240,n2:E5(8),price:0,evo:"shotgun",d:"一喷一大片。"},
+ flaser:{n:"聚焦激光",cls:"gun",kind:"laser",m:"ranged",dmg:E5(110),sc:1.6,cd:E5(1.1),rng:260,wide:1,price:0,evo:"laser",d:"更粗、更远、更痛。"},
+ wsword:{n:"风之竹剑",cls:"blade",kind:"swing",m:"melee",dmg:E5(44),sc:1.1,cd:E5(.55),rng:54,kb:12,wave:1,price:0,evo:"sword",d:"每次挥剑放出一道剑气。"},
+ gclaw:{n:"黄金钩爪",cls:"blade",kind:"thrust",m:"melee",dmg:E5(46),sc:1,cd:E5(.8),rng:100,pull:3,price:0,evo:"claw",d:"钩死的怪多掉 3 滴奶。"},
+ cbomb:{n:"集束奶糖",cls:"throw",kind:"lob",m:"ranged",dmg:E5(60),sc:1.3,cd:E5(1.2),rng:170,aoe:32,cluster:1,price:0,evo:"bomb",d:"炸开后再炸出三颗小的。"},
+});
+
+/* 解锁：一开始能用的武器和装备；其余用奶蛙币在收藏馆买 */
+const START_UNLOCK_W=["pistol","tongue","hammer","sling","knife","dart"];
+const UNLOCK_W={shotgun:60,sword:60,claw:90,bomb:120,laser:160};
+const UNLOCK_I={chili:40,alarm:40,amulet:50,scope:50,candy:50,boxing:40,crown:90,rocket:90,halo:100,skull:140,apple:140,star:160};
+START_WEAPONS.length=0;START_WEAPONS.push("pistol","tongue","hammer","sling","knife","dart","shotgun","sword","claw","bomb","laser");
+
+/* 新手引导 */
+const TUT=[
+ {k:"move",t:"按住屏幕任意位置拖动，奶蛙就会跟着走"},
+ {k:"auto",t:"武器会自动瞄准、自动开火，你只管走位"},
+ {k:"warn",t:"地上的红叉是怪要钻出来的地方，别站在上面"},
+ {k:"drop",t:"打死怪会掉奶滴：既是经验，也是小店里的钱"},
+ {k:"laugh",t:"奶蛙笑攒满了！点右下角，全场的怪都会笑晕"},
+ {k:"wave",t:"撑到倒计时结束，这一波就过了"},
+];

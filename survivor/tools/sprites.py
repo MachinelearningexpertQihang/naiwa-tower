@@ -23,7 +23,8 @@ def pix(name,H,K=24,ol=DARK,flip=False):
 # 名字: (原图, 高度, 描边)
 S={
  # 主角
- 'p_xs':('xs',30,DARK),
+ 'p_xs':('xs',30,DARK),'p_hr':('hr',30,DARK),'p_hp':('hp',30,DARK),
+ 'e_bomb':('bn',22,RED),'e_split':('c1',28,RED),'e_splits':('c1',17,RED),'e_laser':('vp',28,RED),
  # 小怪（红描边，一眼看出是敌人）
  'e_dog':('dg',24,RED),'e_mouse':('ms',17,RED),'e_snake':('snar',25,RED),'e_chick':('ck',24,RED),
  'e_cat':('ct',32,RED),'e_purple':('e_v_m4',27,RED),'e_plague':('e_plague',36,RED),'e_imp':('e_imp',32,RED),

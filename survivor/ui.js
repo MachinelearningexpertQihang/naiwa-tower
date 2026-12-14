@@ -4,14 +4,16 @@
 const $=s=>document.querySelector(s);
 const ui=$("#ui");
 const SAVE_K="naiwa-survivor";
-let META={best:0,wins:0,runs:0};try{Object.assign(META,JSON.parse(localStorage.getItem(SAVE_K)||"{}"))}catch(e){}
+let META={best:0,wins:0,runs:0,coins:0,unW:[],unI:[],chars:{xs:1},dmax:0,seenE:{},seenW:{},seenI:{},tut:0,set:{},bestTime:0,lastChar:"xs",lastDanger:0,save:null,lbBest:0};
+try{Object.assign(META,JSON.parse(localStorage.getItem(SAVE_K)||"{}"))}catch(e){}
+START_UNLOCK_W.forEach(id=>{if(!META.unW.includes(id))META.unW.push(id)});Object.assign(SET,META.set||{});
 function saveMeta(){try{localStorage.setItem(SAVE_K,JSON.stringify(META))}catch(e){}}
 
 /* ---------- 像素边框 ---------- */
 (function makeFrames(){
  const F={panel:["#2E2838","#463D55","#221D2A"],cream:["#F6F2EA","#FFFFFF","#D6CDBB"],btn:["#F2C14E","#FFE59A","#B8801E"],dark:["#463D55","#5E5272","#2E2838"],
   red:["#E8473B","#FF8A80","#9A2A2A"],green:["#5BBE5A","#9AE38A","#2E7A3A"],blue:["#4FA0E8","#A8DCFF","#1E5C9A"],hud:["#1D1A22","#2E2838","#141218"],
-  t1:["#2E2838","#D8D2C4","#6E6A62",1],t2:["#2E2838","#4FB2FF","#1E4F86",1],t3:["#2E2838","#B57BFF","#4D2A86",1],t4:["#2E2838","#FF8A3D","#8A3A12",1]};
+  t1:["#2E2838","#D8D2C4","#6E6A62",1],t2:["#2E2838","#4FB2FF","#1E4F86",1],t3:["#2E2838","#B57BFF","#4D2A86",1],t4:["#2E2838","#FF8A3D","#8A3A12",1],t5:["#3A2A12","#FFD23E","#B8801E",1]};
  let css="";
  for(const k in F){const[bg,hi,sh,band]=F[k],c=document.createElement("canvas");c.width=c.height=12;const g=c.getContext("2d");
   const ol="#1D1A22";g.fillStyle=ol;g.fillRect(2,0,8,12);g.fillRect(0,2,12,8);g.fillRect(1,1,10,10);
@@ -54,27 +56,82 @@ const HUD={el:null,c:{},
 
 const UI={busy:false,
  /* ---------- 标题 ---------- */
- title(){RUN=false;G=null;WV=null;clearUI();AU.music("title");TITLE.start();
-  const s=layer("title");
+ title(){RUN=false;G=null;WV=null;UI.busy=false;clearUI();AU.music("title");TITLE.start();
+  const s=layer("title");const sv=META.save;
   s.innerHTML=`<div class="logo"><div class="l1">奶蛙</div><div class="l2">幸存者</div><div class="l3">NAIWA SURVIVORS</div></div>
    <div class="hero"></div>
-   <button class="pb f-btn big" id="go">开始游戏</button>
-   <div class="rec f-panel"><div><small>最远</small><b>第 ${META.best} 波</b></div><div><small>通关</small><b>${META.wins} 次</b></div><div><small>玩过</small><b>${META.runs} 局</b></div></div>
+   ${sv?`<button class="pb f-green big" id="cont">继续 · 第 ${sv.G.wave} 波</button>`:""}
+   <button class="pb f-btn ${sv?"":"big"}" id="go">${sv?"新的一局":"开始游戏"}</button>
+   <div class="trow"><button class="pb f-dark sm" id="col">收藏馆</button><button class="pb f-dark sm" id="rk">排行榜</button><button class="pb f-dark sm" id="set">设置</button></div>
+   <div class="rec f-panel"><div><small>最远</small><b>第 ${META.best} 波</b></div><div><small>通关</small><b>${META.wins} 次</b></div><div><small>奶蛙币</small><b>${META.coins}</b></div></div>
    <div class="ver">奶蛙工作室 · v${VER}</div>`;
-  s.querySelector(".hero").append(sprEl("p_xs",6,"bob"));
-  s.querySelector("#go").onclick=()=>{AU.unlock();AU.sfx("ui");UI.pickWeapon()}},
+  s.querySelector(".hero").append(sprEl(CHARS[META.lastChar||"xs"].spr,6,"bob"));
+  const au=()=>{AU.unlock();AU.sfx("ui")};
+  s.querySelector("#go").onclick=()=>{au();if(META.save){UI.confirm("开新的一局，上一局的存档就没了。确定吗？",()=>{META.save=null;saveMeta();UI.prep()})}else UI.prep()};
+  if(sv)s.querySelector("#cont").onclick=()=>{au();loadRun()};
+  s.querySelector("#col").onclick=()=>{au();UI.collection("unlock")};s.querySelector("#rk").onclick=()=>{au();UI.rank(1)};s.querySelector("#set").onclick=()=>{au();UI.settings()}},
+ confirm(msg,yes){const m=h(`<div class="modal"><div class="box f-panel"><p class="big">${msg}</p><button class="pb f-red" id="y">确定</button><button class="pb f-dark" id="n">算了</button></div></div>`);ui.append(m);
+  m.querySelector("#y").onclick=()=>{AU.sfx("ui");m.remove();yes()};m.querySelector("#n").onclick=()=>{AU.sfx("ui");m.remove()}},
 
- /* ---------- 选开局武器 ---------- */
- pickWeapon(){clearUI();const s=layer("pick");
-  s.innerHTML=`<div class="ttl f-cream">选一把开局武器</div><div class="wgrid"></div><button class="pb f-dark" id="back">返回</button>`;
-  const L=s.querySelector(".wgrid");
-  START_WEAPONS.forEach((id,i)=>{const D=WEAPONS[id],C=CLASSES[D.cls];
-   const b=h(`<button class="wcard f-t1" style="--d:${i*.06}s"><div class="tile" style="--c:${C.c}"></div><b>${D.n}</b><span class="chip" style="--c:${C.c}">${C.n} · ${D.m==="melee"?"近战":"远程"}</span><p>${D.d}</p>
-     <div class="nums"><div><small>伤害</small><b>${D.dmg[1]}</b></div><div><small>冷却</small><b>${D.cd[1]}s</b></div><div><small>射程</small><b>${D.rng}</b></div></div></button>`);
-   b.querySelector(".tile").append(wEl(id,5));b.onclick=()=>{AU.sfx("pickcard");META.runs++;saveMeta();TITLE.stop();newRun(id);startWave()};L.append(b)});
-  s.querySelector("#back").onclick=()=>{AU.sfx("ui");UI.title()}},
+ /* ---------- 出发准备：选角色 / 危险等级 / 开局武器 ---------- */
+ prep(){clearUI();const s=layer("pick");let ch=META.chars[META.lastChar]?META.lastChar:"xs",dg=Math.min(META.lastDanger||0,META.dmax);
+  const draw=()=>{s.innerHTML=`<div class="ttl f-cream">出发准备</div>
+   <div class="lbl2">角色</div><div class="chars"></div>
+   <div class="lbl2">危险等级 <small>${DANGER[dg].d}</small></div><div class="dgs">${DANGER.map((D,i)=>`<button class="dg ${i===dg?"on":""} ${i>META.dmax?"lock":""}" data-i="${i}">${i}</button>`).join("")}</div>
+   <div class="lbl2">开局武器</div><div class="wgrid"></div><button class="pb f-dark" id="back">返回</button>`;
+   const C=s.querySelector(".chars");for(const k in CHARS){const c=CHARS[k],un=META.chars[k];const e=h(`<button class="ch f-${k===ch?"t4":"t1"} ${un?"":"lock"}"><div class="pt"></div><b>${un?c.n:"？？？"}</b><small>${un?c.d:c.lock.d}</small></button>`);
+    e.querySelector(".pt").append(sprEl(c.spr,3,un?"":"sil"));e.onclick=()=>{if(!un){AU.sfx("no");return}AU.sfx("ui");ch=k;draw()};C.append(e)}
+   s.querySelectorAll(".dg").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>META.dmax){AU.sfx("no");UI.banner("还没解锁",`通关危险 ${i-1} 才能开`);return}AU.sfx("ui");dg=i;draw()});
+   const L=s.querySelector(".wgrid");START_WEAPONS.forEach((id,i)=>{const D=WEAPONS[id],C2=CLASSES[D.cls],un=META.unW.includes(id);
+    const b=h(`<button class="wcard sm f-t1 ${un?"":"lock"}" style="--d:${i*.03}s"><div class="tile" style="--c:${C2.c}"></div><b>${un?D.n:"未解锁"}</b><span class="chip" style="--c:${C2.c}">${C2.n}</span></button>`);
+    b.querySelector(".tile").append(wEl(id,4));b.onclick=()=>{if(!un){AU.sfx("no");UI.banner("还没解锁","去收藏馆用奶蛙币解锁");return}
+     AU.sfx("pickcard");META.runs++;META.lastChar=ch;META.lastDanger=dg;META.seenW[id]=1;saveMeta();TITLE.stop();newRun(id,ch,dg);TUTS.step=0;TUTS.t=0;TUTS.mv=0;TUTS.laughShown=META.tut?2:0;startWave()};L.append(b)});
+   s.querySelector("#back").onclick=()=>{AU.sfx("ui");UI.title()}};draw()},
 
- /* ---------- 战斗时的界面 ---------- */
+ /* ---------- 收藏馆：解锁 + 图鉴 ---------- */
+ collection(tab){clearUI();const s=layer("col");
+  const draw=()=>{s.innerHTML=`<div class="ttl f-cream">收藏馆</div><div class="coins f-hud"><i data-ic="coin"></i><b>${META.coins}</b><small>奶蛙币：每局结束按成绩发</small></div>
+   <div class="tabs">${[["unlock","解锁"],["wpn","武器图鉴"],["itm","装备图鉴"],["enm","怪物图鉴"]].map(([k,n])=>`<button class="pb sm f-${k===tab?"btn":"dark"}" data-t="${k}">${n}</button>`).join("")}</div>
+   <div class="colbody"></div><button class="pb f-dark" id="back">返回</button>`;
+   s.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{AU.sfx("ui");tab=b.dataset.t;draw()});
+   const B=s.querySelector(".colbody");
+   if(tab==="unlock"){const rows=[...Object.entries(UNLOCK_W).map(([id,c])=>({t:"w",id,c,n:WEAPONS[id].n,d:WEAPONS[id].d,un:META.unW.includes(id)})),...Object.entries(UNLOCK_I).map(([id,c])=>({t:"i",id,c,n:ITEMS[id].n,d:Object.entries(ITEMS[id].s).map(([k,v])=>STATS[k].n+fmtV(k,v)).join(" "),un:META.unI.includes(id)}))];
+    rows.forEach(r=>{const e=h(`<div class="ul f-panel ${r.un?"done":""}"><div class="ic"></div><div class="tx"><b>${r.n}</b><p>${r.d}</p></div>${r.un?`<span class="ok">已解锁</span>`:`<button class="pb sm f-${META.coins>=r.c?"btn":"dark"}">${r.c}</button>`}</div>`);
+     e.querySelector(".ic").append(r.t==="w"?wEl(r.id,3):iconEl(ITEMS[r.id].ic,3));
+     if(!r.un)e.querySelector("button").onclick=()=>{if(META.coins<r.c){AU.sfx("no");return}META.coins-=r.c;(r.t==="w"?META.unW:META.unI).push(r.id);saveMeta();AU.sfx("unlock");draw()};B.append(e)})}
+   else{const G2=h(`<div class="dex"></div>`);B.append(G2);
+    const list=tab==="wpn"?Object.keys(WEAPONS):tab==="itm"?Object.keys(ITEMS):Object.keys(ENEMIES);
+    const seen=tab==="wpn"?META.seenW:tab==="itm"?META.seenI:META.seenE;let n=0;
+    list.forEach(id=>{const ok=!!seen[id];if(ok)n++;const e=h(`<button class="dx f-${ok?(tab==="wpn"&&WEAPONS[id].evo?"t4":"t1"):"hud"}"></button>`);
+     if(tab==="wpn")e.append(wEl(id,3));else if(tab==="itm")e.append(iconEl(ITEMS[id].ic,3));else e.append(sprEl(ENEMIES[id].spr,id.startsWith("b_")?1:2));
+     if(!ok)e.classList.add("unk");
+     e.onclick=()=>{AU.sfx("ui");if(!ok){UI.banner("？？？","还没遇到过");return}
+      let t,d;if(tab==="wpn"){const D=WEAPONS[id];t=D.n;d=D.evo?`进化武器：${WEAPONS[D.evo].n}（红色）+ ${ITEMS[EVOS.find(x=>x.to===id).item].n}。${D.d}`:D.d+(EVOS.find(x=>x.from===id)?`　红色时配「${ITEMS[EVOS.find(x=>x.from===id).item].n}」可以进化。`:"")}
+      else if(tab==="itm"){const I=ITEMS[id];t=I.n;d=Object.entries(I.s).map(([k,v])=>STATS[k].n+fmtV(k,v)).join("　")}
+      else{const E=ENEMIES[id];t=E.n;d=({chase:"直直地冲过来",zig:"走 S 形",shoot:"远远地吐蛋",charge:"蓄力后猛冲，看到红线快躲开",plague:"走过的地方留下毒圈",summon:"会召唤奶鼠",bomb:"贴近后鼓起来自爆，红圈里别站",laser:"瞄准一秒后放激光",boss1:"第 10 波首领，喷火圈",boss2:"最终首领，会瞬移、放弹幕"})[E.ai]+(E.split?"，死了分成两只小的":"")}
+      UI.banner(t,d)};G2.append(e)});
+    B.prepend(h(`<p class="dexn">已收集 ${n} / ${list.length}</p>`))}
+   fillIcons(s,2);s.querySelector("#back").onclick=()=>{AU.sfx("ui");UI.title()}};draw()},
+
+ /* ---------- 排行榜 ---------- */
+ rank(board){const m=h(`<div class="modal"><div class="box wide f-panel rank"></div></div>`);ui.append(m);const box=m.querySelector(".box");
+  const draw=async()=>{box.innerHTML=`<div class="ttl f-cream">排行榜</div><div class="tabs">${[[1,"最远波数"],[2,"最快通关"]].map(([k,n])=>`<button class="pb sm f-${k===board?"btn":"dark"}" data-b="${k}">${n}</button>`).join("")}</div>
+   <p class="me">我的：<b>${board===1?LBX.fmt1(META.lbBest||0):(META.bestTime?LBX.fmtT(META.bestTime):"还没通关")}</b></p><div class="rkl">${LBX.ok()?"<p>正在读取……</p>":"<p>在 B站 里打开游戏，就能看到全服排行榜。</p>"}</div><button class="pb f-btn" id="ok">关上</button>`;
+   box.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{AU.sfx("ui");board=+b.dataset.b;draw()});box.querySelector("#ok").onclick=()=>{AU.sfx("ui");m.remove()};
+   if(!LBX.ok())return;const o=await LBX.get(board);const el=box.querySelector(".rkl");if(!el)return;if(o.err){el.innerHTML="<p>全服榜暂时连不上，稍后再试。</p>";return}
+   el.innerHTML=o.list.length?o.list.map((r,i)=>`<div class="rr"><b>${r.rank||i+1}</b><span>${String(r.nickname||"奶蛙").replace(/[<>&"]/g,"").slice(0,12)}</span><em>${board===1?LBX.fmt1(r.score):LBX.fmtT(LBX.decT(r.score))}</em></div>`).join(""):"<p>还没有人上榜，第一名就是你。</p>"};draw()},
+
+ /* ---------- 设置 ---------- */
+ settings(){const m=h(`<div class="modal"><div class="box f-panel"><div class="ttl f-cream">设置</div><div class="sets"></div><button class="pb f-btn" id="ok">好</button></div></div>`);ui.append(m);
+  const rows=[["music","音乐"],["sfx","音效"],["shake","屏幕震动"],["lite","省电模式","少画粒子、伤害数字"],["liteAuto","卡顿时自动省电"]];
+  const draw=()=>{m.querySelector(".sets").innerHTML=rows.map(([k,n,d])=>`<button class="sw" data-k="${k}"><span>${n}${d?`<small>${d}</small>`:""}</span><i class="${SET[k]?"on":""}">${SET[k]?"开":"关"}</i></button>`).join("");
+   m.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{const k=b.dataset.k;SET[k]=!SET[k];META.set=Object.assign({},SET);saveMeta();AU.setVol();AU.sfx("ui");draw()})};draw();
+  m.querySelector("#ok").onclick=()=>{AU.sfx("ui");m.remove()}},
+
+ /* ---------- 新手提示 ---------- */
+ hint(t,kind){let e=$(".hint");if(!t){if(e){e.classList.add("out");setTimeout(()=>e.remove(),250)}return}if(e)e.remove();
+  e=h(`<div class="hint ${kind||""}"><div class="b f-cream">${t}</div></div>`);if(kind==="move")e.append(h(`<div class="hand"></div>`));ui.appendChild(e)},
+
  hud(on){clearUI();if(!on)return;HUD.build();
   const l=h(`<button class="laugh f-dark" id="laugh"><span class="fill"></span><span class="lb">奶蛙笑</span></button>`);l.querySelector(".fill").after(sprEl("andi_s",3,"an"));
   l.onpointerdown=e=>{e.stopPropagation();e.preventDefault();laughNow()};ui.append(l);UI.laughBtn()},
@@ -84,9 +141,9 @@ const UI={busy:false,
  banner(a,b){const old=$(".banner");if(old)old.remove();const e=h(`<div class="banner"><div class="rib">${a}</div>${b?`<div class="sub">${b}</div>`:""}</div>`);ui.appendChild(e);setTimeout(()=>e.classList.add("out"),1700);setTimeout(()=>e.remove(),2200)},
 
  pause(){if(!RUN||UI.busy)return;PAUSE=true;AU.music(null);const m=h(`<div class="modal"><div class="box f-panel"><div class="ttl f-cream">暂停</div>
-   <button class="pb f-btn" id="c">继续</button><button class="pb f-dark" id="st">看属性</button><button class="pb f-dark red" id="q">放弃这一局</button></div></div>`);
+   <button class="pb f-btn" id="c">继续</button><button class="pb f-dark" id="st">看属性</button><button class="pb f-dark" id="sg">设置</button><button class="pb f-dark red" id="q">放弃这一局</button></div></div>`);
   ui.append(m);m.querySelector("#c").onclick=()=>{AU.sfx("ui");m.remove();PAUSE=false;AU.music(G.wave===10||G.wave===20?"boss":"fight")};
-  m.querySelector("#st").onclick=()=>UI.stats();m.querySelector("#q").onclick=()=>{m.remove();RUN=false;UI.over(false)}},
+  m.querySelector("#st").onclick=()=>UI.stats();m.querySelector("#sg").onclick=()=>UI.settings();m.querySelector("#q").onclick=()=>{m.remove();RUN=false;UI.over(false)}},
 
  stats(){const s=calcStats();const m=h(`<div class="modal"><div class="box wide f-panel"><div class="ttl f-cream">属性</div><div class="stats">${STAT_ORDER.map(k=>`<div class="st"><i data-ic="${STATS[k].ic}"></i><span>${STATS[k].n}</span><b class="${s[k]<STATS[k].b?"neg":s[k]>STATS[k].b?"pos":""}">${s[k]}${STATS[k].u||""}</b></div>`).join("")}</div>
    <div class="sub2">武器类别</div><div class="clsl">${Object.keys(CLASSES).map(k=>{const n=classCount(k),C=CLASSES[k],lv=Math.min(3,Math.floor(n/2));return`<div class="cl ${lv?"on":""}" style="--c:${C.c}"><b>${C.n} ${n}</b><p>${[1,2,3].map(i=>`<span class="${lv>=i?"on":""}">${i*2}：${Object.entries(C.b[i]).map(([kk,v])=>STATS[kk].n+fmtV(kk,v)).join(" ")}</span>`).join("")}</p></div>`}).join("")}</div>
@@ -106,13 +163,13 @@ const UI={busy:false,
   ui.append(m)},
 
  /* ---------- 波次结束 → 先补升级 → 小店 ---------- */
- afterWave(){clearUI();if(G.lvQ>0){UI.afterLv=()=>UI.shop();UI.levelCards()}else UI.shop()},
+ afterWave(){clearUI();UI.hint(null);if(G.wave>2&&!META.tut){META.tut=1;saveMeta()}if(G.lvQ>0){UI.afterLv=()=>UI.shop();UI.levelCards()}else UI.shop()},
 
  /* ---------- 安迪的小店 ---------- */
  shop(){clearUI();AU.music("shop");G.shopN++;G.rerolls=0;
   const kept=(G.offers||[]).filter(o=>o&&o.lock);G.offers=kept;while(G.offers.length<4)G.offers.push(rollOffer());
   UI.shopDraw(ANDI_LINES[G.shopN%ANDI_LINES.length],true)},
- shopDraw(say,anim){const old=$(".shop");const keepScroll=old?old.scrollTop:0;if(old)old.remove();calcStats();
+ shopDraw(say,anim){saveRun();if(!META.tutShop){META.tutShop=1;saveMeta();say="第一次来？买武器和装备变强。两把一样的武器能合成，锁住的商品下次还在！"}const old=$(".shop");const keepScroll=old?old.scrollTop:0;if(old)old.remove();calcStats();
   const s=layer("shop"+(anim?" anim":""));
   s.innerHTML=`<div class="top"><div class="andi"></div><div class="say f-cream">${say}</div></div>
    <div class="bar2"><div class="rib">安迪的小店</div><div class="money f-hud">${drop()}<b>${G.money}</b></div></div>
@@ -139,8 +196,8 @@ const UI={busy:false,
   s.querySelector("#st").onclick=()=>{AU.sfx("ui");UI.stats()};
   const WS=s.querySelector(".wslots");for(let i=0;i<6;i++){const w=G.weapons[i];
    if(!w){WS.append(h(`<div class="ws f-hud"></div>`));continue}
-   const canM=w.t<4&&G.weapons.some((x,k)=>k!==i&&x.id===w.id&&x.t===w.t);
-   const e=h(`<button class="ws f-t${w.t}">${canM?`<i class="up">合</i>`:""}</button>`);e.append(wEl(w.id,3));e.onclick=()=>weaponMenu(i,say);WS.append(e)}
+   const canM=w.t<4&&G.weapons.some((x,k)=>k!==i&&x.id===w.id&&x.t===w.t),canE=evoOf(w);
+   const e=h(`<button class="ws f-t${w.t}">${canE?`<i class="up evo">进化</i>`:canM?`<i class="up">合</i>`:""}</button>`);e.append(wEl(w.id,3));e.onclick=()=>weaponMenu(i,say);WS.append(e)}
   const BG=s.querySelector(".bag");const ids=Object.keys(G.items);
   if(!ids.length)BG.append(h(`<p class="empty">还没有装备。装备会加属性，可以叠好几个。</p>`));
   ids.forEach(id=>{const it=ITEMS[id],e=h(`<div class="it f-t${it.r}"></div>`);e.append(iconEl(it.ic,2));if(G.items[id]>1)e.append(h(`<i>${G.items[id]}</i>`));BG.append(e)});
@@ -149,16 +206,24 @@ const UI={busy:false,
   s.scrollTop=keepScroll},
 
  /* ---------- 结算 ---------- */
- over(win){RUN=false;UI.busy=false;clearUI();AU.music(null);if(win){AU.laugh();AU.sfx("clear");META.wins++}
-  const reached=win?WAVES:G.wave;META.best=Math.max(META.best,win?WAVES:G.wave-1);saveMeta();
+ over(win){RUN=false;UI.busy=false;clearUI();UI.hint(null);AU.music(null);if(win){AU.laugh();AU.sfx("clear");META.wins++}
+  const reached=win?WAVES:G.wave,prevBest=META.best;META.best=Math.max(META.best,win?WAVES:G.wave-1);META.save=null;
+  const earned=Math.round(((win?WAVES:G.wave-1)*3+G.kills/40+(win?40:0))*(1+G.danger*.25));META.coins+=earned;
+  const news=[];for(const k in CHARS){const c=CHARS[k];if(c.lock&&!META.chars[k]&&META.best>=c.lock.v){META.chars[k]=1;news.push("新角色："+c.n)}}
+  if(win&&G.danger===META.dmax&&META.dmax<5){META.dmax++;news.push("危险等级 "+META.dmax+" 解锁")}
+  if(win&&(!META.bestTime||G.time<META.bestTime))META.bestTime=Math.round(G.time);
+  const sc=G.danger*100+(win?WAVES:G.wave-1);if(sc>(META.lbBest||0))META.lbBest=sc;saveMeta();
+  try{if(sc>0)LBX.submit(1,sc);if(win)LBX.submit(2,LBX.encT(G.time))}catch(e){}
   const s=layer("over "+(win?"win":"lose"));
   s.innerHTML=`<div class="rib big">${win?"通关！":"奶蛙倒下了…"}</div><div class="hero"></div>
-   <div class="sum f-panel"><div><small>到达</small><b>第 ${reached} 波</b></div><div><small>打倒</small><b>${G.kills}</b></div><div><small>总伤害</small><b>${G.dmgDone}</b></div><div><small>等级</small><b>${G.lv}</b></div></div>
+   <div class="sum f-panel"><div><small>到达</small><b>第 ${reached} 波</b></div><div><small>打倒</small><b>${G.kills}</b></div><div><small>总伤害</small><b>${G.dmgDone}</b></div><div><small>用时</small><b>${LBX.fmtT(G.time)}</b></div></div>
+   <div class="earn f-hud"><i data-ic="coin"></i>奶蛙币 <b>+${earned}</b></div>
+   ${news.map(n=>`<div class="newun">${n}</div>`).join("")}
    <div class="wrow"></div>
-   <button class="pb f-btn big" id="again">再来一局</button><button class="pb f-dark" id="home">回标题</button>`;
-  s.querySelector(".hero").append(win?sprEl("andi",4,"bob"):sprEl("p_xs",6,"dead"));
+   <button class="pb f-btn big" id="again">再来一局</button><div class="trow"><button class="pb f-dark sm" id="col">收藏馆</button><button class="pb f-dark sm" id="home">回标题</button></div>`;
+  s.querySelector(".hero").append(win?sprEl("andi",4,"bob"):sprEl(CHARS[G.char].spr,6,"dead"));fillIcons(s,2);if(news.length)setTimeout(()=>AU.sfx("unlock"),600);
   G.weapons.forEach(w=>{const e=h(`<div class="ws f-t${w.t}"></div>`);e.append(wEl(w.id,3));s.querySelector(".wrow").append(e)});
-  s.querySelector("#again").onclick=()=>{AU.sfx("ui");UI.pickWeapon()};s.querySelector("#home").onclick=()=>{AU.sfx("ui");UI.title()}},
+  s.querySelector("#again").onclick=()=>{AU.sfx("ui");UI.prep()};s.querySelector("#home").onclick=()=>{AU.sfx("ui");UI.title()};s.querySelector("#col").onclick=()=>{AU.sfx("ui");UI.collection("unlock")}},
 };
 
 /* ---------- 小店逻辑 ---------- */
@@ -168,28 +233,51 @@ function rollTier(bonus){const w=G.wave,l=ST().luck+(bonus||0),r=Math.random()*1
 const waveMul=()=>1+(G.wave-1)*.2;
 const W_MUL=[0,1,1.9,3.6,6.5];
 function rollOffer(){const t=rollTier();
- if(Math.random()<.4){const id=pick(Object.keys(WEAPONS));return{type:"w",id,t,price:Math.round(WEAPONS[id].price*W_MUL[t]*waveMul())}}
- let ids=Object.keys(ITEMS).filter(k=>ITEMS[k].r===t);if(!ids.length)ids=Object.keys(ITEMS).filter(k=>ITEMS[k].r<=t);
+ if(Math.random()<.4){const ws=Object.keys(WEAPONS).filter(k=>!WEAPONS[k].evo&&META.unW.includes(k));const id=pick(ws);return{type:"w",id,t,price:Math.round(WEAPONS[id].price*W_MUL[t]*waveMul())}}
+ const okI=k=>!UNLOCK_I[k]||META.unI.includes(k);
+ let ids=Object.keys(ITEMS).filter(k=>ITEMS[k].r===t&&okI(k));if(!ids.length)ids=Object.keys(ITEMS).filter(k=>ITEMS[k].r<=t&&okI(k));
  const id=pick(ids);return{type:"i",id,t:ITEMS[id].r,price:Math.round(ITEM_PRICE[ITEMS[id].r]*waveMul())}}
 function rerollCost(){return Math.max(1,1+Math.floor(G.wave*.6)+G.rerolls*Math.max(1,Math.floor(G.wave/3)))}
 function buy(i,say){const o=G.offers[i];if(!o)return;if(G.money<o.price){AU.sfx("no");UI.shopDraw("奶滴不够呀～");return}
- if(o.type==="w"){
+ if(o.type==="w"){META.seenW[o.id]=1;
   if(G.weapons.length>=6){const j=G.weapons.findIndex(w=>w.id===o.id&&w.t===o.t&&w.t<4);
    if(j<0){AU.sfx("no");UI.shopDraw("武器格满了！先卖掉一把，或者买一样的来合成");return}
    G.weapons[j].t++;G.money-=o.price;G.offers[i]=null;AU.sfx("merge");UI.shopDraw(`合成了${TIER[G.weapons[j].t].n}${WEAPONS[o.id].n}！`);return}
   G.weapons.push({id:o.id,t:o.t})}
- else G.items[o.id]=(G.items[o.id]||0)+1;
- G.money-=o.price;G.offers[i]=null;calcStats();AU.sfx("buy");UI.shopDraw(pick(["谢谢惠顾～","好眼光！","这个很适合你","嘎！"]))}
+ else{G.items[o.id]=(G.items[o.id]||0)+1;META.seenI[o.id]=1}
+ G.money-=o.price;G.offers[i]=null;calcStats();AU.sfx("buy");const ev=G.weapons.find(evoOf);UI.shopDraw(ev?`你的${WEAPONS[ev.id].n}可以进化了！点它看看`:pick(["谢谢惠顾～","好眼光！","这个很适合你","嘎！"]))}
+function evoOf(w){if(w.t!==4)return null;const e=EVOS.find(x=>x.from===w.id);return e&&G.items[e.item]?e:null}
 function weaponMenu(i,say){AU.sfx("ui");const w=G.weapons[i],D=WEAPONS[w.id];const j=G.weapons.findIndex((x,k)=>k!==i&&x.id===w.id&&x.t===w.t);
- const sell=Math.max(1,Math.round(D.price*W_MUL[w.t]*waveMul()*.25));const canM=j>=0&&w.t<4;
- const m=h(`<div class="modal"><div class="box f-t${w.t}"><div class="tile" style="--c:${TIER[w.t].c}"></div><div class="wn" style="color:${TIER[w.t].c}">${TIER[w.t].n} · ${D.n}</div>
+ const sell=Math.max(1,Math.round((D.evo?WEAPONS[D.evo].price*12:D.price*W_MUL[w.t])*waveMul()*.25));const canM=j>=0&&w.t<4;const ev=evoOf(w),evN=EVOS.find(x=>x.from===w.id);
+ const m=h(`<div class="modal"><div class="box f-t${Math.min(4,w.t)}"><div class="tile" style="--c:${TIER[w.t].c}"></div><div class="wn" style="color:${TIER[w.t].c}">${TIER[w.t].n} · ${D.n}</div>
   <div class="nums"><div><small>伤害</small><b>${Math.round(wDmg(w))}</b></div><div><small>冷却</small><b>${wCd(w).toFixed(2)}s</b></div><div><small>射程</small><b>${Math.round(wRng(w))}</b></div></div><p>${D.d}</p>
+  ${ev?`<button class="pb f-btn evob" id="e">进化 → ${WEAPONS[ev.to].n}</button>`:evN&&!D.evo?`<p class="evh">红色时配「${ITEMS[evN.item].n}」可以进化</p>`:""}
   ${canM?`<button class="pb f-green" id="m">合成 → ${TIER[w.t+1].n}</button>`:""}
   <button class="pb f-dark" id="s">卖掉 +${sell}</button><button class="pb f-dark" id="x">算了</button></div></div>`);
  m.querySelector(".tile").append(wEl(w.id,5));ui.append(m);
+ if(ev)m.querySelector("#e").onclick=()=>{w.id=ev.to;w.t=5;META.seenW[ev.to]=1;saveMeta();AU.sfx("evolve");m.remove();UI.evolveFx(ev);UI.shopDraw(`${WEAPONS[ev.to].n}！太帅了！`)};
  if(canM)m.querySelector("#m").onclick=()=>{G.weapons.splice(j,1);const k=G.weapons.indexOf(w);G.weapons[k].t++;AU.sfx("merge");m.remove();UI.shopDraw("合成成功！")};
  m.querySelector("#s").onclick=()=>{if(G.weapons.length<=1){m.remove();AU.sfx("no");UI.shopDraw("至少留一把武器呀");return}G.weapons.splice(i,1);G.money+=sell;AU.sfx("buy");m.remove();UI.shopDraw("收下了～")};
  m.querySelector("#x").onclick=()=>{AU.sfx("ui");m.remove()}}
+UI.evolveFx=function(ev){const m=h(`<div class="modal evofx"><div class="rays"></div><div class="ic"></div><div class="rib big">进化！</div><div class="nm">${WEAPONS[ev.to].n}</div><p>${WEAPONS[ev.to].d}</p></div>`);m.querySelector(".ic").append(wEl(ev.to,8));ui.append(m);m.onclick=()=>m.remove();setTimeout(()=>m.remove(),2400)};
+
+/* ---------- 中途存档：每次进小店存一次 ---------- */
+function saveRun(){if(!G)return;const g=JSON.parse(JSON.stringify(G,(k,v)=>k==="S"||k==="hit"?undefined:v));g.weapons=G.weapons.map(w=>({id:w.id,t:w.t}));META.save={G:g,hp:P.hp,v:VER};saveMeta()}
+function loadRun(){const sv=META.save;if(!sv)return;TITLE.stop();G=sv.G;G.biome=-1;G.lvQ=0;calcStats();P={x:WW/2,y:WH/2,hp:Math.max(1,sv.hp||G.S.hp),inv:0,face:1,mv:0,hurt:0,rg:0,dust:0,tilt:0};WV=null;
+ TUTS.laughShown=META.tut?2:0;TUTS.step=6;clearUI();AU.music("shop");UI.shopDraw("欢迎回来！接着打吧～",true)}
+
+/* ---------- B站 排行榜：1 号榜 最远波数（危险等级×100+波数），2 号榜 最快通关（越快分越高） ---------- */
+const LBX={cache:{},ok(){return !!(window.toy&&toy.getRankList&&toy.submitScore)},
+ to(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))])},
+ encT(sec){return Math.max(1,100000-Math.round(sec))},decT(v){return 100000-v},
+ fmtT(sec){sec=Math.round(sec||0);return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")},
+ fmt1(v){v=+v||0;const d=Math.floor(v/100),w=v%100;return(d?`危险${d} · `:"")+`第 ${w} 波`},
+ submit(b,score){if(!this.ok()||!(score>0))return;META.lbPend=META.lbPend||{};if(score>(META.lbPend[b]||0))META.lbPend[b]=score;saveMeta();
+  this.to(toy.submitScore({board:b,score:Math.floor(score)}),10000).then(()=>{if(META.lbPend[b]<=score)delete META.lbPend[b];saveMeta();this.cache={}}).catch(()=>{})},
+ resend(){if(!this.ok())return;for(const b in(META.lbPend||{}))this.submit(+b,META.lbPend[b])},
+ async get(b){const c=this.cache[b];if(c&&Date.now()-c.t<60000)return c;const o={t:Date.now(),list:[]};
+  try{o.list=await this.to(toy.getRankList({board:b,period:"all",limit:50}),8000)||[]}catch(e){o.err=1}if(!o.err)this.cache[b]=o;return o}};
+addEventListener("load",()=>setTimeout(()=>{try{LBX.resend()}catch(e){}},3000));
 
 /* ---------- 标题背景：草地上几只奶蛙走来走去 ---------- */
 const TITLE={on:false,mobs:[],
