@@ -1,6 +1,6 @@
 /* ===================== 奶蛙幸存者 · 数据表 =====================
    内部画布宽 360 像素（高度随手机比例 640–800），显示时放大 2 倍。速度单位：像素/秒。 */
-const VER="1.0.0";
+const VER="1.1.0";
 const W=360,TOP=0;
 /* 画布高度跟着手机屏幕比例变：最矮 640，最高 800，手机上不留黑边 */
 const H=(()=>{const a=(innerHeight||640)/(innerWidth||360);return Math.round(Math.min(800,Math.max(640,360*a))/2)*2})();
@@ -268,3 +268,50 @@ const ACH=[
  {k:"bush",n:"草丛伏击",d:"在草丛里躲满 30 秒",hat:"straw"},
  {k:"gold",n:"抓住土豪",d:"打倒土豪金奶蛙",hat:"golden"},
 ];
+
+/* ===================== 1.1：新角色 / 新武器 / 地图专属怪 / 天气 / 天赋 / 每周挑战 ===================== */
+Object.assign(CHARS,{
+ kn:{n:"骑士奶蛙",spr:"p_kn",s:{steal:5,armor:2,melee:3},d:"只能用近战武器，吸血翻倍。",rule:"melee",lock:{t:"ach",v:"win",d:"通关一次解锁"}},
+ m6:{n:"老收藏家",spr:"p_m6",s:{luck:15},d:"不能买武器，装备便宜 25%，开局送两件装备。",rule:"noweapon",lock:{t:"coin",v:200,d:"收藏馆 200 奶蛙币解锁"}},
+ tf:{n:"时间奶蛙",spr:"p_tf",s:{aspd:15},d:"每波开始，所有武器随机换成同品级的别的武器。",rule:"shuffle",lock:{t:"wave",v:12,d:"到达第 12 波解锁"}},
+ hg:{n:"土豪奶蛙",spr:"p_hg",s:{harvest:10},d:"奶滴就是护盾：被打先扣奶滴；手上奶滴越多伤害越高。",rule:"money",lock:{t:"ach",v:"rich",d:"成就「小富翁」解锁"}},
+ fj:{n:"沉思奶蛙",spr:"p_fj",s:{dmg:-15},d:"武器格有 8 个，但每把伤害 -15%。",rule:"eight",lock:{t:"ach",v:"combo",d:"发现一个隐藏组合解锁"}},
+});
+CLASSES.magic={n:"魔法",c:"#B57BFF",b:[{},{dmg:5},{dmg:10,range:20},{dmg:18,range:40}]};
+Object.assign(WEAPONS,{
+ orbit:{n:"奶瓶环",cls:"blunt",kind:"orbit",m:"melee",dmg:[0,7,10,15,22],sc:.8,cd:[0,.45,.42,.38,.34],rng:36,n2:[0,2,3,3,4],price:18,d:"几个奶瓶绕着你转，碰到就砸。"},
+ mine:{n:"奶糖地雷",cls:"throw",kind:"mine",m:"ranged",dmg:[0,16,24,36,54],sc:1.2,cd:[0,1.6,1.45,1.3,1.1],rng:30,aoe:30,price:18,d:"在脚下埋雷，怪踩上去就炸。"},
+ boomer:{n:"回旋镖",cls:"throw",kind:"boomer",m:"ranged",dmg:[0,9,13,20,30],sc:.9,cd:[0,1.3,1.2,1.1,.95],rng:140,spd:230,price:17,d:"飞出去再飞回来，来回都能打到。"},
+ aura:{n:"奶香光环",cls:"magic",kind:"aura",m:"ranged",dmg:[0,4,6,9,14],sc:.5,cd:[0,.5,.5,.45,.4],rng:46,price:20,d:"身边一圈持续掉血，靠近你的怪都会疼。"},
+ pet:{n:"小奶蛙召唤书",cls:"magic",kind:"pet",m:"ranged",dmg:[0,8,12,18,27],sc:.8,cd:[0,.7,.65,.6,.5],rng:0,n2:[0,1,2,2,3],price:20,d:"召唤小奶蛙，它们会自己去咬怪。"},
+});
+START_WEAPONS.push("orbit","mine","boomer","aura","pet");
+Object.assign(UNLOCK_W,{orbit:80,mine:80,boomer:90,aura:110,pet:120});
+/* 地图专属怪 */
+Object.assign(ENEMIES,{
+ pud:{n:"跳跳布丁",spr:"e_pud",ai:"hop",hp:6,hpw:2.6,dmg:1,dmgw:.6,spd:70,r:9,drop:1,col:"#E8862E",biome:0},
+ leaf:{n:"落叶精",spr:"e_leaf",ai:"flutter",hp:4,hpw:1.8,dmg:1,dmgw:.55,spd:80,r:8,drop:1,col:"#E0843A",biome:1},
+ fly:{n:"萤火虫群",spr:"e_fly",ai:"swarm",hp:2,hpw:1,dmg:1,dmgw:.4,spd:90,r:6,drop:1,col:"#C8FF6A",biome:2,glow:1},
+ lava:{n:"熔岩史莱姆",spr:"e_lava",ai:"chase",hp:22,hpw:7,dmg:2,dmgw:.9,spd:36,r:12,drop:2,col:"#FF6A2E",biome:3,trail:"fire",split:"lavas"},
+ lavas:{n:"小熔岩",spr:"e_lavas",ai:"chase",hp:7,hpw:2.4,dmg:1,dmgw:.6,spd:64,r:8,drop:1,col:"#FF6A2E"},
+});
+const BIOME_MOB=[["pud",7],["leaf",7],["fly",8],["lava",5]];
+/* 天气 */
+const WEATHER=[{k:"rain",n:"下雨",d:"地面湿滑"},{k:"snow",n:"下雪",d:"走起来有点滑，怪也慢一点"},{k:"storm",n:"雷雨",d:"不时打雷照亮全场，雷会劈中怪"}];
+/* 天赋树：奶蛙币永久加点 */
+const TALENTS=[
+ {k:"hp",n:"结实",d:"开局最大生命 +3",max:5,cost:[30,50,80,120,170],s:{hp:3}},
+ {k:"dmg",n:"有力",d:"伤害 +3%",max:5,cost:[40,70,110,160,220],s:{dmg:3}},
+ {k:"aspd",n:"手快",d:"攻击速度 +3%",max:5,cost:[40,70,110,160,220],s:{aspd:3}},
+ {k:"speed",n:"腿长",d:"移动速度 +3%",max:3,cost:[40,80,130],s:{speed:3}},
+ {k:"luck",n:"好运",d:"幸运 +5",max:4,cost:[30,60,100,150],s:{luck:5}},
+ {k:"harvest",n:"勤劳",d:"收获 +3",max:4,cost:[30,60,100,150],s:{harvest:3}},
+ {k:"money",n:"零花钱",d:"开局多 10 奶滴",max:3,cost:[40,80,130]},
+ {k:"reroll",n:"砍价",d:"商店刷新便宜 1",max:3,cost:[60,110,170]},
+ {k:"slot",n:"大货架",d:"商店多一个货架",max:1,cost:[300]},
+ {k:"revive",n:"第二条命",d:"每局一次：倒下时原地复活（30% 生命）",max:1,cost:[400]},
+];
+HATS.weekly={n:"周冠帽",m:[".y.y.y.","yyyyyyy","yrybyry","yyyyyyy"]};
+ACH.push({k:"weekly",n:"每周勇者",d:"在每周挑战里撑过第 15 波",hat:"weekly"});
+MODES.weekly={n:"每周挑战",d:"这一周所有人同一套双重规则"};
+const ANDI_SAY={lv:["变强了！","嘎嘎！再来！","不错不错～","这个好！"],chest:["宝箱！快打开！","哇，好东西！","发财了嘎！"],shop:["欢迎光临～","今天有好货哦","随便看看～"],boss:["首领来了！小心！","打它！嘎！","这个好凶……"],bosskill:["赢啦！！","太强了吧！","嘎嘎嘎嘎！"],streak:["好多啊！","停不下来！","连杀！嘎！"]};

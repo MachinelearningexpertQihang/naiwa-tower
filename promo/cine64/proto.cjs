@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1280,height:720}})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8796/index.html');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('nwt-meta',JSON.stringify({tut:1,trainBase:1,train:{kungfu:1},memo:{naiwa:1,kungfu:1,mage:1,knight:1,vamp:1,gu:1},pet:{lv:6,candy:0,on:1},heroRuns:{naiwa:3,kungfu:2,mage:1,knight:1,vamp:1,gu:1},wins:3}))});await p.reload();await p.waitForTimeout(5000);
+const snap=async n=>{await p.screenshot({path:n+'.jpg',type:'jpeg',quality:80})};
+await snap('a_title');
+await p.evaluate(()=>{gainXP=async()=>{};newRun('kungfu',0);const o=$('#ov');o.classList.remove('on');o.innerHTML='';$('#talk').classList.remove('on')});await p.waitForTimeout(2000);await snap('b_map');
+await p.evaluate(()=>heroSelect());await p.waitForTimeout(1500);await snap('c_hero');
+await p.evaluate(()=>{S.act=2;S.pendGrp=["butler","bride","scream"];startCombat('m')});await p.waitForTimeout(3500);await p.evaluate(()=>{$('#talk').classList.remove('on');document.querySelectorAll('.stTip,#memoTip,.tipBox,.newSt').forEach(e=>e.remove())});await snap('d_battle');
+await p.evaluate(()=>{busy=false;const c=B.hand.find(c=>CARDS[c.id].type==='atk')||B.hand[0];playCard(c,B.alive()[0])});await p.waitForTimeout(450);await snap('e_hit');
+await p.evaluate(()=>{cardReveal(Object.keys(CARDS).filter(k=>CARDS[k].r==='L').slice(0,5),0)});await p.waitForTimeout(1500);await snap('f_reveal');
+await p.evaluate(()=>{closeCardInfo();bossTitle('demon','第五层首领')});await p.waitForTimeout(900);await snap('g_bosstitle');
+console.log(er.slice(0,3));await b.close()})();

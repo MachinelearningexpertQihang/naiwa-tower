@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
 .bar.hp{margin-left:22px}
 .bar.xp{height:40px;margin-left:22px}
 .bar.xp .fillr{background:linear-gradient(#B8F7A0 0 4px,#5BBE5A 4px)}
-.hud .hc{position:absolute;left:50%;top:6px;transform:translateX(-50%);min-width:150px;text-align:center;padding:0 10px}
+.hud .hc{position:absolute;left:50%;top:100px;transform:translateX(-50%);min-width:150px;text-align:center;padding:0 10px}
 .hud .hc small{display:block;font-size:24px;color:#9A93AA;line-height:1}
 .hud .hc b{font-weight:normal;font-size:48px;line-height:1;color:#F2C14E}
 .hud .hc b.urg{color:#FF5A5A;animation:urg .5s steps(2) infinite}@keyframes urg{50%{transform:scale(1.15)}}
@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
 .money.bump b{animation:bump .18s}@keyframes bump{50%{transform:scale(1.25);color:#F2C14E}}
 .pz{width:68px;height:68px;display:flex;gap:8px;align-items:center;justify-content:center}
 .pz i{width:8px;height:24px;background:#F6F2EA}
-.boss{position:absolute;left:60px;right:60px;top:128px;text-align:center}
+.boss{position:absolute;left:40px;right:150px;top:240px;text-align:center}
 .boss span{display:inline-block;font-size:24px;color:#FFD0D0;text-shadow:2px 2px #1D1A22;margin-bottom:2px}
 .boss .bar{height:40px;margin:0}.boss .fillr{background:linear-gradient(#FF8A80 0 4px,#C0303A 4px)}
 .laugh{position:absolute;right:20px;bottom:28px;width:150px;height:150px;padding:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:.8}
@@ -285,5 +285,19 @@ p.big{font-size:30px;color:#F6F2EA!important;margin:10px 0 18px!important}
 .acht{position:absolute;left:60px;right:60px;top:150px;display:flex;align-items:center;gap:16px;color:#1D1A22;pointer-events:none!important;animation:slideR .4s cubic-bezier(.3,1.4,.5,1)}
 .acht .ic{width:90px;display:flex;justify-content:center}.acht small{display:block;font-size:24px;color:#8A5A3A}.acht b{font-weight:normal;font-size:36px}.acht p{font-size:24px;color:#5C5C6E}
 .acht.out{animation:bout .4s forwards}
-.hud .mini{position:absolute;right:12px;top:178px;width:120px;height:210px;image-rendering:pixelated;box-shadow:0 0 0 4px #1D1A22;opacity:.9}
-.hud .evchip{position:absolute;left:50%;top:122px;transform:translateX(-50%);padding:0 10px;font-size:24px;color:#1D1A22;background:#FF8FB1;box-shadow:0 0 0 3px #1D1A22;white-space:nowrap}
+.hud .mini{position:absolute;right:12px;top:150px;width:120px;height:210px;image-rendering:pixelated;box-shadow:0 0 0 4px #1D1A22;opacity:.9}
+.hud .evchip{position:absolute;left:50%;top:200px;transform:translateX(-50%);padding:0 10px;font-size:24px;color:#1D1A22;background:#FF8FB1;box-shadow:0 0 0 3px #1D1A22;white-space:nowrap}
+/* ===================== 1.1 ===================== */
+.streak{position:absolute;left:24px;top:40%;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none!important;animation:bin .3s cubic-bezier(.3,1.8,.5,1)}
+.streak b{font-weight:normal;font-size:72px;line-height:1;color:#FFD23E;text-shadow:5px 5px 0 #1D1A22,-3px 0 0 #1D1A22,0 -3px 0 #1D1A22}
+.streak small{font-size:30px;color:#F6F2EA;text-shadow:3px 3px 0 #1D1A22}
+.streak.s2 b{font-size:96px;color:#FF8A3D}.streak.s3 b{font-size:120px;color:#FF5A5A}
+.streak.out{animation:bout .4s forwards}
+.andib{position:absolute;left:14px;bottom:200px;display:flex;align-items:flex-end;gap:6px;pointer-events:none!important;animation:slideL .3s cubic-bezier(.3,1.4,.5,1)}
+.andib .tx{font-size:26px;color:#1D1A22;padding:0 10px 4px;margin-bottom:30px}
+.andib.out{animation:bout .4s forwards}
+.share{width:640px}.share img{width:100%;image-rendering:pixelated;box-shadow:0 0 0 4px #1D1A22;-webkit-touch-callout:default;user-select:auto;pointer-events:auto}
+.offer .ohint{position:absolute;top:96px;right:-6px;padding:0 8px;font-size:24px;color:#1D1A22;background:#7BE0A0;box-shadow:0 0 0 3px #1D1A22;transform:rotate(4deg);animation:urg .8s steps(2) infinite;z-index:2}
+.wslots.w8{grid-template-columns:repeat(8,1fr)}.wslots.w8 .ws{height:70px}
+.tl b i{font-style:normal;color:#F2C14E;font-size:24px;letter-spacing:2px}
+.modes{grid-template-columns:repeat(2,1fr)}

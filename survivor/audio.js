@@ -127,6 +127,9 @@ const AU={ctx:null,cur:null,want:null,step:0,next:0,last:{},vox:{},waves:{},
    case"thorn":this.nz(t,.1,.15,{type:"bandpass",f:3500,q:2});break;
    case"shield":this.tone("sine",880,t,.25,.08,null,{slide:1320,rev:.5});break;
    case"revive":[392,523,659,784,1046,1318].forEach((f,i)=>this.tone("pulse25",f,t+i*.07,.3,.09,null,{rev:.6,dly:.3}));break;
+   case"bite":this.tone("pulse25",R(500,600),t,.05,.08,null,{slide:250});break;
+   case"thunder":this.nz(t,1.4,.55,{type:"lowpass",f:600,f2:60,rev:.6});this.tone("sine",50,t,1,.4,null,{slide:30});break;
+   case"streak":[784,988,1175,1568].forEach((f,i)=>this.tone("pulse25",f,t+i*.04,.12,.07,null,{rev:.4}));break;
    case"spit":this.tone("tri",500,t,.08,.12,null,{slide:250});break;
    case"dash":this.nz(t,.25,.18,{type:"bandpass",f:400,f2:2000,q:1});break;
    case"fire":this.nz(t,.35,.3,{type:"lowpass",f:900,f2:3000});this.tone("saw",90,t,.3,.15,null,{slide:60,lp:800});break;
@@ -146,6 +149,8 @@ const AU={ctx:null,cur:null,want:null,step:0,next:0,last:{},vox:{},waves:{},
  /* 捡奶滴：连着捡，音一个比一个高（五声音阶） */
  pick(n){if(!this.ctx)return;const now=this.ctx.currentTime;if(this.last.pick&&now-this.last.pick<.025)return;this.last.pick=now;
   const sc=[0,2,4,7,9],i=Math.min(n-1,19),m=72+12*Math.floor(i/5)+sc[i%5];this.tone("pulse25",mf(Math.min(m,103)),now,.07,.06,null,{rev:.2});this.tone("sine",mf(m+12),now,.05,.04)},
+ voice(kind){if(!this.ctx||!SET.sfx)return;const map={lv:["gaga","laugh3"],chest:["andi","laugh1"],shop:["andi","gaga"],boss:["andi"],bosskill:["laugh1","laugh2","laugh3"],streak:["gaga","laugh3"]};const k=pick(map[kind]||["gaga"]);const b=this.vox[k];if(!b)return;
+  const s=this.ctx.createBufferSource();s.buffer=b;s.playbackRate.value=kind==="boss"?.9:1+Math.random()*.15;const g=this.ctx.createGain();g.gain.value=kind==="bosskill"?1.1:.85;s.connect(g);g.connect(this.master);s.start()},
  laugh(){if(!this.ctx||!SET.sfx)return;const b=this.vox[Math.random()<.5?"laugh1":"laugh2"];if(!b)return;const s=this.ctx.createBufferSource();s.buffer=b;const g=this.ctx.createGain();g.gain.value=1.2;s.connect(g);g.connect(this.master);s.start()},
  /* ---------- 音乐 ---------- */
  setVol(){if(!this.ctx)return;this.mus.gain.value=SET.music?.36:0;this.sfxG.gain.value=SET.sfx?.6:0},

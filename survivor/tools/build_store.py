@@ -15,6 +15,7 @@ for plat in ("233","taptap"):
     for f in ("follow.js","cloud.js"):
         if os.path.exists(D+"/"+f):os.remove(D+"/"+f)
     open(D+"/index.html","w",encoding="utf8").write(h)
+    c=open(D+"/content.js",encoding="utf8").read().replace("奶蛙工作室 · B站 搜「奶蛙幸存者」","奶蛙工作室 · 搜「奶蛙幸存者」");open(D+"/content.js","w",encoding="utf8").write(c)
     u=open(D+"/ui.js",encoding="utf8").read()
     u=u.replace('<button class="pb f-dark sm" id="rk">排行榜</button>','')
     u=u.replace('s.querySelector("#rk").onclick=()=>{au();UI.rank(1)};','')

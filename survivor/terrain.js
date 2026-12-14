@@ -124,6 +124,7 @@ function mapBake(bi,seed){let s=seed*7+3;const R=()=>(s=(s*16807)%2147483647)/21
   else if(face[i]){const k=face[i];c=k>CH-3?RK[0].map(v=>v*.7|0):((x+(k>>2)*3)%9===0||k%6===0)?RK[0]:(x%9<4?RK[1]:RK[2].map(v=>v*.92|0))}
   else if(face[i-WW*3]>=CH-1||(i>=WW*2&&face[i-WW*2]>=CH-1)){c=c.map(v=>v*.72|0)}
   const o=i*4;D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255}
+ {const SA=1.22;for(let o=0;o<D.length;o+=4){const r=D[o],gg=D[o+1],b=D[o+2],l=r*.3+gg*.59+b*.11;D[o]=Math.max(0,Math.min(255,l+(r-l)*SA))|0;D[o+1]=Math.max(0,Math.min(255,l+(gg-l)*SA))|0;D[o+2]=Math.max(0,Math.min(255,l+(b-l)*SA))|0}}
  g.putImageData(img,0,0);
  // 碰撞网格
  for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){const x=gx*GS+2,y=gy*GS+2,i=y*WW+x;if(i>=WW*WH)continue;const gi=gy*GW+gx;
