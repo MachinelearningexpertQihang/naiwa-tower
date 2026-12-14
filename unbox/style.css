@@ -1740,3 +1740,18 @@ button{font-family:inherit;cursor:pointer}
 @keyframes dBan{0%{transform:translateX(-100%) skewX(-12deg);opacity:0}18%{transform:none;opacity:1}78%{transform:none;opacity:1}100%{transform:translateX(100%) skewX(12deg);opacity:0}}
 #duel.dBoard .dMe .dHp b{font-size:20px}#duel.dBoard .dMe .dHp u{margin:6px 0 4px;height:14px}#duel.dBoard .dMe .dHp span{font-size:13px}
 #duel .dEnd{z-index:60}
+/* 2.4 认输按钮 + 命中特效 */
+#duel .dTop{position:relative}
+.dQuit{position:absolute;right:12px;bottom:-46px;z-index:12;padding:4px 14px;border:0;border-radius:10px;background:rgba(10,14,22,.72);color:#F3EFE7;font:900 18px "NW Black",sans-serif;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.dQuit:active{transform:translateY(2px)}
+.dHitFx{position:absolute;width:0;height:0;z-index:40;pointer-events:none}
+.dHitFx .ring{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:10px solid var(--hc);box-sizing:border-box;animation:hfRing .4s ease-out forwards}
+.dHitFx.big .ring{left:-90px;top:-90px;width:180px;height:180px;border-width:14px}
+.dHitFx .slash{position:absolute;left:-90px;top:-7px;width:180px;height:14px;border-radius:7px;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);box-shadow:0 0 18px var(--hc);animation:hfSlash .32s ease-out forwards}
+.dHitFx .slash.a{transform:rotate(-35deg)}.dHitFx .slash.b{transform:rotate(40deg);animation-delay:.05s}
+.dHitFx b{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:3px;background:var(--hc);box-shadow:0 0 0 3px #fff inset;transform:scale(var(--s));animation:hfSpark .55s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes hfRing{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.4);opacity:0}}
+@keyframes hfSlash{0%{clip-path:inset(0 100% 0 0);opacity:1}50%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
+@keyframes hfSpark{0%{transform:translate(0,0) scale(var(--s)) rotate(0)}100%{transform:translate(var(--dx),var(--dy)) scale(0) rotate(200deg)}}
+#duel.lunge-me .dMe .dAct,#duel.lunge-op .dOp .dAct{visibility:hidden}
+.dHitFx{z-index:70}

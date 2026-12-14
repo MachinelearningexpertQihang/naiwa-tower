@@ -171,7 +171,7 @@ const DU={
    const tb=hitBench?0:roleN(o,"tank")*10;if(tb){dmg=Math.max(0,dmg-tb);notes.push(`坦克守护 -${tb}`)}}
   if(hitBench)notes.push(`打中备战区的 ${CARDS[t.id].n}`);
   if(t.shield&&!hitBench){dmg=Math.max(0,dmg-t.shield);notes.push(`被护盾挡掉 ${t.shield}`)}
-  DU.lunge(side);DU.later(()=>{SFX.hit(dmg,mul==="weak");t.hp=Math.max(0,t.hp-dmg);DU.pop(o.side,dmg?"-"+dmg:"0",mul,hitBench?tk:null);
+  DU.lunge(side,o.side,hitBench?tk:null);DU.atPeak(()=>{SFX.hit(dmg,mul==="weak");t.hp=Math.max(0,t.hp-dmg);if(dmg>0)DU.impact(o.side,hitBench?tk:null,dmg,mul==="weak",TYPES[f.I.ty].c1);DU.pop(o.side,dmg?"-"+dmg:"0",mul,hitBench?tk:null);
    if(fx===0){if(DU.coin()){t.st="para";notes.push("对手麻痹了")}else notes.push("抛硬币：反面")}
    if(fx===1){f.hp=Math.min(f.max,f.hp+20);notes.push("回复 20")}
    if(fx===2){const bn=o.team.find((x,k)=>k!==o.a&&!x.ko);if(bn){bn.hp=Math.max(0,bn.hp-10);notes.push("备战区也受到 10 点伤害")}}
@@ -184,7 +184,7 @@ const DU={
    DU.draw();
    DU.later(()=>{B.busy=0;const kos=[];if(!hitBench&&t.hp<=0)kos.push(o);if(f.hp<=0)kos.push(s);
     o.team.forEach((x,k)=>{if(k!==o.a&&!x.ko&&x.hp<=0){x.ko=1;s.pz=Math.min(PRIZES,s.pz+prizeOf(x))}});
-    const go=()=>{if(B.over)return;if(s.pz>=PRIZES)return DU.finish(s.side==="me");if(kos.length)return DU.ko(kos.shift(),go);DU.end()};go()},900)},260)},
+    const go=()=>{if(B.over)return;if(s.pz>=PRIZES)return DU.finish(s.side==="me");if(kos.length)return DU.ko(kos.shift(),go);DU.end()};go()},900)})},
  /* ---------- 撤退：丢掉撤退费用的能量，换人 ---------- */
  retreat(side,j){const B=DU.B;const s=B[side],f=DU.act(s);if(B.busy||B.over||B.turn!==side||s.retreated||f.en<f.I.retreat||f.st==="sleep"||f.st==="para"||j===s.a||s.team[j].ko)return;
   f.en-=f.I.retreat;f.st="";f.poison=0;enterAct(s,j,0);s.retreated=1;B.log=`${side==="me"?"你":s.nm}${f.I.retreat?`丢掉 ${f.I.retreat} 个能量`:""}撤退，换上了 ${CARDS[s.team[j].id].n}`;
@@ -254,7 +254,27 @@ const DU={
   const st=$("#arStop");if(st)st.onclick=()=>{SFX.ui();const sc=R_.score,isRec=sc>A.best;bank();box.innerHTML=`<small class="dEndT">${D.n}</small><b>见好就收</b>${ladder()}<div class="arSc"><span>本轮总分</span><strong>${sc}</strong>${isRec?'<em class="rec">新纪录！</em>':""}</div><p>这轮爬到了第 ${R_.fl} 层</p><button class="btn red" id="arOk">回到擂台</button>`;$("#arOk").onclick=()=>{SFX.ui();DU.team=null;DU.lobby()}};
   const ok=$("#arOk");if(ok)ok.onclick=()=>{SFX.ui();DU.team=null;DU.lobby()}},
  /* ---------- 画面 ---------- */
- lunge(side){const el=DU.el.querySelector(side==="me"?".dMe .dAct":".dOp .dAct");if(el)el.animate([{transform:"none"},{transform:`translateY(${side==="me"?-70:70}px) scale(1.06)`},{transform:"none"}],{duration:420,easing:"cubic-bezier(.3,0,.3,1)"})},
+ /* 2.4 攻击手感：先往后蓄一下 → 冲到目标脸上 → 停一拍 → 弹回；命中时目标闪白、被打退、抖动，场面一震，火花溅开 */
+ lunge(side,tgtSide,bk){const el=DU.el.querySelector(side==="me"?".dMe .dAct":".dOp .dAct");if(!el)return;
+  const tg=bk!=null?DU.el.querySelector(`[data-side="${tgtSide}"][data-k="${bk}"]`):DU.el.querySelector(tgtSide==="me"?".dMe .dAct":".dOp .dAct");
+  let dx=0,dy=side==="me"?-150:150;if(tg){const a=el.getBoundingClientRect(),c=tg.getBoundingClientRect(),k=a.width/el.offsetWidth||1;dx=(c.left+c.width/2-a.left-a.width/2)/k*.72;dy=(c.top+c.height/2-a.top-a.height/2)/k*.66}
+  /* 冲刺这半秒里先不重画对战画面，不然卡会被重画打断、瞬间回原位 */
+  DU.lockDraw=Date.now()+760;const r=side==="me"?1:-1;el.style.position="relative";el.style.zIndex=30;
+  try{S_("whoosh",.35,1.15,.12)}catch(e){}
+  DU._lunge=el.animate([{transform:"none",offset:0},{transform:`translate(${-dx*.07}px,${-dy*.1}px) rotate(${-5*r}deg) scale(.95)`,offset:.32,easing:"cubic-bezier(.6,0,1,.6)"},
+   {transform:`translate(${dx}px,${dy}px) rotate(${4*r}deg) scale(1.14)`,offset:.54},{transform:`translate(${dx*.94}px,${dy*.94}px) rotate(${2*r}deg) scale(1.1)`,offset:.66,easing:"cubic-bezier(.2,.8,.3,1)"},{transform:"none",offset:1}],{duration:560})},
+ /* 命中时机跟着冲刺动画走：动画真正开始后第 300ms（冲到最前面）才结算伤害 */
+ atPeak(fn){const B=DU.B,go=()=>{if(DU.B===B&&!(B&&B.over))fn()},a=DU._lunge;DU._lunge=null;if(a&&a.ready)a.ready.then(()=>setTimeout(go,300)).catch(()=>setTimeout(go,300));else setTimeout(go,300)},
+ impact(side,bk,dmg,weak,col){if(!DU.el)return;const tg=bk!=null?DU.el.querySelector(`[data-side="${side}"][data-k="${bk}"]`):DU.el.querySelector(side==="me"?".dMe .dAct":".dOp .dAct");if(!tg)return;
+  const big=weak||dmg>=60,kb=side==="op"?-1:1;
+  tg.animate([{filter:"brightness(4) saturate(0)",transform:`translateY(${kb*-20}px) scale(.93)`},{filter:"brightness(1.8)",transform:`translate(14px,${kb*-10}px) rotate(3deg)`,offset:.22},
+   {filter:"none",transform:"translate(-10px,-3px) rotate(-2deg)",offset:.45},{transform:"translate(6px,0) rotate(1deg)",offset:.68},{transform:"none"}],{duration:260,easing:"ease-out"});
+  DU.el.animate([{transform:"none"},{transform:`translate(${big?10:5}px,${big?-8:-4}px)`},{transform:`translate(${big?-8:-4}px,${big?6:3}px)`},{transform:"none"}],{duration:big?240:170});
+  const H=DU.el.getBoundingClientRect(),c=tg.getBoundingClientRect(),k=H.width/DU.el.offsetWidth||1,x=(c.left+c.width/2-H.left)/k,y=(c.top+c.height/2-H.top)/k;
+  const fx=document.createElement("div");fx.className="dHitFx"+(big?" big":"");fx.style.cssText=`left:${x}px;top:${y}px;--hc:${col||"#FFD86A"}`;
+  let h='<i class="ring"></i><i class="slash a"></i><i class="slash b"></i>';const n=big?16:10;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=(big?130:90)*(.5+Math.random()*.6);h+=`<b style="--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--s:${.6+Math.random()*.8}"></b>`}
+  fx.innerHTML=h;DU.el.appendChild(fx);setTimeout(()=>fx.remove(),700)},
  pop(side,txt,kind,bk){const host0=DU.el.querySelector(side==="me"?".dMe":".dOp");if(!host0)return;const host=bk!=null&&DU.el.querySelector(`[data-side="${side}"][data-k="${bk}"]`)||host0;const p=document.createElement("div");p.className="dPop "+(kind||"");p.innerHTML=txt+(kind==="weak"?"<small>弱点 ×2</small>":kind==="resist"?"<small>抗性 -30</small>":"");host.appendChild(p);setTimeout(()=>p.remove(),1200);
   const a=host.querySelector(".dAct");if(a&&txt!=="0")a.animate([{transform:"translateX(0)",filter:"brightness(2)"},{transform:"translateX(-10px)"},{transform:"translateX(10px)"},{transform:"none",filter:"none"}],{duration:380});if(kind==="weak")stage.animate([{transform:stage.style.transform+" translateY(-6px)"},{transform:stage.style.transform}],{duration:260})},
  ens(f){return`<span class="dEns">${Array.from({length:f.en},()=>`<i style="background:${TYPES[f.I.ty].c1}"></i>`).join("")}</span>`},
@@ -268,16 +288,18 @@ const DU={
  buffs(s){const L=[];const w=roleN(s,"war"),t=roleN(s,"tank"),h=roleN(s,"sup"),a=roleN(s,"asn");if(w)L.push(`<i class="ro-war">战士 伤害+${w*10}</i>`);if(t)L.push(`<i class="ro-tank">坦克 受伤-${t*10}</i>`);if(h)L.push(`<i class="ro-sup">辅助 回血${h*10}</i>`);if(a)L.push(`<i class="ro-asn">刺客 追打${a*10}</i>`);
   (s.bonds||[]).forEach(b=>L.push(`<i class="bd">羁绊·${b.n}×${b.c}</i>`));if(s.sum){const S_=sumOf(s.sum);L.push(`<i class="sm"><img src="art/${S_.img}.webp">${S_.n}${s.ultUsed?"（大招已用）":""}</i>`)}
   return L.length?`<div class="dBuff ${s.side}">${L.join("")}</div>`:""},
- draw(){const B=DU.B,d=DU.el;if(!B||!d||B.over)return;if(B.field)d.dataset.field=B.field.k;else delete d.dataset.field;const me=B.me,f=DU.act(me),my=B.turn==="me"&&!B.busy&&!B.over&&!B.pickKO&&!B.ending;
+ draw(){const B=DU.B,d=DU.el;if(!B||!d||B.over)return;if(DU.lockDraw&&Date.now()<DU.lockDraw){if(!DU.drawT)DU.drawT=setTimeout(()=>{DU.drawT=0;DU.draw()},DU.lockDraw-Date.now()+10);return}
+  const keepFx=[...d.querySelectorAll(':scope>.dHitFx')];setTimeout(()=>keepFx.forEach(f=>{if(!f.isConnected&&DU.el)DU.el.appendChild(f)}),0);if(B.field)d.dataset.field=B.field.k;else delete d.dataset.field;const me=B.me,f=DU.act(me),my=B.turn==="me"&&!B.busy&&!B.over&&!B.pickKO&&!B.ending;
   const t=DU.act(B.op);const mv=f.I.moves.map((m,i)=>{const ok=my&&!B.noAtk&&!f.st&&f.en>=m.cost.length;const w=t.I.weak===f.I.ty?"弱点！":t.I.resist===f.I.ty?"有抗性":"";
    return`<button class="dMv${ok?"":" off"}" id="dMv${i}" data-mv="${i}" style="--mc:${TYPES[f.I.ty].c1}" ${ok?"":"disabled"}><span class="c">${m.cost.map((_,k)=>`<i class="${k<f.en?"on":""}" style="--tc:${TYPES[f.I.ty].c1}"></i>`).join("")}</span><b>${m.n}${w?`<em class="${w==="弱点！"?"w":""}">${w}</em>`:""}</b><strong>${m.dmg}</strong>${m.fx?`<small>${m.fx}</small>`:""}</button>`}).join("");
   const hint=B.pickTgt?"点对手的一张卡当目标（备战区也行）":B.pickKO?"点一张备战区的卡上场":!my?"":B.pickRet?"点一张备战区的卡换上场（点场上的卡取消）":B.noAtk?"先攻第一回合不能攻击，贴好能量就结束回合":f.st?`${f.st==="para"?"麻痹":"睡眠"}中，不能攻击和撤退`:attLeft(me)?`点一张自己的卡贴能量${attMax(me)>1?`（还能贴 ${attMax(me)-(me.attached||0)} 次）`:"（亮着的都能贴）"}`:"能量贴好了，出招或者结束回合";
   const AR=DU.ctx&&DU.ctx.arena&&DU.run;
-  d.innerHTML=`<div class="dTop${AR&&AR.fl%5===0?" boss":""}"><img src="art/${B.op.img}.webp"><div><small>${AR?`擂台 · ${AR.D.n} · 第 ${AR.fl} 层${AR.fl%5===0?" · 擂主":""}`:"对战中"}</small><b>${B.op.nm}</b></div>${AR?`<div class="dRun"><small>本轮</small><b>${AR.score}</b></div>`:""}<div class="dTurn ${B.turn}">${B.turn==="me"?"你的回合":B.turn==="op"?"对手回合":"抛硬币"}</div></div>
+  d.innerHTML=`<div class="dTop${AR&&AR.fl%5===0?" boss":""}"><img src="art/${B.op.img}.webp"><div><small>${AR?`擂台 · ${AR.D.n} · 第 ${AR.fl} 层${AR.fl%5===0?" · 擂主":""}`:"对战中"}</small><b>${B.op.nm}</b></div>${AR?`<div class="dRun"><small>本轮</small><b>${AR.score}</b></div>`:""}<div class="dTurn ${B.turn}">${B.turn==="me"?"你的回合":B.turn==="op"?"对手回合":"抛硬币"}</div><button class="dQuit" id="dQuit">认输</button></div>
   ${B.field?`<div class="dField" style="--fc:${B.field.c}"><b>${B.field.n}</b><small>${B.field.d}</small></div>`:""}${DU.buffs(B.op)}${DU.buffs(me)}<div class="dOp">${DU.side(B.op)}</div><div class="dMe">${DU.side(me)}
   <div class="dBub R${my?"":" wait"}">${mv}</div>
   <div class="dBub L${my?"":" wait"}"><p class="dHint">${hint||(B.turn==="op"?"对手正在思考……":"")}</p><button class="dSm end" id="dPass" ${my?"":"disabled"}>结束回合</button><button class="dSm" id="dRet" ${my&&!B.pickRet&&!me.retreated&&!f.st&&f.en>=f.I.retreat&&me.team.some((x,k)=>k!==me.a&&!x.ko)?"":"disabled"}>撤退<small>${f.I.retreat?`丢 ${f.I.retreat} 个能量`:"免费"}</small></button>${me.sum?`<button class="dSm ult" id="dUlt" ${my&&!me.ultUsed&&!B.noAtk?"":"disabled"}><img src="art/${sumOf(me.sum).img}.webp">${me.ultUsed?"大招已用":"召唤师大招"}<small>${sumOf(me.sum).ult.replace("大招：","")}</small></button>`:""}</div></div>`;
   $$("#duel [data-mv]").forEach(b=>b.onclick=()=>{B.pickTgt=null;DU.use("me",+b.dataset.mv)});
+  $("#dQuit").onclick=()=>{SFX.ui();xModal({title:"认输离开？",html:`<p>现在离开，这一局直接<b>算输</b>。</p>`,btns:[{t:"认输",cls:"red",fn:()=>{if(!B.over)DU.finish(false)}},{t:"接着打",cls:"paper",fn:()=>{}}]})};
   $("#dPass").onclick=()=>{if(!my)return;SFX.ui();B.pickRet=0;B.log="你结束了回合";DU.end()};
   $("#dRet").onclick=()=>{if(!my)return;SFX.ui();B.pickRet=1;B.pickTgt=null;DU.draw()};const ub=$("#dUlt");if(ub)ub.onclick=()=>{if(!my)return;DU.ult("me")};
   if(B.pickTgt)d.querySelectorAll('[data-side="op"]').forEach(x=>x.onclick=()=>{const k=+x.dataset.k;if(B.op.team[k].ko)return;const i=B.pickTgt.i;B.pickTgt=null;DU.use("me",i,k)});
