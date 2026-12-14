@@ -8,10 +8,10 @@
 let WATER=[],OBS=[],ZONES=[],LANDMARK=null;
 const OGRID=new Map(),OG=64;
 const TSTYLE=[
- {leaf:["#2E6B3A","#3F8A45","#62AE58","#9AD67A"],trunk:"#6B4A2E",rock:["#6E6A78","#8E8A98","#B4B0BC"],water:["#2E6EA8","#3E88C0","#5AA6D8","#BEE6FF"],shore:"#C9B27A",lava:0,bush:["#2E6B3A","#3F8A45","#5A9E50"],special:"mud"},
- {leaf:["#8A3A1E","#B8562A","#E0843A","#F2B65A"],trunk:"#5E3E26",rock:["#7A6A5E","#988676","#BCA894"],water:["#2E5E8A","#3E76A2","#5A92BC","#CFE6F2"],shore:"#C9A26A",lava:0,bush:["#6E4A1E","#9A6A2A","#C99A3E"],special:"mud"},
- {leaf:["#1E3E46","#2A5660","#3E7A7E","#6AB0A4"],trunk:"#3E3040",rock:["#4E5266","#666C84","#8A90A8"],water:["#1A3A6A","#24507E","#36689A","#9FE8FF"],shore:"#5E6A6A",lava:0,bush:["#1E3E46","#2A5660","#3E7A7E"],special:"ice"},
- {leaf:null,trunk:"#3A2A30",rock:["#3E2E3A","#56404E","#7A5E6A"],water:["#8A1E0E","#C8401A","#F2782A","#FFD23E"],shore:"#2A1A20",lava:1,bush:["#3A2A30","#4E3440","#6A4454"],special:"hot"},
+ {leaf:["#2E6B3A","#3F8A45","#62AE58","#9AD67A"],trunk:"#6B4A2E",rock:["#6E6A78","#8E8A98","#B4B0BC"],water:["#2E6EA8","#3E88C0","#5AA6D8","#BEE6FF"],shore:"#C9B27A",lava:0,bush:["#2E6B3A","#3F8A45","#5A9E50"],special:"mud",mud:[98,72,46],flower:["#F6F2EA","#F2C14E","#FF8FB1","#9FE8FF"]},
+ {leaf:["#8A3A1E","#B8562A","#E0843A","#F2B65A"],trunk:"#5E3E26",rock:["#7A6A5E","#988676","#BCA894"],water:["#2E5E8A","#3E76A2","#5A92BC","#CFE6F2"],shore:"#C9A26A",lava:0,bush:["#6E4A1E","#9A6A2A","#C99A3E"],special:"mud",mud:[98,72,46],flower:["#F6F2EA","#F2C14E","#FF8FB1","#9FE8FF"]},
+ {leaf:["#1E3E46","#2A5660","#3E7A7E","#6AB0A4"],trunk:"#3E3040",rock:["#4E5266","#666C84","#8A90A8"],water:["#1A3A6A","#24507E","#36689A","#9FE8FF"],shore:"#5E6A6A",lava:0,bush:["#1E3E46","#2A5660","#3E7A7E"],special:"ice",mud:[98,72,46],flower:["#9FE8FF","#F6F2EA"]},
+ {leaf:null,trunk:"#3A2A30",rock:["#3E2E3A","#56404E","#7A5E6A"],water:["#8A1E0E","#C8401A","#F2782A","#FFD23E"],shore:"#2A1A20",lava:1,bush:["#3A2A30","#4E3440","#6A4454"],special:"hot",mud:[98,72,46],flower:["#B57BFF","#FF6A6A"]},
 ];
 const DEEP=.68;   // 湖：半径 68% 以内是深水（过不去），外面一圈浅水
 
@@ -29,6 +29,8 @@ function makeTree(S,R,sz){const k=sz||1,w=Math.round(32*k),h=Math.round(42*k);re
 function makeRock(S,R,r){const w=r*2+4,h=Math.round(r*1.6)+4;return pxCanvas(w,h,(g,set)=>{const cx0=w/2,cy0=h-r*.8-2;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(x-cx0)/r,dy=(y-cy0)/(r*.8);const d=dx*dx+dy*dy+(R()-.5)*.08;if(d>1)continue;const lit=-dx*.6-dy*.8;set(x,y,lit>.5?S.rock[2]:lit>-.2?S.rock[1]:S.rock[0])}
  for(let i=0;i<r/3;i++){const x=cx0+(R()-.5)*r,y=cy0+(R()-.5)*r*.6;set(x,y,S.rock[0]);set(x+1,y+1,S.rock[0])}})}
+function makeCrystal(S,R,r){const h=Math.round(r*2.2)+6,w=r*2+6;return pxCanvas(w,h,(g,set)=>{const n=2+(R()*3|0);for(let i=0;i<n;i++){const cx0=w/2+(i-(n-1)/2)*r*.7+(R()-.5)*3,hh=h*(.5+R()*.45),ww=2+(R()*r*.5|0)+2;
+  for(let y=0;y<hh;y++){const half=Math.max(1,Math.round(ww*(y<hh*.25?y/(hh*.25):1)));for(let x=-half;x<=half;x++)set(cx0+x,h-1-hh+y,x<0?S.rock[1]:x===0?S.rock[2]:S.rock[0])}}})}
 function makePillar(S,R,broken){const h=broken?16+(R()*8|0):30;return pxCanvas(14,h+4,(g,set)=>{g.fillStyle=S.rock[1];g.fillRect(2,4,10,h-2);g.fillStyle=S.rock[2];g.fillRect(2,4,3,h-2);g.fillStyle=S.rock[0];g.fillRect(10,4,2,h-2);
  g.fillStyle=S.rock[2];g.fillRect(1,h,12,3);if(!broken){g.fillRect(1,2,12,3)}else{for(let x=2;x<12;x++)set(x,4-(R()*3|0),S.rock[1])}for(let i=0;i<3;i++)set(4+R()*6,8+R()*(h-10),S.rock[0])})}
 function makeCrate(){return pxCanvas(18,20,(g)=>{g.fillStyle="#B07A44";g.fillRect(1,3,16,16);g.fillStyle="#D49A5A";g.fillRect(1,3,16,4);g.fillStyle="#8A5A30";g.fillRect(1,10,16,1);g.fillRect(1,15,16,1);g.fillRect(3,7,1,12);g.fillRect(14,7,1,12);g.fillStyle="#E8B878";g.fillRect(2,4,14,1)})}
@@ -64,7 +66,7 @@ function genTerrain(bi,seed){let s=seed*7+3;const R=()=>(s=(s*16807)%2147483647)
   else if(kind==="lake"){const n=3+(R()*3|0);for(let k=0;k<n;k++){const r=(S.lava?26:32)+R()*(S.lava?20:30);WATER.push({x:cxm+(R()-.5)*CW*.45,y:cym+(R()-.5)*CH*.4,r})}}
   else if(kind==="forest"){const n=14+(R()*12|0);for(let k=0;k<n;k++){const a=R()*TAU,d=Math.sqrt(R())*Math.min(CW,CH)*.48,x=cxm+Math.cos(a)*d,y=cym+Math.sin(a)*d*.85;if(!free(x,y,10))continue;const big=R()<.4;add({x,y,r:big?8:7,kind:"tree",img:makeTree(S,R,big?1.25:1),block:1})}
    for(let k=0;k<6;k++){const x=cxm+(R()-.5)*CW*.8,y=cym+(R()-.5)*CH*.8;if(free(x,y,12))add({x,y,r:0,kind:"bush",img:makeBush(S,R),bush:1})}}
-  else if(kind==="rocks"){const n=6+(R()*6|0);for(let k=0;k<n;k++){const r=6+(R()*14|0),x=cxm+(R()-.5)*CW*.7,y=cym+(R()-.5)*CH*.6;if(free(x,y,r))add({x,y,r:r*.95,kind:"rock",img:makeRock(S,R,r),block:1})}}
+  else if(kind==="rocks"){const n=6+(R()*6|0);for(let k=0;k<n;k++){const r=6+(R()*14|0),x=cxm+(R()-.5)*CW*.7,y=cym+(R()-.5)*CH*.6;if(free(x,y,r))add({x,y,r:r*.95,kind:"rock",img:S.crystal?makeCrystal(S,R,r):makeRock(S,R,r),block:1,glow:S.crystal?1:0})}}
   else if(kind==="ruins"){ZONES.push({kind:"tile",x:cxm,y:cym,w:150,h:120});const pts=[];for(let k=0;k<8;k++){const a=k/8*TAU,x=cxm+Math.cos(a)*62,y=cym+Math.sin(a)*48;pts.push([x,y])}
    pts.forEach(([x,y],k)=>{if(R()<.85&&free(x,y,7))add({x,y,r:6,kind:"pillar",img:makePillar(S,R,R()<.5),block:1})});if(free(cxm,cym,12))add({x:cxm,y:cym,r:11,kind:"well",img:makeWell(S),block:1})}
   else if(kind==="farm"){const fw=150,fh=110,fx=cxm-fw/2,fy=cym-fh/2;ZONES.push({kind:"farm",x:cxm,y:cym,w:fw-14,h:fh-14});
@@ -85,14 +87,14 @@ function genTerrain(bi,seed){let s=seed*7+3;const R=()=>(s=(s*16807)%2147483647)
 /* 地面上的特殊区域（画进地面像素里） */
 function zoneAt(x,y){for(const z of ZONES){if(z.circ){const d=hyp(x-z.x,(y-z.y)*1.3)/z.r;if(d<1)return[z,d]}else if(Math.abs(x-z.x)<z.w/2&&Math.abs(y-z.y)<z.h/2)return[z,0]}return null}
 function zonePixel(x,y,j,base){const zz=zoneAt(x,y);if(!zz)return base;const[z,d]=zz;
- if(z.kind==="mud")return d>.85?[86,62,40]:((x+y)%7===0?[70,50,34]:[98,72,46]);
+ if(z.kind==="mud"){const M=TSTYLE[G&&G.biome>=0?G.biome:0].mud||[92,52,34];return d>.85?M.map(v=>v*.8|0):((x+y)%7===0?M.map(v=>v*.85|0):M)}
  if(z.kind==="ice")return d>.88?[150,200,220]:(((x*3+y)%23===0)?[255,255,255]:j<.5?[196,232,246]:[178,220,240]);
  if(z.kind==="hot")return d>.8?[90,30,30]:(j<.08?[255,140,40]:((x+y*2)%9===0?[200,60,30]:[110,36,36]));
  if(z.kind==="tile"){const tx=Math.floor((x-z.x+500)/12),ty=Math.floor((y-z.y+500)/12),edge=(x-z.x+500)%12<1||(y-z.y+500)%12<1;if((tx*7+ty*13)%9===0)return base;return edge?[96,92,104]:((tx+ty)%2?[150,146,158]:[136,132,146])}
  if(z.kind==="farm"){const row=Math.floor((y-z.y+500)/10);return(y-z.y+500)%10<4?[120,84,52]:(row%2&&(x%6===0)?[110,190,90]:[96,68,42])}
  if(z.kind==="flowers")return base;
  return base}
-function zoneDecor(g,R){for(const z of ZONES){if(z.kind!=="flowers")continue;const cols=["#F6F2EA","#F2C14E","#FF8FB1","#9FE8FF","#B57BFF"];
+function zoneDecor(g,R,bi){for(const z of ZONES){if(z.kind!=="flowers")continue;const cols=TSTYLE[bi].flower;
  for(let i=0;i<z.w*z.h/60;i++){const x=z.x+(R()-.5)*z.w|0,y=z.y+(R()-.5)*z.h|0;if(waterAt(x,y)<1.2)continue;const c=cols[(R()*cols.length)|0];g.fillStyle="#2E5233";g.fillRect(x,y+1,1,2);g.fillStyle=c;g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3);g.fillStyle="#FFF6C8";g.fillRect(x,y,1,1)}}}
 /* 地形对移动的影响 */
 function terrainSlow(x,y){let m=1;const wd=waterAt(x,y);if(wd<1)m*=.6;const z=zoneAt(x,y);if(z&&z[0].kind==="mud")m*=.65;return m}

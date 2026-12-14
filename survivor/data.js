@@ -1,6 +1,6 @@
 /* ===================== 奶蛙幸存者 · 数据表 =====================
    内部画布宽 360 像素（高度随手机比例 640–800），显示时放大 2 倍。速度单位：像素/秒。 */
-const VER="0.4.0";
+const VER="1.0.0";
 const W=360,TOP=0;
 /* 画布高度跟着手机屏幕比例变：最矮 640，最高 800，手机上不留黑边 */
 const H=(()=>{const a=(innerHeight||640)/(innerWidth||360);return Math.round(Math.min(800,Math.max(640,360*a))/2)*2})();
@@ -111,7 +111,7 @@ const BIOMES=[
  {n:"夜晚草地",g:["#2E5A52","#36685C","#284E48","#467C68"],d:["#4E4A5E","#5E5A70","#3E3A4C"],sky:"rgba(16,24,80,.26)",amb:"fly",edge:"#14242A"},
  {n:"魔王领地",g:["#4A3A5C","#564468","#3E3050","#6A5684"],d:["#5E2E3C","#723848","#4A2430"],sky:"rgba(110,10,50,.18)",amb:"ember",edge:"#1E1426"},
 ];
-const biomeOf=w=>BIOMES[Math.min(3,Math.floor((w-1)/5))];
+const biomeIdx=w=>Math.floor((w-1)/5)%4,biomeOf=w=>BIOMES[biomeIdx(w)];
 
 /* 安迪在小店里的台词 */
 const ANDI_LINES=["欢迎光临！今天的货都是新到的～","刷到好东西，记得锁住哦","两把一样的武器能合成更厉害的！","奶滴不够？下一波多捡点！","同一类武器越多，加成越高","嘎嘎嘎嘎嘎！","再撑几波，就能见到魔王了","小心紫奶蛙，它会冲过来！"];
@@ -202,3 +202,69 @@ Object.assign(ITEMS,{
  sign:{n:"安迪的签名",r:2,ic:"pen",s:{luck:5},fx:{laugh:1},d:"奶蛙笑攒得快一倍"},
 });
 Object.assign(UNLOCK_I,{prism:180,battery:110,bubble:110,band:110,buddy:80,fshoe:70});
+
+/* ===================== 0.5：模式 / 每日挑战 / 波次事件 / 隐藏组合 / 成就和帽子 ===================== */
+const MODES={normal:{n:"普通",d:"打完 20 波就通关"},endless:{n:"无尽",d:"20 波以后接着打，看你能撑多久",lock:"先通关一次"},daily:{n:"每日挑战",d:"今天所有人同一张地图、同一个开局"}};
+/* 每日挑战的「今日规则」 */
+const DAILY_MODS=[
+ {k:"boss",n:"首领之日",d:"每一波都有小首领"},
+ {k:"fast",n:"狂暴怪物",d:"怪跑得快 25%，奶滴多 30%"},
+ {k:"glass",n:"玻璃大炮",d:"伤害 +50%，最大生命 -40%"},
+ {k:"rich",n:"奶滴富翁",d:"开局 80 奶滴，东西贵 30%"},
+ {k:"bullet",n:"弹幕地狱",d:"远程怪翻倍，它们的子弹更快"},
+ {k:"crit",n:"暴击之日",d:"暴击率 +25%"},
+ {k:"egg",n:"奶蛋丰收",d:"奶蛙蛋多三倍"},
+];
+/* 波次事件：第 4 波起，非首领波，大约每 3 波一次 */
+const EVENTS=[
+ {k:"rain",n:"奶滴雨",d:"天上在下奶滴！"},
+ {k:"elite",n:"精英入侵",d:"这一波精英特别多，掉得也多"},
+ {k:"party",n:"怪物狂欢",d:"怪多一倍，奶滴也多一倍"},
+ {k:"gamble",n:"安迪的赌局",d:"押点奶滴？"},
+ {k:"golden",n:"金色奶蛙蛋",d:"地图上出现一颗金蛋，打破爆一地奶滴"},
+ {k:"night",n:"夜袭",d:"天黑了，怪多 30%，经验也多 30%"},
+];
+/* 隐藏组合：两件装备凑在一起触发 */
+const COMBOS=[
+ {k:"shatter",a:"icecandy",b:"battery",n:"碎冰",d:"闪电打中冻住的怪，伤害 ×3 并把它震碎"},
+ {k:"chainboom",a:"mbomb",b:"tnt",n:"连环爆",d:"爆炸炸死的怪必定再爆一次"},
+ {k:"fury",a:"fshoe",b:"band",n:"怒火",d:"火焰鞋的火更大，血少于一半时伤害翻倍"},
+ {k:"hedgehog",a:"thorn",b:"bubble",n:"刺猬",d:"护盾挡住伤害时，放出双倍荆棘并把怪弹开"},
+ {k:"squad",a:"buddy",b:"twin",n:"跟班小队",d:"小跟班每次开两枪"},
+ {k:"vault",a:"tooth",b:"book",n:"金库",d:"利息上限翻倍，金牙概率翻倍"},
+ {k:"blessing",a:"sign",b:"halo",n:"安迪的祝福",d:"每次奶蛙笑回 30% 生命"},
+];
+/* 成就和帽子 */
+const HATS={
+ none:{n:"不戴"},xmas:{n:"圣诞帽",m:["....w...","...rrw..","..rrrr..",".rrrrrr.","wwwwwwww"]},
+ crown:{n:"皇冠",m:["y..y..y.","yy.yy.yy","yyyyyyyy","yrryybyy"]},
+ shades:{n:"墨镜",eye:1,m:["kkkk.kkkk","kbbk.kbbk",".kk...kk."]},
+ cowboy:{n:"牛仔帽",m:["..nnnn..","..nddn..","nnnnnnnn"]},
+ pirate:{n:"海盗帽",m:["..kkkk..",".kkwkkk.","kkkkkkkk"]},
+ halo:{n:"光环",float:1,m:[".yyyyyy.","y......y",".yyyyyy."]},
+ chef:{n:"厨师帽",m:[".wwwww..","wwwwwww.","wwwwwww.",".wwwww..",".sssss.."]},
+ horns:{n:"魔王角",m:["r......r","rr....rr",".rr..rr."]},
+ phones:{n:"耳机",ear:1,m:["..kkkkk..",".k.....k.","kk.....kk","rr.....rr"]},
+ bow:{n:"蝴蝶结",m:["pp..pp","pppppp","pp..pp"]},
+ wizard:{n:"巫师帽",m:["...v...","..vvy..",".vvvvv.","vvvvvvv"]},
+ tophat:{n:"礼帽",m:[".kkkk.",".kkkk.",".krrk.","kkkkkk"]},
+ clown:{n:"小丑帽",m:["r..b","rr.bb","rrybb","yyyyy"]},
+ straw:{n:"草帽",m:["..yyyy..",".yynnyy.","yyyyyyyy"]},
+ golden:{n:"金色头巾",m:["yyyyyyy","yoyoyoy","yyyyyyy"]},
+};
+const ACH=[
+ {k:"win",n:"第一次通关",d:"打完 20 波",hat:"crown"},
+ {k:"nohit",n:"毫发无伤",d:"第 5 波以后，一整波没受伤",hat:"shades"},
+ {k:"guns",n:"枪林弹雨",d:"一局同时带 6 把枪械",hat:"cowboy"},
+ {k:"k1000",n:"千人斩",d:"一局打倒 1000 只怪",hat:"pirate"},
+ {k:"evo",n:"进化！",d:"第一次进化武器",hat:"halo"},
+ {k:"boss5",n:"首领猎人",d:"累计打倒 5 种不同的首领",hat:"chef"},
+ {k:"d3",n:"魔王克星",d:"通关危险等级 3",hat:"horns"},
+ {k:"e30",n:"无尽之旅",d:"无尽模式到第 30 波",hat:"phones"},
+ {k:"daily",n:"每日打卡",d:"完成一次每日挑战（撑过第 10 波）",hat:"bow"},
+ {k:"combo",n:"组合大师",d:"发现一个隐藏组合",hat:"wizard"},
+ {k:"rich",n:"小富翁",d:"一局里手上同时有 500 奶滴",hat:"tophat"},
+ {k:"laugh",n:"笑到最后",d:"一局用 8 次奶蛙笑",hat:"clown"},
+ {k:"bush",n:"草丛伏击",d:"在草丛里躲满 30 秒",hat:"straw"},
+ {k:"gold",n:"抓住土豪",d:"打倒土豪金奶蛙",hat:"golden"},
+];

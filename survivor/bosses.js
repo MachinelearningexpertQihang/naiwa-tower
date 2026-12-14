@@ -39,10 +39,12 @@ for(const k in BOSS_DEF){const B=BOSS_DEF[k];ENEMIES[k]={n:B.n,spr:B.spr,ai:"bos
 delete ENEMIES.b_king_old;
 const BIG_BOSS={5:["b_dog","b_snake"],10:["b_flame","b_chick"],15:["b_cat","b_mech"],20:["b_king"]};
 const MINI_BOSS={3:["m_gold"],8:["m_kungfu","m_napo","m_gold"],13:["m_napo","m_kungfu","m_gold"],18:["m_napo","m_kungfu","m_gold"]};
-const isBossWave=w=>!!BIG_BOSS[w];
+const isBossWave=w=>w%5===0;
+const ALL_BIG=["b_dog","b_snake","b_flame","b_chick","b_cat","b_mech","b_king"];
+function bigBossFor(w){return BIG_BOSS[w]?pick(BIG_BOSS[w]):pick(ALL_BIG)}
 
 /* ---------- 首领 AI ---------- */
-function bossScale(B,mini){const d=dangerHp(G.danger);return mini?(1+(G.wave-3)*.32)*d:d}
+function bossScale(B,mini){const d=dangerHp(G.danger),en=G.wave>20?1+(G.wave-20)*.14:1;return(mini?(1+(G.wave-3)*.32)*d:d)*en}
 function bossInit(e){const B=e.E.B;const m=bossScale(B,B.mini);e.hp=e.max=B.hp*m;e.dmg=Math.round(B.dmg*(1+(B.mini?G.wave*.05:0))*dangerHp(G.danger));e.ph=0;e.pi=0;e.cd=1.4;e.act=null;e.life=0}
 function bossPhase(e){const P0=e.E.B.ph;let p=0;for(let i=0;i<P0.length;i++)if(e.hp/e.max<=P0[i].at+1e-6)p=i;return p}
 function bossAI(e,dt,ux,uy,d){const B=e.E.B;e.life+=dt;

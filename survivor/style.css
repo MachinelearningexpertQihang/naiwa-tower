@@ -253,3 +253,37 @@ p.big{font-size:30px;color:#F6F2EA!important;margin:10px 0 18px!important}
 .chestpop{position:absolute;left:110px;right:110px;top:52%;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none!important;animation:bin .35s cubic-bezier(.3,1.6,.5,1)}
 .chestpop small{font-size:24px;color:#9A93AA}.chestpop b{font-weight:normal;font-size:40px}.chestpop p{font-size:24px;color:#C9C3D6}.chestpop i{font-style:normal;color:#F2C14E}
 .chestpop.out{animation:bout .4s forwards}
+/* ===================== 1.0 ===================== */
+.banner .sub.s2{margin-top:8px;font-size:24px;color:#FFE59A}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-bottom:6px}
+.md{padding:8px 6px 10px;background:#2E2838;box-shadow:0 0 0 4px #1D1A22,inset 0 -6px 0 #221D2A;text-align:center}
+.md b{display:block;font-weight:normal;font-size:30px;color:#C9C3D6}.md small{display:block;font-size:24px;line-height:1.1;color:#6E6880}
+.md.on{background:#F2C14E;box-shadow:0 0 0 4px #1D1A22,inset 0 -6px 0 #C8902A}.md.on b,.md.on small{color:#1D1A22}
+.md.lock{opacity:.5}
+.daily{width:100%;margin:10px 0}.daily .dh{color:#F2C14E;font-size:30px;margin-bottom:8px}
+.daily .dr{display:flex;gap:14px;align-items:center}.daily .pt{width:110px;display:flex;justify-content:center}
+.daily .tx b{font-weight:normal;color:#FF8FB1;font-size:28px}.daily .tx p{font-size:24px;color:#C9C3D6;line-height:1.2}.daily .best{color:#7BE0A0!important}
+.daily .pb{margin-top:14px}
+.hats{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-bottom:4px}
+.ht{width:76px;height:64px;display:flex;align-items:center;justify-content:center;background:#2E2838;box-shadow:0 0 0 3px #1D1A22;font-size:24px;color:#9A93AA}
+.ht.on{background:#7BE0A0;color:#1D1A22}.ht.lock .spr{filter:brightness(0) opacity(.4)}
+.wdmg{width:100%;margin-bottom:10px}.wdh{color:#9A93AA;margin-bottom:4px}
+.wdr{display:flex;align-items:center;gap:8px;margin:2px 0}.wdr .spr{width:48px!important;height:auto!important}.wdr span{width:150px;font-size:24px}
+.wdr .bar3{flex:1;height:16px;background:#221D2A;box-shadow:inset 0 0 0 2px #1D1A22}.wdr .bar3 b{display:block;height:100%}.wdr em{font-style:normal;width:64px;text-align:right;color:#F2C14E}
+.over .hero{height:190px;margin:10px 0}.over .sum{margin-bottom:10px}
+.travel{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#2A2438 0%,#46405E 45%,var(--e) 46%)}
+.travel .sky{position:absolute;inset:0 0 54% 0;background:radial-gradient(circle at 70% 70%,rgba(255,220,150,.5),transparent 40%)}
+.travel .hills{position:absolute;left:-10%;right:-10%;top:40%;height:20%;background:var(--g1);border-radius:50% 50% 0 0/100% 100% 0 0;animation:pan 2.6s linear}
+.travel .hills.h2{top:48%;background:var(--g2);opacity:.8;animation-duration:1.8s}
+.travel .road{position:absolute;left:0;right:0;top:62%;height:8%;background:repeating-linear-gradient(90deg,#8A6A44 0 60px,#A07E52 60px 120px);animation:road .5s linear infinite}
+.travel .walker{position:absolute;left:50%;top:51%;transform:translateX(-50%)}
+.walk{animation:bob .3s steps(2) infinite}
+.travel .tt{position:absolute;left:0;right:0;top:18%;text-align:center;animation:bin .5s .3s both}
+.travel .tt small{display:block;font-size:30px;color:#C9C3D6}.travel .tt b{font-weight:normal;font-size:84px;color:#FFF6C8;text-shadow:6px 6px 0 #1D1A22}
+@keyframes pan{from{transform:translateX(6%)}to{transform:translateX(-6%)}}@keyframes road{to{background-position:-120px 0}}
+.gmb .andi{display:flex;justify-content:center}.gmb .pb[disabled]{opacity:.4}
+.acht{position:absolute;left:60px;right:60px;top:150px;display:flex;align-items:center;gap:16px;color:#1D1A22;pointer-events:none!important;animation:slideR .4s cubic-bezier(.3,1.4,.5,1)}
+.acht .ic{width:90px;display:flex;justify-content:center}.acht small{display:block;font-size:24px;color:#8A5A3A}.acht b{font-weight:normal;font-size:36px}.acht p{font-size:24px;color:#5C5C6E}
+.acht.out{animation:bout .4s forwards}
+.hud .mini{position:absolute;right:12px;top:178px;width:120px;height:210px;image-rendering:pixelated;box-shadow:0 0 0 4px #1D1A22;opacity:.9}
+.hud .evchip{position:absolute;left:50%;top:122px;transform:translateX(-50%);padding:0 10px;font-size:24px;color:#1D1A22;background:#FF8FB1;box-shadow:0 0 0 3px #1D1A22;white-space:nowrap}
