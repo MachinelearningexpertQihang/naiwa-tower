@@ -49,7 +49,7 @@ const HUD={el:null,c:{},
   this.set("hp",Math.ceil(P.hp)+"/"+s.hp,v=>{q.hpt.textContent=v;q.hp.style.width=Math.max(0,P.hp/s.hp*100)+"%"});
   this.set("xp",G.lv+":"+G.xp,v=>{q.xpt.textContent="等级 "+G.lv;q.xp.style.width=(G.xp/need(G.lv)*100)+"%"});
   this.set("wv",G.wave,v=>q.wv.textContent=`第 ${v} 波`);
-  const left=G.wave===20?(WV.boss&&WV.boss.hp>0?"魔王":"∞"):Math.max(0,Math.ceil(WV.len-WV.t));
+  const left=isBossWave(G.wave)?(WV.bossDead?"胜利":"首领"):Math.max(0,Math.ceil(WV.len-WV.t));
   this.set("tm",left,v=>{q.tm.textContent=v;q.tm.classList.toggle("urg",typeof v==="number"&&v<=5&&v>0)});
   this.set("mo",G.money,v=>{q.mo.textContent=v;q.mo.parentNode.classList.remove("bump");void q.mo.offsetWidth;q.mo.parentNode.classList.add("bump")});
   if(WV.boss&&WV.boss.hp>0)this.set("bh",Math.ceil(WV.boss.hp),v=>q.bf.style.width=Math.max(0,WV.boss.hp/WV.boss.max*100)+"%")}};
@@ -168,7 +168,7 @@ const UI={busy:false,
  /* ---------- 安迪的小店 ---------- */
  shop(){clearUI();AU.music("shop");G.shopN++;G.rerolls=0;
   const kept=(G.offers||[]).filter(o=>o&&o.lock);G.offers=kept;while(G.offers.length<4)G.offers.push(rollOffer());
-  UI.shopDraw(ANDI_LINES[G.shopN%ANDI_LINES.length],true)},
+  const msg=G.interestMsg?`利息到账！${G.interestMsg} 奶滴～`:ANDI_LINES[G.shopN%ANDI_LINES.length];G.interestMsg=null;UI.shopDraw(msg,true)},
  shopDraw(say,anim){saveRun();if(!META.tutShop){META.tutShop=1;saveMeta();say="第一次来？买武器和装备变强。两把一样的武器能合成，锁住的商品下次还在！"}const old=$(".shop");const keepScroll=old?old.scrollTop:0;if(old)old.remove();calcStats();
   const s=layer("shop"+(anim?" anim":""));
   s.innerHTML=`<div class="top"><div class="andi"></div><div class="say f-cream">${say}</div></div>
@@ -184,8 +184,8 @@ const UI={busy:false,
   const O=s.querySelector(".offers");
   G.offers.forEach((o,i)=>{if(!o){O.append(h(`<div class="offer sold f-panel"><span>已买走</span></div>`));return}
    const isW=o.type==="w",D=isW?WEAPONS[o.id]:ITEMS[o.id],t=o.t,col=TIER[t].c;
-   const chip=isW?`<span class="chip" style="--c:${CLASSES[D.cls].c}">${CLASSES[D.cls].n}</span>`:`<span class="chip" style="--c:#C9C3D6">装备</span>`;
-   const body=isW?`<div class="nums"><div><small>伤害</small><b>${D.dmg[t]}</b></div><div><small>冷却</small><b>${D.cd[t]}s</b></div></div><p class="d">${D.d}</p>`:`<div class="srs">${statRows(D.s)}</div>`;
+   const tg=!isW&&D.fx?TAGS[Object.keys(D.fx)[0]]:null;const chip=isW?`<span class="chip" style="--c:${CLASSES[D.cls].c}">${CLASSES[D.cls].n}</span>`:tg?`<span class="chip" style="--c:${TAG_COL[tg]}">${tg}</span>`:`<span class="chip" style="--c:#C9C3D6">装备</span>`;
+   const body=isW?`<div class="nums"><div><small>伤害</small><b>${D.dmg[t]}</b></div><div><small>冷却</small><b>${D.cd[t]}s</b></div></div><p class="d">${D.d}</p>`:`${D.d?`<p class="fxd">${D.d}</p>`:""}<div class="srs">${statRows(D.s)}</div>`;
    const b=h(`<div class="offer f-t${t} ${o.lock?"locked":""}" style="--c:${col};--d:${i*.05}s"><div class="hd"><span class="tr">${TIER[t].n}</span>${chip}<button class="lk">${o.lock?"已锁":"锁"}</button></div>
      <div class="tile" style="--c:${col}"></div><b class="nm">${D.n}</b>${body}<button class="buy f-${G.money<o.price?"dark":"btn"}">${o.price}${drop()}</button></div>`);
    b.querySelector(".tile").append(isW?wEl(o.id,5):iconEl(D.ic,4));
@@ -259,10 +259,12 @@ function weaponMenu(i,say){AU.sfx("ui");const w=G.weapons[i],D=WEAPONS[w.id];con
  if(canM)m.querySelector("#m").onclick=()=>{G.weapons.splice(j,1);const k=G.weapons.indexOf(w);G.weapons[k].t++;AU.sfx("merge");m.remove();UI.shopDraw("合成成功！")};
  m.querySelector("#s").onclick=()=>{if(G.weapons.length<=1){m.remove();AU.sfx("no");UI.shopDraw("至少留一把武器呀");return}G.weapons.splice(i,1);G.money+=sell;AU.sfx("buy");m.remove();UI.shopDraw("收下了～")};
  m.querySelector("#x").onclick=()=>{AU.sfx("ui");m.remove()}}
+UI.bossIntro=function(e){const B=e.E.B;const m=h(`<div class="bossin"><div class="bar1"></div><div class="card"><div class="pt"></div><div class="tx"><small>${B.title}</small><b>${B.n}</b></div></div><div class="bar1 b"></div></div>`);m.querySelector(".pt").append(sprEl(B.spr,2));ui.appendChild(m);setTimeout(()=>m.classList.add("out"),1500);setTimeout(()=>m.remove(),2000)};
+UI.chest=function(id,money){const it=ITEMS[id];const m=h(`<div class="chestpop f-t${it.r}"><small>宝箱</small><div class="ic"></div><b style="color:${TIER[it.r].c}">${it.n}</b><p>${it.d||Object.entries(it.s).map(([k,v])=>STATS[k].n+fmtV(k,v)).join(" ")}</p><i>奶滴 +${money}</i></div>`);m.querySelector(".ic").append(iconEl(it.ic,4));ui.appendChild(m);setTimeout(()=>m.classList.add("out"),2300);setTimeout(()=>m.remove(),2800)};
 UI.evolveFx=function(ev){const m=h(`<div class="modal evofx"><div class="rays"></div><div class="ic"></div><div class="rib big">进化！</div><div class="nm">${WEAPONS[ev.to].n}</div><p>${WEAPONS[ev.to].d}</p></div>`);m.querySelector(".ic").append(wEl(ev.to,8));ui.append(m);m.onclick=()=>m.remove();setTimeout(()=>m.remove(),2400)};
 
 /* ---------- 中途存档：每次进小店存一次 ---------- */
-function saveRun(){if(!G)return;const g=JSON.parse(JSON.stringify(G,(k,v)=>k==="S"||k==="hit"?undefined:v));g.weapons=G.weapons.map(w=>({id:w.id,t:w.t}));META.save={G:g,hp:P.hp,v:VER};saveMeta()}
+function saveRun(){if(!G)return;const g=JSON.parse(JSON.stringify(G,(k,v)=>k==="S"||k==="hit"?undefined:v));g.weapons=G.weapons.map(w=>({id:w.id,t:w.t}));META.save={G:g,hp:P.hp,v:VER,t:Date.now()};saveMeta()}
 function loadRun(){const sv=META.save;if(!sv)return;TITLE.stop();G=sv.G;G.biome=-1;G.lvQ=0;calcStats();P={x:WW/2,y:WH/2,hp:Math.max(1,sv.hp||G.S.hp),inv:0,face:1,mv:0,hurt:0,rg:0,dust:0,tilt:0};WV=null;
  TUTS.laughShown=META.tut?2:0;TUTS.step=6;clearUI();AU.music("shop");UI.shopDraw("欢迎回来！接着打吧～",true)}
 

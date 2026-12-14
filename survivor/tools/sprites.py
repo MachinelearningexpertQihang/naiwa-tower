@@ -6,14 +6,16 @@ from PIL import Image,ImageFilter
 SRC='/home/claude/naiwa-unbox/art/'
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DARK=(29,26,34);RED=(92,18,32)
-def pix(name,H,K=24,ol=DARK,flip=False):
+def pix(name,H,K=24,ol=DARK,flip=False,hue=None,sat=1.0,val=1.0):
     im=Image.open(SRC+name+'.webp').convert('RGBA');im=im.crop(im.getbbox())
     if flip:im=im.transpose(Image.FLIP_LEFT_RIGHT)
     w=max(1,round(im.width*H/im.height))
     sm=im.resize((w,H),Image.LANCZOS);a=np.array(sm).astype(np.float32);mask=a[...,3]>120
     rgb=Image.fromarray(np.clip(a[...,:3],0,255).astype(np.uint8),'RGB').filter(ImageFilter.UnsharpMask(radius=1,percent=80,threshold=2))
     # 提一点饱和度，小尺寸下颜色更鲜明
-    hsv=np.array(rgb.convert('HSV')).astype(np.float32);hsv[...,1]=np.clip(hsv[...,1]*1.15,0,255);rgb=Image.fromarray(hsv.astype(np.uint8),'HSV').convert('RGB')
+    hsv=np.array(rgb.convert('HSV')).astype(np.float32);hsv[...,1]=np.clip(hsv[...,1]*1.15*sat,0,255);hsv[...,2]=np.clip(hsv[...,2]*val,0,255)
+    if hue is not None:hsv[...,0]=(hsv[...,0]+hue)%256
+    rgb=Image.fromarray(hsv.astype(np.uint8),'HSV').convert('RGB')
     q=np.array(rgb.quantize(colors=K,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE).convert('RGB'))
     O=np.zeros((H+2,w+2,4),np.uint8);O[1:-1,1:-1,:3]=q;O[1:-1,1:-1,3]=np.where(mask,255,0)
     m2=np.pad(mask,1);nb=np.zeros_like(m2)
@@ -29,7 +31,10 @@ S={
  'e_dog':('dg',24,RED),'e_mouse':('ms',17,RED),'e_snake':('snar',25,RED),'e_chick':('ck',24,RED),
  'e_cat':('ct',32,RED),'e_purple':('e_v_m4',27,RED),'e_plague':('e_plague',36,RED),'e_imp':('e_imp',32,RED),
  # 首领
- 'b_gate':('xcf',50,RED),'b_boss':('bx',68,RED),
+ 'b_gate':('xcf',58,RED),'b_boss':('bx',72,RED),
+ 'b_dog':('dg',56,RED),'b_snake':('snar',60,RED,{'hue':-70,'sat':1.2}),'b_chick':('ck',58,RED,{'hue':150,'sat':1.3}),
+ 'b_cat':('ct',62,RED,{'hue':110,'sat':.8,'val':1.05}),'b_mech':('bn',58,RED,{'sat':.15,'val':.9}),
+ 'm_gold':('hg',36,RED),'m_kungfu':('n1',38,RED),'m_napo':('np',40,RED),
  # 场景
  'egg':('eg',20,DARK),'coin':('coin',10,DARK),
  # 安迪（店主立绘）
@@ -38,7 +43,7 @@ S={
 # 卡牌道具的小头像：统一 28 高
 for n in 'xs hr eg kn timefrog xg xsk np m6 hg n1 ck ms dg ct sn pp bn c1 vp hp fj n2 xc e_v_m3 bnl an'.split():
     S['i_'+n]=(n,28,DARK)
-ims={k:pix(v[0],v[1],ol=v[2]) for k,v in S.items()}
+ims={k:pix(v[0],v[1],ol=v[2],**(v[3] if len(v)>3 else {})) for k,v in S.items()}
 # 货架式打包
 W=512;x=y=rowh=0;pos={}
 for k,im in sorted(ims.items(),key=lambda kv:-kv[1].height):

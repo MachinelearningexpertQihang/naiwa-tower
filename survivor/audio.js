@@ -16,6 +16,21 @@ const SONGS={
  boss:{bpm:162,sw:0,ch:["E2 E3 G3 B3","C3 C3 E3 G3","A2 A3 C4 E4","B2 B3 D#4 F#4"],
   lead:["E5 . . E5 . . G5 . F#5 . E5 . D#5 - B4 .","C5 . . C5 . . E5 . D5 . C5 . B4 - G4 .","A4 . . C5 . . E5 . A5 . G5 . F#5 . E5 .","D#5 - - - F#5 - - - B5 - - - A5 . F#5 ."],
   drum:["k.hkk.hks.hkk.hs","k.hkk.hks.hkk.hs","k.hkk.hks.hkk.hs","k.hkk.hks.ssk.ss"],bass:"1181118111811181",arp:1,leadW:"saw",gain:1},
+ fight2:{bpm:136,sw:.1,ch:["D3 D4 F4 A4","Bb2 Bb3 D4 F4","F2 F3 A3 C4","C3 C4 E4 G4"],
+  lead:["A4 - D5 - F5 - E5 D5 C5 - A4 - . . C5 .","D5 - - - F5 - - - A5 - G5 - F5 - E5 -","F5 - A5 - C6 - A5 - G5 - F5 - E5 - C5 -","E5 - - - G5 - - - C6 - - - . . . ."],
+  drum:["k.h.s.hkk.hks.h.","k.h.s.hkk.h.s.hh","k.h.s.hkk.hks.h.","k.hks.hks.ssssss"],bass:"1.1.8.1.1.1.8.18",arp:1,leadW:"pulse25",gain:1},
+ night:{bpm:122,sw:.16,ch:["E3 B3 E4 G4","C3 G3 C4 E4","A2 E3 A3 C4","B2 F#3 B3 D#4"],
+  lead:["B4 - - E5 - - G5 - F#5 - E5 - D#5 - B4 -","C5 - - E5 - - G5 - A5 - G5 - E5 - . .","A4 - - C5 - - E5 - D5 - C5 - B4 - A4 -","B4 - - - D#5 - - - F#5 - - - B5 - - -"],
+  drum:["k...h.s...k.h.s.","k...h.s...k.h.sh","k...h.s...k.h.s.","k.k.h.s.k.k.s.ss"],bass:"1...1.8.1...1.8.",arp:2,leadW:"tri",gain:1},
+ demon:{bpm:150,sw:0,ch:["C3 C3 Eb3 G3","Ab2 Ab3 C4 Eb4","Bb2 Bb3 D4 F4","G2 G3 B3 D4"],
+  lead:["C5 . C5 Eb5 . C5 G5 . F5 . Eb5 . D5 . Eb5 .","C5 . C5 Eb5 . C5 Ab5 . G5 . F5 . Eb5 - . .","D5 . D5 F5 . D5 Bb5 . Ab5 . G5 . F5 . G5 .","B4 - - - D5 - - - G5 - - - F5 . D5 ."],
+  drum:["kkhskkhskkhskkhs","kkhskkhskkhskkhs","kkhskkhskkhskkhs","kkhskkhss.sss.ss"],bass:"1118111811181118",arp:1,leadW:"saw",gain:1},
+ boss2:{bpm:170,sw:0,ch:["D3 D3 F3 A3","Bb2 Bb2 D3 F3","C3 C3 E3 G3","A2 A3 C#4 E4"],
+  lead:["D5 . A4 . D5 . F5 . E5 . D5 . C#5 . A4 .","Bb4 . F4 . Bb4 . D5 . C5 . Bb4 . A4 . F4 .","C5 . G4 . C5 . E5 . D5 . C5 . Bb4 . G4 .","A4 - - - C#5 - - - E5 - - - A5 . G5 ."],
+  drum:["k.hkk.hks.hkk.hs","k.hkk.hks.hkk.hs","k.hkk.hks.hkk.hs","kkhkkkhks.ssk.ss"],bass:"1181118111811181",arp:1,leadW:"saw",gain:1},
+ final:{bpm:176,sw:0,ch:["C3 C3 Eb3 G3","Db3 Db3 F3 Ab3","Bb2 Bb2 D3 F3","B2 B2 D3 G3","C3 C3 Eb3 G3","Ab2 Ab3 C4 Eb4","F2 F3 Ab3 C4","G2 G3 B3 D4"],
+  lead:["C5 . . G5 . . Eb5 . D5 . C5 . B4 . C5 .","Db5 . . Ab5 . . F5 . Eb5 . Db5 . C5 . Db5 .","Bb4 . . F5 . . D5 . C5 . Bb4 . A4 . Bb4 .","B4 - - - D5 - - - G5 - - - F5 . D5 .","Eb5 . G5 . C6 - - . B5 . G5 . Eb5 . C5 .","Ab5 . G5 . F5 . Eb5 . C5 . Eb5 . Ab5 - - .","F5 . Eb5 . D5 . C5 . Ab4 . C5 . F5 - - .","G5 - - - B5 - - - D6 - - - G6 - - ."],
+  drum:["kkhskkhskkhskkhs","kkhskkhskkhskkhs","kkhskkhskkhskkhs","kkhskkhss.sss.ss"],bass:"1181118111811181",arp:1,leadW:"saw",gain:1},
  shop:{bpm:90,sw:.22,ch:["C3 E4 G4 B4","A2 C4 E4 G4","F2 A3 C4 E4","G2 B3 D4 F4"],
   lead:["E5 - - . G5 . . . B5 - - - A5 . G5 .","E5 - - - C5 . . . D5 . E5 . C5 - - .","A4 - - . C5 . . . F5 - - - E5 . C5 .","D5 - - - - - . . G4 . A4 . B4 . D5 ."],
   drum:["k......kh.s.....","k.......h.s...h.","k......kh.s.....","k.......h.s.h.h."],bass:"1.....1.8...1...",arp:3,leadW:"tri",gain:.85},
@@ -90,6 +105,28 @@ const AU={ctx:null,cur:null,want:null,step:0,next:0,last:{},vox:{},waves:{},
    case"elaser":this.tone("saw",1200,t,.3,.1,null,{slide:300,lp:3000,rev:.3});this.nz(t,.2,.12,{type:"bandpass",f:3000,q:2});break;
    case"evolve":[523,659,784,1046,1318,1568,2093].forEach((f,i)=>this.tone("pulse25",f,t+i*.06,.3,.08,null,{rev:.6,dly:.3}));this.nz(t,.6,.15,{type:"highpass",f:4000,rev:.5});break;
    case"unlock":[784,988,1175,1568].forEach((f,i)=>this.tone("pulse25",f,t+i*.08,.25,.08,null,{rev:.5}));break;
+   case"enrage":this.tone("saw",70,t,.9,.3,null,{slide:140,lp:900,rev:.5});this.tone("saw",71,t,.9,.3,null,{slide:142,lp:900});this.nz(t,.6,.25,{type:"lowpass",f:600,rev:.5});break;
+   case"bshot":this.tone("pulse25",R(600,700),t,.07,.07,null,{slide:300});break;
+   case"cannon":this.nz(t,.25,.35,{type:"lowpass",f:800,f2:100});this.tone("sine",90,t,.2,.4,null,{slide:40});break;
+   case"jump":this.tone("tri",200,t,.35,.2,null,{slide:700});break;
+   case"slam":this.nz(t,.5,.5,{type:"lowpass",f:900,f2:60,rev:.4});this.tone("sine",80,t,.4,.6,null,{slide:30});break;
+   case"summon":this.tone("pulse12",300,t,.4,.08,null,{slide:900,rev:.5});this.tone("pulse12",450,t+.08,.35,.06,null,{slide:1200});break;
+   case"warn":[0,1,2].forEach(i=>this.tone("pulse25",1320,t+i*.09,.05,.06));break;
+   case"mine":this.tone("pulse25",1760,t,.05,.06);this.tone("pulse25",1760,t+.12,.05,.06);break;
+   case"zap":this.nz(t,.15,.25,{type:"bandpass",f:4000,q:3});this.tone("saw",1800,t,.12,.08,null,{slide:400});break;
+   case"freeze":this.tone("tri",2093,t,.15,.08,null,{rev:.5});this.nz(t,.12,.08,{type:"highpass",f:6000});break;
+   case"chestDrop":this.nz(t,.2,.3,{type:"lowpass",f:600});[1046,1318,1568].forEach((f,i)=>this.tone("pulse25",f,t+.1+i*.07,.2,.07,null,{rev:.5}));break;
+   case"chest":[523,659,784,1046,1318,1568,2093].forEach((f,i)=>this.tone("pulse25",f,t+i*.05,.25,.08,null,{rev:.6,dly:.25}));this.nz(t,.4,.1,{type:"highpass",f:5000,rev:.5});break;
+   case"jackpot":for(let i=0;i<10;i++)this.tone("pulse25",1046+((i*7)%5)*200,t+i*.05,.08,.06,null,{rev:.4});break;
+   case"coinDrop":this.tone("pulse25",R(1500,1800),t,.06,.05);break;
+   case"miniboss":this.tone("saw",110,t,.5,.2,null,{lp:900,rev:.5});this.tone("pulse25",440,t+.1,.3,.08,null,{slide:220});break;
+   case"sizzle":this.nz(t,.2,.12,{type:"highpass",f:3000});break;
+   case"crate":this.nz(t,.15,.3,{type:"bandpass",f:900,q:1});this.tone("tri",180,t,.1,.2,null,{slide:90});break;
+   case"apple":this.tone("tri",700,t,.1,.12,null,{slide:400});break;
+   case"block":this.tone("pulse25",1200,t,.1,.1,null,{slide:1800,rev:.4});break;
+   case"thorn":this.nz(t,.1,.15,{type:"bandpass",f:3500,q:2});break;
+   case"shield":this.tone("sine",880,t,.25,.08,null,{slide:1320,rev:.5});break;
+   case"revive":[392,523,659,784,1046,1318].forEach((f,i)=>this.tone("pulse25",f,t+i*.07,.3,.09,null,{rev:.6,dly:.3}));break;
    case"spit":this.tone("tri",500,t,.08,.12,null,{slide:250});break;
    case"dash":this.nz(t,.25,.18,{type:"bandpass",f:400,f2:2000,q:1});break;
    case"fire":this.nz(t,.35,.3,{type:"lowpass",f:900,f2:3000});this.tone("saw",90,t,.3,.15,null,{slide:60,lp:800});break;

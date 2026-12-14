@@ -1,6 +1,6 @@
 /* ===================== 奶蛙幸存者 · 数据表 =====================
    内部画布宽 360 像素（高度随手机比例 640–800），显示时放大 2 倍。速度单位：像素/秒。 */
-const VER="0.3.0";
+const VER="0.4.0";
 const W=360,TOP=0;
 /* 画布高度跟着手机屏幕比例变：最矮 640，最高 800，手机上不留黑边 */
 const H=(()=>{const a=(innerHeight||640)/(innerWidth||360);return Math.round(Math.min(800,Math.max(640,360*a))/2)*2})();
@@ -138,6 +138,7 @@ Object.assign(ENEMIES,{
  bomb:{n:"鼓鼓奶团",spr:"e_bomb",ai:"bomb",hp:8,hpw:4,dmg:6,dmgw:1.1,spd:70,r:10,drop:1,col:"#4FA0E8"},
  split:{n:"分身粉蛙",spr:"e_split",ai:"chase",hp:26,hpw:8,dmg:2,dmgw:1,spd:38,r:12,drop:2,split:1,col:"#FF8FB1"},
  splits:{n:"小粉蛙",spr:"e_splits",ai:"chase",hp:8,hpw:2.6,dmg:1,dmgw:.7,spd:72,r:8,drop:1,col:"#FF8FB1"},
+ decoy:{n:"冰之分身",spr:"b_cat",ai:"decoy",hp:30,hpw:0,dmg:3,dmgw:0,spd:40,r:20,drop:0,col:"#9FE8FF"},
  laser:{n:"激光蛙",spr:"e_laser",ai:"laser",hp:18,hpw:6,dmg:3,dmgw:1,spd:34,r:11,drop:3,col:"#6FD3FF"},
 });
 SPAWN.push(["bomb",4,11],["split",4,11],["laser",2,13]);
@@ -180,3 +181,24 @@ const TUT=[
  {k:"laugh",t:"奶蛙笑攒满了！点右下角，全场的怪都会笑晕"},
  {k:"wave",t:"撑到倒计时结束，这一波就过了"},
 ];
+
+/* ===================== 0.4：特效装备（流派） ===================== */
+const TAGS={proj:"弹幕",boom:"爆炸",aoe:"爆炸",freeze:"元素",chain:"元素",fire:"元素",thorns:"反伤",shield:"反伤",rage:"反伤",drone:"召唤",gold:"发财",interest:"发财",laugh:"奶蛙笑"};
+const TAG_COL={弹幕:"#6FD3FF",爆炸:"#FF8A3D",元素:"#B57BFF",反伤:"#7BE0A0",召唤:"#F2C14E",发财:"#FFD23E",奶蛙笑:"#FF8FB1"};
+Object.assign(ITEMS,{
+ twin:{n:"双生镜",r:3,ic:"mirror",s:{dmg:-8},fx:{proj:1},d:"枪和投掷武器每次多射一发"},
+ prism:{n:"三棱镜",r:4,ic:"prism",s:{},fx:{proj:2},d:"枪和投掷武器每次多射两发"},
+ mbomb:{n:"奶瓶炸弹",r:2,ic:"bomb2",s:{},fx:{boom:12},d:"打死的怪 12% 会爆炸，炸到旁边的怪"},
+ tnt:{n:"炸药包",r:2,ic:"tnt",s:{dmg:4},fx:{aoe:40},d:"所有爆炸范围 +40%"},
+ icecandy:{n:"冰冻奶糖",r:2,ic:"ice",s:{},fx:{freeze:8},d:"打中时 8% 把怪冻住 1.2 秒"},
+ battery:{n:"闪电电池",r:3,ic:"bolt",s:{},fx:{chain:15},d:"打中时 15% 放出闪电，连到旁边 3 只怪"},
+ fshoe:{n:"火焰鞋",r:2,ic:"fshoe",s:{speed:4},fx:{fire:1},d:"跑过的地方着火，烧踩上去的怪"},
+ thorn:{n:"荆棘甲",r:2,ic:"thorn",s:{armor:2},fx:{thorns:8},d:"被打时，扎伤身边的怪"},
+ bubble:{n:"泡泡护盾",r:3,ic:"bubble",s:{},fx:{shield:1},d:"每 8 秒挡下一次伤害"},
+ band:{n:"狂战士头巾",r:3,ic:"band",s:{},fx:{rage:1},d:"血越少伤害越高，最多 +60%"},
+ buddy:{n:"小跟班奶蛙",r:2,ic:"buddy",s:{},fx:{drone:1},d:"一只小奶蛙跟着你，帮你开枪（可以叠）"},
+ tooth:{n:"金牙",r:1,ic:"tooth",s:{},fx:{gold:8},d:"打死怪 8% 多掉 1 滴奶"},
+ book:{n:"利息存折",r:2,ic:"book",s:{},fx:{interest:1},d:"每波结束，手上的奶滴多 10%（最多 +30）"},
+ sign:{n:"安迪的签名",r:2,ic:"pen",s:{luck:5},fx:{laugh:1},d:"奶蛙笑攒得快一倍"},
+});
+Object.assign(UNLOCK_I,{prism:180,battery:110,bubble:110,band:110,buddy:80,fshoe:70});

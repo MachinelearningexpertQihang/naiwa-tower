@@ -241,3 +241,15 @@ p.big{font-size:30px;color:#F6F2EA!important;margin:10px 0 18px!important}
 .evofx .rib{position:relative}.evofx .nm{position:relative;font-size:48px;color:#FFD23E;margin-top:20px;text-shadow:4px 4px #1D1A22}.evofx p{position:relative;color:#F6F2EA}
 .col,.pick{background:rgba(20,18,24,.86)}
 .ch small{font-size:24px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0 6px}
+/* ===================== 0.4 ===================== */
+.offer p.fxd{font-size:24px;line-height:1.1;color:#FFE59A;margin:0 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bossin{position:absolute;inset:0;pointer-events:none!important;display:flex;flex-direction:column;justify-content:center;background:rgba(10,6,14,.45);animation:fade .2s}
+.bossin .bar1{height:70px;background:#1D1A22;animation:slideL .35s cubic-bezier(.3,1.4,.5,1) both}.bossin .bar1.b{animation-name:slideR}
+.bossin .card{display:flex;align-items:center;gap:24px;padding:18px 40px;background:linear-gradient(90deg,#B0303A,#5A1A2A);box-shadow:0 6px 0 #1D1A22,0 -6px 0 #1D1A22;animation:slideR .4s .05s cubic-bezier(.3,1.4,.5,1) both}
+.bossin .pt{filter:drop-shadow(6px 6px 0 rgba(0,0,0,.4))}
+.bossin small{display:block;font-size:30px;color:#FFD0D0}.bossin b{font-weight:normal;font-size:64px;color:#FFF6C8;text-shadow:4px 4px 0 #1D1A22}
+.bossin.out{animation:fadeo .45s forwards}
+@keyframes slideL{from{transform:translateX(-100%)}}@keyframes slideR{from{transform:translateX(100%)}}@keyframes fadeo{to{opacity:0}}
+.chestpop{position:absolute;left:110px;right:110px;top:52%;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none!important;animation:bin .35s cubic-bezier(.3,1.6,.5,1)}
+.chestpop small{font-size:24px;color:#9A93AA}.chestpop b{font-weight:normal;font-size:40px}.chestpop p{font-size:24px;color:#C9C3D6}.chestpop i{font-style:normal;color:#F2C14E}
+.chestpop.out{animation:bout .4s forwards}
