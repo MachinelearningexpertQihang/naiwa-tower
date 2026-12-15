@@ -3,7 +3,7 @@
    - 不用装任何依赖，一个文件
    - 只查你允许的视频（ALLOW），别人拿去查别的视频会被拒绝
    - 同一条视频 60 秒内只查一次 B站，再多人打开奶蛙池也不会给 B站 添麻烦
-   返回：{"ok":1,"bvid":"BV...","title":"...","view":12345,"t":1734250000000}
+   返回：{"ok":1,"bvid":"BV...","title":"...","view":12345,"coin":678,"like":900,"t":1734250000000}
 
    本地试：node index.js  然后打开 http://localhost:9000/view?bvid=你的BV号
    腾讯云 Web 函数：入口就是这个文件，监听 9000 端口（下面已经写好了） */
@@ -23,7 +23,7 @@ async function getView(bvid){
   const c=cache.get(bvid);if(c&&Date.now()-c.t<CACHE_MS)return c;
   const j=await getJSON(UPSTREAM+encodeURIComponent(bvid));
   if(!j||j.code!==0||!j.data||!j.data.stat)throw new Error("bili "+(j&&j.code)+" "+(j&&j.message));
-  const v={ok:1,bvid,title:j.data.title,view:j.data.stat.view,t:Date.now()};
+  const st=j.data.stat;const v={ok:1,bvid,title:j.data.title,view:st.view,coin:st.coin||0,like:st.like||0,t:Date.now()};
   cache.set(bvid,v);return v}
 
 function send(res,code,obj){res.writeHead(code,{"Content-Type":"application/json; charset=utf-8","Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, OPTIONS","Cache-Control":"no-store"});res.end(JSON.stringify(obj))}

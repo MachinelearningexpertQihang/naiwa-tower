@@ -32,3 +32,5 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1B1426;color:#F6F2E
 #pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #pops b{position:absolute;font-weight:normal;font-size:20px;color:#FFF6C8;-webkit-text-stroke:3px #1D1A22;paint-order:stroke fill;transform:translate(-50%,-50%);animation:pop .9s ease-out forwards;white-space:nowrap}
 @keyframes pop{0%{transform:translate(-50%,-30%) scale(.6);opacity:0}20%{transform:translate(-50%,-60%) scale(1.1);opacity:1}100%{transform:translate(-50%,-160%) scale(1);opacity:0}}
+#src{margin-top:4px;font-size:12px;color:#CFC6DC;white-space:nowrap}#src b{font-weight:normal;color:#FFF6C8}#src i{font-style:normal;margin-left:3px;font-size:10px;padding:0 4px;border-radius:4px;background:#FFD23E;color:#4A3000;vertical-align:1px}
+#pops b.coinPop{color:#FFE27A;font-size:18px}

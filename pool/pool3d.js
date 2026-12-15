@@ -76,8 +76,9 @@ const frogs=new THREE.InstancedMesh(FROG,frogMat,MAXI);frogs.count=0;frogs.insta
 frogs.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(MAXI*3).fill(1),3);
 const andis=new THREE.InstancedMesh(ANDI,andiMat,400);andis.count=0;andis.frustumCulled=false;andis.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(400*3).fill(1),3);scene.add(andis);
 let fi=0,ai=0;   // 环形写入位置
-const TINT={n:[1,1,1],dim:[.9,.87,.82],gold:[1.12,1.0,.55],crown:[1.2,1.06,.5],warm:[1.04,.97,.9]};
-function kindOf(i){if(i%1000===0)return"crown";if(i%100===0)return"gold";const r=rnd();if(r<.0025)return"andi";if(r<.25)return"dim";if(r<.45)return"warm";return"n"}
+const TINT={coin:[1.3,.98,.3],n:[1,1,1],dim:[.9,.87,.82],gold:[1.12,1.0,.55],crown:[1.2,1.06,.5],warm:[1.04,.97,.9]};
+let COINP=0;   // 开场一次性堆出来时，投币来的那部分奶蛙占多少（画成金色）
+function kindOf(i){if(i%1000===0)return"crown";if(COINP&&rnd()<COINP)return"coin";if(i%100===0)return"gold";const r=rnd();if(r<.0025)return"andi";if(r<.25)return"dim";if(r<.45)return"warm";return"n"}
 /* 立体贴图的 instanceMatrix：位置 + 大小 + 左右朝向（x 缩放的正负） */
 function bbM(m,x,y,z,s,flip){m.set(s*flip,0,0,x, 0,s,0,y, 0,0,s,z, 0,0,0,1);return m}
 
@@ -151,10 +152,14 @@ function bake(n){baking=true;for(let k=0;k<n;k++){count++;const kind=kindOf(coun
 const FALLMAX=160;const fallI=new THREE.InstancedMesh(FROG,frogMat,FALLMAX);fallI.count=0;fallI.frustumCulled=false;fallI.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(FALLMAX*3).fill(1),3);scene.add(fallI);
 const fallA=new THREE.InstancedMesh(ANDI,andiMat,20);fallA.count=0;fallA.frustumCulled=false;fallA.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(20*3).fill(1),3);scene.add(fallA);
 let falling=[];
-function drop(){count++;const kind=kindOf(count);const[x,z]=randPos();const yaw=rnd()*TAU;
+function drop(forced,at){count++;const kind=forced||kindOf(count);const[x,z]=at||randPos();const yaw=rnd()*TAU;
  if(falling.length>=FALLMAX){settle(x,z,kind,yaw,.5);return}
  falling.push({x,z,y:maxH+R*.9+4+frnd()*R*.4,vy:-2-frnd()*3,kind,yaw,spin:(frnd()-.5)*6,t:0});
  if(count%100===0)milestone(count)}
+/* 投币：一次掉 5 只金奶蛙，挤在一起掉下来 */
+function dropCoin(){const[x,z]=randPos();const s=Math.max(.5,R*.05);for(let i=0;i<5;i++){const a=i/5*TAU+frnd(),d=s*(.4+frnd()*.6);drop("coin",[clamp(x+Math.cos(a)*d,-R+.6,R-.6),clamp(z+Math.sin(a)*d,-R+.6,R-.6)])}
+ playVox("gaga",.35);coinPop()}
+function coinPop(){const b=document.createElement("b");b.textContent="投币 +5 只金奶蛙";b.className="coinPop";b.style.left=(30+frnd()*40)+"%";b.style.top=(28+frnd()*20)+"%";$("#pops").appendChild(b);setTimeout(()=>b.remove(),950)}
 /* 粒子（落地溅起的奶花、金奶蛙的金光） */
 const PN=600,pPos=new Float32Array(PN*3),pCol=new Float32Array(PN*3),pts=[];
 const pGeo=new THREE.BufferGeometry();pGeo.setAttribute("position",new THREE.BufferAttribute(pPos,3));pGeo.setAttribute("color",new THREE.BufferAttribute(pCol,3));
@@ -170,15 +175,22 @@ function introTick(dt){if(!intro)return;intro.t+=dt;const k=Math.min(1,intro.t/i
 
 /* ---------- 数据 ---------- */
 let demo=false,lastOk=0,fails=0;
-function onView(v){v=Math.max(0,Math.floor(v));if(target===null){target=v;startIntro(v);return}
- if(v>target){const d=v-target;target=v;if(d>400){bake(d-150);pending+=150}else pending+=d;dripGap=clamp(CFG.poll*.85/Math.max(1,pending),.06,6)}}
+let tView=null,tCoin=0,coinQ=0,coinT=0;
+function onStat(view,coin){view=Math.max(0,Math.floor(view||0));coin=Math.max(0,Math.floor(coin||0));
+ if(tView===null){tView=view;tCoin=coin;target=view+coin*5;COINP=target?coin*5/target:0;startIntro(target);drawSrc();return}
+ const dv=view-tView,dc=coin-tCoin;
+ if(dv>0){tView=view;if(dv>400){COINP=0;bake(dv-150);pending+=150}else pending+=dv;dripGap=clamp(CFG.poll*.85/Math.max(1,pending),.06,6)}
+ if(dc>0){tCoin=coin;let q=dc;if(q>40){COINP=1;bake((q-20)*5);COINP=0;q=20}coinQ+=q;coinT=Math.min(coinT,.3)}
+ target=tView+tCoin*5;drawSrc()}
+function drawSrc(){$("#src").innerHTML=`播放 <b>${(tView||0).toLocaleString("zh-CN")}</b> · 硬币 <b>${tCoin.toLocaleString("zh-CN")}</b><i>×5</i>`}
+const onView=v=>onStat(v,tCoin);
 async function poll(){if(!CFG.api||!CFG.bvid){startDemo();return}
  try{const u=CFG.api+(CFG.api.includes("?")?"&":"?")+"bvid="+encodeURIComponent(CFG.bvid);const r=await fetch(u,{cache:"no-store"});const j=await r.json();
-  if(!j||!j.ok||typeof j.view!=="number")throw new Error("bad");fails=0;lastOk=Date.now();onView(j.view);setStat()}
+  if(!j||!j.ok||typeof j.view!=="number")throw new Error("bad");fails=0;lastOk=Date.now();onStat(j.view,j.coin);setStat()}
  catch(e){fails++;setStat();if(target===null&&fails>=2){startDemo("连不上服务器，先用演示数字");return}}
  setTimeout(poll,CFG.poll*1000)}
 function startDemo(why){demo=true;$("#stat").className="";$("#stat").textContent=(why||"演示模式")+" · 接上云函数后就是真实播放量";
- onView(DEMO_START!=null?DEMO_START:2333);let v=target;setInterval(()=>{if(frnd()<.7){v+=1+Math.floor(frnd()*frnd()*6);onView(v)}},2500)}
+ const v0=DEMO_START!=null?DEMO_START:2333;let v=v0,c=Math.floor(v0/25);onStat(v,c);setInterval(()=>{if(frnd()<.7)v+=1+Math.floor(frnd()*frnd()*6);if(frnd()<.25)c+=1;onStat(v,c)},2500)}
 function setStat(){if(demo)return;const el=$("#stat");if(lastOk){const s=Math.round((Date.now()-lastOk)/1000);el.className="live";el.textContent=`实时播放量 · ${s<5?"刚刚":s+" 秒前"}更新`}else{el.className="";el.textContent=fails?"正在重连……":"正在连接……"}}
 setInterval(setStat,5000);
 
@@ -190,7 +202,7 @@ let plopT=0;function plop(big){if(!AC||plopT>0)return;plopT=.07;const o=AC.creat
 document.addEventListener("visibilitychange",()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
 
 /* ---------- 安迪、横幅、里程碑 ---------- */
-const IDLE=["每一只奶蛙，都是一个看过视频的你。","再多点播放，奶蛙就要堆成山了！","嘎嘎滴辣虾！","看到金色的了吗？每第 100 只是金奶蛙。","每第 1000 只是大一号的王冠金奶蛙！","听说池子里偶尔会掉进一个白色的我？","把视频转给朋友，池子涨得更快哦。","拖一拖屏幕，可以绕着池子看。"];
+const IDLE=["每一只奶蛙，都是一个看过视频的你。","投 1 个硬币，池子里就掉进 5 只金奶蛙！","再多点播放，奶蛙就要堆成山了！","嘎嘎滴辣虾！","看到金色的了吗？每第 100 只是金奶蛙。","每第 1000 只是大一号的王冠金奶蛙！","听说池子里偶尔会掉进一个白色的我？","把视频转给朋友，池子涨得更快哦。","拖一拖屏幕，可以绕着池子看。"];
 let sayT=7;function say(t){$("#say").textContent=t;const a=$("#andi");a.classList.remove("talk");void a.offsetWidth;a.classList.add("talk");sayT=9}
 let bT=0;function banner(a,b){const el=$("#banner");el.innerHTML=a+(b?`<small>${b}</small>`:"");el.classList.add("on");bT=1.9}
 function milestone(n){if(baking)return;if(n%1000===0){banner(`第 ${n.toLocaleString("zh-CN")} 只！`,"王冠金奶蛙来了");say(`第 ${n.toLocaleString("zh-CN")} 只奶蛙到了！谢谢你们！`);playVox("laugh3")}else playVox("gaga",.45)}
@@ -215,10 +227,11 @@ let last=performance.now(),TIME=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;TIME+=dt;
  introTick(dt);
  if(pending>0){dripT-=dt;while(dripT<=0&&pending>0){drop();pending--;dripT+=dripGap}}else dripT=0;
+ if(coinQ>0){coinT-=dt;if(coinT<=0){dropCoin();coinQ--;coinT=clamp(CFG.poll*.85/Math.max(1,coinQ),.35,6)}}
  // 掉落
  const g=Math.max(14,R*2.2);let fiN=0,faN=0;
  for(let i=falling.length-1;i>=0;i--){const f=falling[i];f.t+=dt;f.vy-=g*dt;f.y+=f.vy*dt;const sc=f.kind==="crown"?1.6:1,top=landH(f.x,f.z,Math.max(.3*sc,cell*.55));
-  if(f.y<=top){falling.splice(i,1);const p=settle(f.x,f.z,f.kind,f.yaw,.5);if(R<30)burst(p.x,p.y+.3,p.z,f.kind==="crown"?26:6,f.kind==="crown"||f.kind==="gold"?[1,.85,.3]:[1,.96,.85],f.kind==="crown"?5:2.2);plop(f.kind==="crown");continue}}
+  if(f.y<=top){falling.splice(i,1);const p=settle(f.x,f.z,f.kind,f.yaw,.5);if(R<30)burst(p.x,p.y+.3,p.z,f.kind==="crown"?26:f.kind==="coin"?14:6,f.kind==="crown"||f.kind==="gold"||f.kind==="coin"?[1,.82,.2]:[1,.96,.85],f.kind==="crown"?5:f.kind==="coin"?3.2:2.2);plop(f.kind==="crown");continue}}
  for(const f of falling){const sc=f.kind==="crown"?1.6:1,fl=Math.sin(f.t*f.spin*2+f.yaw)>0?1:-1;bbM(tmpM,f.x,f.y,f.z,sc,fl);
   if(f.kind==="andi"){if(faN<20)fallA.setMatrixAt(faN++,tmpM)}else if(fiN<FALLMAX){fallI.setMatrixAt(fiN,tmpM);const t=TINT[f.kind]||TINT.n;fallI.instanceColor.setXYZ(fiN,t[0],t[1],t[2]);fiN++}}
  fallI.count=fiN;fallA.count=faN;fallI.instanceMatrix.needsUpdate=true;fallI.instanceColor.needsUpdate=true;fallA.instanceMatrix.needsUpdate=true;
