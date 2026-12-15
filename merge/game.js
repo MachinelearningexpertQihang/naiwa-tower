@@ -114,15 +114,16 @@ function step(h){
  balls=balls.filter(b=>!b.dead||(scene.remove(b.o),scene.remove(b.sh),false))}
 
 /* ---------- 合成 ---------- */
-let score=0,best=0,maxLv=0,combo=0,comboT=0,state="play",dangerT=0,shakes=1,drops=0,andiAt=20,camShake=0;
-try{const s=JSON.parse(localStorage.getItem("naiwa-merge")||"{}");best=s.best||0}catch(e){}
+let warnCd=0,score=0,best=0,maxLv=0,combo=0,comboT=0,state="play",dangerT=0,shakes=1,drops=0,andiAt=20,camShake=0;
+let SAVE={best:0,games:0,followed:0,dex:[0],mute:0};try{Object.assign(SAVE,JSON.parse(localStorage.getItem("naiwa-merge")||"{}"))}catch(e){}best=SAVE.best||0;
+function save(){SAVE.best=best;try{localStorage.setItem("naiwa-merge",JSON.stringify(SAVE))}catch(e){}}
 const TRI=n=>n*(n+1)/2;
 function doMerges(){for(const m of merges){
  if(m.andi){const t=m.t;if(t.dead)continue;burst(m.andi.x,m.andi.y,"#FFFFFF",18,1);voice("andi",.7);
   if(t.lv<LV.length-1){const nb=mkBall(t.lv+1,t.x,t.y+.1,false);nb.vx=t.vx;nb.vy=3;nb.grow=.55;kill(t);addScore(TRI(t.lv+2),nb);reach(t.lv+1);say(`安迪摸了摸${LV[t.lv].n}，它变成了${LV[t.lv+1].n}！`)}
   else{addScore(500,t);say("安迪抱了抱初始奶蛙，+500！")}continue}
  const{a,b}=m;const tm=a.m+b.m,x=(a.x*a.m+b.x*b.m)/tm,y=(a.y*a.m+b.y*b.m)/tm,lv=a.lv;
- burst(x,y,LV[lv].c,10+lv*3,LV[lv].r);
+ burst(x,y,LV[lv].c,10+lv*3,LV[lv].r);ring(x,y,LV[Math.min(lv+1,LV.length-1)].r,LV[Math.min(lv+1,LV.length-1)].c);
  if(lv===LV.length-1){addScore(2000,{x,y});banner("两只初始奶蛙合体！","+2000");voice("laugh3");camShake=.6;continue}
  const nb=mkBall(lv+1,x,y,false);nb.vx=(a.vx*a.m+b.vx*b.m)/tm;nb.vy=Math.max(2,(a.vy*a.m+b.vy*b.m)/tm+2);nb.grow=.6;
  combo=comboT>0?combo+1:1;comboT=1.2;
@@ -131,7 +132,7 @@ function doMerges(){for(const m of merges){
  if(lv+1===LV.length-1){banner("合成大奶蛙！","初始奶蛙登场");voice("laugh3");camShake=.5}
  else if(lv+1>=7||combo>=3)voice(["laugh1","laugh2","laugh3"][Math.min(2,Math.floor((lv+combo)/4))],.7)}
  merges=[]}
-function reach(lv){if(lv>maxLv){maxLv=lv;if(lv===9){shakes++;$("#shakeN").textContent=shakes;$("#shake").disabled=false;say("合出星空猫蛙！送你一次摇一摇～")}else if(lv>=5)say(`第一次合出「${LV[lv].n}」！`)}drawChain()}
+function reach(lv){if(!SAVE.dex.includes(lv)){SAVE.dex.push(lv);save();if(lv>=1)newCard(lv)}if(lv>maxLv){maxLv=lv;if(lv===9){shakes++;$("#shakeN").textContent=shakes;$("#shake").disabled=false;say("合出星空猫蛙！送你一次摇一摇～")}}drawChain()}
 function drawChain(){[...$("#chain").children].forEach((e,i)=>{e.classList.toggle("got",i<=maxLv);e.classList.toggle("max",i===maxLv)});$("#evoMax").textContent="最大："+LV[maxLv].n;$("#evoN").textContent=(maxLv+1)+"/"+LV.length}
 function addScore(n,at){score+=n;$("#score").textContent=score;if(at)floatTxt(at.x,at.y,"+"+n)}
 
@@ -150,7 +151,7 @@ cv.addEventListener("pointermove",e=>{if(down||e.pointerType==="mouse")aimX=toWo
 addEventListener("pointerup",e=>{if(!down)return;down=false;aimX=toWorldX(e.clientX);drop()});
 $("#shake").onclick=()=>{audio();if(state!=="play"||shakes<=0)return;shakes--;$("#shakeN").textContent=shakes;$("#shake").disabled=shakes<=0;camShake=.5;voice("gaga",.6);
  for(const b of balls)if(!b.held){b.vy+=7+rnd()*5;b.vx+=(rnd()-.5)*7;b.av+=(rnd()-.5)*8}say("摇摇摇！")};
-$("#again").onclick=()=>{audio();restart()};
+$("#again").onclick=()=>{audio();gateThen(restart)};
 
 /* ---------- 特效：碎屑、飘字、连合、横幅 ---------- */
 const PN=400,pPos=new Float32Array(PN*3),pCol=new Float32Array(PN*3),parts=[];
@@ -173,7 +174,8 @@ function pop(lv){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=
 document.addEventListener("visibilitychange",()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
 
 /* ---------- 一局 ---------- */
-function gameOver(){state="over";$("#over").hidden=false;$("#oScore").textContent=score;if(score>best){best=score;$("#oBest").textContent="新纪录！";try{localStorage.setItem("naiwa-merge",JSON.stringify({best}))}catch(e){}}else $("#oBest").textContent="最高 "+best;
+function gameOver(){state="over";$("#over").hidden=false;$("#oScore").textContent=score;SAVE.games=(SAVE.games||0)+1;LB.submit(score);
+ if(score>best){best=score;$("#oBest").textContent="新纪录！";}else $("#oBest").textContent="最高 "+best;save();
  $("#oMax").textContent="这局最大："+LV[maxLv].n;$("#best").textContent="最高 "+best;voice("laugh2")}
 function restart(){for(const b of balls){scene.remove(b.o);scene.remove(b.sh)}balls=[];merges=[];score=0;maxLv=0;combo=0;dangerT=0;shakes=1;drops=0;andiAt=20;state="play";$("#over").hidden=true;$("#score").textContent=0;$("#shakeN").textContent="1";$("#shake").disabled=false;drawChain();
  cur=0;nxt=rollLv();aimX=0;if(held){scene.remove(held.o);scene.remove(held.sh)}held=null;newHeld();say("两个一样的碰在一起，就会合成更大的！")}
@@ -188,10 +190,13 @@ const camBase=new THREE.Vector3();addEventListener("resize",resize);
 /* ---------- 主循环 ---------- */
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.033,(now-last)/1000);last=now;
- if(state==="play"){const n=8;for(let i=0;i<n;i++){if(held){held.x=clamp(aimX,L+held.r,R-held.r);held.y=DROPY;held.vx=held.vy=0}step(dt/n);doMerges()}
+ if(state==="play"||state==="title"){const n=8;for(let i=0;i<n;i++){if(held){held.x=clamp(aimX,L+held.r,R-held.r);held.y=DROPY;held.vx=held.vy=0}step(dt/n);doMerges()}
   if(cd>0)cd-=dt;if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
-  let over=false;for(const b of balls)if(!b.held&&b.age>1.2&&b.y+b.r>DL)over=true;dangerT=over?dangerT+dt:Math.max(0,dangerT-dt*2);if(dangerT>2.6)gameOver()}
+  if(state==="play"){let over=false,near=false;for(const b of balls){if(b.held)continue;if(b.age>1.2&&b.y+b.r>DL)over=true;if(b.age>1.2&&b.y+b.r>DL-1.6)near=true}dangerT=over?dangerT+dt:Math.max(0,dangerT-dt*2);if(dangerT>2.6)gameOver();
+   if(near&&warnCd<=0){warnCd=12;say("要满啦！快合掉上面的团子！");voice("gaga",.5)}warnCd-=dt}
+  else titleTick(dt)}
  else for(const b of balls){b.sqT+=dt}
+ fxTick(dt);
  for(const b of balls){if(b.held&&b.grow<1)b.grow=Math.min(1,b.grow+dt*5);upd3(b)}
  if(held){guide.visible=true;guide.position.x=held.x;const h=DROPY-held.r;guide.scale.y=h;guide.position.y=h/2}else guide.visible=false;
  dline.material.opacity=dangerT>0?.55+.45*Math.sin(now/80):.4;
@@ -203,4 +208,61 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.033,(now-las
  if(sayT>0){sayT-=dt;if(sayT<=0)$("#andiTip").style.opacity=0}
  renderer.render(scene,camera)}
 
-loadAll().then(()=>{resize();$("#best").textContent="最高 "+best;restart();requestAnimationFrame(frame)});
+loadAll().then(()=>{resize();$("#best").textContent="最高 "+best;toTitle();requestAnimationFrame(frame)});
+
+/* ===================== 0.2 ===================== */
+/* 合成光环：一圈彩色的环从合成的地方扩散开 */
+const RINGS=[];const RING_G=new THREE.RingGeometry(.82,1,40);
+function ring(x,y,r,col){const m=new THREE.Mesh(RING_G,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9,depthWrite:false}));m.position.set(x,y,r*.8+.2);m.scale.setScalar(r*.8);scene.add(m);RINGS.push({m,t:0,r})}
+function fxTick(dt){for(let i=RINGS.length-1;i>=0;i--){const g=RINGS[i];g.t+=dt;const k=g.t/.45;g.m.scale.setScalar(g.r*(.8+k*1.2));g.m.material.opacity=.9*(1-k);if(k>=1){scene.remove(g.m);g.m.material.dispose();RINGS.splice(i,1)}}}
+
+/* 第一次合出某一级：弹出「新奶蛙！」卡片 */
+let ncT=0;function newCard(lv){const c=$("#newCard");$("#ncImg").src=`img/l${lv+1}.png`;$("#ncLv").textContent=`新奶蛙！第 ${lv+1} 级`;$("#ncName").textContent=LV[lv].n;c.hidden=false;c.style.animation="none";void c.offsetWidth;c.style.animation="";clearTimeout(ncT);ncT=setTimeout(()=>c.hidden=true,1900);voice(lv>=6?"laugh2":"laugh1",.6)}
+
+/* 标题页：背景里团子自己往下掉、自己合成 */
+let tDrop=0;
+function toTitle(){for(const b of balls){scene.remove(b.o);scene.remove(b.sh)}balls=[];if(held){scene.remove(held.o);scene.remove(held.sh);held=null}state="title";$("#over").hidden=true;$("#title").classList.remove("hide");
+ $("#tBest").textContent=best?`最高分 ${best} · 已收集 ${SAVE.dex.length}/11 种奶蛙`:"第一次玩？试试看能合到第几级～";drawChain()}
+function titleTick(dt){tDrop-=dt;if(tDrop<=0){tDrop=.75;const lv=Math.floor(rnd()*rnd()*5);const b=mkBall(lv,L+1+rnd()*(TW-2),DROPY,false);b.vy=-2}
+ if(balls.some(b=>b.y+b.r>DL-1)){for(const b of balls){burst(b.x,b.y,LV[b.lv].c,6,b.r);scene.remove(b.o);scene.remove(b.sh)}balls=[]}}
+$("#start").onclick=()=>{audio();music.start();$("#title").classList.add("hide");restart()};
+$("#oHome").onclick=()=>{audio();toTitle()};
+
+/* 第二局起要关注作者（和其他奶蛙游戏一样；不在 B站 里打开时直接放行） */
+function gateThen(go){if(SAVE.games>=1&&!SAVE.followed&&window.FOLLOW_GATE){FOLLOW_GATE({title:"关注作者，开始下一局",desc:"关注 {who}，<br>合成大奶蛙就能一直玩！",ok:()=>{SAVE.followed=1;save();go()},no:()=>{}})}else go()}
+{const st=$("#start").onclick;$("#start").onclick=()=>gateThen(st)}
+
+/* 图鉴 */
+function modal(t,html){$("#mTitle").textContent=t;$("#mBody").innerHTML=html;$("#modal").hidden=false}
+$("#mX").onclick=()=>{$("#modal").hidden=true};$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").hidden=true};
+function dex(){modal(`奶蛙图鉴 ${SAVE.dex.length}/11`,`<div class="dex">${LV.map((l,i)=>{const got=SAVE.dex.includes(i);return`<div class="${got?"":"no"}"><img src="img/l${i+1}.png" alt=""><small>第 ${i+1} 级</small><b>${got?l.n:"？？？"}</b></div>`}).join("")}</div>`)}
+$("#tDex").onclick=()=>{audio();dex()};$("#chain").onclick=()=>{audio();dex()};
+
+/* B站 排行榜：board 1 = 历史最高分 */
+const LB={ok(){return !!(window.toy&&toy.getRankList&&toy.submitScore)},to(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))])},
+ submit(v){if(!this.ok()||!(v>0))return;this.to(toy.submitScore({board:1,score:Math.floor(v)}),10000).catch(()=>{})},
+ async show(){modal("排行榜",`<p class="rkTip">正在读取……</p>`);if(!this.ok()){$("#mBody").innerHTML=`<p class="rkTip">在 B站 App 里打开<br>就能看到全站排行榜啦</p>`;return}
+  try{const L=await this.to(toy.getRankList({board:1,period:"all",limit:50}),8000)||[];let me=null;try{me=toy.getMyRank?await this.to(toy.getMyRank({board:1,period:"all"}),6000):null}catch(e){}
+   const esc=t=>String(t||"奶蛙").replace(/[<>&"]/g,"").slice(0,12);
+   $("#mBody").innerHTML=(L.length?L.map((r,i)=>`<div class="rk"><i>${r.rank||i+1}</i><span>${esc(r.nickname)}</span><em>${r.score}</em></div>`).join(""):`<p class="rkTip">还没有人上榜，<br>你来当第一名吧！</p>`)+(me&&me.score?`<div class="rk me"><i>${me.rank||"-"}</i><span>我</span><em>${me.score}</em></div>`:"")}
+  catch(e){$("#mBody").innerHTML=`<p class="rkTip">排行榜暂时打不开，等一下再试</p>`}}};
+$("#tRank").onclick=()=>{audio();LB.show()};$("#oRank").onclick=()=>{audio();LB.show()};
+
+/* 背景音乐：一段轻快的小曲（代码合成，不占包体） */
+const music={on:false,t:0,step:0,timer:0,
+ start(){if(SAVE.mute||!AC||this.on)return;this.on=true;this.t=AC.currentTime+.1;this.step=0;this.timer=setInterval(()=>this.sched(),100)},
+ stop(){this.on=false;clearInterval(this.timer)},
+ sched(){if(!AC||document.hidden)return;const bpm=112,sp=60/bpm/2;
+  const C=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],MEL=[72,74,76,79,76,74,72,69, 72,74,76,74,72,69,67,69, 65,67,69,72,69,67,65,64, 67,69,71,74,71,69,67,62];
+  while(this.t<AC.currentTime+.4){const s=this.step,bar=Math.floor(s/8)%4,ch=C[bar];
+   if(s%8===0)for(const n of ch)this.note(n-12,sp*7.5,.035,"triangle");
+   if(s%2===0)this.note(ch[0]-24,sp*1.6,.06,"sine");
+   const m=MEL[s%32];if(s%32<28||s%2===0)this.note(m,sp*.9,.03,"square");
+   this.t+=sp;this.step++}},
+ note(n,d,v,type){const f=440*Math.pow(2,(n-69)/12),o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,this.t);g.gain.linearRampToValueAtTime(v,this.t+.01);g.gain.exponentialRampToValueAtTime(.0005,this.t+d);o.connect(g).connect(AC.destination);o.start(this.t);o.stop(this.t+d+.05)}};
+function muteUI(){$("#mute").classList.toggle("off",!!SAVE.mute)}muteUI();
+$("#mute").onclick=()=>{audio();SAVE.mute=SAVE.mute?0:1;save();muteUI();if(SAVE.mute)music.stop();else music.start()};
+{const _v=voice;voice=function(k,v){if(SAVE.mute)return;_v(k,v)}}
+{const _b=blip;blip=function(){if(SAVE.mute)return;_b.apply(this,arguments)}}
+{const _p=pop;pop=function(l){if(SAVE.mute)return;_p(l)}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&music.on&&AC)music.t=Math.max(music.t,AC.currentTime+.05)});

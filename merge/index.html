@@ -10,6 +10,7 @@
  <canvas id="cv"></canvas>
  <div id="hud">
   <div class="sc"><small>分数</small><b id="score">0</b><i id="best">最高 0</i></div>
+  <button id="mute" title="声音">♪</button>
   <div class="nx"><small>下一个</small><div id="next"></div></div>
  </div>
  <div id="combo"></div>
@@ -20,9 +21,18 @@
  <div id="andiTip"><img src="img/andi.png" alt=""><span id="say">两个一样的碰在一起，就会合成更大的！</span></div>
  <div id="over" hidden><div class="box">
   <h2>满啦！</h2><div class="big" id="oScore">0</div><p id="oBest"></p><p id="oMax"></p>
-  <button id="again">再来一局</button></div></div>
+  <button id="again">再来一局</button><div class="row2"><button class="sub" id="oRank">排行榜</button><button class="sub" id="oHome">回主页</button></div></div></div>
+ <div id="title"><div class="tBox">
+  <img class="tFrog" src="img/l11.png" alt=""><div class="tName"><small>奶蛙工作室</small>合成大奶蛙</div>
+  <p class="tSub">两个一样的碰在一起，合成更大的<br>一路合到——<b>初始奶蛙</b>！</p>
+  <button id="start">开始游戏</button>
+  <div class="row2"><button class="sub" id="tRank">排行榜</button><button class="sub" id="tDex">奶蛙图鉴</button></div>
+  <p class="tBest" id="tBest"></p></div></div>
+ <div id="newCard" hidden><img id="ncImg" alt=""><div><small id="ncLv">新奶蛙！</small><b id="ncName"></b></div></div>
+ <div id="modal" hidden><div class="mBox"><div class="mHead"><b id="mTitle"></b><button id="mX">×</button></div><div id="mBody"></div></div></div>
 </div>
 <script src="three.min.js"></script>
+<script src="follow.js"></script>
 <script src="vox.js"></script>
 <script src="game.js"></script>
 </body></html>
