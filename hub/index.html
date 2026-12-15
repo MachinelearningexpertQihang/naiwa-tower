@@ -4,83 +4,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>奶蛙游戏厅</title>
 <style>
-:root{--bg:#0c0a12;--bg1:#15111f;--bg2:#1c1729;--bg3:#262036;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);
- --txt:#f6f2fb;--sub:#aca3bd;--dim:#726a86;--y:#ffd23f;--y2:#ffb52e;--pink:#fb7299;--green:#3ecf8e;--r:14px}
+:root{--bg:#0c0a12;--bg1:#13101c;--bg2:#1a1626;--bg3:#231d33;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+ --txt:#f4f0fa;--sub:#a79fb8;--dim:#6f6882;--y:#ffd23f;--y2:#ffb52e;--pink:#fb7299;--green:#3ecf8e;--blue:#5aa7ff;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body{min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px);background:radial-gradient(120% 60% at 50% -10%,#2a1f45 0,rgba(12,10,18,0) 60%) no-repeat,var(--bg)}
+body{min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 button{font:inherit;color:inherit}
 [hidden]{display:none!important}
-.wrap{max-width:1120px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 
-/* ---------- 顶栏 + 标签 ---------- */
-.top{position:sticky;top:0;z-index:20;background:rgba(12,10,18,.88);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-.bar{display:flex;align-items:center;gap:12px;height:54px}
+/* ---------- 导航 ---------- */
+.nav{position:sticky;top:0;z-index:20;background:rgba(12,10,18,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.nav .in{display:flex;align-items:center;gap:14px;height:58px}
 .brand{display:flex;align-items:center;gap:10px;cursor:pointer;flex:none}
-.brand .lg{width:34px;height:34px;border-radius:10px;background:radial-gradient(circle at 50% 35%,#fff3b8,#ffc93b);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:transform .15s;box-shadow:0 4px 12px rgba(255,201,59,.25)}
-.brand .lg img{width:30px;margin-bottom:-3px}.brand:active .lg{transform:scale(.9) rotate(-8deg)}
+.brand .lg{width:36px;height:36px;border-radius:10px;background:radial-gradient(circle at 50% 35%,#fff3b8,#ffc93b);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:transform .15s}
+.brand .lg img{width:32px;margin-bottom:-3px}.brand:active .lg{transform:scale(.9) rotate(-8deg)}
 .brand b{font-size:17px;letter-spacing:.04em}.brand small{display:block;font-size:11px;color:var(--dim);margin-top:1px;font-weight:400}
-.fo{margin-left:auto;flex:none;height:32px;padding:0 14px;border-radius:999px;border:0;background:var(--pink);color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(251,114,153,.3)}
-.fo.done{background:var(--bg3);color:var(--sub);box-shadow:none}
-.tabs{display:flex;gap:26px;height:42px;align-items:stretch}
-.tabs button{position:relative;border:0;background:none;padding:0 2px;font-size:15px;color:var(--sub);cursor:pointer;font-weight:600}
-.tabs button.on{color:var(--txt)}
-.tabs button.on::after{content:"";position:absolute;left:50%;bottom:0;width:22px;height:3px;margin-left:-11px;border-radius:3px;background:var(--y)}
-.tabs button em{font-style:normal;margin-left:5px;font-size:11px;padding:1px 6px;border-radius:999px;background:var(--pink);color:#fff;vertical-align:2px}
+.tabs{display:flex;gap:2px;margin-left:8px}
+.tabs a{padding:8px 12px;border-radius:8px;font-size:14px;color:var(--sub);text-decoration:none;cursor:pointer;white-space:nowrap}
+.tabs a.on{color:var(--txt);background:var(--bg2)}
+.fo{margin-left:auto;flex:none;height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--pink);color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.fo.done{background:var(--bg3);color:var(--sub)}
+@media (max-width:640px){.tabs{margin-left:2px}.tabs a{padding:7px 9px}.brand small{display:none}.brand b{font-size:15px}}
+.tabs a em{font-style:normal;margin-left:4px;font-size:11px;padding:1px 6px;border-radius:999px;background:var(--pink);color:#fff;vertical-align:1px}
 .page{animation:pg .25s both}@keyframes pg{from{opacity:0;transform:translateY(6px)}}
-
-/* ---------- 推荐横幅 ---------- */
-.ban{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;background:var(--bg1);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 0 1px var(--line2)}
-.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}.slides::-webkit-scrollbar{display:none}
-.sl{flex:none;width:100%;scroll-snap-align:start;cursor:pointer}
-.sl .im{aspect-ratio:16/9;background:#000 center/cover}
-.sl .cap{display:flex;align-items:center;gap:10px;padding:11px 12px 12px}
-.sl .cap div{flex:1;min-width:0}
-.sl .cap b{display:flex;align-items:center;gap:7px;font-size:16px;letter-spacing:.02em}
-.sl .cap small{display:block;margin-top:4px;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (min-width:760px){.sl{display:grid;grid-template-columns:1.5fr 1fr;align-items:center}.sl .cap{flex-direction:column;align-items:flex-start;gap:14px;padding:22px 26px}.sl .cap b{font-size:26px}.sl .cap small{white-space:normal;font-size:14px;line-height:1.7;margin-top:8px}.sl .cap .btn{height:42px;padding:0 26px;font-size:15px}}
-.dots{position:absolute;right:12px;top:10px;z-index:2;display:flex;gap:5px}
-.dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.4);transition:width .25s,background .25s}.dots i.on{width:16px;background:var(--y)}
-.btn{display:inline-flex;align-items:center;justify-content:center;line-height:1;height:40px;padding:0 18px;border-radius:11px;border:0;background:linear-gradient(180deg,#ffe066,var(--y2));color:#2a1700;font-size:15px;font-weight:800;letter-spacing:.04em;cursor:pointer;box-shadow:0 6px 16px rgba(255,181,46,.28);transition:transform .12s,filter .12s;white-space:nowrap;flex:none}
-.btn:active{transform:translateY(1px) scale(.97);filter:brightness(.95)}
-.btn.sm{height:32px;padding:0 12px;font-size:13px;border-radius:9px;box-shadow:none}
-.btn.ghost{background:rgba(255,255,255,.08);color:var(--txt);box-shadow:none;border:1px solid var(--line2);font-weight:600}
-.badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.04em}
-.badge.new{background:var(--pink);color:#fff}.badge.up{background:var(--green);color:#06291a}
-
-/* ---------- 版块 ---------- */
-.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 10px}
-.sec h3{margin:0;font-size:17px;letter-spacing:.02em}.sec span{font-size:12px;color:var(--dim)}
-.recent{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.recent::-webkit-scrollbar{display:none}
-.rc{flex:none;width:76px;cursor:pointer;text-align:center}
-.rc .im{width:76px;height:76px;border-radius:18px;background:72% center/cover;box-shadow:0 0 0 1px var(--line2),0 6px 14px rgba(0,0,0,.4)}
-.rc b{display:block;margin-top:6px;font-size:11px;font-weight:500;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:0 14px}.filters::-webkit-scrollbar{display:none}
-.filters button{flex:none;height:30px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--sub);font-size:13px;cursor:pointer}
-.filters button.on{background:var(--txt);color:var(--bg);border-color:var(--txt);font-weight:700}
-
-/* ---------- 游戏卡片：手机一行两个 ---------- */
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
-@media (min-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.card{background:var(--bg1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;animation:fade .35s both;transition:transform .15s,border-color .2s}
-.card:active{transform:scale(.97)}
-@media (hover:hover){.card:hover{transform:translateY(-3px);border-color:var(--line2)}}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}}
-.card .im{position:relative;aspect-ratio:16/10;background:#000 center/cover}
-.card .im::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.45))}
-.card .im .badge{position:absolute;left:7px;top:7px;z-index:1}
-.card .im .v{position:absolute;right:7px;bottom:6px;z-index:1;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:5px;letter-spacing:.03em}
-.card .bd{padding:9px 10px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
-.card h4{margin:0;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .gn{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .ds{display:none;margin:4px 0 0;font-size:12px;line-height:1.55;color:var(--sub);-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media (min-width:700px){.card .ds{display:-webkit-box}}
-.card .btn{margin-top:8px;width:100%}
-.empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:40px 0}
-.cnt{margin:22px 0 0;text-align:center;font-size:12px;color:var(--dim)}
-
-/* ---------- 更新日志 ---------- */
 .tl{position:relative;margin-top:16px;padding-left:18px}
 .tl::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:var(--line2);border-radius:1px}
 .day{position:relative;margin:0 0 8px;font-size:12px;font-weight:700;color:var(--y);letter-spacing:.06em}
@@ -91,16 +38,80 @@ button{font:inherit;color:inherit}
 .ev b{display:flex;align-items:center;gap:6px;font-size:15px}.ev b span{font-size:11px;font-weight:700;color:#2a1700;background:var(--y);padding:1px 6px;border-radius:5px}
 .ev p{margin:6px 0 0;font-size:13px;line-height:1.7;color:var(--sub)}
 .ev .btn{margin-top:10px}
-.soon{position:relative;margin-top:22px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);min-height:190px;background:#000 url(cover/shengsi.webp) center/cover;image-rendering:pixelated}
-.soon::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,10,18,.95) 0,rgba(12,10,18,.65) 60%,rgba(12,10,18,.15))}
-.soon .in{position:relative;z-index:1;padding:20px 18px;max-width:520px}
-.soon .badge{background:rgba(229,25,28,.25);color:#ff8b8b}.soon h4{margin:10px 0 6px;font-size:22px}.soon p{margin:0;font-size:13px;line-height:1.7;color:#d6cfe2}
-.foot{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
-@media (min-width:760px){.foot{grid-template-columns:1fr 1fr}}
-.box{background:var(--bg1);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.box h4{margin:0 0 6px;font-size:15px}.box p{margin:0;font-size:13px;line-height:1.75;color:var(--sub)}.box p b{color:var(--txt)}
-.zan{display:flex;gap:14px;align-items:center}.zan img{width:84px;border-radius:10px;background:#fff;padding:4px;flex:none;cursor:zoom-in}
-.copy{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--dim)}
+
+/* ---------- 首屏主推 ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .bgi{position:absolute;inset:-40px;background:center/cover;filter:blur(36px) saturate(1.3) brightness(.45);transform:scale(1.1)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,10,18,.1) 0,rgba(12,10,18,.65) 75%,var(--bg) 100%)}
+.hero .in{position:relative;z-index:1;display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:center;padding:34px 0 26px}
+.hero .cv{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#000 center/cover;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px var(--line2);cursor:pointer}
+.hero .cv .pl{position:absolute;right:14px;bottom:14px;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center}
+.hero .cv .pl::before{content:"";margin-left:4px;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.04em}
+.badge.new{background:rgba(251,114,153,.16);color:#ff9cbb}.badge.up{background:rgba(62,207,142,.14);color:#5fe0a6}
+.hero h2{margin:12px 0 8px;font-size:36px;line-height:1.15;letter-spacing:.02em}
+.hero .pitch{margin:0;font-size:15px;line-height:1.7;color:#d8d0e6}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 18px;font-size:13px;color:var(--sub)}.meta span b{color:var(--txt);font-weight:600;margin-left:4px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;line-height:1;height:46px;padding:0 26px;border-radius:12px;border:0;background:linear-gradient(180deg,#ffe066,var(--y2));color:#2a1700;font-size:16px;font-weight:800;letter-spacing:.06em;cursor:pointer;box-shadow:0 8px 20px rgba(255,181,46,.25);transition:transform .12s,filter .12s;white-space:nowrap}
+.btn:active{transform:translateY(1px) scale(.98);filter:brightness(.95)}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--txt);box-shadow:none;border:1px solid var(--line2);font-weight:600}
+.btn.sm{height:38px;padding:0 16px;font-size:14px;border-radius:10px}
+.thumbs{position:relative;z-index:1;display:flex;gap:10px;padding:0 0 22px;overflow-x:auto;scrollbar-width:none}.thumbs::-webkit-scrollbar{display:none}
+.th{flex:none;width:170px;border-radius:10px;overflow:hidden;cursor:pointer;opacity:.55;transition:opacity .2s;position:relative;background:var(--bg2);border:1px solid var(--line)}
+.th .im{aspect-ratio:16/9;background:center/cover}.th b{display:block;padding:7px 9px 8px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th.on{opacity:1;border-color:rgba(255,210,63,.6)}.th i{position:absolute;left:0;bottom:0;height:3px;background:var(--y);width:0}.th.on i{animation:prog 5.5s linear forwards}
+@keyframes prog{to{width:100%}}
+@media (max-width:760px){.hero .in{grid-template-columns:1fr;gap:16px;padding:18px 0 16px}.hero h2{font-size:26px}.hero .pitch{font-size:14px}.btn{flex:1}.th{width:140px}}
+
+/* ---------- 版块 ---------- */
+.sec{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:34px 0 14px}
+.sec h3{margin:0;font-size:21px;letter-spacing:.02em}.sec p{margin:4px 0 0;font-size:13px;color:var(--dim)}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}.filters::-webkit-scrollbar{display:none}
+.filters button{flex:none;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--sub);font-size:13px;cursor:pointer}
+.filters button.on{background:var(--txt);color:var(--bg);border-color:var(--txt);font-weight:700}
+
+/* ---------- 游戏卡片 ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:var(--bg1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s;animation:fade .35s both;cursor:pointer}
+.card:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.card .im{position:relative;aspect-ratio:16/9;background:#000 center/cover}
+.card .im .badge{position:absolute;left:10px;top:10px;backdrop-filter:blur(8px);background:rgba(12,10,18,.7)}
+.card .im .badge.new{color:#ff9cbb}.card .im .badge.up{color:#5fe0a6}
+.card .bd{padding:13px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h4{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}.card h4 em{margin-left:auto;font-style:normal;font-size:12px;color:var(--dim);font-weight:500}
+.card .gn{font-size:12px;color:var(--sub)}
+.card .ds{margin:2px 0 0;font-size:13px;line-height:1.6;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .ft{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px}
+.card .ft .btn{flex:1}
+.empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:40px 0}
+
+/* ---------- 最近玩过 ---------- */
+.recent{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}.recent::-webkit-scrollbar{display:none}
+.rc{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:12px;background:var(--bg1);border:1px solid var(--line);cursor:pointer}
+.rc .im{width:64px;aspect-ratio:16/9;border-radius:6px;background:center/cover}.rc b{font-size:13px;font-weight:600;white-space:nowrap}
+
+/* ---------- 更新日志 ---------- */
+.log{background:var(--bg1);border:1px solid var(--line);border-radius:var(--r);padding:6px 18px}
+.lg2{display:grid;grid-template-columns:62px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}.lg2:last-child{border-bottom:0}
+.lg2 time{font-size:13px;color:var(--dim);padding-top:2px;font-variant-numeric:tabular-nums}
+.lg2 b{font-size:15px}.lg2 b span{margin-left:8px;font-size:12px;color:var(--y);font-weight:600}
+.lg2 p{margin:5px 0 0;font-size:13px;line-height:1.65;color:var(--sub)}
+
+/* ---------- 即将推出 ---------- */
+.soon{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);min-height:220px;background:#000 url(cover/shengsi.webp) center/cover;image-rendering:pixelated}
+.soon::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,10,18,.95) 0,rgba(12,10,18,.6) 55%,rgba(12,10,18,.1))}
+.soon .in{position:relative;z-index:1;padding:26px 24px;max-width:520px}
+.soon .badge{background:rgba(229,25,28,.2);color:#ff7b7b}.soon h4{margin:12px 0 8px;font-size:26px}.soon p{margin:0;font-size:14px;line-height:1.7;color:#d6cfe2}
+
+/* ---------- 页脚 ---------- */
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:34px}
+@media (max-width:760px){.foot{grid-template-columns:1fr}}
+.box{background:var(--bg1);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.box h4{margin:0 0 8px;font-size:16px}.box p{margin:0;font-size:13px;line-height:1.75;color:var(--sub)}.box p b{color:var(--txt)}
+.zan{display:flex;gap:16px;align-items:center}.zan img{width:96px;border-radius:10px;background:#fff;padding:4px;flex:none;cursor:zoom-in}
+.copy{margin:28px 0 0;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--dim)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%) translateY(16px);opacity:0;padding:11px 18px;border-radius:12px;background:rgba(26,22,38,.96);border:1px solid var(--line2);font-size:14px;transition:.25s;pointer-events:none;z-index:40;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .zbig{position:fixed;inset:0;z-index:30;background:rgba(6,4,10,.9);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
@@ -110,35 +121,46 @@ button{font:inherit;color:inherit}
 <script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 </head><body>
 
-<header class="top"><div class="wrap">
- <div class="bar"><div class="brand" id="lg"><div class="lg"><img src="logo.webp" alt=""></div><div><b>奶蛙游戏厅</b><small>奶蛙工作室出品</small></div></div>
-  <button class="fo" id="fo">＋ 关注</button></div>
- <nav class="tabs"><button class="on" data-t="games">游戏</button><button data-t="log">更新日志<em id="logN" hidden></em></button></nav>
-</div></header>
+<nav class="nav"><div class="wrap in">
+ <div class="brand" id="lg"><div class="lg"><img src="logo.webp" alt=""></div><div><b>奶蛙游戏厅</b><small>奶蛙工作室出品</small></div></div>
+ <div class="tabs"><a class="on" data-t="games">游戏</a><a data-t="log">更新日志<em id="logN" hidden></em></a></div>
+ <button class="fo" id="fo">＋ 关注</button>
+</div></nav>
 
-<main class="wrap">
- <!-- 游戏 -->
- <section class="page" id="pg-games">
-  <div class="ban"><div class="slides" id="slides"></div><div class="dots" id="dots"></div></div>
-  <div id="recW" hidden><div class="sec"><h3>最近玩过</h3></div><div class="recent" id="rec"></div></div>
-  <div class="sec"><h3>全部游戏</h3><span id="cnt"></span></div>
-  <div class="filters" id="filters"></div>
-  <div class="grid" id="grid"></div>
-  <p class="cnt">更多新游戏正在做，记得关注我们～</p>
- </section>
+<div class="page" id="pg-games">
+<section class="hero" id="top">
+ <div class="bgi" id="hBg"></div>
+ <div class="wrap">
+  <div class="in"><div class="cv" id="hCv"><span class="pl"></span></div>
+   <div><span class="badge" id="hBd"></span><h2 id="hT"></h2><p class="pitch" id="hP"></p>
+    <div class="meta" id="hM"></div>
+    <div class="cta"><button class="btn" id="hGo">开始游戏</button><button class="btn ghost" id="hUp">看更新内容</button></div></div></div>
+  <div class="thumbs" id="thumbs"></div>
+ </div>
+</section>
 
- <!-- 更新日志 -->
- <section class="page" id="pg-log" hidden>
-  <div class="tl" id="logs"></div>
-  <div class="sec"><h3>即将推出</h3></div>
-  <section class="soon" style="margin-top:0"><div class="in"><span class="badge">制作中 · 敬请期待</span><h4>奶蛙 · 生死斗</h4><p>像素风横版 Boss 车轮战。跑、跳、射、冲刺，拍飞粉色子弹攒大招；每一局随机强化，每一局都不一样。第一个 Boss：风暴海上的深海守卫。</p></div></section>
-  <div class="foot">
-   <div class="box"><h4>想看什么新游戏？</h4><p>卡关了、遇到 bug、或者有好玩的点子，都可以去 UP 主的视频下面留言，<b>每一条我们都会看</b>。下一个游戏，也许就是你点的菜。</p></div>
-   <div class="box zan"><img src="zanshang.jpg" id="zImg" alt="微信赞赏码"><div><h4>请作者喝杯奶茶</h4><p>喜欢我们的游戏，可以请我们喝杯奶茶。不赞赏也完全不影响玩～（点二维码放大）</p></div></div>
-  </div>
- </section>
- <div class="copy"><span>奶蛙工作室 · 龙井茉莉 &amp; 乔乔</span><span>8 款游戏 · 持续更新中</span></div>
-</main>
+<div class="wrap">
+ <div id="recW" hidden><div class="sec"><div><h3>最近玩过</h3></div></div><div class="recent" id="rec"></div></div>
+
+ <div class="sec" id="all"><div><h3>全部游戏</h3><p>奶蛙工作室做的每一款，都在这里</p></div></div>
+ <div class="filters" id="filters"></div>
+ <div class="grid" id="grid"></div>
+</div></div>
+
+<div class="wrap page" id="pg-log" hidden>
+ <div class="sec" id="log"><div><h3>更新日志</h3><p>最近都改了些什么</p></div></div>
+ <div class="tl" id="logs"></div>
+
+ <div class="sec"><div><h3>即将推出</h3></div></div>
+ <section class="soon"><div class="in"><span class="badge">制作中 · 敬请期待</span><h4>奶蛙 · 生死斗</h4><p>像素风横版 Boss 车轮战。跑、跳、射、冲刺，拍飞粉色子弹攒大招；每一局随机强化，每一局都不一样。第一个 Boss：风暴海上的深海守卫。</p></div></section>
+
+ <div class="foot">
+  <div class="box"><h4>想看什么新游戏？</h4><p>卡关了、遇到 bug、或者有好玩的点子，都可以去 UP 主的视频下面留言，<b>每一条我们都会看</b>。下一个游戏，也许就是你点的菜。</p></div>
+  <div class="box zan"><img src="zanshang.jpg" id="zImg" alt="微信赞赏码"><div><h4>请作者喝杯奶茶</h4><p>喜欢我们的游戏，可以请我们喝杯奶茶。不赞赏也完全不影响玩，玩得开心最重要～（点二维码放大）</p></div></div>
+ </div>
+ </div>
+<div class="wrap"><div class="copy"><span>奶蛙工作室 · 龙井茉莉 &amp; 乔乔</span><span id="cnt"></span></div>
+</div>
 
 <div class="toast" id="toast"></div>
 <div class="zbig" id="zbig" hidden><img src="zanshang.jpg" alt="微信赞赏码"><p>在微信里打开：长按二维码识别<br>在其他地方：截图后用微信「扫一扫」从相册选图</p><button class="btn" style="width:160px;flex:none" id="zX">好的</button></div>
@@ -147,6 +169,10 @@ button{font:inherit;color:inherit}
 /* ===== 游戏列表：toy 填各个 Toy 的 id（从 B站 Toy 后台复制）；没填就按名字搜索 =====
    hot：放进首屏轮播；nw：角标；cat：分类；gn：类型；dt：最近更新日期 */
 const GAMES=[
+ {k:"merge",n:"奶蛙挤挤乐",v:"1.1",nw:"新游戏",hot:1,toy:"",q:"奶蛙挤挤乐",cat:["new","casual"],gn:"合成 · 物理 · 3D 娃娃机",dt:"12-15",
+  hl:"一台粉色 3D 娃娃机：爪子把奶蛙丢下去，两只一样的挤在一起就变成更大的，从奶蛙蛋一路挤到奶蛙大魔王！每只奶蛙都是一块亚克力立牌。",
+  ds:"娃娃机合成：两只一样的奶蛙挤在一起就变大，一路挤到奶蛙大魔王。",
+  up:"1.1：奶蛙变成亚克力立牌，有厚度、有反光。1.0：合成更爽（顿帧、闪光、震动）、快满倒计时、每日目标、晒成绩卡、全站排行榜、暂停存档。"},
  {k:"survivor",n:"奶蛙幸存者",v:"1.5",nw:"更新",hot:1,toy:"suivivor",q:"奶蛙幸存者",cat:["new","act"],gn:"割草 · 肉鸽 · 像素",dt:"12-15",
   hl:"怪一波一波冲过来，你只管走位，武器自己会打。新版本：救出笼子里的幸存者，带着他们一起打！",
   ds:"割草肉鸽：打完一波去安迪的小店买装备，凑进化、凑组合，打到停不下来。",
@@ -171,29 +197,30 @@ const CATS=[["all","全部"],["new","新游戏"],["card","卡牌"],["act","动�
 const UP_MID="";   // UP 主的 mid（数字）；留空就按 UP 主昵称搜索
 const $=s=>document.querySelector(s),cover=g=>`cover/${g.k}.webp`;
 
-/* ===== 推荐横幅（左右滑；自动轮播，手一碰就停） ===== */
+/* ===== 首屏主推（自动轮播，手一碰就停） ===== */
 const HOT=GAMES.map((g,i)=>[g,i]).filter(([g])=>g.hot);let hi=0,auto=true,hT=0;
-$("#slides").innerHTML=HOT.map(([g,i])=>`<div class="sl" data-i="${i}"><div class="im" style="background-image:url(${cover(g)})"></div><div class="cap"><div><b>${g.n}${g.nw?`<span class="badge ${g.nw==="更新"?"up":"new"}">${g.nw}</span>`:""}</b><small>${g.hl||g.ds}</small></div><button class="btn sm" data-i="${i}">开始游戏</button></div></div>`).join("");
-$("#dots").innerHTML=HOT.map(()=>"<i></i>").join("");
-const SL=$("#slides");
-function dots(){[...$("#dots").children].forEach((d,j)=>d.classList.toggle("on",j===hi))}
-function nextHero(){clearTimeout(hT);if(!auto)return;hT=setTimeout(()=>{hi=(hi+1)%HOT.length;SL.scrollTo({left:hi*SL.clientWidth});dots();nextHero()},5000)}
-SL.addEventListener("scroll",()=>{const k=Math.round(SL.scrollLeft/Math.max(1,SL.clientWidth));if(k!==hi){hi=k;dots()}},{passive:true});
-SL.addEventListener("touchstart",()=>{auto=false;clearTimeout(hT)},{passive:true});
-dots();nextHero();
+$("#thumbs").innerHTML=HOT.map(([g],k)=>`<div class="th" data-h="${k}"><div class="im" style="background-image:url(${cover(g)})"></div><b>${g.n}</b><i></i></div>`).join("");
+function showHero(k){hi=k;const[g]=HOT[k];$("#hBg").style.backgroundImage=`url(${cover(g)})`;$("#hCv").style.backgroundImage=`url(${cover(g)})`;
+ const nw=g.nw==="新游戏"||g.nw==="新地图";$("#hBd").className="badge "+(nw?"new":"up");$("#hBd").textContent=g.nw||"推荐";
+ $("#hT").textContent=g.n;$("#hP").textContent=g.hl||g.ds;$("#hM").innerHTML=`<span>类型<b>${g.gn}</b></span><span>版本<b>v${g.v}</b></span>${g.dt?`<span>更新<b>${g.dt}</b></span>`:""}`;
+ [...$("#thumbs").children].forEach((t,j)=>{t.classList.toggle("on",j===k);const i=t.querySelector("i");i.style.animation="none";i.offsetWidth;i.style.animation=auto?"":"none";if(j===k&&!auto)i.style.width="100%"});
+ clearTimeout(hT);if(auto)hT=setTimeout(()=>showHero((hi+1)%HOT.length),5500)}
+$("#thumbs").addEventListener("click",e=>{const t=e.target.closest("[data-h]");if(!t)return;auto=false;blip(740,.04);showHero(+t.dataset.h)});
+$("#hGo").onclick=$("#hCv").onclick=()=>go(HOT[hi][0]);
+$("#hUp").onclick=()=>tab("log");
+showHero(0);
 
-/* ===== 全部游戏（手机一行两个） ===== */
+/* ===== 全部游戏 ===== */
 let cat="all";
 function drawFilters(){$("#filters").innerHTML=CATS.map(([k,n])=>`<button class="${k===cat?"on":""}" data-c="${k}">${n}</button>`).join("")}
 function drawGrid(){const L=GAMES.map((g,i)=>[g,i]).filter(([g])=>cat==="all"||g.cat.includes(cat));
- $("#grid").innerHTML=L.length?L.map(([g,i],n)=>`<article class="card" data-i="${i}" style="animation-delay:${n*.03}s"><div class="im" style="background-image:url(${cover(g)})">${g.nw?`<span class="badge ${g.nw==="更新"?"up":"new"}">${g.nw}</span>`:""}<span class="v">v${g.v}</span></div>
- <div class="bd"><h4>${g.n}</h4><div class="gn">${g.gn}</div><p class="ds">${g.ds}</p><button class="btn sm" data-i="${i}">开始游戏</button></div></article>`).join(""):`<p class="empty">这一类还没有游戏，敬请期待～</p>`;
- $("#cnt").textContent=`${L.length} 款`}
+ $("#grid").innerHTML=L.length?L.map(([g,i],n)=>`<article class="card" data-i="${i}" style="animation-delay:${n*.035}s"><div class="im" style="background-image:url(${cover(g)})">${g.nw?`<span class="badge ${g.nw==="更新"?"up":"new"}">${g.nw}</span>`:""}</div>
+ <div class="bd"><h4>${g.n}<em>v${g.v}</em></h4><div class="gn">${g.gn}</div><p class="ds">${g.ds}</p><div class="ft"><button class="btn sm" data-i="${i}">开始游戏</button></div></div></article>`).join(""):`<p class="empty">这一类还没有游戏，敬请期待～</p>`}
 $("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;blip(740,.04);cat=b.dataset.c;drawFilters();drawGrid()});
-drawFilters();drawGrid();
+drawFilters();drawGrid();$("#cnt").textContent=`共 ${GAMES.length} 款游戏`;
 
 /* ===== 更新日志（单独一页，按日期分组） ===== */
-{const L=GAMES.map((g,i)=>[g,i]).filter(([g])=>g.up&&g.dt).sort((a,b)=>a[0].dt<b[0].dt?1:-1);let h="",last="";
+{const L=GAMES.map((g,i)=>[g,i]).filter(([g])=>g.up&&g.dt).sort((a,b)=>a[0].dt<b[0].dt?1:a[0].dt>b[0].dt?-1:a[1]-b[1]);let h="",last="";
  for(const[g,i]of L){if(g.dt!==last){last=g.dt;const[m,d]=g.dt.split("-");h+=`<div class="day">${+m} 月 ${+d} 日</div>`}
   h+=`<div class="ev"><div class="im" data-i="${i}" style="background-image:url(${cover(g)})"></div><div class="tx"><b>${g.n}<span>v${g.v}</span></b><p>${g.up}</p><button class="btn sm" data-i="${i}">去玩</button></div></div>`}
  $("#logs").innerHTML=h;
@@ -202,11 +229,11 @@ drawFilters();drawGrid();
  window.__logNewest=newest}
 
 /* ===== 标签切换 ===== */
-function tab(t,quiet){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+function tab(t,quiet){document.querySelectorAll(".tabs a").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
  for(const id of ["games","log"]){const p=$("#pg-"+id);p.hidden=id!==t;if(id===t){p.style.animation="none";p.offsetWidth;p.style.animation=""}}
  if(t==="log"){$("#logN").hidden=true;try{localStorage.setItem("naiwa-hub-logseen",window.__logNewest)}catch(e){}}
  if(!quiet)blip(740,.04);scrollTo({top:0});try{history.replaceState(null,"",t==="log"?"#log":"#")}catch(e){}}
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+document.querySelectorAll(".tabs a").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 if(location.hash==="#log")tab("log",true);
 
 /* ===== 最近玩过（存在这台手机上） ===== */
@@ -215,6 +242,8 @@ function recent(){try{return JSON.parse(localStorage.getItem(RK)||"[]")}catch(e)
 function drawRecent(){const R=recent().map(k=>GAMES.findIndex(g=>g.k===k)).filter(i=>i>=0);$("#recW").hidden=!R.length;
  $("#rec").innerHTML=R.map(i=>`<div class="rc" data-i="${i}"><div class="im" style="background-image:url(${cover(GAMES[i])})"></div><b>${GAMES[i].n}</b></div>`).join("")}
 drawRecent();
+
+
 
 /* ===== 小音效 ===== */
 let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
@@ -228,7 +257,7 @@ async function go(g){blip(660,.05);blip(990,.08);
  try{const R=recent().filter(k=>k!==g.k);R.unshift(g.k);localStorage.setItem(RK,JSON.stringify(R.slice(0,6)));drawRecent()}catch(e){}
  const t=window.toy;if(!t||typeof t.navigate!=="function"){toast("请在 B站 App 里打开，就能直接进游戏");return}
  try{if(g.toy){try{await t.navigate({type:"toy",id:String(g.toy)});return}catch(e){}}await t.navigate({type:"search",id:g.q})}catch(e){toast("没跳过去，可以在 B站 搜索「"+g.q+"」")}}
-document.addEventListener("click",e=>{const el=e.target.closest("[data-i]");if(el)go(GAMES[+el.dataset.i])});
+document.addEventListener("click",e=>{if(e.target.closest("#top"))return;const el=e.target.closest("[data-i]");if(el)go(GAMES[+el.dataset.i])});
 
 /* ===== 关注 ===== */
 let nick="";
