@@ -12,7 +12,8 @@ for plat in ("233","taptap"):
     h=re.sub(r'<script (?:async |defer )?src="(https?:)?//s1\.hdslb\.com/bfs/seed/toy/app/sdk/toy-sdk\.js"></script>',"",h)
     h=re.sub(r'<script src="follow\.js[^"]*"></script>\n?',"",h);assert "follow.js" not in h
     h=re.sub(r'<script src="cloud\.js[^"]*"></script>\n?',"",h)
-    for f in ("follow.js","cloud.js"):
+    h=re.sub(r'<script src="bili\.js[^"]*"></script>\n?',"",h);assert "bili.js" not in h
+    for f in ("follow.js","cloud.js","bili.js"):
         if os.path.exists(D+"/"+f):os.remove(D+"/"+f)
     open(D+"/index.html","w",encoding="utf8").write(h)
     c=open(D+"/content.js",encoding="utf8").read().replace("奶蛙工作室 · B站 搜「奶蛙幸存者」","奶蛙工作室 · 搜「奶蛙幸存者」");open(D+"/content.js","w",encoding="utf8").write(c)
