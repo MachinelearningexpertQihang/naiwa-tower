@@ -11,10 +11,10 @@ const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rnd=Mat
 
 /* ---------- 进化链 ---------- */
 const LV=[
- {n:"奶蛙蛋",r:.5,c:"#FFD54A"},{n:"蓝耳鼠蛙",r:.66,c:"#8EC5FF"},{n:"粉冠鸡蛙",r:.84,c:"#FF9DB8"},{n:"薄荷猫蛙",r:1.02,c:"#8FE3BE"},
- {n:"红小魔",r:1.22,c:"#FF7A7A"},{n:"笑笑狗蛙",r:1.44,c:"#F2C46B"},{n:"奶茶杯蛙",r:1.68,c:"#E8C99A"},{n:"紫色思考蛙",r:1.96,c:"#C08AF0"},
- {n:"粉红大胖",r:2.26,c:"#FF8FB0"},{n:"星空猫蛙",r:2.6,c:"#5644B8"},{n:"初始奶蛙",r:3.0,c:"#FFC94A"}];
-const ANDI={n:"安迪",r:.9,c:"#FFFFFF"};
+ {n:"奶蛙蛋",r:0.57,c:"#FFD54A"},{n:"蓝耳鼠蛙",r:0.76,c:"#8EC5FF"},{n:"粉冠鸡蛙",r:0.97,c:"#FF9DB8"},{n:"薄荷猫蛙",r:1.17,c:"#8FE3BE"},
+ {n:"红小魔",r:1.4,c:"#FF7A7A"},{n:"笑笑狗蛙",r:1.66,c:"#F2C46B"},{n:"奶茶杯蛙",r:1.93,c:"#E8C99A"},{n:"紫色思考蛙",r:2.25,c:"#C08AF0"},
+ {n:"粉红大胖",r:2.6,c:"#FF8FB0"},{n:"星空猫蛙",r:2.99,c:"#5644B8"},{n:"初始奶蛙",r:3.45,c:"#FFC94A"}];
+const ANDI={n:"安迪",r:1.02,c:"#FFFFFF"};
 const TW=9.6,L=-TW/2,R=TW/2,DL=11.4,DROPY=12.6,G=34;
 
 /* ---------- three.js ---------- */
@@ -78,18 +78,28 @@ function ballTex(img,col){const c=document.createElement("canvas");c.width=1024;
  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 const MAT=[],IMGS=[];let ANDI_MAT=null;
 function loadImg(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})}
+/* 1.0 起：每一级就是角色本身（裁掉透明边的原图），不再是印着角色的球 */
+const PLANE=new THREE.PlaneGeometry(1,1),CMAT=[],CSZ=[];let ANDI_CM=null,ANDI_SZ=null;
+function charMat(img){const c=document.createElement("canvas"),g0=c.getContext("2d");c.width=img.width;c.height=img.height;g0.drawImage(img,0,0);
+ const d=g0.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ const w=x1-x0+1,h=y1-y0+1,t=document.createElement("canvas");t.width=w;t.height=h;t.getContext("2d").drawImage(c,x0,y0,w,h,0,0,w,h);
+ const tex=new THREE.CanvasTexture(t);tex.anisotropy=4;const a=w/h,D=2.45;
+ return{mat:new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.45}),sz:a>=1?[D,D/a]:[D*a,D]}}
 async function loadAll(){const ims=await Promise.all(LV.map((l,i)=>loadImg(`img/l${i+1}.png`)));const ai=await loadImg("img/andi.png");
- LV.forEach((l,i)=>{IMGS[i]=ims[i];MAT[i]=new THREE.MeshPhongMaterial({map:ballTex(ims[i],l.c),shininess:45,specular:0x3A3A3A})});
- ANDI_MAT=new THREE.MeshPhongMaterial({map:ballTex(ai,"#FFFFFF"),shininess:80,specular:0x777777,emissive:0x222222});
+ LV.forEach((l,i)=>{IMGS[i]=ims[i];const c=charMat(ims[i]);CMAT[i]=c.mat;CSZ[i]=c.sz});
+ {const c=charMat(ai);ANDI_CM=c.mat;ANDI_SZ=c.sz}
  $("#chain").innerHTML=LV.map((l,i)=>`<i style="background-image:url(img/l${i+1}.png);--c:${l.c}55" title="${l.n}"></i>`).join("")}
 
 /* ---------- 物理 ---------- */
 let balls=[],uid=0;
-function mkBall(lv,x,y,andi){const r=andi?ANDI.r:LV[lv].r;const o=new THREE.Object3D(),m=new THREE.Mesh(SPH,andi?ANDI_MAT:MAT[lv]);o.add(m);scene.add(o);const sh=new THREE.Mesh(SHG,SHM);sh.rotation.x=-Math.PI/2;scene.add(sh);
- const b={id:uid++,lv,andi:!!andi,x,y,vx:0,vy:0,r,m:r*r,ang:0,av:0,age:0,dead:false,o,mesh:m,sh,sq:0,sqT:9,sqA:0,grow:1};upd3(b);balls.push(b);return b}
+function mkBall(lv,x,y,andi){const r=andi?ANDI.r:LV[lv].r;const o=new THREE.Object3D(),m=new THREE.Mesh(PLANE,andi?ANDI_CM:CMAT[lv]);const sz=andi?ANDI_SZ:CSZ[lv];m.scale.set(sz[0],sz[1],1);o.add(m);scene.add(o);const sh=new THREE.Mesh(SHG,SHM);sh.rotation.x=-Math.PI/2;scene.add(sh);
+ const b={id:uid++,lv,andi:!!andi,x,y,vx:0,vy:0,r,m:r*r,ang:0,av:0,age:0,dead:false,o,mesh:m,sh,sq:0,sqT:9,sqA:0,grow:1,sw:0,px:x,z:-(andi?0:lv)*.035-(uid%9)*.004};upd3(b);balls.push(b);return b}
 function kill(b){b.dead=true;scene.remove(b.o);scene.remove(b.sh)}
-function upd3(b){const s=b.r*b.grow;b.o.position.set(b.x,b.y,0);{const k=Math.max(.25,1-(b.y-b.r)/9)*b.r*b.grow;b.sh.position.set(b.x+.15,.02,.25);b.sh.scale.set(k,k*.55,1);b.sh.material=SHM}
- const t=b.sqT,a=b.sq*Math.cos(t*28)*Math.exp(-t*7);b.o.rotation.z=b.sqA;b.o.scale.set(s*(1+a*.9),s*(1-a),s*(1+a*.4));b.mesh.rotation.set(0,0,b.ang-b.sqA)}
+function upd3(b){const s=b.r*b.grow;b.o.position.set(b.x,b.y,b.z);{const k=Math.max(.25,1-(b.y-b.r)/9)*b.r*b.grow;b.sh.position.set(b.x+.15,.02,.25);b.sh.scale.set(k,k*.55,1);b.sh.material=SHM}
+ const t=b.sqT,a=b.sq*Math.cos(t*28)*Math.exp(-t*7),br=1+.028*Math.sin(performance.now()/330+b.id*1.7);
+ if(b.held){b.sw=lerp(b.sw,clamp(-(b.x-b.px)*2.2,-.5,.5),.18);b.px=b.x}
+ const tilt=b.held?b.sw:clamp(Math.sin(b.ang)*.38,-.45,.45);   // 滚的时候左右歪着晃，不会倒立
+ b.o.rotation.z=b.sqA;b.o.scale.set(s*(1+a*.9),s*(1-a)*br,1);b.mesh.rotation.set(0,0,tilt-b.sqA)}
 function hit(b,nx,ny,sp){if(sp<2.2)return;const k=clamp(sp*.022,0,.22);if(k>b.sq*Math.exp(-b.sqT*7)){b.sq=k;b.sqT=0;b.sqA=Math.atan2(ny,nx)}}
 let merges=[];
 function step(h){
