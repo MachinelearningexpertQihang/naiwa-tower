@@ -11,10 +11,8 @@ const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rnd=Mat
 
 /* ---------- 进化链 ---------- */
 const LV=[
- {n:"奶蛙蛋",r:0.57,c:"#FFD54A"},{n:"蓝耳鼠蛙",r:0.76,c:"#8EC5FF"},{n:"粉冠鸡蛙",r:0.97,c:"#FF9DB8"},{n:"薄荷猫蛙",r:1.17,c:"#8FE3BE"},
- {n:"红小魔",r:1.4,c:"#FF7A7A"},{n:"笑笑狗蛙",r:1.66,c:"#F2C46B"},{n:"奶茶杯蛙",r:1.93,c:"#E8C99A"},{n:"紫色思考蛙",r:2.25,c:"#C08AF0"},
- {n:"粉红大胖",r:2.6,c:"#FF8FB0"},{n:"星空猫蛙",r:2.99,c:"#5644B8"},{n:"初始奶蛙",r:3.45,c:"#FFC94A"}];
-const ANDI={n:"安迪",r:1.02,c:"#FFFFFF"};
+ {n:"奶蛙蛋",r:0.55,c:"#FFD54A"},{n:"鼠鼠奶蛙",r:0.63,c:"#8EC5FF"},{n:"小鸡奶蛙",r:0.73,c:"#FF9DB8"},{n:"猫猫奶蛙",r:0.84,c:"#8FE3BE"},{n:"狗狗奶蛙",r:0.97,c:"#F2C46B"},{n:"小马奶蛙",r:1.12,c:"#FFA463"},{n:"青蛙奶蛙",r:1.29,c:"#7CCB6A"},{n:"小奶蛙",r:1.49,c:"#FFE07A"},{n:"初始奶蛙",r:1.72,c:"#FFC94A"},{n:"奶茶壶奶蛙",r:1.98,c:"#F6D27A"},{n:"功夫奶蛙",r:2.28,c:"#F4EBDD"},{n:"骑士奶蛙",r:2.63,c:"#C9D2DE"},{n:"天使奶蛙",r:3.04,c:"#EEEAFF"},{n:"奶蛙大魔王",r:3.5,c:"#7A1E2E"}];
+const ANDI={n:"彩虹奶蛙",r:.95,c:"#FFFFFF"};
 const TW=10.6,L=-TW/2,R=TW/2,DL=12.0,DROPY=13.3,G=34;
 
 /* ---------- three.js ---------- */
@@ -29,65 +27,106 @@ const scene=new THREE.Scene();
  for(let i=0;i<46;i++){const x=r7()*512,y=r7()*900,r=12+r7()*60,col=["255,120,200","120,220,255","255,230,120","180,140,255","255,255,255"][i%5];const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,`rgba(${col},.55)`);rg.addColorStop(1,`rgba(${col},0)`);g.fillStyle=rg;g.fillRect(x-r,y-r,r*2,r*2)}
  scene.background=new THREE.CanvasTexture(c)}
 const camera=new THREE.PerspectiveCamera(34,1,.1,200);
-scene.add(new THREE.HemisphereLight(0xFFFFFF,0xB088D0,.78));
-const key=new THREE.DirectionalLight(0xFFFFFF,.66);key.position.set(5,14,12);scene.add(key);
-const fill=new THREE.DirectionalLight(0xFFD0EA,.3);fill.position.set(-8,4,6);scene.add(fill);
+
+/* ===== 环境反光：一个看不见的「摄影棚」，让亮面塑料、金属、玻璃都有真实的高光和倒影 ===== */
+{const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();es.background=new THREE.Color(0xB9AFCB);
+ const lb=(c,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);es.add(m)};
+ lb(0xFFFFFF,0,10,2,10,.4,6);lb(0xFFB6DA,-10,3,0,.4,8,10);lb(0xA8E6FF,10,3,0,.4,8,10);lb(0xFFF4E0,0,3,12,14,5,.4);lb(0x6E5A80,0,-8,0,30,.4,30);lb(0xFF7FB0,0,4,-12,8,3,.4);
+ scene.environment=pm.fromScene(es,.035).texture}
+scene.add(new THREE.HemisphereLight(0xFFF4FF,0x8A5AA8,.42));
+const key=new THREE.DirectionalLight(0xFFFFFF,.62);key.position.set(6,16,14);scene.add(key);
+const fill=new THREE.DirectionalLight(0xFFC8E6,.28);fill.position.set(-9,5,8);scene.add(fill);
 
 /* ===== 娃娃机 ===== */
-const DEPTH=3.5,GH=16.2;
-const pinkM=new THREE.MeshPhongMaterial({color:0xFF8FB8,shininess:60,specular:0x553344}),pinkD=new THREE.MeshPhongMaterial({color:0xE8679A,shininess:40}),
- creamM=new THREE.MeshPhongMaterial({color:0xFFF2E2,shininess:30}),metalM=new THREE.MeshPhongMaterial({color:0xD9DEE8,shininess:120,specular:0xFFFFFF}),goldM=new THREE.MeshPhongMaterial({color:0xFFD24A,shininess:90,specular:0xFFF0B0});
-// 下面的机身柜子 + 前面的操作台
-{const cab=new THREE.Mesh(new THREE.BoxGeometry(TW+1.6,7,DEPTH*2+1.6),pinkM);cab.position.set(0,-3.5,0);scene.add(cab);
- const panel=new THREE.Mesh(new THREE.BoxGeometry(TW+.4,5.6,.1),creamM);panel.position.set(0,-3.9,DEPTH+.81);scene.add(panel);
- const ledge=new THREE.Mesh(new THREE.BoxGeometry(TW+1.8,.5,1.6),pinkD);ledge.position.set(0,-.75,DEPTH+1.3);scene.add(ledge);
- const stick=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.8,10),metalM);stick.position.set(-2.4,-.1,DEPTH+1.3);scene.add(stick);
- const ball=new THREE.Mesh(new THREE.SphereGeometry(.32,18,12),new THREE.MeshPhongMaterial({color:0xFF3D6E,shininess:100,specular:0xFFFFFF}));ball.position.set(-2.4,.35,DEPTH+1.3);scene.add(ball);
- const btn=new THREE.Mesh(new THREE.CylinderGeometry(.5,.55,.25,24),new THREE.MeshPhongMaterial({color:0x48D1A0,shininess:90,specular:0xFFFFFF}));btn.position.set(2.2,-.38,DEPTH+1.3);scene.add(btn);
- const slot=new THREE.Mesh(new THREE.BoxGeometry(1.1,.18,.1),new THREE.MeshBasicMaterial({color:0x2A1830}));slot.position.set(0,-2.4,DEPTH+.88);scene.add(slot)}
-// 柜子里：后墙（粉色波点）、地面（薄荷色绒布）
-function dotTex(bg,dot,rep){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,128,128);g.fillStyle=dot;for(const[x,y]of[[32,32],[96,96]]){g.beginPath();g.arc(x,y,13,0,TAU);g.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);return t}
-const back=new THREE.Mesh(new THREE.PlaneGeometry(TW,GH),new THREE.MeshLambertMaterial({map:dotTex("#FFD3E4","#FFE9F1",[5,8])}));back.position.set(0,GH/2,-DEPTH);scene.add(back);
-const felt=new THREE.Mesh(new THREE.PlaneGeometry(TW,DEPTH*2),new THREE.MeshLambertMaterial({map:dotTex("#9FE6CF","#B8F0DE",[6,3])}));felt.rotation.x=-Math.PI/2;felt.position.y=.005;scene.add(felt);
-// 两侧玻璃 + 前玻璃 + 反光
-const glassM=new THREE.MeshPhongMaterial({color:0xE6F8FF,transparent:true,opacity:.12,shininess:140,specular:0xFFFFFF,side:THREE.DoubleSide,depthWrite:false});
+const DEPTH=3.5,GH=16.2,SIGN_H=2.7;
+const M={pink:new THREE.MeshPhysicalMaterial({color:0xFF7FB2,roughness:.38,metalness:0,clearcoat:1,clearcoatRoughness:.12}),
+ pinkD:new THREE.MeshPhysicalMaterial({color:0xE75A97,roughness:.4,clearcoat:.8,clearcoatRoughness:.2}),
+ cream:new THREE.MeshPhysicalMaterial({color:0xFFF3EA,roughness:.45,clearcoat:.7,clearcoatRoughness:.2}),
+ chrome:new THREE.MeshStandardMaterial({color:0xFFFFFF,metalness:1,roughness:.14}),
+ gold:new THREE.MeshStandardMaterial({color:0xFFC94A,metalness:1,roughness:.24}),
+ dark:new THREE.MeshStandardMaterial({color:0x2B1A3A,roughness:.6}),
+ rubber:new THREE.MeshStandardMaterial({color:0x3A3442,roughness:.8})};
+/* 圆角方块：所有机身零件都用它，边缘会接住高光 */
+function rbox(w,h,d,r,mat){r=Math.min(r,w/2-.01,h/2-.01);const sh=new THREE.Shape(),x=-w/2,y=-h/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+h-r);sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);
+ const bv=Math.min(.14,d/4),g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(.01,d-2*bv),bevelEnabled:true,bevelThickness:bv,bevelSize:bv*.8,bevelSegments:4,curveSegments:10});g.translate(0,0,-(d-2*bv)/2);return new THREE.Mesh(g,mat)}
+function put(m,x,y,z){m.position.set(x,y,z);scene.add(m);return m}
+// 机身下半截 + 前面的操作台
+put(rbox(TW+1.9,7.4,DEPTH*2+1.9,.55,M.pink),0,-3.88,0);
+put(rbox(TW+.9,.22,DEPTH*2+.9,.1,M.chrome),0,-.24,0);   // 地面镀铬边（比地垫低一点，只露出一圈边）
+const ledge=put(rbox(TW+2.3,.8,2.1,.35,M.cream),0,-.62,DEPTH+1.45);
+put(rbox(TW+2.3,.16,2.1,.08,M.pinkD),0,-1.05,DEPTH+1.45);
+{const stick=put(new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.8,14),M.chrome),-2.6,.1,DEPTH+1.45);
+ put(new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.08,24),M.chrome),-2.6,-.2,DEPTH+1.45);
+ put(new THREE.Mesh(new THREE.SphereGeometry(.34,28,18),new THREE.MeshPhysicalMaterial({color:0xFF2E6A,roughness:.18,clearcoat:1,clearcoatRoughness:.05})),-2.6,.62,DEPTH+1.45);
+ put(new THREE.Mesh(new THREE.TorusGeometry(.56,.07,12,32),M.chrome),2.4,-.2,DEPTH+1.45).rotation.x=Math.PI/2;
+ put(new THREE.Mesh(new THREE.CylinderGeometry(.5,.52,.26,32),new THREE.MeshPhysicalMaterial({color:0x38D39F,roughness:.2,clearcoat:1,clearcoatRoughness:.05})),2.4,-.1,DEPTH+1.45);
+ put(rbox(1.5,.5,.12,.12,M.chrome),0,-.62,DEPTH+2.52);put(rbox(.9,.1,.14,.05,M.dark),0,-.62,DEPTH+2.56)}
+// 柜子里：后墙（粉色，奶蛙小剪影图案，下暗上亮）、地垫（薄荷绒布）
+function wallTex(){const c=document.createElement("canvas");c.width=256;c.height=512;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,"#FFF5FA");gr.addColorStop(1,"#E9D9F7");g.fillStyle=gr;g.fillRect(0,0,256,512);
+ g.fillStyle="rgba(214,170,230,.35)";for(let y=24;y<512;y+=64)for(let x=((y/64)%2)*32+16;x<256;x+=64){g.beginPath();g.ellipse(x,y,11,13,0,0,TAU);g.fill();g.beginPath();g.arc(x-6,y-11,4,0,TAU);g.arc(x+6,y-11,4,0,TAU);g.fill()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.repeat.set(3,1);return t}
+put(new THREE.Mesh(new THREE.PlaneGeometry(TW,GH),new THREE.MeshLambertMaterial({map:wallTex()})),0,GH/2,-DEPTH);
+{const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");g.fillStyle="#8EDFC6";g.fillRect(0,0,256,256);for(let i=0;i<2500;i++){g.fillStyle=`rgba(${Math.random()<.5?"255,255,255":"40,140,110"},${Math.random()*.12})`;g.fillRect(Math.random()*256,Math.random()*256,2,2)}
+ const rg=g.createRadialGradient(128,128,20,128,128,180);rg.addColorStop(0,"rgba(255,255,255,.18)");rg.addColorStop(1,"rgba(0,60,40,.18)");g.fillStyle=rg;g.fillRect(0,0,256,256);
+ const fm=new THREE.Mesh(new THREE.PlaneGeometry(TW+.2,DEPTH*2+.2),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));fm.rotation.x=-Math.PI/2;put(fm,0,.02,0)}
+// 玻璃：清透、有环境倒影
+const glassM=new THREE.MeshPhysicalMaterial({color:0xFFFFFF,metalness:0,roughness:.04,transparent:true,opacity:.06,clearcoat:.35,clearcoatRoughness:0,envMapIntensity:.45,side:THREE.DoubleSide,depthWrite:false});
 function glass(w,h,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),glassM);m.position.set(x,y,z);m.rotation.y=ry||0;m.renderOrder=2;scene.add(m);return m}
 glass(DEPTH*2,GH,-TW/2,GH/2,0,Math.PI/2);glass(DEPTH*2,GH,TW/2,GH/2,0,Math.PI/2);glass(TW,GH,0,GH/2,DEPTH);
-const refM=new THREE.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:.16,depthWrite:false});
-for(const [x,w,o] of [[-3,1,.16],[-1.6,.32,.12],[3.6,.55,.1]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,GH*1.05),refM.clone());m.material.opacity=o;m.position.set(x,GH/2,DEPTH+.02);m.rotation.z=-.3;m.renderOrder=4;scene.add(m)}
-// 四根粉色圆柱
-for(const x of [-TW/2-.2,TW/2+.2])for(const z of [-DEPTH-.2,DEPTH+.2]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,GH+.2,18),pinkM);p.position.set(x,GH/2,z);scene.add(p)}
-// 顶上的招牌：「奶蛙挤挤乐」+ 一圈会闪的小灯
-const SIGN_H=2.4;
-{const hb=new THREE.Mesh(new THREE.BoxGeometry(TW+1.6,SIGN_H,DEPTH*2+1.6),pinkM);hb.position.set(0,GH+SIGN_H/2,0);scene.add(hb);
- const c=document.createElement("canvas");c.width=1024;c.height=220;const g=c.getContext("2d");g.fillStyle="#FFF4FA";g.beginPath();g.roundRect?g.roundRect(8,8,1008,204,60):g.rect(8,8,1008,204);g.fill();
- g.font="bold 130px PX, 'PingFang SC', sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineWidth=18;g.strokeStyle="#7A2E63";g.strokeText("奶蛙挤挤乐",512,118);g.fillStyle="#FF5C93";g.fillText("奶蛙挤挤乐",512,118);
- var signTex=new THREE.CanvasTexture(c);const sg=new THREE.Mesh(new THREE.PlaneGeometry(TW-.2,(TW-.2)*220/1024),new THREE.MeshBasicMaterial({map:signTex}));sg.position.set(0,GH+SIGN_H/2,DEPTH+.82);scene.add(sg)}
-const BULBS=[];{const bg=new THREE.SphereGeometry(.13,10,8);const n=22;for(let i=0;i<n;i++){const t=i/n;let x,y;const w=TW+.9,h=SIGN_H-.35;const per=2*(w+h);let d=t*per;
-  if(d<w){x=-w/2+d;y=h/2}else if((d-=w)<h){x=w/2;y=h/2-d}else if((d-=h)<w){x=w/2-d;y=-h/2}else{d-=w;x=-w/2;y=-h/2+d}
-  const m=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:0xFFE680}));m.position.set(x,GH+SIGN_H/2+y,DEPTH+.86);scene.add(m);BULBS.push(m)}}
-function bulbTick(now){const k=Math.floor(now/180);BULBS.forEach((b,i)=>b.material.color.setHex((i+k)%3===0?0xFFFFFF:(i+k)%3===1?0xFFE680:0xFF8FC8))}
-// 爪子轨道
-const rail=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,TW,10),metalM);rail.rotation.z=Math.PI/2;rail.position.set(0,GH-.35,0);scene.add(rail);
+{const rm=new THREE.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending});
+ for(const [x,w,o] of [[-3.2,1.1,.13],[-1.8,.3,.1],[3.9,.6,.08]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,GH*1.05),rm.clone());m.material.opacity=o;m.position.set(x,GH/2,DEPTH+.02);m.rotation.z=-.28;m.renderOrder=4;scene.add(m)}}
+// 四根立柱 + 前面两根嵌 LED 灯条
+const LEDS=[];
+for(const x of [-TW/2-.24,TW/2+.24])for(const z of [-DEPTH-.24,DEPTH+.24]){put(rbox(.62,GH+.4,.62,.24,M.pink),x,GH/2,z);
+ if(z>0){const led=new THREE.Mesh(new THREE.BoxGeometry(.12,GH-.4,.06),new THREE.MeshBasicMaterial({color:0xFFE3F2}));led.position.set(x+(x<0?.2:-.2),GH/2,z+.32);scene.add(led);LEDS.push(led)}}
+// 顶上：招牌盒子 + 霓虹字 + 一圈带光晕的灯泡
+put(rbox(TW+1.9,SIGN_H,DEPTH*2+1.9,.55,M.pink),0,GH+SIGN_H/2,0);
+put(rbox(TW+.2,SIGN_H-.45,.34,.6,M.cream),0,GH+SIGN_H/2,DEPTH+.9);   // 奶油色圆角招牌板
+const signC=document.createElement("canvas");signC.width=1024;signC.height=240;
+{const g=signC.getContext("2d"),T="奶蛙挤挤乐",X=560,Y=124;g.textAlign="center";g.textBaseline="middle";g.font='900 140px "PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif';g.lineJoin="round";
+ for(let i=10;i>=1;i--){g.fillStyle=`rgba(196,64,120,${.08+i*.02})`;g.fillText(T,X,Y+i)}   // 立体厚度
+ g.lineWidth=16;g.strokeStyle="#FFFFFF";g.strokeText(T,X,Y);
+ const gr=g.createLinearGradient(0,Y-70,0,Y+70);gr.addColorStop(0,"#FF9CC4");gr.addColorStop(.55,"#FF5E95");gr.addColorStop(1,"#F2427E");g.fillStyle=gr;g.fillText(T,X,Y);
+ g.save();g.globalCompositeOperation="source-atop";const hl=g.createLinearGradient(0,Y-70,0,Y);hl.addColorStop(0,"rgba(255,255,255,.55)");hl.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=hl;g.fillRect(0,0,1024,Y-8);g.restore();
+ g.fillStyle="#FFD24A";for(const[x,y,r]of[[168,40,13],[940,62,14],[960,170,10],[190,196,9]]){g.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=k%2?r*.42:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.fill()}}
+const signTex=new THREE.CanvasTexture(signC);signTex.anisotropy=4;put(new THREE.Mesh(new THREE.PlaneGeometry(TW-.6,(TW-.6)*240/1024),new THREE.MeshBasicMaterial({map:signTex,transparent:true})),0,GH+SIGN_H/2,DEPTH+1.1);
+// 招牌左边画一只初始奶蛙
+{const im=new Image();im.onload=()=>{const g=signC.getContext("2d"),h=210,w=h*im.width/im.height;g.save();g.translate(70,120);g.rotate(-.12);g.drawImage(im,-w/2,-h/2,w,h);g.restore();signTex.needsUpdate=true};im.src="img/l9.png"}
+let PEEK=null;
+const BULBS=[];
+function bulbTick(now){const hue=(now/5000)%1;for(const l of LEDS)l.material.color.setHSL(hue,.9,.82);if(PEEK)PEEK.position.y=GH+SIGN_H+.35+Math.sin(now/420)*.08}
+// 柜顶灯管 + 往下打的灯
+put(rbox(TW-.2,.16,.5,.07,new THREE.MeshBasicMaterial({color:0xFFF8FC})),0,GH-.12,DEPTH-.5);
+{const pl=new THREE.PointLight(0xFFF0F8,.45,30,1.6);pl.position.set(0,GH-1,1.5);scene.add(pl)}
+// 爪子龙门：前后两根镀铬导轨 + 跟着爪子走的横梁
+put(new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,TW,12),M.chrome),0,GH-.55,-DEPTH+.4).rotation.z=Math.PI/2;
+put(new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,TW,12),M.chrome),0,GH-.55,DEPTH-.4).rotation.z=Math.PI/2;
 // 危险线
 const dline=new THREE.Group();{const dm=new THREE.MeshBasicMaterial({color:0xFF4D6A,transparent:true,opacity:.55,depthWrite:false});for(let x=-TW/2+.2;x<TW/2;x+=.6){const d=new THREE.Mesh(new THREE.PlaneGeometry(.34,.1),dm);d.position.set(x+.17,0,0);dline.add(d)}dline.position.set(0,DL,DEPTH+.03);dline.renderOrder=5;scene.add(dline);dline.material=dm}
 
-/* ===== 机械爪：滑车在轨道上走，绳子吊着爪头，三根爪指会张开、合上 ===== */
-const CLAW={x:0,open:0,openT:0,carr:null,cable:null,head:null,fingers:[],sc:1};
-{const carr=new THREE.Mesh(new THREE.BoxGeometry(.9,.42,.7),metalM);scene.add(carr);CLAW.carr=carr;
- const cable=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1,8),new THREE.MeshPhongMaterial({color:0x555566}));scene.add(cable);CLAW.cable=cable;
- const head=new THREE.Group();const hb=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.5,20),goldM);head.add(hb);const dome=new THREE.Mesh(new THREE.SphereGeometry(.42,18,10,0,TAU,0,Math.PI/2),goldM);dome.position.y=.25;head.add(dome);
- for(let i=0;i<3;i++){const piv=new THREE.Group();piv.rotation.y=i/3*TAU+Math.PI/6;const arm=new THREE.Group();arm.position.set(.36,-.2,0);
-  const fingM=new THREE.MeshPhongMaterial({color:0x7E8496,shininess:100,specular:0xFFFFFF});const up=new THREE.Mesh(new THREE.BoxGeometry(.13,1.0,.16),fingM);up.position.set(0,-.5,0);arm.add(up);
-  const tip=new THREE.Mesh(new THREE.BoxGeometry(.13,.5,.16),fingM);tip.position.set(-.14,-1.15,0);tip.rotation.z=.6;arm.add(tip);piv.add(arm);head.add(piv);CLAW.fingers.push(arm)}
+/* ===== 机械爪：横梁 + 滑车 + 镀铬钢丝 + 爪头（钟形镀铬 + 金环）+ 三根两节爪指（橡胶爪尖） ===== */
+const CLAW={x:0,open:0,carr:null,beam:null,cable:null,head:null,fingers:[],sc:1};
+{CLAW.beam=put(new THREE.Mesh(new THREE.BoxGeometry(.22,.18,DEPTH*2-.8),M.chrome),0,GH-.55,0);
+ const carr=new THREE.Group();carr.add(rbox(.95,.5,.8,.15,M.pinkD));const lamp=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),new THREE.MeshBasicMaterial({color:0x7CFFC8}));lamp.position.set(0,.05,.42);carr.add(lamp);scene.add(carr);CLAW.carr=carr;
+ CLAW.cable=put(new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1,8),M.chrome),0,0,0);
+ const head=new THREE.Group();
+ const bell=new THREE.Mesh(new THREE.LatheGeometry([[0,.42],[.18,.42],[.26,.34],[.36,.12],[.44,-.1],[.46,-.2],[0,-.2]].map(([x,y])=>new THREE.Vector2(x,y)),28),M.chrome);head.add(bell);
+ const ringG=new THREE.Mesh(new THREE.TorusGeometry(.45,.06,10,28),M.gold);ringG.rotation.x=Math.PI/2;ringG.position.y=-.18;head.add(ringG);
+ const capT=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.18,12),M.gold);capT.position.y=.5;head.add(capT);
+ for(let i=0;i<3;i++){const piv=new THREE.Group();piv.rotation.y=i/3*TAU+Math.PI/2;const arm=new THREE.Group();arm.position.set(.36,-.2,0);
+  const u=rbox(.14,.95,.18,.06,M.chrome);u.position.set(.05,-.45,0);u.rotation.z=.12;arm.add(u);
+  const j=new THREE.Mesh(new THREE.SphereGeometry(.1,12,8),M.gold);j.position.set(.1,-.92,0);arm.add(j);
+  const l=rbox(.13,.7,.17,.06,M.chrome);l.position.set(-.06,-1.22,0);l.rotation.z=-.5;arm.add(l);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.1,12,8),M.rubber);tip.scale.set(1,1.4,1);tip.position.set(-.22,-1.52,0);arm.add(tip);
+  piv.add(arm);head.add(piv);CLAW.fingers.push(arm)}
  scene.add(head);CLAW.head=head}
 function clawTick(dt,now){const tx=held?held.x:CLAW.x;CLAW.speed=Math.abs(tx-CLAW.x)/Math.max(dt,1e-3);CLAW.x=tx;
  const tOpen=held?0:1;CLAW.open+=(tOpen-CLAW.open)*Math.min(1,dt*14);
- const r=held?held.r:CLAW.lastR||.6;CLAW.lastR=r;const sc=clamp(1.05+r*.4,1.25,2.0);CLAW.sc+=(sc-CLAW.sc)*Math.min(1,dt*8);
- const headY=DROPY+r*.85+.75*CLAW.sc+Math.sin(now/260)*.05;
- CLAW.carr.position.set(CLAW.x,GH-.35,0);CLAW.head.position.set(CLAW.x,headY,0);CLAW.head.scale.setScalar(CLAW.sc);
- const top=GH-.55,len=Math.max(.05,top-(headY+.45*CLAW.sc));CLAW.cable.scale.y=len;CLAW.cable.position.set(CLAW.x,headY+.45*CLAW.sc+len/2,0);
- for(const f of CLAW.fingers)f.rotation.z=-.12+CLAW.open*.75;SFX.motor(CLAW.speed)}
+ const r=held?held.r:CLAW.lastR||.6;CLAW.lastR=r;const sc=clamp(1.0+r*.42,1.2,2.0);CLAW.sc+=(sc-CLAW.sc)*Math.min(1,dt*8);
+ const headY=DROPY+r*.8+.72*CLAW.sc+Math.sin(now/260)*.05,top=GH-.75;
+ CLAW.beam.position.x=CLAW.x;CLAW.carr.position.set(CLAW.x,GH-.85,0);CLAW.head.position.set(CLAW.x,headY,0);CLAW.head.scale.setScalar(CLAW.sc);CLAW.head.rotation.z=clamp(-CLAW.speed*.004,-.12,.12)*(held&&held.sw<0?-1:1);
+ const len=Math.max(.05,top-(headY+.55*CLAW.sc));CLAW.cable.scale.y=len;CLAW.cable.position.set(CLAW.x,headY+.55*CLAW.sc+len/2,0);
+ for(const f of CLAW.fingers)f.rotation.z=-.06+CLAW.open*.7;SFX.motor(CLAW.speed)}
 
 const guide=new THREE.Mesh(new THREE.PlaneGeometry(.06,1),new THREE.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:.55}));guide.position.z=-.2;scene.add(guide);
 
@@ -107,7 +146,7 @@ function charMat(img){const c=document.createElement("canvas"),g0=c.getContext("
  const w=x1-x0+1,h=y1-y0+1,t=document.createElement("canvas");t.width=w;t.height=h;t.getContext("2d").drawImage(c,x0,y0,w,h,0,0,w,h);
  const tex=new THREE.CanvasTexture(t);tex.anisotropy=4;const a=w/h,D=2.45;
  return{mat:new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.45}),sz:a>=1?[D,D/a]:[D*a,D]}}
-async function loadAll(){const ims=await Promise.all(LV.map((l,i)=>loadImg(`img/l${i+1}.png`)));const ai=await loadImg("img/andi.png");
+async function loadAll(){const ims=await Promise.all(LV.map((l,i)=>loadImg(`img/l${i+1}.png`)));const ai=await loadImg("img/rainbow.png");
  LV.forEach((l,i)=>{IMGS[i]=ims[i];const c=charMat(ims[i]);CMAT[i]=c.mat;CSZ[i]=c.sz});
  {const c=charMat(ai);ANDI_CM=c.mat;ANDI_SZ=c.sz}
  $("#chain").innerHTML=LV.map((l,i)=>`<i style="background-image:url(img/l${i+1}.png);--c:${l.c}55" title="${l.n}"></i>`).join("")}
@@ -147,24 +186,24 @@ function step(h){
 
 /* ---------- 合成 ---------- */
 let warnCd=0,score=0,best=0,maxLv=0,combo=0,comboT=0,state="play",dangerT=0,shakes=1,drops=0,andiAt=20,camShake=0;
-let SAVE={best:0,games:0,followed:0,dex:[0],mute:0};try{Object.assign(SAVE,JSON.parse(localStorage.getItem("naiwa-merge")||"{}"))}catch(e){}best=SAVE.best||0;
+let SAVE={best:0,games:0,followed:0,dex:[0],mute:0,v:5};try{const o=JSON.parse(localStorage.getItem("naiwa-merge")||"{}");if(o.v!==5){o.dex=[0];o.v=5}Object.assign(SAVE,o)}catch(e){}   // v2：进化链换了，图鉴重新收集best=SAVE.best||0;
 function save(){SAVE.best=best;try{localStorage.setItem("naiwa-merge",JSON.stringify(SAVE))}catch(e){}}
 const TRI=n=>n*(n+1)/2;
 function doMerges(){for(const m of merges){
- if(m.andi){const t=m.t;if(t.dead)continue;burst(m.andi.x,m.andi.y,"#FFFFFF",18,1);voice("andi",.7);
-  if(t.lv<LV.length-1){const nb=mkBall(t.lv+1,t.x,t.y+.1,false);nb.vx=t.vx;nb.vy=3;nb.grow=.55;kill(t);addScore(TRI(t.lv+2),nb);reach(t.lv+1);say(`安迪摸了摸${LV[t.lv].n}，它变成了${LV[t.lv+1].n}！`)}
-  else{addScore(500,t);say("安迪抱了抱初始奶蛙，+500！")}continue}
+ if(m.andi){const t=m.t;if(t.dead)continue;burst(m.andi.x,m.andi.y,"#FFFFFF",18,1);voice("laugh1",.7);
+  if(t.lv<LV.length-1){const nb=mkBall(t.lv+1,t.x,t.y+.1,false);nb.vx=t.vx;nb.vy=3;nb.grow=.55;kill(t);addScore(TRI(t.lv+2),nb);reach(t.lv+1);say(`彩虹奶蛙碰了碰${LV[t.lv].n}，它变成了${LV[t.lv+1].n}！`)}
+  else{addScore(500,t);say(`彩虹奶蛙抱了抱${LV[LV.length-1].n}，+500！`)}continue}
  const{a,b}=m;const tm=a.m+b.m,x=(a.x*a.m+b.x*b.m)/tm,y=(a.y*a.m+b.y*b.m)/tm,lv=a.lv;
  shock(x,y,LV[lv].r,lv);burst(x,y,LV[lv].c,10+lv*3,LV[lv].r);ring(x,y,LV[Math.min(lv+1,LV.length-1)].r,LV[Math.min(lv+1,LV.length-1)].c);
- if(lv===LV.length-1){addScore(2000,{x,y});banner("两只初始奶蛙合体！","+2000");voice("laugh3");camShake=.6;continue}
+ if(lv===LV.length-1){addScore(2000,{x,y});banner("两只大魔王合体！","+2000");voice("laugh3");camShake=.6;continue}
  const nb=mkBall(lv+1,x,y,false);nb.vx=(a.vx*a.m+b.vx*b.m)/tm;nb.vy=Math.max(2,(a.vy*a.m+b.vy*b.m)/tm+2);nb.grow=.6;
  combo=comboT>0?combo+1:1;comboT=1.2;
  addScore(TRI(lv+2)*(combo>1?combo:1),nb);reach(lv+1);pop(lv+1);
  if(combo>=2)showCombo(combo);
- if(lv+1===LV.length-1){banner("初始奶蛙登场！","挤出最大的奶蛙啦");voice("laugh3");camShake=.5}
+ if(lv+1===LV.length-1){banner("奶蛙大魔王降临！","挤出最大的奶蛙啦");voice("laugh3");camShake=.5}
  else if(lv+1>=7||combo>=3)voice(["laugh1","laugh2","laugh3"][Math.min(2,Math.floor((lv+combo)/4))],.7)}
  merges=[]}
-function reach(lv){if(!SAVE.dex.includes(lv)){SAVE.dex.push(lv);save();if(lv>=1)newCard(lv)}if(lv>maxLv){maxLv=lv;if(lv===9){shakes++;$("#shakeN").textContent=shakes;$("#shake").disabled=false;say("合出星空猫蛙！送你一次摇一摇～")}}drawChain()}
+function reach(lv){if(!SAVE.dex.includes(lv)){SAVE.dex.push(lv);save();if(lv>=1)newCard(lv)}if(lv>maxLv){maxLv=lv;if(lv===11){shakes++;$("#shakeN").textContent=shakes;$("#shake").disabled=false;say(`合出${LV[11].n}！送你一次摇一摇～`)}}drawChain()}
 function drawChain(){[...$("#chain").children].forEach((e,i)=>{e.classList.toggle("got",i<=maxLv);e.classList.toggle("max",i===maxLv)});$("#evoMax").textContent="最大："+LV[maxLv].n;$("#evoN").textContent=(maxLv+1)+"/"+LV.length}
 function addScore(n,at){score+=n;$("#score").textContent=score;if(at)floatTxt(at.x,at.y,"+"+n)}
 
@@ -173,7 +212,7 @@ let cur=0,nxt=0,aimX=0,cd=0,held=null;
 function rollLv(){if(++drops>=andiAt){andiAt=drops+18+Math.floor(rnd()*10);return -1}const w=[.3,.27,.22,.14,.07],top=Math.min(4,1+Math.floor(maxLv/2));let s=0;for(let i=0;i<=top;i++)s+=w[i];let r=rnd()*s;for(let i=0;i<=top;i++){r-=w[i];if(r<=0)return i}return 0}
 function newHeld(){const lv=cur;held=mkBall(lv<0?0:lv,aimX,DROPY,lv<0);held.held=true;held.age=-99;held.grow=.5;showNext();if(state==="play")SFX.ding()}
 function showNext(){$("#next").innerHTML=`<img src="${nxt<0?"img/andi.png":`img/l${nxt+1}.png`}" alt="">`}
-function drop(){if(state!=="play"||!held||cd>0)return;SFX.click();held.held=false;held.age=0;held.vy=-2;held=null;cd=.55;blip(520,.05,"triangle",.06);if(cur<0)say("安迪下去了！碰到谁，谁就升一级～");cur=nxt;nxt=rollLv();setTimeout(()=>{if(state==="play")newHeld()},300);hideTip()}
+function drop(){if(state!=="play"||!held||cd>0)return;SFX.click();held.held=false;held.age=0;held.vy=-2;held=null;cd=.55;blip(520,.05,"triangle",.06);if(cur<0)say("彩虹奶蛙下去了！碰到谁，谁就升一级～");cur=nxt;nxt=rollLv();setTimeout(()=>{if(state==="play")newHeld()},300);hideTip()}
 
 /* ---------- 输入 ---------- */
 function toWorldX(cx){const r=cv.getBoundingClientRect(),ndc=((cx-r.left)/r.width)*2-1;const v=new THREE.Vector3(ndc,0,.5).unproject(camera);const dir=v.sub(camera.position).normalize();const t=(0-camera.position.z)/dir.z;return camera.position.x+dir.x*t}
@@ -270,7 +309,7 @@ let ncT=0;function newCard(lv){const c=$("#newCard");$("#ncImg").src=`img/l${lv+
 /* 标题页：背景里团子自己往下掉、自己合成 */
 let tDrop=0;
 function toTitle(){for(const b of balls){scene.remove(b.o);scene.remove(b.sh)}balls=[];if(held){scene.remove(held.o);scene.remove(held.sh);held=null}state="title";$("#over").hidden=true;$("#title").classList.remove("hide");
- $("#tBest").textContent=best?`最高分 ${best} · 已收集 ${SAVE.dex.length}/11 种奶蛙`:"第一次玩？试试看能合到第几级～";drawChain()}
+ $("#tBest").textContent=best?`最高分 ${best} · 已收集 ${SAVE.dex.length}/${LV.length} 种奶蛙`:"第一次玩？试试看能合到第几级～";drawChain()}
 function titleTick(dt){tDrop-=dt;if(tDrop<=0){tDrop=.75;const lv=Math.floor(rnd()*rnd()*5);const b=mkBall(lv,L+1+rnd()*(TW-2),DROPY,false);b.vy=-2}
  if(balls.some(b=>b.y+b.r>DL-1)){for(const b of balls){burst(b.x,b.y,LV[b.lv].c,6,b.r);scene.remove(b.o);scene.remove(b.sh)}balls=[]}}
 $("#start").onclick=()=>{audio();music.start();$("#title").classList.add("hide");restart()};
@@ -283,7 +322,7 @@ function gateThen(go){if(SAVE.games>=1&&!SAVE.followed&&window.FOLLOW_GATE){FOLL
 /* 图鉴 */
 function modal(t,html){$("#mTitle").textContent=t;$("#mBody").innerHTML=html;$("#modal").hidden=false}
 $("#mX").onclick=()=>{$("#modal").hidden=true};$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").hidden=true};
-function dex(){modal(`奶蛙图鉴 ${SAVE.dex.length}/11`,`<div class="dex">${LV.map((l,i)=>{const got=SAVE.dex.includes(i);return`<div class="${got?"":"no"}"><img src="img/l${i+1}.png" alt=""><small>第 ${i+1} 级</small><b>${got?l.n:"？？？"}</b></div>`}).join("")}</div>`)}
+function dex(){modal(`奶蛙图鉴 ${SAVE.dex.length}/${LV.length}`,`<div class="dex">${LV.map((l,i)=>{const got=SAVE.dex.includes(i);return`<div class="${got?"":"no"}"><img src="img/l${i+1}.png" alt=""><small>第 ${i+1} 级</small><b>${got?l.n:"？？？"}</b></div>`}).join("")}</div>`)}
 $("#tDex").onclick=()=>{audio();dex()};$("#chain").onclick=()=>{audio();dex()};
 
 /* B站 排行榜：board 1 = 历史最高分 */
