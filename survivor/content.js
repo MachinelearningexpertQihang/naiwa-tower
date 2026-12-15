@@ -7,19 +7,19 @@ function specialWeapon(w,D,dt){const dmg=wDmg(w),rng=wRng(w);w.cdT-=dt;
   for(let k=0;k<n;k++){const a=w.orb+k*TAU/n,x=P.x+Math.cos(a)*R,y=P.y-8+Math.sin(a)*R*.75;w["ox"+k]=x;w["oy"+k]=y;
    near(x,y+6,16,e=>{if(e.sp<1)return;const last=w.hitCd.get(e)||0;if(TIME-last<wCd(w))return;if(hyp(e.x-x,e.y-6-y)<e.r+6){w.hitCd.set(e,TIME);hitEnemy(e,dmg,w,(e.x-P.x)/40,(e.y-P.y)/40,8)}})}
   if(w.hitCd.size>200)w.hitCd.clear();return}
- if(D.kind==="aura"){const R=rng+ST().range*.3;w.auraR=R;if(w.cdT<=0){w.cdT=wCd(w);near(P.x,P.y,R+14,e=>{if(e.sp<1)return;if(hyp(e.x-P.x,(e.y-P.y)*1.2)<R+e.r*.5)hitEnemy(e,dmg,w,0,0,0,1)})}return}
- if(D.kind==="mine"){if(w.cdT<=0&&!WV.done){w.cdT=wCd(w)*1.6;WV.pmines=WV.pmines||[];if(WV.pmines.length<24){WV.pmines.push({x:P.x+rnd(-6,6),y:P.y+rnd(-2,4),t:0,dmg,aoe:(D.aoe+ST().range*.1)*(1+(FX().aoe||0)/100),w});AU.sfx("mine")}}return}
+ if(D.kind==="aura"){const R=rng+ST().range*.3;w.auraR=R;if(w.cdT<=0){w.cdT=wCd(w);near(P.x,P.y,R+14,e=>{if(e.sp<1)return;if(hyp(e.x-P.x,(e.y-P.y)*1.2)<R+e.r*.5){hitEnemy(e,dmg,w,0,0,0,1);if(D.slow&&!e.E.boss)e.slowT=.6}})}return}
+ if(D.kind==="mine"){if(w.cdT<=0&&!WV.done){w.cdT=wCd(w)*1.6;WV.pmines=WV.pmines||[];if(WV.pmines.length<(D.chain?40:24)){WV.pmines.push({x:P.x+rnd(-6,6),y:P.y+rnd(-2,4),t:0,dmg,aoe:(D.aoe+ST().range*.1)*(1+(FX().aoe||0)/100),w});AU.sfx("mine")}}return}
  if(D.kind==="pet"){const n=D.n2[w.t]||1;w.pets=w.pets||[];while(w.pets.length<n)w.pets.push({x:P.x+rnd(-10,10),y:P.y+rnd(-10,10),cd:0,face:1,hop:0});w.pets.length=n;
   for(const p of w.pets){p.cd-=dt;p.hop+=dt*10;const t=nearest(p.x,p.y,150);let tx=P.x+Math.cos(TIME+p.hop)*20,ty=P.y+10;if(t){tx=t.x;ty=t.y}
    const dx=tx-p.x,dy=ty-p.y,d=hyp(dx,dy)||1,sp=t?120:90;if(d>8){p.x+=dx/d*sp*dt;p.y+=dy/d*sp*dt;p.face=dx>0?1:-1}
    if(t&&d<t.r+10&&p.cd<=0){p.cd=wCd(w);if(t.E)hitEnemy(t,dmg,w,dx/d,dy/d,6);else hitEgg(t,dmg);AU.sfx("bite")}}return}}
-function boomerShot(w,D,t,rng){const a=Math.atan2(t.y-6-w.y,t.x-w.x);WV.shots.push({x:w.x,y:w.y,vx:Math.cos(a)*D.spd,vy:Math.sin(a)*D.spd,dmg:wDmg(w),img:"boomer",life:9,boom:1,out:rng/D.spd,pr:999,bnc:0,hit:new Set(),w,spin:0});AU.sfx("throw")}
+function boomerShot(w,D,t,rng){const a0=Math.atan2(t.y-6-w.y,t.x-w.x),nm=D.multi||1;for(let q=0;q<nm;q++){const a=a0+(q-(nm-1)/2)*.42;WV.shots.push({x:w.x,y:w.y,vx:Math.cos(a)*D.spd,vy:Math.sin(a)*D.spd,dmg:wDmg(w),img:w.id,life:9,boom:1,out:rng/D.spd,pr:999,bnc:0,hit:new Set(),w,spin:0})}AU.sfx("throw")}
 function updBoomer(b,dt){b.spin+=dt*22;b.out-=dt;if(b.out<=0){if(!b.back){b.back=1;b.hit=new Set()}const dx=P.x-b.x,dy=P.y-8-b.y,d=hyp(dx,dy)||1,sp=hyp(b.vx,b.vy);b.vx+=(dx/d*sp-b.vx)*Math.min(1,dt*6);b.vy+=(dy/d*sp-b.vy)*Math.min(1,dt*6);if(d<10)b.life=0}}
 function updPMines(dt){if(!WV.pmines)return;for(let i=WV.pmines.length-1;i>=0;i--){const m=WV.pmines[i];m.t+=dt;if(m.t<.5)continue;let trig=false;near(m.x,m.y,22,e=>{if(!trig&&e.sp>=1&&hyp(e.x-m.x,e.y-m.y)<e.r+8)trig=true});
- if(trig||m.t>14){WV.pmines.splice(i,1);boom(m.x,m.y,m.aoe);near(m.x,m.y,m.aoe+16,e=>{const d=hyp(e.x-m.x,e.y-m.y)||1;if(d<m.aoe+e.r)hitEnemy(e,m.dmg,m.w,(e.x-m.x)/d,(e.y-m.y)/d,14)});hitObs(m.x,m.y,m.aoe,m.dmg)}}}
+ if(trig||m.t>14||(m.kid&&m.t>.9)){WV.pmines.splice(i,1);boom(m.x,m.y,m.aoe);near(m.x,m.y,m.aoe+16,e=>{const d=hyp(e.x-m.x,e.y-m.y)||1;if(d<m.aoe+e.r)hitEnemy(e,m.dmg,m.w,(e.x-m.x)/d,(e.y-m.y)/d,14)});hitObs(m.x,m.y,m.aoe,m.dmg);const MW=m.w&&WEAPONS[m.w.id];if(MW&&MW.chain&&!m.kid)for(let q=0;q<MW.chain;q++){const a=q*TAU/MW.chain+rnd(0,1);WV.pmines.push({x:m.x+Math.cos(a)*26,y:m.y+Math.sin(a)*18,t:.3,dmg:m.dmg*.5,aoe:m.aoe*.6,w:m.w,kid:1})}}}}
 function drawSpecials(){for(const w of G.weapons){const D=WEAPONS[w.id];
-  if(D.kind==="orbit"){const n=D.n2[w.t]||2;for(let k=0;k<n;k++){const x=w["ox"+k],y=w["oy"+k];if(x==null)continue;drawImgRot(WIMG.orbit,x,y,w.orb*3+k)}}
-  else if(D.kind==="aura"&&w.auraR){const R=w.auraR,a=.12+.06*Math.sin(TIME*4);cx.globalAlpha=a;cx.fillStyle="#B57BFF";cx.beginPath();cx.ellipse(P.x,P.y-4,R,R*.8,0,0,TAU);cx.fill();cx.globalAlpha=.5;cx.strokeStyle="#E4D4FF";cx.lineWidth=1;cx.beginPath();cx.ellipse(P.x,P.y-4,R*(.7+.3*((TIME*1.5)%1)),R*.8*(.7+.3*((TIME*1.5)%1)),0,0,TAU);cx.stroke();cx.globalAlpha=1}
+  if(D.kind==="orbit"){const n=D.n2[w.t]||2;for(let k=0;k<n;k++){const x=w["ox"+k],y=w["oy"+k];if(x==null)continue;drawImgRot(WIMG[w.id]||WIMG.orbit,x,y,w.orb*3+k)}}
+  else if(D.kind==="aura"&&w.auraR){const R=w.auraR,a=.12+.06*Math.sin(TIME*4);cx.globalAlpha=a;cx.fillStyle=D.evo?"#FFD23E":"#B57BFF";cx.beginPath();cx.ellipse(P.x,P.y-4,R,R*.8,0,0,TAU);cx.fill();cx.globalAlpha=.5;cx.strokeStyle="#E4D4FF";cx.lineWidth=1;cx.beginPath();cx.ellipse(P.x,P.y-4,R*(.7+.3*((TIME*1.5)%1)),R*.8*(.7+.3*((TIME*1.5)%1)),0,0,TAU);cx.stroke();cx.globalAlpha=1}
   else if(D.kind==="pet"&&w.pets){for(const p of w.pets){shadow(p.x,p.y,5);spr(CHARS.xs.spr,p.x,p.y-Math.abs(Math.sin(p.hop))*3,p.face<0,.5,.5,0)}}}
  if(WV.pmines)for(const m of WV.pmines){const on=m.t>.5&&(TIME*4|0)%2;cx.fillStyle="#1D1A22";cx.fillRect(m.x-4,m.y-3,8,6);cx.fillStyle="#FF8FB1";cx.fillRect(m.x-3,m.y-2,6,4);cx.fillStyle=on?"#FFFFFF":"#C84E8C";cx.fillRect(m.x-1,m.y-4,2,2)}}
 

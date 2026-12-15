@@ -301,3 +301,53 @@ p.big{font-size:30px;color:#F6F2EA!important;margin:10px 0 18px!important}
 .wslots.w8{grid-template-columns:repeat(8,1fr)}.wslots.w8 .ws{height:70px}
 .tl b i{font-style:normal;color:#F2C14E;font-size:24px;letter-spacing:2px}
 .modes{grid-template-columns:repeat(2,1fr)}
+
+/* ===== 1.2：宝箱开奖 ===== */
+.chx{background:rgba(14,10,20,.9);overflow:hidden;justify-content:flex-start;padding-top:150px}
+.chRays{position:absolute;left:50%;top:430px;width:1500px;height:1500px;margin:-750px 0 0 -750px;opacity:0;background:repeating-conic-gradient(rgba(255,230,150,.2) 0 9deg,transparent 9deg 18deg);transition:opacity .4s;animation:spin 9s linear infinite}
+.chx.open .chRays{opacity:1}.chx.gold .chRays{background:repeating-conic-gradient(rgba(255,210,62,.38) 0 9deg,rgba(255,143,177,.12) 9deg 18deg)}
+.chFlash{position:absolute;inset:0;background:#FFF6C8;opacity:0;pointer-events:none}.chx.open .chFlash{animation:chF .5s ease-out}
+@keyframes chF{0%{opacity:.9}100%{opacity:0}}
+.chTop small{position:relative;font-size:34px;color:#F2C14E;text-shadow:3px 3px #1D1A22}
+.chBox{position:relative;width:200px;height:160px;margin:24px 0 10px;animation:chDrop .5s cubic-bezier(.3,1.5,.5,1) both,chShake .09s .5s 4 linear}
+.chBox.big{transform:scale(1.15)}
+.chBox .bd{position:absolute;left:0;right:0;bottom:0;height:100px;background:#8A5A3A;box-shadow:0 0 0 6px #1D1A22,inset 0 -12px 0 #5E3A22,inset 0 8px 0 #B07A4E}
+.chBox.big .bd{background:#C9862E;box-shadow:0 0 0 6px #1D1A22,inset 0 -12px 0 #8A5A12,inset 0 8px 0 #FFD23E}
+.chBox .bd i{position:absolute;left:50%;top:8px;width:28px;height:36px;margin-left:-14px;background:#FFD23E;box-shadow:0 0 0 5px #1D1A22,inset 0 -6px 0 #C8902A}
+.chBox .lid{position:absolute;left:-8px;right:-8px;top:0;height:64px;z-index:2;background:#A06A44;box-shadow:0 0 0 6px #1D1A22,inset 0 -10px 0 #6E4428,inset 0 8px 0 #C99068;transform-origin:10% 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.chBox.big .lid{background:#E0A040;box-shadow:0 0 0 6px #1D1A22,inset 0 -10px 0 #A06A12,inset 0 8px 0 #FFE59A}
+.chx.open .lid{transform:translate(-30px,-70px) rotate(-38deg)}
+.chBox .glow{position:absolute;left:10px;right:10px;top:40px;height:30px;background:#FFF6C8;opacity:0;filter:blur(10px)}.chx.open .glow{opacity:1;animation:chG 1s ease-in-out infinite alternate}
+@keyframes chG{to{transform:scaleY(2.4) translateY(-30px);opacity:.5}}
+@keyframes chDrop{from{transform:translateY(-500px)}}@keyframes chShake{25%{transform:translateX(-8px) rotate(-3deg)}75%{transform:translateX(8px) rotate(3deg)}}
+.reels{position:relative;display:flex;gap:18px;margin-top:10px;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}.reels.on{opacity:1;transform:none}
+.reel{width:132px;height:120px;overflow:hidden;background:#241E2C;box-shadow:0 0 0 5px #1D1A22,0 0 0 9px #5C5C6E,inset 0 10px 14px rgba(0,0,0,.6)}
+.reel .strip{transition-property:transform;transition-timing-function:cubic-bezier(.15,.75,.2,1)}
+.reel .cell{width:132px;height:120px;display:flex;align-items:center;justify-content:center;filter:blur(.6px)}.reel .cell.fin{filter:none}
+.reel.land{box-shadow:0 0 0 5px #1D1A22,0 0 0 9px var(--c),0 0 30px 10px var(--c);animation:chPop .3s cubic-bezier(.3,1.8,.5,1)}
+@keyframes chPop{from{transform:scale(1.25)}}
+.chRes{position:relative;width:600px;margin-top:26px;display:flex;flex-direction:column;gap:10px}
+.chRes .chP{padding:10px 18px;background:#2C2536;box-shadow:0 0 0 4px #1D1A22,inset 6px 0 0 var(--c);animation:bin .3s cubic-bezier(.3,1.6,.5,1) both}
+.chRes .chP b{display:block;font-weight:normal;font-size:30px;color:var(--c)}.chRes .chP p{margin:4px 0 0;font-size:22px;color:#C9C3D6}
+.chRes .chM{text-align:center;font-size:28px;color:#F2C14E;animation:bin .3s .15s both}
+.chAndi{position:absolute;right:16px;bottom:120px;display:flex;flex-direction:column;align-items:center;animation:bin .4s cubic-bezier(.3,1.6,.5,1) both}.chAndi:empty{display:none}
+.chAndi b{font-weight:normal;font-size:24px;color:#1D1A22;background:#F6F2EA;padding:4px 12px;box-shadow:0 0 0 4px #1D1A22;margin-top:6px}
+.chOk{position:relative;margin-top:24px;animation:bin .3s both}
+/* 升级：换一批 / 跳过 */
+.lvAct{display:flex;gap:16px;margin-top:22px;animation:fade .3s .4s both}.lvAct .pb i{font-style:normal;margin-left:6px;color:#F2C14E}.lvAct .pb[disabled]{opacity:.4}
+/* 结算：奶蛙币明细、结局卡 */
+.earnD{font-size:20px;color:#9A93AA;text-align:center;margin:-4px 0 10px;line-height:1.5}.earnD b{font-weight:normal;color:#7BE0A0}
+.endC{position:relative;width:600px;margin:6px 0 12px;padding:16px 20px;background:#F6F2EA;color:#1D1A22;box-shadow:0 0 0 5px #1D1A22,0 0 0 11px #F2C14E,0 0 0 15px #1D1A22;display:grid;grid-template-columns:150px 1fr;gap:6px 16px;animation:endIn .7s cubic-bezier(.3,1.4,.5,1) both}
+.endC .eT{grid-column:1/3;display:flex;flex-direction:column;align-items:center}.endC .eT small{font-size:22px;color:#8A6A12}.endC .eT b{font-weight:normal;font-size:44px}
+.endC .eP{display:flex;align-items:center;justify-content:center;background:#E8DFCC;box-shadow:inset 0 0 0 4px #1D1A22;min-height:150px}
+.endC .eA{display:flex;flex-direction:column;justify-content:center}.endC .eA p{margin:6px 0 0;font-size:24px;line-height:1.45}
+.endC .eNew{position:absolute;right:-18px;top:-22px;background:#E8473B;color:#fff;font-size:26px;padding:4px 14px;box-shadow:0 0 0 4px #1D1A22;transform:rotate(8deg);animation:bin .4s .6s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes endIn{from{transform:rotateY(90deg) scale(.6);opacity:0}}
+.endG{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:100%}
+.endS{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;background:#F6F2EA;color:#1D1A22;border:0;font:inherit;box-shadow:0 0 0 4px #1D1A22,0 0 0 8px #F2C14E}
+.endS .p{height:110px;display:flex;align-items:center}.endS b{font-weight:normal;font-size:28px}.endS small{font-size:20px;color:#8A6A12}
+.endS.lock{background:#3A3346;color:#9A93AA;box-shadow:0 0 0 4px #1D1A22,0 0 0 8px #5C5C6E}.endS.lock small{color:#7A7488}
+/* 第一次玩：大摇杆提示 */
+.stickG{position:relative;width:200px;height:200px;margin-top:20px;border-radius:50%;background:rgba(246,242,234,.12);box-shadow:0 0 0 5px rgba(246,242,234,.6);animation:stkR 1.4s ease-in-out infinite}
+.stickG i{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;background:rgba(246,242,234,.75);box-shadow:0 0 0 4px #1D1A22;animation:stkM 2.4s ease-in-out infinite}
+@keyframes stkR{50%{box-shadow:0 0 0 9px rgba(242,193,78,.8)}}@keyframes stkM{0%,100%{transform:none}25%{transform:translate(50px,-20px)}50%{transform:translate(-10px,50px)}75%{transform:translate(-50px,-10px)}}

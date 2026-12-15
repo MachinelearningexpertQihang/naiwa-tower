@@ -101,12 +101,13 @@ const UI={busy:false,
  /* ---------- 收藏馆：解锁 + 图鉴 ---------- */
  collection(tab){clearUI();const s=layer("col");
   const draw=()=>{s.innerHTML=`<div class="ttl f-cream">收藏馆</div><div class="coins f-hud"><i data-ic="coin"></i><b>${META.coins}</b><small>奶蛙币：每局结束按成绩发</small></div>
-   <div class="tabs">${[["tal","天赋"],["unlock","解锁"],["ach","成就"],["wpn","武器"],["itm","装备"],["enm","怪物"]].map(([k,n])=>`<button class="pb sm f-${k===tab?"btn":"dark"}" data-t="${k}">${n}</button>`).join("")}</div>
+   <div class="tabs">${[["tal","天赋"],["unlock","解锁"],["ach","成就"],["end","结局"],["wpn","武器"],["itm","装备"],["enm","怪物"]].map(([k,n])=>`<button class="pb sm f-${k===tab?"btn":"dark"}" data-t="${k}">${n}</button>`).join("")}</div>
    <div class="colbody"></div><button class="pb f-dark" id="back">返回</button>`;
    s.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{AU.sfx("ui");tab=b.dataset.t;draw()});
    const B=s.querySelector(".colbody");
-   if(tab==="tal"){META.tal=META.tal||{};TALENTS.forEach(T=>{const n=talentLv(T.k),full=n>=T.max,c=full?0:T.cost[n];const e=h(`<div class="ul f-panel tl"><div class="tx"><b>${T.n} <i>${"■".repeat(n)}${"□".repeat(T.max-n)}</i></b><p>${T.d}${T.max>1?"（每级）":""}</p></div>${full?`<span class="ok">满级</span>`:`<button class="pb sm f-${META.coins>=c?"btn":"dark"}">${c}</button>`}</div>`);
-     if(!full)e.querySelector("button").onclick=()=>{if(META.coins<c){AU.sfx("no");return}META.coins-=c;META.tal[T.k]=n+1;saveMeta();AU.sfx("unlock");draw()};B.append(e)})}
+   if(tab==="end")UI.endTab(B);
+   else if(tab==="tal"){META.tal=META.tal||{};TALENTS.forEach(T=>{const n=talentLv(T.k),full=n>=T.max,c=full?0:T.cost[n];const e=h(`<div class="ul f-panel tl"><div class="tx"><b>${T.n} <i>${"■".repeat(n)}${"□".repeat(T.max-n)}</i></b><p>${T.d}${T.max>1?"（每级）":""}</p></div>${full?`<span class="ok">满级</span>`:`<button class="pb sm f-${META.coins>=c?"btn":"dark"}">${c}</button>`}</div>`);
+     if(!full)e.querySelector("button").onclick=()=>{if(T.req&&!talentLv(T.req)){AU.sfx("no");UI.banner("还不能点","要先点「"+TALENTS.find(x=>x.k===T.req).n+"」");return}if(META.coins<c){AU.sfx("no");return}META.coins-=c;META.tal[T.k]=n+1;saveMeta();AU.sfx("unlock");draw()};B.append(e)})}
    else if(tab==="ach"){const ok=ACH.filter(a=>META.ach&&META.ach[a.k]).length;B.append(h(`<p class="dexn">成就 ${ok} / ${ACH.length}</p>`));
     ACH.forEach(A=>{const got=META.ach&&META.ach[A.k];const e=h(`<div class="ul f-panel ${got?"":"done"}"><div class="ic"></div><div class="tx"><b>${A.n}</b><p>${A.d}</p></div><span class="ok">${got?"已完成":"未完成"}</span></div>`);const im=hatImg(A.hat);if(im){const c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);c.className="spr"+(got?"":" sil");c.style.width=im.width*5+"px";c.style.height=im.height*5+"px";e.querySelector(".ic").append(c)}B.append(e)});
     const cn=Object.keys(META.combos||{}).length;B.append(h(`<p class="dexn" style="margin-top:14px">隐藏组合 ${cn} / ${COMBOS.length}</p>`));COMBOS.forEach(c=>{const got=META.combos&&META.combos[c.k];B.append(h(`<div class="ul f-panel ${got?"":"done"}"><div class="tx"><b>${got?c.n:"？？？"}</b><p>${got?`${ITEMS[c.a].n} + ${ITEMS[c.b].n}：${c.d}`:"把两件特定装备凑在一起试试"}</p></div></div>`))})}
@@ -130,15 +131,15 @@ const UI={busy:false,
 
  /* ---------- 排行榜 ---------- */
  rank(board){const m=h(`<div class="modal"><div class="box wide f-panel rank"></div></div>`);ui.append(m);const box=m.querySelector(".box");
-  const draw=async()=>{box.innerHTML=`<div class="ttl f-cream">排行榜</div><div class="tabs">${[[1,"最远"],[2,"最快"],[3,"无尽"],[4,"今日"],[5,"本周"]].map(([k,n])=>`<button class="pb sm f-${k===board?"btn":"dark"}" data-b="${k}">${n}</button>`).join("")}</div>
-   <p class="me">我的：<b>${board===1?LBX.fmt1(META.lbBest||0):board===2?(META.bestTime?LBX.fmtT(META.bestTime):"还没通关"):board===3?(META.endlessBest?"第 "+META.endlessBest+" 波":"还没打"):board===4?(META.dailyBest&&META.dailyBest.k===todayKey()?"第 "+Math.floor(META.dailyBest.s/1000)+" 波":"今天还没打"):(META.weeklyBest&&META.weeklyBest.k===weekKey()?"第 "+Math.floor(META.weeklyBest.s/1000)+" 波":"本周还没打")}</b></p><div class="rkl">${LBX.ok()?"<p>正在读取……</p>":"<p>在 B站 里打开游戏，就能看到全服排行榜。</p>"}</div><button class="pb f-btn" id="ok">关上</button>`;
+  const draw=async()=>{box.innerHTML=`<div class="ttl f-cream">排行榜</div><div class="tabs">${[[1,"最远"],[2,"最快"],[3,"无尽"],[6,"无尽周榜"],[4,"今日"],[5,"本周"]].map(([k,n])=>`<button class="pb sm f-${k===board?"btn":"dark"}" data-b="${k}">${n}</button>`).join("")}</div>
+   <p class="me">我的：<b>${board===1?LBX.fmt1(META.lbBest||0):board===2?(META.bestTime?LBX.fmtT(META.bestTime):"还没通关"):board===3||board===6?(META.endlessBest?"第 "+META.endlessBest+" 波":"还没打"):board===4?(META.dailyBest&&META.dailyBest.k===todayKey()?"第 "+Math.floor(META.dailyBest.s/1000)+" 波":"今天还没打"):(META.weeklyBest&&META.weeklyBest.k===weekKey()?"第 "+Math.floor(META.weeklyBest.s/1000)+" 波":"本周还没打")}</b></p><div class="rkl">${LBX.ok()?"<p>正在读取……</p>":"<p>在 B站 里打开游戏，就能看到全服排行榜。</p>"}</div><button class="pb f-btn" id="ok">关上</button>`;
    box.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{AU.sfx("ui");board=+b.dataset.b;draw()});box.querySelector("#ok").onclick=()=>{AU.sfx("ui");m.remove()};
    if(!LBX.ok())return;const o=await LBX.get(board);const el=box.querySelector(".rkl");if(!el)return;if(o.err){el.innerHTML="<p>全服榜暂时连不上，稍后再试。</p>";return}
-   el.innerHTML=o.list.length?o.list.map((r,i)=>`<div class="rr"><b>${r.rank||i+1}</b><span>${String(r.nickname||"奶蛙").replace(/[<>&"]/g,"").slice(0,12)}</span><em>${board===1?LBX.fmt1(r.score):board===2?LBX.fmtT(LBX.decT(r.score)):board===3?"第 "+r.score+" 波":"第 "+Math.floor(r.score/1000)+" 波 · "+(r.score%1000)+" 只"}</em></div>`).join(""):"<p>还没有人上榜，第一名就是你。</p>"};draw()},
+   el.innerHTML=o.list.length?o.list.map((r,i)=>`<div class="rr"><b>${r.rank||i+1}</b><span>${String(r.nickname||"奶蛙").replace(/[<>&"]/g,"").slice(0,12)}</span><em>${board===1?LBX.fmt1(r.score):board===2?LBX.fmtT(LBX.decT(r.score)):board===3||board===6?"第 "+r.score+" 波":"第 "+Math.floor(r.score/1000)+" 波 · "+(r.score%1000)+" 只"}</em></div>`).join(""):"<p>还没有人上榜，第一名就是你。</p>"};draw()},
 
  /* ---------- 设置 ---------- */
  settings(){const m=h(`<div class="modal"><div class="box f-panel"><div class="ttl f-cream">设置</div><div class="sets"></div><button class="pb f-btn" id="ok">好</button></div></div>`);ui.append(m);
-  const rows=[["music","音乐"],["sfx","音效"],["shake","屏幕震动"],["vib","手机震动"],["fixedStick","固定摇杆","摇杆固定在左下角，不跟手"],["lite","省电模式","少画粒子、伤害数字"],["liteAuto","卡顿时自动省电"]];
+  const rows=[["music","音乐"],["sfx","音效"],["shake","屏幕震动"],["vib","手机震动"],["fixedStick","固定摇杆","摇杆固定在左下角，不跟手"],["dmgNum","伤害数字","打怪时飘出来的数字"],["lite","省电模式","少画粒子、伤害数字"],["liteAuto","卡顿时自动省电"]];
   const draw=()=>{m.querySelector(".sets").innerHTML=rows.map(([k,n,d])=>`<button class="sw" data-k="${k}"><span>${n}${d?`<small>${d}</small>`:""}</span><i class="${SET[k]?"on":""}">${SET[k]?"开":"关"}</i></button>`).join("");
    m.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{const k=b.dataset.k;SET[k]=!SET[k];META.set=Object.assign({},SET);saveMeta();AU.setVol();AU.sfx("ui");draw()})};draw();
   m.querySelector("#ok").onclick=()=>{AU.sfx("ui");m.remove()}},
@@ -322,7 +323,7 @@ const LBX={cache:{},ok(){return !!(window.toy&&toy.getRankList&&toy.submitScore)
   this.to(toy.submitScore({board:b,score:Math.floor(score)}),10000).then(()=>{if(META.lbPend[b]<=score)delete META.lbPend[b];saveMeta();this.cache={}}).catch(()=>{})},
  resend(){if(!this.ok())return;for(const b in(META.lbPend||{}))this.submit(+b,META.lbPend[b])},
  async get(b){const c=this.cache[b];if(c&&Date.now()-c.t<60000)return c;const o={t:Date.now(),list:[]};
-  try{o.list=await this.to(toy.getRankList({board:b,period:b===4?"day":b===5?"week":"all",limit:50}),8000)||[]}catch(e){o.err=1}if(!o.err)this.cache[b]=o;return o}};
+  try{o.list=await this.to(toy.getRankList({board:b===6?3:b,period:b===4?"day":b===5||b===6?"week":"all",limit:50}),8000)||[]}catch(e){o.err=1}if(!o.err)this.cache[b]=o;return o}};
 addEventListener("load",()=>setTimeout(()=>{try{LBX.resend()}catch(e){}},3000));
 
 /* ---------- 标题背景：草地上几只奶蛙走来走去 ---------- */

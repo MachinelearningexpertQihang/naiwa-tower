@@ -1,6 +1,6 @@
 /* ===================== 奶蛙幸存者 · 数据表 =====================
    内部画布宽 360 像素（高度随手机比例 640–800），显示时放大 2 倍。速度单位：像素/秒。 */
-const VER="1.1.1";
+const VER="1.2.0";
 const W=360,TOP=0;
 /* 画布高度跟着手机屏幕比例变：最矮 640，最高 800，手机上不留黑边 */
 const H=(()=>{const a=(innerHeight||640)/(innerWidth||360);return Math.round(Math.min(800,Math.max(640,360*a))/2)*2})();
@@ -315,3 +315,39 @@ HATS.weekly={n:"周冠帽",m:[".y.y.y.","yyyyyyy","yrybyry","yyyyyyy"]};
 ACH.push({k:"weekly",n:"每周勇者",d:"在每周挑战里撑过第 15 波",hat:"weekly"});
 MODES.weekly={n:"每周挑战",d:"这一周所有人同一套双重规则"};
 const ANDI_SAY={lv:["变强了！","嘎嘎！再来！","不错不错～","这个好！"],chest:["宝箱！快打开！","哇，好东西！","发财了嘎！"],shop:["欢迎光临～","今天有好货哦","随便看看～"],boss:["首领来了！小心！","打它！嘎！","这个好凶……"],bosskill:["赢啦！！","太强了吧！","嘎嘎嘎嘎！"],streak:["好多啊！","停不下来！","连杀！嘎！"]};
+
+/* ===================== 1.2：新进化 / 全场哄笑 / 更多天赋 / 角色结局 ===================== */
+EVOS.push({from:"orbit",item:"halo",to:"sorbit"},{from:"mine",item:"tnt",to:"smine"},{from:"boomer",item:"spring",to:"sboomer"},
+ {from:"aura",item:"amulet",to:"saura"},{from:"pet",item:"buddy",to:"spet"});
+Object.assign(WEAPONS,{
+ sorbit:{n:"天使奶瓶环",cls:"blunt",kind:"orbit",m:"melee",dmg:E5(30),sc:1,cd:E5(.28),rng:52,n2:E5(6),price:0,evo:"orbit",d:"六个金奶瓶绕着你转，转得又大又快。"},
+ smine:{n:"连环奶糖雷",cls:"throw",kind:"mine",m:"ranged",dmg:E5(70),sc:1.4,cd:E5(.8),rng:30,aoe:40,chain:3,price:0,evo:"mine",d:"每颗雷炸完还会再炸出三颗小的。"},
+ sboomer:{n:"三连回旋镖",cls:"throw",kind:"boomer",m:"ranged",dmg:E5(38),sc:1,cd:E5(.85),rng:170,spd:260,multi:3,price:0,evo:"boomer",d:"一次扔出三把，扇形来回扫。"},
+ saura:{n:"奶香领域",cls:"magic",kind:"aura",m:"ranged",dmg:E5(20),sc:.7,cd:E5(.35),rng:72,slow:1,price:0,evo:"aura",d:"领域更大，进来的怪都会变慢。"},
+ spet:{n:"奶蛙军团",cls:"magic",kind:"pet",m:"ranged",dmg:E5(34),sc:.9,cd:E5(.42),rng:0,n2:E5(6),price:0,evo:"pet",d:"六只小奶蛙一起冲上去咬！"},
+});
+ITEMS.sign.d="奶蛙笑攒得快一倍；带着它用满 3 次奶蛙笑，会进化成「全场哄笑」";
+/* 更多天赋（奶蛙币永久加点） */
+TALENTS.push(
+ {k:"pick",n:"长手",d:"拾取范围 +15%",max:3,cost:[40,80,130],s:{pick:15}},
+ {k:"armor",n:"厚皮",d:"护甲 +1",max:3,cost:[60,110,170],s:{armor:1}},
+ {k:"crit",n:"眼尖",d:"暴击率 +2%",max:3,cost:[50,100,160],s:{crit:2}},
+ {k:"lvroll",n:"挑挑拣拣",d:"升级时多 1 次「换一批」",max:3,cost:[50,100,160]},
+ {k:"lvskip",n:"不要了",d:"升级时多 1 次「跳过」（跳过给奶滴）",max:2,cost:[50,110]},
+ {k:"chest",n:"欧气",d:"宝箱「三连」的概率 +4%",max:3,cost:[80,150,240]},
+ {k:"coin",n:"存钱罐",d:"每局结束奶蛙币 +10%",max:5,cost:[60,100,150,220,300]},
+ {k:"revive2",n:"第三条命",d:"再多一次原地复活（要先有「第二条命」）",max:1,cost:[800],req:"revive"},
+ {k:"rare",n:"好货开局",d:"开局武器直接是稀有品级",max:1,cost:[500]},
+);
+/* 角色结局：每个角色普通模式通关一次，就收进图鉴 */
+const ENDINGS={
+ xs:{t:"第一次冒险",a:"嘎嘎！小不点也能打完二十波？以后店里的奶茶给你打八折！"},
+ hr:{t:"风一样的奶马",a:"你跑太快了，我账单都没来得及递……下次记得付钱嘎！"},
+ hp:{t:"一拳一个",a:"怪物都被你吓哭了。要不要来我店里当保安？包吃包住！"},
+ kn:{t:"奶蛙骑士团",a:"骑士大人，这把剑能卖给我吗？我出三滴奶！……不卖？好吧。"},
+ m6:{t:"最贵的收藏",a:"一把武器都没买就通关了？！那我这小店还开不开了……"},
+ tf:{t:"时间的尽头",a:"你说你从未来回来的？那下周的每周挑战答案是……嘎？不能说？"},
+ hg:{t:"富可敌蛙",a:"这一路撒的奶滴，够我笑三年！嘎嘎嘎嘎嘎！"},
+ fj:{t:"想通了",a:"想了二十波，想明白了吗？……想明白了就好，反正我也不懂。"},
+};
+const ENDLESS_SAY={25:"第 25 波！再往前，我就看不清你了……",30:"30 波！你是奶蛙界的传说！",40:"40 波……我得给你立块牌子了",50:"50 波？！安迪服了，嘎……"};
