@@ -109,7 +109,7 @@ function slotGeom(T){const e=$("#sl"+T.i);if(!e)return null;const W=e.clientWidt
  const w=Math.max(30,Math.floor(Math.min((W-24-(n-1)*gap)/n,(H-70)/1.396,n<=2?170:132)));return{e,W,H,w,gap,top:Math.max(26,Math.round((H-w*1.4)/2)-6)}}
 UI.drawHand=function(T,anim,hot){const g=slotGeom(T);if(!g)return;const hand=g.e.querySelector(".hand");hand.style.top=g.top+"px";hand.style.setProperty("--gap",g.gap+"px");
  const cs=T.lastCs;if(cs)hand.innerHTML=cs.map((c,i)=>cardH(c,{w:g.w,i,cls:(anim?"in":"")+(hot&&hot.has(c.id)?" hot":"")})).join("");
- else hand.innerHTML=Array.from({length:Math.max(1,T.hand)},()=>backH(g.w)).join("")+(T.flips?"":`<div class="hint">点桌子翻牌！</div>`);
+ else hand.innerHTML=Array.from({length:Math.max(1,T.hand)},()=>backH(g.w)).join("")+(G.stats.flips?"":`<div class="hint">点桌子翻牌！</div>`);
  const rs=g.e.querySelector(".sR");rs.style.top=(g.top+g.w*1.4+6)+"px";rs.style.setProperty("--rf",Math.max(18,Math.min(30,Math.round(g.w*.26)))+"px")};
 UI.slotHeads=function(){for(const T of G.tables){const e=$("#sl"+T.i);if(!e)continue;const X=T.exp;
  e.querySelector(".sH").innerHTML=`<b>${T.i+1}号桌</b>${T.badge?`<span class="bd">${BADGEI[T.badge].n}</span>`:""}<span class="sp"></span>${X?X.done?`<span class="ex">宝箱回来了！</span>`:`<span class="exr">小奶蛙出门 ${Math.ceil(X.dur-X.t)}s</span>`:""}`;
@@ -353,7 +353,7 @@ const LBX={ok(){return !!(window.toy&&toy.getRankList&&toy.submitScore)},
 UI.title=function(cont){const fan=[{s:1,r:14,q:0},{s:0,r:13,q:2},{s:2,r:15,q:4},{s:3,r:11,q:1},{s:0,r:17,q:5}];
  const t=h(`<div class="title"><div class="fan">${fan.map((c,i)=>cardH({...c,id:"t"+i},{w:130,i,cls:"still"}).replace('style="','style="transform:rotate('+((i-2)*13)+'deg);')).join("")}</div>
   <div class="tl"><h1>奶蛙牌<em>凑大钱</em></h1><button class="pbtn" id="go">${cont?"继续凑钱":"开始凑钱"}</button></div><img class="andiT" src="${PX("an")}"><p class="ver">v${VER} · 奶蛙工作室</p></div>`);$("#stage").appendChild(t);
- $("#go").onclick=()=>{AU.unlock();AU.sfx("go");t.remove();AU.music(G.debt>=8?"rich":G.debt>=3?"table":"title");PAUSE=false;if(cont)offline();else setTimeout(()=>UI.say("欠我的 1 万，翻牌还吧～ 先翻一张试试？",5000),600);UI.coachCheck()}};
+ $("#go").onclick=()=>{AU.unlock();AU.sfx("go");t.remove();AU.music(stageSong());PAUSE=false;if(cont)offline();else setTimeout(()=>UI.say("欠我的 1 万，翻牌还吧～ 先翻一张试试？",5000),600);UI.coachCheck()}};
 
 
 /* ---------- 牌桌底：像小丑牌那样一直流动的颜色（WebGL，小画布放大，很省） ---------- */
@@ -388,6 +388,6 @@ function bigStep(dt){dt=Math.min(dt,300);let n=0;while(dt>0&&n<600){const s=Math
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)lastT=performance.now()});
 
 /* ---------- 启动 ---------- */
-(function boot(){const had=load();if(!had)newRun();SCI=!!SET.sci;
+function BOOT(){const had=load();if(!had)newRun();SCI=!!SET.sci;
  UI.ledger();UI.side();fit();SWIRL.init();UI.layout();UI.hudTick();PAUSE=true;UI.title(had&&G.stats.flips>0);requestAnimationFrame(frame);
- setTimeout(()=>{if(G.followed)FOLLOWED=1},500)})();
+ setTimeout(()=>{if(G.followed)FOLLOWED=1},500)}

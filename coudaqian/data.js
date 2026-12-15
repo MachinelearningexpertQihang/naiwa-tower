@@ -1,5 +1,5 @@
 /* ===================== 奶蛙牌：凑大钱 · 内容表 ===================== */
-const VER="0.3.1";
+const VER="1.0.0";
 /* 花色沿用奶蛙牌：♠奶蛙 ♥奶猫 ♣奶鸡 ♦奶马 */
 const SUITS=[{n:"奶蛙",c:"#7bd06b"},{n:"奶猫",c:"#ff8fb1"},{n:"奶鸡",c:"#ffd23f"},{n:"奶马",c:"#f0a54a"}];
 const RANKN={11:"J",12:"Q",13:"K",14:"A",15:"奶",16:"蛙",17:"¿"};
@@ -101,3 +101,28 @@ const ANDI={
 /* 债务阶梯（log10） */
 const DEBTS=[4,6,8,12,16,20,24,28,32,36,40,44,48,52,56,60,64,68];
 if(typeof module!=="undefined")module.exports={SUITS,RANKN,rankName,cardVal,QUAL,HANDS,HI,UPS,UPI,CUPS,CUPI,KUPS,KUPI,BADGES,BADGEI,ANDI,DEBTS,VER};
+
+/* ===================== 1.0 新增 ===================== */
+/* 成就：c(G) 返回 true 就达成；每个成就永久收益 +2% */
+const ACHS=[
+ ["f1","第一张牌","翻开第一张牌",G=>G.stats.flips>=1],["f100","手熟了","一共翻 100 次牌",G=>G.stats.flips>=100],["f1k","翻牌机器","一共翻 1000 次",G=>G.stats.flips>=1e3],["f10k","停不下来","一共翻 1 万次",G=>G.stats.flips>=1e4],["f100k","牌都翻烂了","一共翻 10 万次",G=>G.stats.flips>=1e5],
+ ["tap50","手动党","手动翻牌 50 次",G=>G.stats.taps>=50],["tap500","手指抽筋","手动翻牌 500 次",G=>G.stats.taps>=500],
+ ["u1","第一笔小钱","历史总收入 1 万",G=>G.lifeAll>=4],["u2","亿万富蛙","历史总收入 1 亿",G=>G.lifeAll>=8],["u3","兆","历史总收入 1 兆",G=>G.lifeAll>=12],["u4","京","历史总收入 1 京",G=>G.lifeAll>=16],["u5","垓","历史总收入 1 垓",G=>G.lifeAll>=20],
+ ["u6","穰","历史总收入 1 穰",G=>G.lifeAll>=28],["u7","涧","历史总收入 1 涧",G=>G.lifeAll>=36],["u8","极","历史总收入 1 极",G=>G.lifeAll>=48],["u9","不可思议","历史总收入 1 不可思议",G=>G.lifeAll>=64],["u10","无量大数","历史总收入 1 无量大数",G=>G.lifeAll>=68],
+ ["h1","一对！","打出一对",G=>!!G.seen[1]],["h3","三条","打出三条",G=>!!G.seen[3]],["h4","顺起来了","打出顺子",G=>!!G.seen[4]],["h5","同花","打出同花",G=>!!G.seen[5]],["h6","葫芦娃","打出葫芦",G=>!!G.seen[6]],["h7","四条！","打出四条",G=>!!G.seen[7]],
+ ["h8","同花顺","打出同花顺",G=>!!G.seen[8]],["h9","五条","打出五条",G=>!!G.seen[9]],["h11","六条","打出六条",G=>!!G.seen[11]],["h12","七条","打出七条",G=>!!G.seen[12]],["h16","奶蛙皇家","打出奶蛙皇家",G=>!!G.seen[16]],
+ ["t2","第二张桌","开第 2 张牌桌",G=>G.tables.length>=2],["t4","四桌齐开","同时开 4 张牌桌",G=>G.tables.length>=4],["t8","满桌","同时开 8 张牌桌",G=>G.tables.length>=8],["hand7","大手笔","一桌拿 7 张牌",G=>G.tables.some(T=>T.hand>=7)],
+ ["exp1","小奶蛙出门","完成一次远征",G=>(G.stats.exp||0)>=1],["exp30","探险家","完成 30 次远征",G=>(G.stats.exp||0)>=30],["leg","传说！","牌库里有一张传说牌",G=>G.tables.some(T=>T.deck.some(c=>c.q>=4))],["rain","彩虹","牌库里有一张彩虹牌",G=>G.tables.some(T=>T.deck.some(c=>c.q>=5))],
+ ["p1","第一次交易","第一次转生",G=>G.stats.prest>=1],["p10","老主顾","转生 10 次",G=>G.stats.prest>=10],["k1","戴上王冠","第一次王冠转生",G=>G.stats.crown>=1],
+ ["gift","谢谢老板","领一次粉丝礼物",G=>(G.stats.gift||0)>=1],["gamble","赌徒","和安迪赌赢一次",G=>(G.stats.gwin||0)>=1],["q10","勤快","完成 10 个任务",G=>(G.stats.quest||0)>=10],["grow","长大了","一张成长牌长到 A 以上",G=>(G.stats.grown||0)>=1],
+ ["daily","每日一练","完成一次每日牌桌",G=>!!G.dailyBest],["boss","赎身","打败安迪",G=>(G.stats.bossWin||0)>=1]];
+/* 牌背 / 桌布：攒成就解锁 */
+const BACKS=[{n:"经典红",need:0,bg:"repeating-linear-gradient(45deg,#c8323b 0 8px,#a3222b 8px 16px)"},{n:"夜紫",need:0,bg:"repeating-linear-gradient(45deg,#4a2f6e 0 8px,#3a2458 8px 16px)"},
+ {n:"薄荷格",need:5,bg:"repeating-conic-gradient(#3fb07a 0 25%,#2a8a5e 0 50%) 0 0/16px 16px"},{n:"金色",need:12,bg:"linear-gradient(135deg,#ffe58a,#c98a10 50%,#ffe58a)"},{n:"彩虹",need:25,bg:"linear-gradient(135deg,#ff6fb5,#ffc63a,#7ff0b0,#6fb3ff,#b06cff)"}];
+const CLOTHS=[{n:"跟着债走",need:0,p:-1},{n:"小丑红蓝",need:0,p:0},{n:"紫金",need:8,p:1},{n:"青粉",need:15,p:2},{n:"冰蓝",need:20,p:3},{n:"熔岩",need:30,p:5},{n:"深渊",need:38,p:8}];
+/* 任务模板 */
+const QUESTS=[{k:"flip",n:"翻牌 {n} 次",v:[30,80,200]},{k:"pair",n:"打出 {n} 次一对或更大",v:[10,30,80]},{k:"trips",n:"打出 {n} 次三条或更大",v:[3,8,20]},
+ {k:"tap",n:"手动翻牌 {n} 次",v:[15,40,80]},{k:"exp",n:"完成 {n} 次远征",v:[1,2,3]},{k:"buy",n:"买 {n} 次升级",v:[5,12,25]}];
+/* 安迪决战台词 */
+const ANDI_BOSS={start:["好啊，敢跟我动手？","来吧！看看谁先倒下！"],hit:["哎哟！","轻点！","这牌……疼！","我的羽毛！"],p2:["别以为这样就赢了！","我要认真了！"],p3:["呜……不、不行了……","最后的力气！"],lose:["好吧好吧……你自由了。","……算你厉害，奶蛙。"]};
+if(typeof module!=="undefined")Object.assign(module.exports,{ACHS,BACKS,CLOTHS,QUESTS,ANDI_BOSS});

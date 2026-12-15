@@ -9,7 +9,7 @@ const CFG={
  tapCd:1.1,crownAt:28,crownM:.5,costScale:5,autoInt:8
 };
 let G=null;const CB={};       // CB.flip/CB.debt/CB.unit… 由界面挂
-let UID=1;
+let UID=1;const GROWN=40;
 const R=Math.random;
 function newCard(s,r,q){return{id:UID++,s,r,q:q||0}}
 function stdDeck(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<=14;r++)d.push(newCard(s,r,0));return d}
@@ -48,7 +48,7 @@ function globalL(){let L=0;
  if(upLv("cat1"))L+=Math.log10(2);if(upLv("cat2"))L+=Math.log10(2);if(upLv("cat3"))L+=Math.log10(3);if(upLv("cat4"))L+=Math.log10(3);
  const un=G.chips;L+=Math.log10(1+un*(CFG.chipBonus+.005*cupLv("cboost")));
  L+=cupLv("cmul")*Math.log10(2)+kupLv("kmul")+CFG.crownM*G.crownsGot;
- L+=Math.log10(1+.05*Object.keys(G.seen).length+.02*G.units);
+ L+=Math.log10(1+.05*Object.keys(G.seen).length+.02*G.units+.02*Object.keys(G.ach||{}).length);
  for(const b of G.buffs)L+=Math.log10(b.m);
  return L}
 const mastStep=()=>CFG.mastM*(1+.2*cupLv("cmast"));
@@ -63,6 +63,7 @@ function flip(T,manual,ctx){
  const k=Math.min(T.hand,T.deck.length),pool=T.deck.slice(),cs=[];
  for(let i=0;i<k;i++){const j=(R()*pool.length)|0;cs.push(pool[j]);pool[j]=pool[pool.length-1];pool.pop()}
  const t=evalHand(cs);
+ for(const c of cs)if(c.gr&&c.r<maxRank()){c.gn=(c.gn||0)+1;if(c.gn>=GROWN){c.gn=0;c.r++;if(c.r>=14)G.stats.grown=(G.stats.grown||0)+1;CB.grow&&CB.grow(T,c)}}
  const aceM=Math.pow(1.25,upLv("ace"));
  let base=0;for(const c of cs)base+=cardVal(c.r)*QUAL[c.q].m*(c.r>=14?aceM:1);
  let L=Math.log10(base)+handL(t)+tableL(T)+(GL_T===G.t?GL_CACHE:(GL_T=G.t,GL_CACHE=globalL()));
@@ -73,7 +74,7 @@ function flip(T,manual,ctx){
  G.stats.hands[t]=(G.stats.hands[t]||0)+1;
  const first=!G.seen[t];if(first)G.seen[t]=1;
  if(t>T.best)T.best=t;
- earn(L);T.earn=B.add(T.earn,L);T.last={cs,t,L,first,manual};
+ earn(L);T.earn=B.add(T.earn,L);G.stats.hl=G.stats.hl||{};G.stats.hl[t]=B.add(G.stats.hl[t]===undefined?Z:G.stats.hl[t],L);if(t>=HI.quads)G.stats.bigLast={t,L};T.last={cs,t,L,first,manual,bL:Math.log10(base),hL:handL(t)};
  if(T.badge==="stash"&&T.flips%100===0)earn(G.ips+Math.log10(30));
  return T.last}
 function earn(L){G.money=B.add(G.money,L);G.lifeR=B.add(G.lifeR,L);G.lifeK=B.add(G.lifeK,L);
@@ -107,7 +108,7 @@ function rollCard(){
  const mr=maxRank();let r=2+Math.floor(Math.pow(R(),.75)*(mr-1));if(r>mr)r=mr;
  const lk=upLv("lucky");const w=[60,26,10,3.4,.6,kupLv("krain")?.15:0].map((x,i)=>x*Math.pow(1+lk*.06,i));
  let s=w.reduce((a,b)=>a+b),x=R()*s,q=0;for(;q<w.length-1;q++){x-=w[q];if(x<0)break}
- return newCard((R()*4)|0,r,q)}
+ const c=newCard((R()*4)|0,Math.min(r,13),q);if(R()<.12){c.gr=1;c.r=Math.min(c.r,9)}else c.r=r;return c}
 function expResult(T){const n=2+upLv("expopt");const cs=[];for(let i=0;i<n;i++)cs.push(rollCard());return cs}
 function acceptCard(T,c){(T||G.tables[0]).deck.push(c);G.expN++}
 function destroyCard(T,id){const i=T.deck.findIndex(c=>c.id===id);if(i>=0&&T.deck.length>1)T.deck.splice(i,1)}
