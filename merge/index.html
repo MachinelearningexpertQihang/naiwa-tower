@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>合成大奶蛙</title>
+<script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="app">
+ <canvas id="cv"></canvas>
+ <div id="hud">
+  <div class="sc"><small>分数</small><b id="score">0</b><i id="best">最高 0</i></div>
+  <div class="nx"><small>下一个</small><div id="next"></div></div>
+ </div>
+ <div id="combo"></div>
+ <div id="bot">
+  <button id="shake"><span class="ic">〰</span>摇一摇<em id="shakeN">1</em></button>
+  <div class="evo"><div class="evoT"><b>进化链</b><span id="evoMax">最大：奶蛙蛋</span><span id="evoN">1/11</span></div><div id="chain"></div></div>
+ </div>
+ <div id="andiTip"><img src="img/andi.png" alt=""><span id="say">两个一样的碰在一起，就会合成更大的！</span></div>
+ <div id="over" hidden><div class="box">
+  <h2>满啦！</h2><div class="big" id="oScore">0</div><p id="oBest"></p><p id="oMax"></p>
+  <button id="again">再来一局</button></div></div>
+</div>
+<script src="three.min.js"></script>
+<script src="vox.js"></script>
+<script src="game.js"></script>
+</body></html>
