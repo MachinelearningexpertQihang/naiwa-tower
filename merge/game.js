@@ -11,8 +11,8 @@ const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rnd=Mat
 
 /* ---------- 进化链 ---------- */
 const LV=[
- {n:"奶蛙蛋",r:0.55,c:"#FFD54A"},{n:"鼠鼠奶蛙",r:0.63,c:"#8EC5FF"},{n:"小鸡奶蛙",r:0.73,c:"#FF9DB8"},{n:"猫猫奶蛙",r:0.84,c:"#8FE3BE"},{n:"狗狗奶蛙",r:0.97,c:"#F2C46B"},{n:"小马奶蛙",r:1.12,c:"#FFA463"},{n:"青蛙奶蛙",r:1.29,c:"#7CCB6A"},{n:"小奶蛙",r:1.49,c:"#FFE07A"},{n:"初始奶蛙",r:1.72,c:"#FFC94A"},{n:"奶茶壶奶蛙",r:1.98,c:"#F6D27A"},{n:"功夫奶蛙",r:2.28,c:"#F4EBDD"},{n:"骑士奶蛙",r:2.63,c:"#C9D2DE"},{n:"天使奶蛙",r:3.04,c:"#EEEAFF"},{n:"奶蛙大魔王",r:3.5,c:"#7A1E2E"}];
-const ANDI={n:"彩虹奶蛙",r:.95,c:"#FFFFFF"};
+ {n:"奶蛙蛋",r:0.5,c:"#FFD54A"},{n:"鼠鼠奶蛙",r:0.56,c:"#8EC5FF"},{n:"小鸡奶蛙",r:0.64,c:"#FF9DB8"},{n:"猫猫奶蛙",r:0.72,c:"#8FE3BE"},{n:"狗狗奶蛙",r:0.81,c:"#F2C46B"},{n:"小马奶蛙",r:0.91,c:"#FFA463"},{n:"青蛙奶蛙",r:1.03,c:"#7CCB6A"},{n:"小奶蛙",r:1.16,c:"#FFE07A"},{n:"初始奶蛙",r:1.31,c:"#FFC94A"},{n:"奶茶壶奶蛙",r:1.48,c:"#F6D27A"},{n:"功夫奶蛙",r:1.67,c:"#F4EBDD"},{n:"骑士奶蛙",r:1.89,c:"#C9D2DE"},{n:"天使奶蛙",r:2.13,c:"#EEEAFF"},{n:"奶蛙大魔王",r:2.4,c:"#7A1E2E"}];
+const ANDI={n:"彩虹奶蛙",r:.8,c:"#FFFFFF"};
 const TW=10.6,L=-TW/2,R=TW/2,DL=12.0,DROPY=13.3,G=34;
 
 /* ---------- three.js ---------- */
@@ -177,7 +177,7 @@ const PLANE=new THREE.PlaneGeometry(1,1),CMAT=[],CSZ=[];let ANDI_CM=null,ANDI_SZ
 function charMat(img){const c=document.createElement("canvas"),g0=c.getContext("2d");c.width=img.width;c.height=img.height;g0.drawImage(img,0,0);
  const d=g0.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  const w=x1-x0+1,h=y1-y0+1,t=document.createElement("canvas");t.width=w;t.height=h;t.getContext("2d").drawImage(c,x0,y0,w,h,0,0,w,h);
- const tex=new THREE.CanvasTexture(t);tex.anisotropy=4;const a=w/h,D=2.45;
+ const tex=new THREE.CanvasTexture(t);tex.anisotropy=4;const a=w/h,D=2.18;
  return{mat:new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.45}),sz:a>=1?[D,D/a]:[D*a,D]}}
 async function loadAll(){const ims=await Promise.all(LV.map((l,i)=>loadImg(`img/l${i+1}.png`)));const ai=await loadImg("img/rainbow.png");
  LV.forEach((l,i)=>{IMGS[i]=ims[i];const c=charMat(ims[i]);CMAT[i]=c.mat;CSZ[i]=c.sz});

@@ -141,6 +141,8 @@ const LETTERS=[
   "· <b>快满了会提醒</b>：边框变红、心跳、音乐加速，过线以后还有 <b>3 秒倒计时</b>，来得及抢救。",
   "· <b>每日目标</b>：每天换一个，完成了送一次摇一摇。",
   "· 结算页能看到这局合到了哪只奶蛙，点「晒成绩」生成一张卡片，长按保存发动态。",
+  "· 右上角有<b>暂停</b>了，可以<b>保存并回主页</b>，下次打开点「继续上一局」接着玩；直接关掉也会自动存档。",
+  "· 奶蛙们<b>瘦身</b>了：后面几级不会再大到塞满娃娃机。",
   "· 首页的<b>全站排行榜</b>变大了，看看你排第几！"]},
  {id:"hello",t:"给新来的你",p:[
   "欢迎来到《奶蛙挤挤乐》！",
@@ -161,3 +163,33 @@ function zan(){SX.paper();modal("赞赏作者",`<div class="zsBox"><img src="img
 $("#tMail").onclick=()=>{audio();mail()};$("#tZan").onclick=()=>{audio();zan()};mailDot();
 {const _t=toTitle;toTitle=function(){_t();drawDaily();mailDot();topPreview();music.bpm=112;vigV="0";$("#vig").style.opacity=0}}
 topPreview();
+
+/* ---------- 存档：中途退出，下次接着玩 ---------- */
+const RKEY="naiwa-merge-run";
+const RUN={get(){try{const o=JSON.parse(localStorage.getItem(RKEY)||"null");return o&&o.v===1&&o.balls?o:null}catch(e){return null}},
+ clear(){try{localStorage.removeItem(RKEY)}catch(e){}},
+ save(){if(TUT.on||!(state==="play"||state==="pause"||state==="gate"))return;
+  const o={v:1,score,maxLv,shakes,drops,andiAt,cur,nxt,t:Date.now(),balls:balls.filter(b=>!b.held&&!b.dead).map(b=>[b.andi?-1:b.lv,+b.x.toFixed(2),+b.y.toFixed(2)])};
+  if(!o.balls.length&&!score)return;try{localStorage.setItem(RKEY,JSON.stringify(o))}catch(e){}}};
+setInterval(()=>{if(state==="play")RUN.save()},2500);
+addEventListener("pagehide",()=>RUN.save());document.addEventListener("visibilitychange",()=>{if(document.hidden)RUN.save()});
+{const _g=gameOver;gameOver=function(){RUN.clear();_g()}}
+{const _r=restart;restart=function(){RUN.clear();_r()}}
+function resumeRun(){const o=RUN.get();if(!o)return restart();
+ restart();
+ for(const b of balls)if(!b.held){scene.remove(b.o);scene.remove(b.sh);b.dead=true}balls=balls.filter(b=>!b.dead);
+ score=o.score;$("#score").textContent=score;maxLv=o.maxLv;shakes=o.shakes;$("#shakeN").textContent=shakes;$("#shake").disabled=shakes<=0;drops=o.drops;andiAt=o.andiAt;drawChain();
+ for(const[lv,x,y]of o.balls){const b=mkBall(lv<0?0:lv,x,y,lv<0);b.age=5}
+ if(held){scene.remove(held.o);scene.remove(held.sh);balls=balls.filter(b=>b!==held);held=null}cur=o.cur;nxt=o.nxt;newHeld();RUN.save();
+ setTimeout(()=>say(`接着上一局，现在 ${score} 分！`),300)}
+function drawResume(){const o=RUN.get();$("#start").innerHTML=o?`继续上一局<small>${o.score} 分 · 最大 ${LV[o.maxLv].n}</small>`:"开始游戏";$("#tNew").hidden=!o}
+{const st=$("#start").onclick;$("#start").onclick=()=>{if(!RUN.get())return st();audio();gateThen(()=>{music.start();$("#title").classList.add("hide");resumeRun()})}}
+$("#tNew").onclick=()=>{RUN.clear();drawResume()};
+{const _t=toTitle;toTitle=function(){_t();drawResume()}}
+drawResume();
+/* 暂停 */
+function pause(){if(state!=="play"||TUT.on)return;state="pause";RUN.save();$("#pSc").textContent=`当前 ${score} 分 · 最大 ${LV[maxLv].n}`;$("#pauseM").hidden=false}
+$("#pause").onclick=()=>{audio();pause()};
+$("#pGo").onclick=()=>{$("#pauseM").hidden=true;if(state==="pause")state="play"};
+$("#pSave").onclick=()=>{state="play";RUN.save();$("#pauseM").hidden=true;toTitle()};
+$("#pNew").onclick=()=>{$("#pauseM").hidden=true;state="play";restart()};

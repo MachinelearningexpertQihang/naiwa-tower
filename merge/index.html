@@ -10,7 +10,7 @@
  <canvas id="cv"></canvas>
  <div id="hud">
   <div class="sc"><small>分数</small><b id="score">0</b><i id="best">最高 0</i></div>
-  <button id="mute" title="声音">♪</button>
+  <div class="hm"><button id="pause" title="暂停">❚❚</button><button id="mute" title="声音">♪</button></div>
   <div class="nx"><small>下一个</small><div id="next"></div></div>
  </div>
  <div id="combo"></div>
@@ -29,10 +29,12 @@
   <img class="tFrog" src="img/l9.png" alt=""><div class="tName"><small>奶蛙工作室</small>奶蛙挤挤乐</div>
   <p class="tSub">用爪子把奶蛙丢进娃娃机<br>两只一样的挤在一起，就变成更大的<br>一路挤出——<b>奶蛙大魔王</b>！</p>
   <div id="daily"><i>今日目标</i><b id="dTx">合出初始奶蛙</b><em id="dRw">奖励：摇一摇 +1</em></div>
-  <button id="start">开始游戏</button>
+  <button id="start">开始游戏</button><button id="tNew" hidden>不要了，开新一局</button>
   <button id="tRank" class="rkBig"><span class="cup">🏆</span><span class="rkT"><b>全站排行榜</b><small id="tTop">看看谁挤出了最多分</small></span><span class="go">›</span></button>
   <div class="row3"><button class="sub" id="tDex">图鉴</button><button class="sub" id="tMail">信箱</button><button class="sub" id="tZan">赞赏</button></div>
   <p class="tBest" id="tBest"></p></div></div>
+ <div id="pauseM" hidden><div class="box"><h2>暂停中</h2><p id="pSc">当前 0 分</p>
+  <button id="pGo">继续游戏</button><button class="sub" id="pSave">保存并回主页</button><button class="sub" id="pNew">放弃这局，重新开始</button><small>下次打开会从这里接着玩</small></div></div>
  <div id="vig"></div><div id="cdn"></div><div id="flash"></div>
  <div id="newCard" hidden><img id="ncImg" alt=""><div><small id="ncLv">新奶蛙！</small><b id="ncName"></b></div></div>
  <div id="tut" hidden><div id="tutHand">👆</div><div class="tBub"><img src="img/yjx.png" alt=""><div><small>异世界奶蛙</small><p id="tutTx"></p><em id="tutNext">点一下继续 ▶</em></div></div></div>
