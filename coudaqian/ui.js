@@ -8,7 +8,7 @@ let SUB="tree",BULK=1,SW=1280,K=1,ROT=false,PAUSE=false,SEL=0;
 const DROP='<i class="drop"></i>';
 const CHIP='<svg viewBox="0 0 24 24"><use href="#chip"/></svg>';
 const CROWN='<svg viewBox="0 0 24 20"><use href="#crown"/></svg>';
-const PX=k=>`px/${k}.png`;
+const PX=k=>`img/${k}.webp`;
 const F=L=>fmt(L);
 const nf=n=>n>=1e4?fmt(Math.log10(n)):String(Math.floor(n));
 
@@ -31,8 +31,17 @@ const CARD_ART={
  3:{2:"hr",3:"hrg",4:"hrl",5:"hra",6:"hrc",7:"hrd",8:"hrw",9:"hrn",10:"hrz",11:"hrl!",12:"hrr",13:"hrar",14:"hr"}};
 const XART={15:"mg",16:"xs",17:"bx"};
 function artOf(c){if(c.r>=15)return[XART[c.r],0];const k=CARD_ART[c.s][c.r];return k.endsWith("!")?[k.slice(0,-1),1]:[k,0]}
-function cardH(c,o={}){const[a,fl]=artOf(c),red=c.s===1||c.s===3;
- return`<div class="cd q${c.q}${red?" red":""}${o.cls?" "+o.cls:""}" style="--fc:${SUITS[c.s].c};${o.w?`--w:${o.w}px;`:""}--i:${o.i||0}"${o.id?` data-id="${c.id}"`:""}><i class="cg"></i><div class="cr">${rankName(c.r)}<svg><use href="#su${c.s}"/></svg></div><img src="${PX(a)}"${fl?' class="fl"':""} draggable="false">${c.q?`<i class="cq"></i>`:""}</div>`}
+const suitSVG=(s,cls)=>`<svg class="sv ${cls}" viewBox="0 0 100 100"><use href="#su${s}"/></svg>`;
+const QED=["","ed-foil","ed-foil","ed-gold","ed-gold","ed-poly","ed-poly"];
+/* 牌面直接沿用奶蛙牌：角上点数+花色、中间是这张牌的奶蛙；外面一层 .cw 按 --w 缩放 */
+function cardH(c,o={}){const w=o.w||96,k=w/96,[a,fl]=artOf(c),red=c.s===1||c.s===3,rk=rankName(c.r);let mid;
+ if(c.r>=11&&c.r<=13)mid=`<div class="cCourt k${c.r}"><img src="${PX(a)}"${fl?' class="fl"':""} draggable="false"></div>`;
+ else if(c.r===14)mid=`<div class="cAce"><span class="cAceS">${suitSVG(c.s,"big")}</span><img src="${PX(a)}" draggable="false"></div>`;
+ else mid=`<div class="cFrog"><img src="${PX(a)}"${fl?' class="fl"':""} draggable="false"></div>`;
+ const tag=c.q>=2?`<em class="qTag" style="background:${c.q>=5?"linear-gradient(90deg,#ff6fb5,#ffc63a,#4aa8ff)":QUAL[c.q].c}">${QUAL[c.q].n}</em>`:"";
+ return`<div class="cw${o.cls?" "+o.cls:""}" style="--w:${w}px;--k:${k};--i:${o.i||0}"${o.id?` data-id="${c.id}"`:""}>${tag}<div class="card ${c.r>=11&&c.r<=13?"ct":c.r===14?"ac":"nm"}${red?" red":""} ${QED[c.q]}" style="--fc:${SUITS[c.s].c}"><div class="cWob"><i class="cSh"></i><div class="cIn"><i class="cBg"></i>
+  <div class="cTL"><b>${rk}</b>${suitSVG(c.s,"cs")}</div>${mid}<div class="cBR"><b>${rk}</b>${suitSVG(c.s,"cs")}</div><i class="cFoil"></i><i class="cGlare"></i></div></div></div></div>`}
+const backH=w=>`<div class="cw back" style="--w:${w}px;--k:${w/96}"><div class="card"><div class="cWob"><i class="cSh"></i><div class="cIn"><b>蛙</b></div></div></div></div>`;
 function hotOf(cs,t){const k=HANDS[t].k;if(t===0)return new Set();
  if(/flush|sflush|royal|ffive|fseven/.test(k)){const c=[0,0,0,0];cs.forEach(x=>c[x.s]++);const s=c.indexOf(Math.max(...c));return new Set(cs.filter(x=>x.s===s).map(x=>x.id))}
  if(k==="straight")return new Set(cs.map(x=>x.id));
@@ -48,8 +57,9 @@ setInterval(save,10000);document.addEventListener("visibilitychange",()=>{if(doc
 const UI={};
 /* ---------- 左：账本 ---------- */
 let HUDc={},LOG=[];
+const BGS=["gate","castle","forest","ice","gears","lava","sea","sky","void","final"];
 UI.ledger=function(){$("#ledger").innerHTML=`<div class="lgT">安 迪 的 账 本</div>
- <div class="lgM" id="lgM">${DROP}<b></b></div><div class="lgI" id="lgI"></div>
+ <div class="lgM" id="lgM"><small>手上的奶滴</small><b></b></div><div class="lgI" id="lgI"></div>
  <div class="lgD"><div id="lgDt"></div><div class="bar"><i id="lgDb"></i><em id="lgDp"></em></div></div>
  <div class="lgC" id="lgC"></div><div class="lgB" id="lgB"></div>
  <div class="lgL" id="lgL"></div>
@@ -57,7 +67,8 @@ UI.ledger=function(){$("#ledger").innerHTML=`<div class="lgT">安 迪 的 账 �
  $("#bSet").onclick=()=>{AU.unlock();AU.sfx("ui");UI.settings()};$("#bLb").onclick=()=>{AU.sfx("ui");LBX.show()}};
 function moneyHTML(L){const s=fmt(L),m=/^([\d.]+(?:e\d+)?)(\D*)$/.exec(s);return m&&m[2]?`${m[1]}<u>${m[2]}</u>`:s}
 UI.hudTick=function(){
- const m=fmt(G.money);if(HUDc.m!==m){HUDc.m=m;$("#lgM b").innerHTML=moneyHTML(G.money)}
+ const m=fmt(G.money);if(HUDc.m!==m){HUDc.m=m;$("#lgM b").innerHTML=DROP+moneyHTML(G.money)}
+ const bgk=BGS[Math.min(BGS.length-1,G.debt)];if(HUDc.bg!==bgk){HUDc.bg=bgk;$("#bg").style.backgroundImage=`url(img/bg/${bgk}.webp)`}
  const ip="每秒 +"+fmt(G.ips);if(HUDc.ip!==ip){HUDc.ip=ip;$("#lgI").textContent=ip}
  const di=G.debt,prev=DEBTS[di-1]||0,nx=DEBTS[di];
  if(nx!=null){const k=Math.max(0,Math.min(1,(G.lifeAll===Z?0:G.lifeAll-prev)/(nx-prev)));const t=`欠安迪：${fmt(nx)}`,p=Math.floor(k*100)+"%";
@@ -69,7 +80,7 @@ UI.log=function(html){LOG.unshift(html);if(LOG.length>16)LOG.length=16;const L=$
 let bumpT=0;UI.bumpMoney=()=>{const now=performance.now();if(now-bumpT<120)return;bumpT=now;const m=$("#lgM");m.classList.remove("bump");void m.offsetWidth;m.classList.add("bump")};
 
 /* ---------- 右：安迪 + 菜单 ---------- */
-UI.side=function(){$("#side").innerHTML=`<div class="andiBox" id="andi"><b>债主 · 安迪</b><img src="${PX("an")}" draggable="false"></div>
+UI.side=function(){$("#side").innerHTML=`<div class="panel andiBox" id="andi"><b>债主 · 安迪</b><img src="${PX("an")}" draggable="false"></div>
  <div class="menu">
   <button class="pbtn" data-m="up"><img src="${PX("coin")}">升级<i class="dot" hidden></i></button>
   <button class="pbtn b" data-m="mast"><img src="${PX("mg")}">牌型精通<i class="dot" hidden></i></button>
@@ -95,10 +106,10 @@ UI.layout=function(){const S=$("#slots");if(!S)return;const n=G.tables.length+(G
  UI.slotHeads();UI.bar(true)};
 /* 按格子大小算牌宽 */
 function slotGeom(T){const e=$("#sl"+T.i);if(!e)return null;const W=e.clientWidth,H=e.clientHeight,n=Math.max(1,T.hand),gap=n>6?4:6;
- const w=Math.max(28,Math.floor(Math.min((W-24-(n-1)*gap)/n,(H-66)/1.4,132)));return{e,W,H,w,gap,top:Math.max(26,Math.round((H-w*1.4)/2)-6)}}
+ const w=Math.max(30,Math.floor(Math.min((W-24-(n-1)*gap)/n,(H-70)/1.396,132)));return{e,W,H,w,gap,top:Math.max(26,Math.round((H-w*1.4)/2)-6)}}
 UI.drawHand=function(T,anim,hot){const g=slotGeom(T);if(!g)return;const hand=g.e.querySelector(".hand");hand.style.top=g.top+"px";hand.style.setProperty("--gap",g.gap+"px");
  const cs=T.lastCs;if(cs)hand.innerHTML=cs.map((c,i)=>cardH(c,{w:g.w,i,cls:(anim?"in":"")+(hot&&hot.has(c.id)?" hot":"")})).join("");
- else hand.innerHTML=Array.from({length:Math.max(1,T.hand)},()=>`<div class="cd back" style="--w:${g.w}px"></div>`).join("")+(T.flips?"":`<div class="hint">点桌子翻牌！</div>`);
+ else hand.innerHTML=Array.from({length:Math.max(1,T.hand)},()=>backH(g.w)).join("")+(T.flips?"":`<div class="hint">点桌子翻牌！</div>`);
  const rs=g.e.querySelector(".sR");rs.style.top=(g.top+g.w*1.4+6)+"px";rs.style.setProperty("--rf",Math.max(18,Math.min(30,Math.round(g.w*.26)))+"px")};
 UI.slotHeads=function(){for(const T of G.tables){const e=$("#sl"+T.i);if(!e)continue;const X=T.exp;
  e.querySelector(".sH").innerHTML=`<b>${T.i+1}号桌</b>${T.badge?`<span class="bd">${BADGEI[T.badge].n}</span>`:""}<span class="sp"></span>${X?X.done?`<span class="ex">宝箱回来了！</span>`:`<span class="exr">小奶蛙出门 ${Math.ceil(X.dur-X.t)}s</span>`:""}`;
@@ -141,7 +152,7 @@ UI.onFlip=function(r,manual){const T=r.T;T.lastCs=r.cs;const e=$("#sl"+T.i);
  if(r.t>=HI.quads)DM.react(r.t);
  UI.bumpMoney()};
 /* 奶滴先在桌上炸开，再飞进账本 */
-UI.coins=function(el,n){if(coinN>30)return;const p=rel(el),to=rel($("#lgM .drop"));
+UI.coins=function(el,n){if(coinN>30)return;const p=rel(el),dd=$("#lgM .drop"),to=dd?rel(dd):{x:60,y:80};
  for(let i=0;i<n;i++){coinN++;const x0=p.x+p.w/2-9,y0=p.y+p.h/2-11,bx=(Math.random()-.5)*p.w*.7,by=(Math.random()-.5)*p.h*.6;
   const c=h(`<i class="drop burst" style="left:${x0}px;top:${y0}px;--bx:${bx}px;--by:${by}px"></i>`);$("#fx").appendChild(c);
   setTimeout(()=>{c.classList.remove("burst");c.classList.add("coinF");c.style.left=(x0+bx)+"px";c.style.top=(y0+by)+"px";void c.offsetWidth;c.style.transform=`translate(${to.x-(x0+bx)}px,${to.y-(y0+by)}px) scale(1.4)`;c.style.opacity=".3"},420+i*40);
@@ -181,9 +192,9 @@ UI.expOpen=function(T){const X=T.exp;
  const merge=X.kind==="merge";let sel=[];const deck=T.deck.slice().sort((a,b)=>a.r-b.r||a.s-b.s);
  UI.ov(`<div class="box wide"><h2>${merge?"挑两张同点数的牌合成":"挑一张牌销毁"}</h2><p>${T.i+1}号桌牌库 ${T.deck.length} 张</p><div class="deckG">${deck.map(c=>cardH(c,{w:60,id:1})).join("")}</div>
   <div class="btns"><button class="pbtn w" id="no">先放着</button><button class="pbtn no" id="ok">${merge?"合成":"销毁"}</button></div></div>`);
- $$("#ov .deckG .cd").forEach(el=>el.onclick=()=>{const id=+el.dataset.id;AU.sfx("ui");
+ $$("#ov .deckG .cw").forEach(el=>el.onclick=()=>{const id=+el.dataset.id;AU.sfx("ui");
   if(merge){if(sel.includes(id))sel=sel.filter(x=>x!==id);else{sel.push(id);if(sel.length>2)sel.shift()}}else sel=[id];
-  $$("#ov .deckG .cd").forEach(x=>x.classList.toggle("sel",sel.includes(+x.dataset.id)));
+  $$("#ov .deckG .cw").forEach(x=>x.classList.toggle("sel",sel.includes(+x.dataset.id)));
   const ok=merge?sel.length===2&&T.deck.find(c=>c.id===sel[0]).r===T.deck.find(c=>c.id===sel[1]).r:sel.length===1;$("#ok").className="pbtn "+(ok?(merge?"g":"r"):"no")});
  $("#no").onclick=UI.close;
  $("#ok").onclick=()=>{if(merge){if(sel.length!==2)return;const n=mergeCards(T,sel[0],sel[1]);if(!n){AU.sfx("no");UI.toast("要两张同点数的牌");return}AU.sfx("merge");T.exp=null;UI.ov(`<div class="box"><h2>合成好了！</h2><div class="pick">${cardH(n,{w:150,cls:"in"})}</div><div class="btns"><button class="pbtn g" onclick="UI.close()">好</button></div></div>`)}
@@ -208,21 +219,22 @@ UI.upPanel=function(){if(SUB==="badge"&&!cupLv("cbadge"))SUB="tree";
  UI.openWin("up",UI.winH("升级",`<div class="tabs"><button data-s="tree">升级树</button><button data-s="mast">牌型精通</button>${cupLv("cbadge")?`<button data-s="badge">徽章摊</button>`:""}</div>`));
  $$(".tabs [data-s]").forEach(b=>{b.classList.toggle("on",b.dataset.s===SUB);b.onclick=()=>{AU.sfx("ui");SUB=b.dataset.s;UI.upPanel()}});
  if(SUB==="tree")UI.tree();else if(SUB==="mast")UI.mast();else UI.bshop()};
-const NX=170,NY=118;
+const NX=170,NY=158;
+const UPART={tap:"n1",auto:"timefrog",speed:"hrn",mast:"mg",lucky:"ckh",explore:"xs",destroy:"bx",expfast:"hrz",expopt:"ckf",cat1:"ctcc",cat2:"ctcc",cat3:"ctcc",cat4:"ctcc",ace:"i5",hand6:"c4",hand7:"c4",stats:"cup",bulk:"ckb",tables:"nw"};
 UI.tree=function(){const B_=$("#pB");if(!B_)return;B_.style.padding="0";B_.innerHTML=`<div class="tree" id="tree"><div class="plane" id="plane"></div></div>`;
- const P=$("#plane"),pos=u=>({x:u.y*NX+100,y:(u.x+2)*NY+66});
+ const P=$("#plane"),pos=u=>({x:u.y*NX+100,y:(u.x+2)*NY+84});
  const vis=u=>upLv(u.id)>0||reqOk(u,upLv)||(u.req||[]).some(r=>upLv(r)>0);
  let svg=`<svg width="1" height="1">`;for(const u of UPS){if(!vis(u))continue;for(const r of u.req||[]){const a=pos(UPI[r]),b=pos(u);svg+=`<path class="${upLv(r)?"ok":""}" d="M${a.x} ${a.y}H${(a.x+b.x)/2}V${b.y}H${b.x}"/>`}}svg+="</svg>";
  P.innerHTML=svg+UPS.map(u=>{if(!vis(u))return"";const p=pos(u),lv=upLv(u.id),full=lv>=u.max,ok=reqOk(u,upLv),c=costUp(u,lv);
-  return`<div class="nd ${full?"full":!ok?"lock":B.ge(G.money,c)?"can":""}${TREE.sel===u.id?" sel":""}" data-u="${u.id}" style="left:${p.x}px;top:${p.y}px">${u.max>1?`<span class="lv">${lv}/${u.max}</span>`:""}<b>${ok?u.n:"？？"}</b><small>${full?"已满":ok?F(c):"先买前一格"}</small></div>`}).join("");
- const W=Math.max(...UPS.map(u=>u.y))*NX+220,Hh=5*NY+140;
+  return`<div class="nd ${full?"full":!ok?"lock":B.ge(G.money,c)?"can":""}${TREE.sel===u.id?" sel":""}" data-u="${u.id}" style="left:${p.x}px;top:${p.y}px">${u.max>1?`<span class="lv">${lv}/${u.max}</span>`:""}<i class="art"><img src="${PX(UPART[u.id]||"nw")}" draggable="false"></i><b>${ok?u.n:"？？"}</b><small>${full?"已满":ok?DROP+F(c):"先买前一格"}</small></div>`}).join("");
+ const W=Math.max(...UPS.map(u=>u.y))*NX+220,Hh=5*NY+180;
  const tr=$("#tree"),ap=()=>P.style.transform=`translate(${TREE.x}px,${TREE.y}px)`;ap();
  let d=null;tr.onpointerdown=e=>{if(e.target.closest(".ndDet"))return;d={x:e.clientX,y:e.clientY,ox:TREE.x,oy:TREE.y,m:0};tr.setPointerCapture(e.pointerId)};
  tr.onpointermove=e=>{if(!d)return;const[dx,dy]=toStage(e.clientX-d.x,e.clientY-d.y);if(Math.abs(dx)+Math.abs(dy)>8)d.m=1;TREE.x=Math.max(Math.min(0,tr.clientWidth-W),Math.min(30,d.ox+dx));TREE.y=Math.max(Math.min(0,tr.clientHeight-Hh-90),Math.min(30,d.oy+dy));ap()};
  tr.onpointerup=e=>{const was=d&&d.m;d=null;if(was)return;const n=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains("nd"));if(n){TREE.sel=n.dataset.u;AU.sfx("ui");UI.tree()}};
  if(!TREE.sel){const f=UPS.find(u=>reqOk(u,upLv)&&upLv(u.id)<u.max);TREE.sel=f?f.id:"tap"}
  const u=UPI[TREE.sel],lv=upLv(u.id),full=lv>=u.max,ok=reqOk(u,upLv),c=costUp(u,lv);
- const det=h(`<div class="ndDet"><div class="tx"><b>${ok?u.n:"？？"}${u.max>1?` · ${lv}/${u.max}`:""}</b><p>${ok?u.d:"先买连着它的前一格"}</p></div><button class="pbtn ${full?"max":ok&&B.ge(G.money,c)?"":"no"}">${full?"满了":"买"}<small>${full?"":DROP+" "+F(c)}</small></button></div>`);
+ const det=h(`<div class="ndDet"><img src="${PX(UPART[u.id]||"nw")}"><div class="tx"><b>${ok?u.n:"？？"}${u.max>1?` · ${lv}/${u.max}`:""}</b><p>${ok?u.d:"先买连着它的前一格"}</p></div><button class="pbtn ${full?"max":ok&&B.ge(G.money,c)?"":"no"}">${full?"满了":"买"}<small>${full?"":DROP+" "+F(c)}</small></button></div>`);
  tr.appendChild(det);det.querySelector(".pbtn").onclick=()=>{if(full||!ok)return AU.sfx("no");if(buyUp(u.id)){AU.sfx(u.max===1?"unlock":"buy");UI.log(`买了 <b>${u.n}</b>`);if(u.id==="tables"){SEL=G.tables.length-1;UI.say("又开一桌？")}if(["auto","tables","hand6","hand7"].includes(u.id))UI.layout();UI.tree();UI.coachCheck();UI.dots()}else AU.sfx("no")}};
 UI.mast=function(){const B_=$("#pB");B_.style.padding="";
  if(!upLv("mast")){B_.innerHTML=`<p class="note">在升级树里买「牌型精通」后开放：每种打出过的牌型都能单独升级，越练越值钱。</p>`;return}
@@ -339,7 +351,7 @@ const LBX={ok(){return !!(window.toy&&toy.getRankList&&toy.submitScore)},
 
 /* ---------- 标题 ---------- */
 UI.title=function(cont){const fan=[{s:1,r:14,q:0},{s:0,r:13,q:2},{s:2,r:15,q:4},{s:3,r:11,q:1},{s:0,r:17,q:5}];
- const t=h(`<div class="title"><div class="fan">${fan.map((c,i)=>cardH({...c,id:"t"+i},{w:130,i}).replace('style="','style="transform:rotate('+((i-2)*13)+'deg);')).join("")}</div>
+ const t=h(`<div class="title"><div class="fan">${fan.map((c,i)=>cardH({...c,id:"t"+i},{w:130,i,cls:"still"}).replace('style="','style="transform:rotate('+((i-2)*13)+'deg);')).join("")}</div>
   <div class="tl"><h1>奶蛙牌<em>凑大钱</em></h1><button class="pbtn" id="go">${cont?"继续凑钱":"开始凑钱"}</button></div><img class="andiT" src="${PX("an")}"><p class="ver">v${VER} · 奶蛙工作室</p></div>`);$("#stage").appendChild(t);
  $("#go").onclick=()=>{AU.unlock();AU.sfx("go");t.remove();AU.music(G.debt>=8?"rich":G.debt>=3?"table":"title");PAUSE=false;if(cont)offline();else setTimeout(()=>UI.say("欠我的 1 万，翻牌还吧～ 先翻一张试试？",5000),600);UI.coachCheck()}};
 

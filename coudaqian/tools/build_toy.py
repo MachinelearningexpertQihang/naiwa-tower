@@ -2,8 +2,8 @@
 import os,sys,shutil,zipfile,subprocess
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(ROOT);VER=sys.argv[1]
 subprocess.run([sys.executable,"tools/font.py"],check=True)
-JS=["vox.js","big.js","data.js","core.js","audio.js","ui.js","follow.js","cloud.js","style.css"]
-D="/tmp/cash_dist";shutil.rmtree(D,ignore_errors=True);os.makedirs(D+"/fonts");shutil.copytree("px",D+"/px")
+JS=["cards.css","vox.js","big.js","data.js","core.js","audio.js","ui.js","follow.js","cloud.js","style.css"]
+D="/tmp/cash_dist";shutil.rmtree(D,ignore_errors=True);os.makedirs(D+"/fonts");shutil.copytree("img",D+"/img")
 for f in JS:shutil.copy(f,D)
 shutil.copy("fonts/fp.woff2",D+"/fonts/");shutil.copy("fonts/OFL.txt",D+"/fonts/")
 h=open("index.html",encoding="utf8").read()

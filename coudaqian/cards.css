@@ -1,0 +1,170 @@
+/* ---------- 牌 ----------
+   外层 .card 负责位置（手牌里的排位、选中弹起），.cWob 负责平时轻轻晃，.cIn 负责跟着手指倾斜和反光 */
+.card{position:relative;width:96px;height:134px;flex:none;--mx:50%;--my:50%;--hyp:.15;--rx:0deg;--ry:0deg;cursor:pointer}
+.cWob{position:absolute;inset:0;animation:wob 3.2s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.47s)}
+.cSh{position:absolute;inset:6px -6px -8px 6px;border-radius:9px;background:rgba(0,0,0,.45);transform:translate(calc(var(--ry)*-.4),calc(var(--rx)*.4))}
+.cIn{position:absolute;inset:0;border-radius:9px;background:var(--cream);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px rgba(0,0,0,.08);overflow:hidden;transform:perspective(500px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .15s;isolation:isolate}
+.cBg{position:absolute;inset:5px;border-radius:5px;background:radial-gradient(circle at 50% 56%,color-mix(in srgb,var(--fc) 80%,#fff) 0 32%,color-mix(in srgb,var(--fc) 30%,#fff) 60%,var(--cream) 80%)}
+.cTL,.cBR{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;color:#1d1418;z-index:3}
+.cTL{left:7px;top:7px}
+.cBR{right:7px;bottom:7px;transform:rotate(180deg)}
+.cTL b,.cBR b{font-size:24px}
+.cTL span,.cBR span{font-size:20px;margin-top:-2px}
+.red .cTL,.red .cBR{color:#d01a22}
+.joker .cTL b,.joker .cBR b{font-size:12px;writing-mode:vertical-rl;letter-spacing:1px}
+.cArt{position:absolute;left:16px;right:16px;top:28px;bottom:22px;display:flex;align-items:center;justify-content:center;z-index:2}
+.cArt img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+.lvc .cIn{box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 5px rgba(0,0,0,.08)}
+.wild .cIn{box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 6px #fff}
+.frz .cIn::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(150,220,255,.75),rgba(220,245,255,.45));z-index:8}
+.ed-foil .cFoil,.ed-poly .cFoil,.ed-gold .cFoil{display:block}
+.ed-foil .cFoil{background-image:repeating-linear-gradient(112deg,transparent 0 6%,rgba(120,190,255,.95) 8%,rgba(255,255,255,.95) 9%,rgba(120,190,255,.95) 10%,transparent 12% 18%)}
+.ed-gold .cIn{background:linear-gradient(135deg,#fff3c4,#ffd86a 40%,#fff8de 60%,#e8b23a)}
+.ed-gold .cFoil{background-image:repeating-linear-gradient(112deg,#fff3a8 0%,#ffb81e 10%,#fffbe0 20%,#c8860e 30%,#fff3a8 40%);opacity:calc(.35 + var(--hyp)*.5)}
+.ed-poly .cFoil{opacity:calc(.45 + var(--hyp)*.45);animation:polyH 4s linear infinite}
+.ed-foil .cIn{box-shadow:inset 0 0 0 3px #bfe2ff}
+.ed-poly .cIn{box-shadow:inset 0 0 0 3px #ffc2f4}
+.card.mini{width:76px;height:106px}
+.card.mini .cTL b,.card.mini .cBR b{font-size:24px}
+.card.mini .cTL span,.card.mini .cBR span{font-size:12px}
+.card.mini .cTag{font-size:12px;transform:translateX(-50%) scale(.75);padding:1px 4px}
+.card.mini .cArt{left:10px;right:10px;top:22px;bottom:18px}
+.card.mini .cTL{left:4px;top:4px}
+.card.mini .cBR{right:4px;bottom:4px}
+.card.mini .cWob{animation:none}
+.card.mini .cSh{inset:3px -3px -4px 3px}
+.card.played{animation:flyIn .32s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--k)*.04s)}
+.card.hit .cIn{animation:hit .24s ease}
+.flip{position:relative;width:144px;height:201px;perspective:900px;cursor:pointer}
+.flip.open .fIn{transform:rotateY(180deg)}
+.fFront .card{transform:scale(1.5);transform-origin:0 0}
+.flip:not(.open){animation:wob 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.6s)}
+.flip:not(.open):hover .fIn{transform:translateY(-10px) rotate(-3deg) scale(1.04)}
+.flip.shine::after{content:"";position:absolute;inset:-26px;border-radius:24px;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,220,120,.55) 40%,transparent 70%);animation:shineA .8s ease-out forwards;pointer-events:none}
+.flip.taken{animation:taken .45s ease forwards}
+.tFan .card{position:absolute;left:-48px;top:0;transform-origin:50% 170%;transform:rotate(calc((var(--i) - 2)*13deg)) scale(1.3)}
+.cWob,.pCard,.bsCard.now,.tLogo b,.flip{animation:none!important}
+.card.mt{width:64px;height:90px}
+.card.mt .cArt{left:8px;right:8px;top:20px;bottom:14px}
+.card.mt .cTL b,.card.mt .cBR b{font-size:24px}
+.card.mt .cWob{animation:none}
+.card.mt.int{transform:translateY(-12px)}
+.card.mt.int .cIn{box-shadow:inset 0 0 0 3px var(--gold),0 0 0 2px var(--gold),0 0 14px rgba(255,200,60,.7)}
+.card.mt:not(.int){filter:brightness(.82)}
+.card.mt.deal{animation:mtIn .35s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--d)*.05s)}
+/* 首领机制显示 */
+.card.back .cIn{background:repeating-linear-gradient(45deg,#4a2f6e 0 8px,#3a2458 8px 16px);box-shadow:inset 0 0 0 4px #fff;display:flex;align-items:center;justify-content:center}
+.card.back .cIn b{font-size:48px;color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.mud .cIn::after{content:"";position:absolute;inset:0;z-index:8;background:radial-gradient(circle at 30% 40%,rgba(110,70,30,.92) 0 30%,transparent 31%),radial-gradient(circle at 70% 65%,rgba(95,60,25,.9) 0 34%,transparent 35%),rgba(120,80,40,.55)}
+/* ---------- 扑克牌面 ---------- */
+.card{--ink-s:#1d1418}
+.card.red{--ink-s:#d01a22}
+.sv{fill:var(--ink-s);display:block}
+.cTL .cs,.cBR .cs{width:18px;height:18px;margin-top:2px}
+.card .cBg{opacity:.35}
+.cPips .sv{width:100%;height:100%}
+.cAce{position:absolute;inset:18px 16px;z-index:2;display:flex;align-items:center;justify-content:center}
+.cAce .big{width:70%;height:70%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+.cAce img{position:absolute;width:34%;bottom:2%;right:4%;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.cCourt{position:absolute;left:16px;right:16px;top:22px;bottom:22px;z-index:2;border-radius:6px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--fc) 40%,#fff),color-mix(in srgb,var(--fc) 70%,#fff));box-shadow:inset 0 0 0 2px var(--ink-s),inset 0 0 0 4px #fff}
+.cCourt.k11{--cc:#3fae6b}
+.cCourt.k12{--cc:#b05aff}
+.cCourt.k13{--cc:#e8a90e}
+.cCourt::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 6px var(--cc);border-radius:6px;opacity:.55;z-index:3}
+.cCourt img{position:absolute;inset:8% 6% 0;width:88%;height:92%;object-fit:contain;object-position:50% 100%}
+.cCourt.k13::after{content:"";position:absolute;left:50%;top:4px;width:26px;height:12px;transform:translateX(-50%);z-index:4;background:linear-gradient(#ffe066,#e8a90e);clip-path:polygon(0 100%,0 20%,25% 60%,50% 0,75% 60%,100% 20%,100% 100%)}
+.cCourt.k12::after{content:"";position:absolute;left:50%;top:5px;width:22px;height:9px;transform:translateX(-50%);z-index:4;background:linear-gradient(#ffe9f6,#f3a6d6);border-radius:10px 10px 3px 3px;box-shadow:0 0 0 2px #fff}
+.ccS .sv{width:100%;height:100%}
+.card.mini .cTL .cs,.card.mini .cBR .cs{width:12px;height:12px}
+.card.mini .cPips{left:20px;right:20px;top:12px;bottom:12px}
+.card.mini .cCourt{left:12px;right:12px;top:18px;bottom:18px}
+.card.mini .ccS{width:10px;height:10px}
+.card.mt .cTL .cs,.card.mt .cBR .cs{width:10px;height:10px}
+.card.mt .cPips{left:16px;right:16px;top:10px;bottom:10px}
+.cTL b,.cBR b{color:var(--ink-s)}
+/* J Q K：不要框中框，人像直接画在牌上 */
+.cCourt{box-shadow:none!important;background:radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--fc) 55%,#fff) 0 40%,transparent 75%)!important;left:10px;right:10px;top:18px;bottom:16px}
+.cCourt::before{display:none}
+.cCourt img{inset:6% 0 0;width:100%;height:94%}
+/* 角上的花色小一点，中间的花色往里收，免得看起来像两个 */
+.cTL .cs,.cBR .cs{width:14px;height:14px;margin-top:1px}
+/* 小牌（对手的牌、对家的牌）：只画一个大花色 */
+.card.mini .cPips,.card.mt .cPips{display:none}
+.card.mini .cOne,.card.mt .cOne{display:flex}
+.card.mini .cTL .cs,.card.mini .cBR .cs{width:12px;height:12px}
+/* ---------- 牌面精修：象牙白纸面、渐变花色、细阴影 ---------- */
+.card .cIn{background:linear-gradient(165deg,#fffdf7 0%,#fbf4e6 60%,#f1e5cc 100%);box-shadow:inset 0 0 0 1px rgba(120,90,50,.18),inset 0 -3px 6px rgba(150,110,60,.12),inset 0 2px 0 #fff}
+.card.nm .cBg,.card.ac .cBg{display:none}
+.card.ct .cBg{opacity:.22}
+.card .sv{fill:url(#gK)}
+.card.red .sv{fill:url(#gR)}
+.cPips .sv{filter:drop-shadow(0 1px 0 rgba(0,0,0,.18))}
+.cAce .big{filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.cAce::before{content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(150,110,60,.28);box-shadow:0 0 0 4px rgba(255,255,255,.6),0 0 0 5px rgba(150,110,60,.18)}
+.cTL b,.cBR b{text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.card.red .cTL b,.card.red .cBR b{color:#c8141e}
+.cCourt{overflow:visible!important;background:radial-gradient(closest-side at 50% 62%,color-mix(in srgb,var(--fc) 55%,#fff) 0 30%,transparent 100%)!important}
+.cCourt img{filter:drop-shadow(0 2px 1px rgba(0,0,0,.22))}
+.card.wild .cIn{box-shadow:inset 0 0 0 3px #e5191c,inset 0 0 0 5px #fff,inset 0 -3px 6px rgba(150,110,60,.12)}
+.lvc .cIn{box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 5px #fff,inset 0 -3px 6px rgba(150,110,60,.12)}
+.cSh{background:rgba(0,0,0,.38);filter:blur(1px)}
+.card.peek .cIn::after{content:"刚翻开";position:absolute;left:0;right:0;bottom:30%;z-index:9;text-align:center;font-size:12px;color:#fff;background:rgba(74,47,110,.85);padding:2px 0 3px}
+.cCourt.k12::after,.cCourt.k13::after{display:none!important}
+.card.mini.up2{width:64px;height:90px}
+.card.mini.up2 .cTL b,.card.mini.up2 .cBR b{font-size:24px}
+.card.mini.up2 .cOne{inset:22% 22%}
+.card.en-glass .cIn{background:linear-gradient(160deg,rgba(230,248,255,.96),rgba(200,232,250,.9) 60%,rgba(170,215,240,.92))!important}
+.card.en-glass .cIn::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(125deg,transparent 30%,rgba(255,255,255,.75) 38%,transparent 46%,transparent 60%,rgba(255,255,255,.5) 64%,transparent 70%)}
+.card.en-steel .cIn{background:linear-gradient(160deg,#eef1f4,#c9ced6 55%,#e9ecef 75%,#b8bec7)!important}
+.card.en-steel .cIn::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 5px)}
+.card.en-twin .cWob::before{content:"";position:absolute;inset:0;transform:translate(6px,-6px) rotate(3deg);border-radius:9px;background:#fbe7d2;box-shadow:inset 0 0 0 2px #e8873f;opacity:.9}
+.card.en-cham .sv{fill:url(#gRainbow)!important}
+.card.en-cham .cTL b,.card.en-cham .cBR b{background:linear-gradient(#ff5a8a,#ffb83f,#5ad1ff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.card.en-lucky .cIn{background:linear-gradient(165deg,#fbfff4,#eaf8de 60%,#d9efc8)!important}
+.card.en-ice .cIn{box-shadow:inset 0 0 0 3px #a8d8ff,inset 0 0 14px rgba(120,190,255,.6)!important}
+.flash{position:absolute;inset:0;z-index:58;pointer-events:none;mix-blend-mode:screen;animation:flash .45s ease-out forwards}
+.tribBox .flip.open{cursor:pointer}
+.tribBox .flip.open:hover{transform:translateY(-8px)}
+/* ---------- 每张牌都有奶蛙 ---------- */
+.cFrog{position:absolute;left:14%;right:14%;top:13%;bottom:12%;z-index:1;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(closest-side at 50% 62%,color-mix(in srgb,var(--fc) 40%,#fff) 0 35%,transparent 100%)}
+.cFrog img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 1px rgba(0,0,0,.22))}
+.cFrog img.fl,.cCourt img.fl{transform:scaleX(-1)}
+.card.nm .cOne{display:none!important}
+.cAce{inset:16px 12px!important}
+.cAceS{position:absolute;inset:4% 6%;display:flex;align-items:center;justify-content:center;opacity:.2}
+.cAceS .big{width:100%;height:100%;filter:none}
+.cAce img{position:relative!important;width:84%!important;height:84%;bottom:auto!important;right:auto!important;object-fit:contain;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))!important}
+.card.mini .cPips.side i,.card.mt .cPips.side i{width:15%!important}
+/* 拖动排序 */
+.card{-webkit-touch-callout:none}
+.cardInfo .ciN{display:inline-block;font-size:20px;margin-right:8px}
+.cardInfo .ciC{font-size:12px;opacity:.65}
+.cardInfo p{margin:4px 0 0;font-size:14px;line-height:1.5}
+.cardInfo .ciTag{display:inline-block;margin:10px 0 0;padding:1px 8px 2px;border-radius:4px;font-size:13px;color:#fff;background:#6b5a4a}
+.cardInfo .ciTag.trib{background:#b0352a}
+.cardInfo .ciTag.wild{background:#c8455a}
+.cardInfo .ciTag.lv{background:#b8860b}
+.cardInfo .ciTag.en{background:#3a6ea8}
+.cardInfo .ciTag.ed{background:#8a5ac8}
+.cardInfo .ciTag.seal{background:#2f8a5a}
+.cardInfo .ciTag.bad{background:#555}
+/* 2.1 流畅模式：去掉一直在动的东西 */
+body.lite .cWob,body.lite .pCard,body.lite .flip:not(.open),body.lite .bsCard.now,body.lite .mtWho img,body.lite .foeImg img,body.lite #bgimg .bgL.kb,body.lite .pcShine,body.lite .mbRing,body.lite .ed-poly .cFoil,body.lite .pc.rL .pcIn,body.lite .pcSpk b,body.lite .tLogo b{animation:none!important}
+.bathC .card{position:absolute;left:0;top:0;transform:scale(.646);transform-origin:0 0;margin:0}
+/* 2.3 泡过澡的牌：微微发光，颜色看泡出了什么 */
+.card.bathed{--bg:rgba(150,215,255,.85)}
+.card.bath-m3{--bg:rgba(255,150,200,.85)}
+.card.bath-c20{--bg:rgba(130,200,255,.85)}
+.card.bath-g1{--bg:rgba(255,215,90,.9)}
+.card.bath-lk{--bg:rgba(140,240,160,.85)}
+.card.bathed .cIn{box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 14px var(--bg),0 0 10px var(--bg)!important}
+.card img,.pCard img,.tok img,.foeImg img,.flip img{pointer-events:none}
+.card.mini .edMk{width:18px;height:18px;font-size:11px;line-height:18px;left:2px;top:38px}
+/* 彩卡：一圈转动的彩虹边；金卡：金边 + 金光 */
+.card.ed-poly .cIn{box-shadow:inset 0 0 0 5px #fff}
+.card.ed-poly .cWob::after{content:"";position:absolute;inset:-3px;border-radius:12px;padding:4px;pointer-events:none;z-index:7;background:conic-gradient(from var(--pa,0deg),#ff4f7b,#ffb83f,#ffe24a,#5aff8a,#3fb8ff,#b05aff,#ff4f7b);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:polyRim 3s linear infinite}
+.card.ed-gold .cIn{box-shadow:inset 0 0 0 4px #e0a412,inset 0 0 0 6px #fff4b8}
+.card.ed-gold .cWob::after{content:"";position:absolute;inset:-2px;border-radius:11px;pointer-events:none;z-index:7;box-shadow:0 0 0 3px #f2c230,0 0 14px 2px rgba(255,200,40,.75)}
+body.lite .card.ed-poly .cWob::after{animation:none}
+@keyframes wob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-4px) rotate(.6deg)}}
+@keyframes polyH{to{filter:brightness(.7) contrast(1.4) hue-rotate(360deg)}}
