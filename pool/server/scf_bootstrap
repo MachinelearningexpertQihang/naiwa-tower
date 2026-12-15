@@ -1,4 +1,6 @@
 #!/bin/bash
-# 腾讯云 Web 函数的启动文件：用 Node 运行 index.js（监听 9000 端口）
-# 如果你选的运行环境不是 Node.js 18，把下面的 node18 换成对应版本，比如 node20
-/var/lang/node18/bin/node index.js
+# 腾讯云 Web 函数的启动文件：自动找到云函数里装的 Node（哪个版本都行），运行 index.js（监听 9000 端口）
+for v in 22 20 18 16 14 12; do
+  if [ -x /var/lang/node$v/bin/node ]; then exec /var/lang/node$v/bin/node index.js; fi
+done
+exec node index.js
