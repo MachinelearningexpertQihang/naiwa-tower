@@ -16,7 +16,12 @@ UI.showcase=function(r){const now=performance.now();if(now-SHOW_T<6000&&!r.manua
 {const _d=UI.drawHand;UI.drawHand=function(T,anim,hot){_d.apply(this,arguments);const e=$("#sl"+T.i);if(!e)return;
  let dk=e.querySelector(".deck");if(!dk){dk=h(`<div class="deck"><i></i><i></i><i></i><span></span></div>`);e.appendChild(dk)}
  dk.querySelector("span").textContent=T.deck.length;
- if(anim){const dx=dk.offsetLeft+dk.offsetWidth/2;e.querySelectorAll(".hand .cw").forEach(c=>{c.style.setProperty("--dx",(dx-(c.offsetLeft+c.parentNode.offsetLeft+c.offsetWidth/2))+"px")})}}}
+ if(anim&&!LIGHT(T)){const dx=dk.offsetLeft+dk.offsetWidth/2;e.querySelectorAll(".hand .cw").forEach(c=>{c.style.setProperty("--dx",(dx-(c.offsetLeft+c.parentNode.offsetLeft+c.offsetWidth/2))+"px")})}}}
+/* 1.1.2：5 张桌以上时，没选中的桌子用轻量发牌动画（不做 3D 翻转、不量位置），手机上不卡 */
+function LIGHT(T){return G.tables.length>=5&&T.i!==SEL}
+{const _l=UI.layout;UI.layout=function(){const r=_l.apply(this,arguments);document.body.classList.toggle("many",!!G&&G.tables.length>=5);return r}}
+{const _d=UI.drawHand;UI.drawHand=function(T,anim,hot){_d.apply(this,arguments);if(anim&&LIGHT(T)){const e=$("#sl"+T.i);e&&e.querySelectorAll(".hand .cw.in").forEach(c=>{c.classList.remove("in");c.classList.add("in2")})}}}
+{const _c=UI.coins;UI.coins=function(el,n){if(G.tables.length>=5)n=Math.min(n,2);return _c.call(this,el,n)}}
 {const _o=UI.onFlip;UI.onFlip=function(r,manual){_o.apply(this,arguments);if(manual){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
  if(r.t>=HI.quads)UI.showcase(Object.assign({},r,{manual}));QS.on(r,manual);if(G.boss)BOSS.hit(r)}}
 

@@ -375,3 +375,17 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .zsBox .zsR h3{font-weight:normal;font-size:30px;color:var(--gold);margin:0 0 10px}.zsBox .zsR p{font-size:22px;line-height:1.6;margin:0 0 10px;color:#f3e6d0}.zsBox .zsR b{font-weight:normal;color:var(--gold)}
 .lgTip{font-size:15px;color:#c9a97e;margin-top:2px}
 body.lite .cWob,body.lite .ed-poly .cFoil,body.lite .flip:not(.open){animation:none!important}
+
+/* ===== 1.1.2 性能：牌桌上的牌不用滤镜（滤镜每帧都要重算，8 张桌 56 张牌时手机会卡） ===== */
+.slot{contain:layout paint}
+.slot .cSh{filter:none!important;background:rgba(0,0,0,.3)!important}
+.slot .card img,.slot .card .big,.slot .card .sv{filter:none!important}
+.cw.hot .card{filter:none;box-shadow:0 0 0 2px rgba(255,214,90,.95),0 0 14px 3px rgba(255,210,80,.75);border-radius:9px}
+.slot .tbA{filter:none}
+.andiBox img{filter:none}
+.cw.in2{animation:cwIn2 .26s ease-out backwards;animation-delay:calc(var(--i)*30ms)}
+body.many .cw.in2{animation:none}
+body.many .slot:not(.sel) .cFoil,body.many .slot:not(.sel) .cGlare{display:none!important}
+@keyframes cwIn2{0%{transform:translateY(8px) scale(.85);opacity:0}}
+.sT i,#lgDb{will-change:transform}   /* 计时条每帧都在走：单独一层，只让显卡挪，不重画牌桌 */
+.slot .tbA{will-change:transform}

@@ -393,9 +393,11 @@ const SWIRL={on:false,gl:null,t0:performance.now(),last:0,
   gl.uniform1f(this.u.t,(now-this.t0)/1000);gl.uniform2f(this.u.r,this.cv.width,this.cv.height);gl.uniform3fv(this.u.a,P[0]);gl.uniform3fv(this.u.b,P[1]);gl.uniform3fv(this.u.c,P[2]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}};
 
 /* ---------- 主循环 ---------- */
-let lastT=performance.now(),coachT=0;
+let lastT=performance.now(),coachT=0;const FQ=[];
 function frame(now){requestAnimationFrame(frame);SWIRL.draw(now);let dt=(now-lastT)/1000;lastT=now;if(PAUSE||!G)return;if(dt>1){bigStep(dt);return}dt=Math.min(dt,.25);
- const rs=tick(dt);for(const r of rs)UI.onFlip(r);evTick(dt);UI.hudTick();UI.timers();UI.bar();
+ const rs=tick(dt);for(const r of rs)FQ.push(r);   // 1.1.2：多桌同时翻牌时，结算照旧同时算，画面分几帧依次画，避免一帧里重建几十张牌
+ {const t0=performance.now();let n=0;while(FQ.length&&(n<1||performance.now()-t0<6||FQ.length>24)){UI.onFlip(FQ.shift());n++}}
+ evTick(dt);UI.hudTick();UI.timers();UI.bar();
  if(G.lifeR>=8&&!G.y8T)G.y8T=G.stats.play;
  coachT-=dt;if(coachT<=0){coachT=1;UI.coachCheck();UI.dots()}}
 function bigStep(dt){dt=Math.min(dt,300);let n=0;while(dt>0&&n<600){const s=Math.min(.5,dt);tick(s);dt-=s;n++}HUDc={};UI.layout()}
