@@ -9,7 +9,7 @@ const SVC={st:"off",last:"",busy:false,
   let got=false;
   for(let t=0;t<4&&!got;t++){try{const r=await this.to(toy.getCloudStorage(["cq_m"]),8000);const m=r&&r.cq_m?JSON.parse(r.cq_m):null;
     if(m&&m.n>0&&m.n<=60){const keys=[...Array(m.n)].map((_,i)=>"cq_"+i);const r2=await this.to(toy.getCloudStorage(keys),10000);const s=keys.map(k=>(r2&&r2[k])||"").join("");
-     const o=JSON.parse(s,(k,v)=>v==="__z"?-Infinity:v);if(o&&o.G&&(o.G.lifeAll||-1)>(G.lifeAll===Z?-1:G.lifeAll)+.01){localStorage.setItem(SKEY,s);load();HUDc={};UI.tab(TAB);UI.banner("","已读取云存档",1600)}}
+     const o=JSON.parse(s,(k,v)=>v==="__z"?-Infinity:v);if(o&&o.G&&(o.G.lifeAll||-1)>(G.lifeAll===Z?-1:G.lifeAll)+.01){localStorage.setItem(SKEY,s);load();HUDc={};UI.layout();UI.banner("","已读取云存档",1600)}}
     got=true}catch(e){await new Promise(r=>setTimeout(r,[2000,6000,15000,30000][t]))}}
   if(!got){this.st="none";return}
   this.st="on";this.up();setInterval(()=>this.up(),20000);document.addEventListener("visibilitychange",()=>{if(document.hidden)this.up()});addEventListener("pagehide",()=>this.up())},
