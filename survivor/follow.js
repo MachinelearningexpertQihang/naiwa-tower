@@ -29,7 +29,7 @@
   (document.head||document.documentElement).appendChild(s)}
  function paint(){if(!box)return;var av=avatar?String(avatar).replace(/^\/\//,"https://"):"";var who=nick?esc(nick):"UP 主",what=esc(cb&&cb.what||"复活");
   var head='<div class="frB"><div class="frAv">'+(av?'<img referrerpolicy="no-referrer" src="'+esc(av)+'">':'蛙')+'</div>';
-  if(cb&&cb.gate){box.innerHTML=head+'<h3>解锁全部关卡</h3><p>第 1 关是免费试玩～<br>关注 <b style="color:#ffd86a">'+who+'</b>，<br>后面所有关卡和无尽模式都能一直玩！</p><p style="opacity:.7;font-size:13px">关注完回到这里，点「我关注好了」</p><button class="frGo">去关注</button><button class="frOk">我关注好了</button><button class="frNo">'+esc(cb.noTxt||"先不玩了")+'</button><div class="frMsg"></div></div>'}
+  if(cb&&cb.gate){box.innerHTML=head+'<h3>'+esc(cb.title||"解锁全部关卡")+'</h3><p>'+(cb.desc?String(cb.desc).replace("{who}",'<b style="color:#ffd86a">'+who+'</b>'):'第 1 关是免费试玩～<br>关注 <b style="color:#ffd86a">'+who+'</b>，<br>后面所有关卡和无尽模式都能一直玩！')+'</p><p style="opacity:.7;font-size:13px">关注完回到这里，点「我关注好了」</p><button class="frGo">去关注</button><button class="frOk">我关注好了</button><button class="frNo">'+esc(cb.noTxt||"先不玩了")+'</button><div class="frMsg"></div></div>'}
   else if(state==="yes")box.innerHTML=head+'<h3>感谢关注 '+who+'！</h3><p>老粉福利：送你一次免费'+what+'。</p><button class="frOk">'+what+'！</button><button class="frNo">不用了</button><div class="frMsg"></div></div>';
   else box.innerHTML=head+'<h3>关注 '+who+'，免费'+what+'一次</h3><p>点个关注，马上'+what+'接着玩。<br>关注完回到这里，点「我关注好了」。</p><button class="frGo">去关注</button><button class="frOk">我关注好了</button><button class="frNo">'+esc(cb&&cb.noTxt||"不用了，直接结算")+'</button><div class="frMsg"></div></div>';
   var g=box.querySelector(".frGo");if(g)g.onclick=go;
