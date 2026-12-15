@@ -6,7 +6,7 @@ const CFG={
  mastBase:1000,mastTF:3,mastG:1.25,mastM:.1,
  expBase:5000,expG:1.6,expDur:240,
  chipDiv:8,chipPow:1/5,chipBonus:.1,chipK:30,
- tapCd:.6,crownAt:28,crownM:.5,costScale:12,autoInt:3
+ tapCd:.6,crownAt:28,crownM:.5,costScale:12,autoInt:2
 };
 let G=null;const CB={};       // CB.flip/CB.debt/CB.unit… 由界面挂
 let UID=1;const GROWN=40;

@@ -20,7 +20,7 @@ function updPMines(dt){if(!WV.pmines)return;for(let i=WV.pmines.length-1;i>=0;i-
 function drawSpecials(){for(const w of G.weapons){const D=WEAPONS[w.id];
   if(D.kind==="orbit"){const n=D.n2[w.t]||2;for(let k=0;k<n;k++){const x=w["ox"+k],y=w["oy"+k];if(x==null)continue;drawImgRot(WIMG[w.id]||WIMG.orbit,x,y,w.orb*3+k)}}
   else if(D.kind==="aura"&&w.auraR){const R=w.auraR,a=.12+.06*Math.sin(TIME*4);cx.globalAlpha=a;cx.fillStyle=D.evo?"#FFD23E":"#B57BFF";cx.beginPath();cx.ellipse(P.x,P.y-4,R,R*.8,0,0,TAU);cx.fill();cx.globalAlpha=.5;cx.strokeStyle="#E4D4FF";cx.lineWidth=1;cx.beginPath();cx.ellipse(P.x,P.y-4,R*(.7+.3*((TIME*1.5)%1)),R*.8*(.7+.3*((TIME*1.5)%1)),0,0,TAU);cx.stroke();cx.globalAlpha=1}
-  else if(D.kind==="pet"&&w.pets){for(const p of w.pets){shadow(p.x,p.y,5);spr(CHARS.xs.spr,p.x,p.y-Math.abs(Math.sin(p.hop))*3,p.face<0,.5,.5,0)}}}
+  else if(D.kind==="pet"&&w.pets){for(const p of w.pets){shadow(p.x,p.y,5);spr("p_xs",p.x,p.y-Math.abs(Math.sin(p.hop))*3,p.face<0,.5,.5,0)}}}
  if(WV.pmines)for(const m of WV.pmines){const on=m.t>.5&&(TIME*4|0)%2;cx.fillStyle="#1D1A22";cx.fillRect(m.x-4,m.y-3,8,6);cx.fillStyle="#FF8FB1";cx.fillRect(m.x-3,m.y-2,6,4);cx.fillStyle=on?"#FFFFFF":"#C84E8C";cx.fillRect(m.x-1,m.y-4,2,2)}}
 
 /* ---------- 角色规则 ---------- */

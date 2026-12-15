@@ -426,7 +426,7 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;
  birdShadow(1/60);weatherDraw();
  if(!SET.lite)for(const a of WV.amb){if(a.k==="fly"){const on=.5+.5*Math.sin(a.ph*4);cx.globalAlpha=on;cx.fillStyle="#E8FF9A";cx.fillRect(a.x|0,a.y|0,2,2);cx.globalAlpha=on*.3;cx.fillRect((a.x|0)-1,(a.y|0)-1,4,4);cx.globalAlpha=1}
   else if(a.k==="ember"){cx.fillStyle=(a.ph*3|0)%2?"#FF8A3D":"#FFD23E";cx.fillRect(a.x|0,a.y|0,1,2)}
-  else{cx.fillStyle=(a.ph*2|0)%2?"#FFD0DC":"#FFFFFF";cx.fillRect(a.x|0,a.y|0,2,1)}}
+  else if(a.k!=="bubble"){cx.fillStyle=(a.ph*2|0)%2?"#FFD0DC":"#FFFFFF";cx.fillRect(a.x|0,a.y|0,2,1)}}
  // 伤害数字
  cx.translate(-camX,-camY);for(const t of WV.tx){const k=t.t/t.T;cx.globalAlpha=Math.min(1,k*3);const z0=t.sz||(t.big?24:12),zp=k>.82?1+(k-.82)*3:1;txt(t.s,t.x|0,t.y|0,t.c,"center",Math.round(z0*zp));cx.globalAlpha=1}
  if(WV.dark){cx.setTransform(1,0,0,1,0,0);const px=P.x-CAM.x,py=P.y-8-CAM.y,g3=cx.createRadialGradient(px,py,30,px,py,120);g3.addColorStop(0,"rgba(8,4,14,0)");g3.addColorStop(1,`rgba(8,4,14,${WV.dark>=1?.88:.62})`);cx.fillStyle=g3;cx.fillRect(0,0,W,H)}

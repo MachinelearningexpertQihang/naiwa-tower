@@ -332,7 +332,7 @@ function offline(){const now=Date.now();if(!G.saveT||G.ips===Z)return;let s=(now
 UI.coach=function(el,txt,below){$$(".coach").forEach(x=>x.remove());if(!el)return;const p=rel(el);const c=h(`<div class="coach${below?" up":""}">${txt}</div>`);$("#fx").appendChild(c);
  const w=c.offsetWidth,x=Math.max(10,Math.min(SW-w-10,p.x+p.w/2-w/2));c.style.left=x+"px";c.style.setProperty("--ax",(p.x+p.w/2-x)+"px");c.style.top=(below?p.y+p.h+18:p.y-c.offsetHeight-18)+"px"};
 UI.coachCheck=function(){if(!G)return;const t=G.tut||0;$$(".coach").forEach(x=>x.remove());const W=UI.win,ovOn=$("#ov").className==="on";
- if(t===0){if(G.stats.flips>0){G.tut=1;return UI.coachCheck()}if(!ovOn){const s=$("#sl0");s&&UI.coach(s.querySelector(".hand"),"牌桌会自己翻牌～点它可以翻得更快！",true)}return}
+ if(t===0){if(G.stats.flips>0){G.tut=1;return UI.coachCheck()}if(!ovOn){const s=$("#sl0");s&&UI.coach(s.querySelector(".hand"),"牌桌每 2 秒自己翻一次～点它可以翻得更快！",true)}return}
  if(t===1){if(upLv("tap")){G.tut=2;return UI.coachCheck()}if(B.ge(G.money,costUp(UPI.tap,0))){if(!ovOn)UI.coach($('#side [data-m=up]'),"攒够了！去「升级」买「用力翻」");else if(W==="up"&&SUB==="tree")UI.coach($('.ndDet .pbtn'),"点「买」")}return}
  if(t===2){if(upLv("auto")){G.tut=3;UI.say("翻得快一倍了！你可以发会儿呆～");return UI.coachCheck()}if(B.ge(G.money,costUp(UPI.auto,0))){if(!ovOn)UI.coach($('#side [data-m=up]'),"去买「双倍翻牌」，自动翻得快一倍");else if(W==="up"&&SUB==="tree"){if(TREE.sel!=="auto"&&$('.nd[data-u=auto]'))UI.coach($('.nd[data-u=auto]'),"点「双倍翻牌」",true);else UI.coach($('.ndDet .pbtn'),"点「买」")}}return}
  if(t===3){if(G.tables[0].hand>=4){G.tut=4;return}if(!ovOn&&B.ge(G.money,costHand(G.tables[0])))UI.coach($('#bar [data-a=hand]'),"多一张牌，更容易凑出「两对」「三条」！")}};

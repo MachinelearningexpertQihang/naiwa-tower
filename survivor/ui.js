@@ -75,11 +75,11 @@ const UI={busy:false,
 
  /* ---------- 出发准备：选角色 / 危险等级 / 开局武器 ---------- */
  prep(){clearUI();const s=layer("pick");let ch=charUnlocked(META.lastChar||"xs")?(META.lastChar||"xs"):"xs",dg=Math.min(META.lastDanger||0,META.dmax),mode=META.lastMode||"normal";if(mode==="endless"&&!META.wins)mode="normal";
-  const owned=hatsOwned();let hat=owned.includes(META.hat)?META.hat:"none";let wp=META.lastW||"pistol",full=META.runs>0,showHat=false;const wOk=(id,c)=>META.unW.includes(id)&&(CHARS[c].rule!=="melee"||WEAPONS[id].m==="melee");const fixW=()=>{if(!wOk(wp,ch))wp=START_WEAPONS.find(id=>wOk(id,ch))};fixW();
-  const go=(id,c,d,daily)=>{AU.sfx("pickcard");META.runs++;if(!daily){META.lastChar=c;META.lastDanger=d;META.lastW=id}META.lastMode=mode;META.hat=hat;META.seenW[id]=1;saveMeta();TITLE.stop();newRun(id,c,d);G.mode=daily?"daily":mode;G.hat=hat;
+  const owned=hatsOwned();let hat=owned.includes(META.hat)?META.hat:"none";let wp=META.lastW||"pistol",full=META.runs>0,showHat=false,map=META.lastMap||"grass";const wOk=(id,c)=>META.unW.includes(id)&&(CHARS[c].rule!=="melee"||WEAPONS[id].m==="melee");const fixW=()=>{if(!wOk(wp,ch))wp=START_WEAPONS.find(id=>wOk(id,ch))};fixW();
+  const go=(id,c,d,daily)=>{AU.sfx("pickcard");META.runs++;if(!daily){META.lastChar=c;META.lastDanger=d;META.lastW=id}META.lastMode=mode;META.hat=hat;META.seenW[id]=1;saveMeta();TITLE.stop();newRun(id,c,d);G.mode=daily?"daily":mode;G.map=daily?"grass":map;if(!daily)META.lastMap=map;G.hat=hat;
    if(daily){G.daily=daily;G.seed=daily.seed;if(daily.weekly)G.mode="weekly";if(hasMod("rich"))G.money=80;calcStats();P.hp=G.S.hp}charStart();P.hp=G.S.hp;STREAK.n=0;TUTS.step=0;TUTS.t=0;TUTS.mv=0;TUTS.laughShown=META.tut?2:0;startWave()};
   const draw=()=>{const D0=mode==="daily"?dailySetup():mode==="weekly"?weeklySetup():null;
-   if(!full){s.innerHTML=`<div class="ttl f-cream">第一次出发</div><div class="first f-panel"><div class="pt"></div><b>小奶蛙 · ${WEAPONS.pistol.n}</b>
+   if(!full){s.innerHTML=`<div class="ttl f-cream">第一次出发</div><div class="first f-panel"><div class="pt"></div><b>${CHARS.xs.n} · ${WEAPONS.pistol.n}</b>
      <p>拖动屏幕来走路，<b>武器会自己打</b>。</p><p>每打完一波，去安迪的小店买武器和装备。</p><p>撑过 20 波就赢了！</p></div>
      <button class="pb f-btn big" id="fgo">出发！</button><button class="pb f-dark sm" id="fmore">我想自己选</button><button class="pb f-dark sm" id="back">返回</button>`;
     s.querySelector(".first .pt").append(sprEl(CHARS.xs.spr,5,"bob"));s.querySelector("#fgo").onclick=()=>go("pistol","xs",0);
@@ -87,6 +87,7 @@ const UI={busy:false,
    s.innerHTML=`<div class="ttl f-cream">出发准备</div>
    <div class="modes" ${META.runs>0?"":"hidden"}>${Object.keys(MODES).map(k=>`<button class="md ${k===mode?"on":""} ${k==="endless"&&!META.wins?"lock":""}" data-m="${k}"><b>${MODES[k].n}</b><small>${k==="endless"&&!META.wins?MODES[k].lock:MODES[k].d}</small></button>`).join("")}</div>
    ${D0?`<div class="daily f-panel"><div class="dh">${D0.weekly?`每周挑战 · ${String(D0.key).slice(0,4)} 年第 ${String(D0.key).slice(4)} 周`:`今日挑战 · ${String(D0.key).slice(4,6)} 月 ${String(D0.key).slice(6)} 日`}</div><div class="dr"><div class="pt"></div><div class="tx">${(D0.mods||[D0.mod]).map(k=>{const M=DAILY_MODS.find(m=>m.k===k);return`<b>${D0.weekly?"本周":"今日"}规则：${M.n}</b><p>${M.d}</p>`}).join("")}<p>角色：${CHARS[D0.char].n} · 武器：${WEAPONS[D0.weapon].n} · 危险 1</p><p class="best">${D0.weekly?"本周":"今日"}最好：${(D0.weekly?META.weeklyBest:META.dailyBest)&&(D0.weekly?META.weeklyBest:META.dailyBest).k===D0.key?"第 "+Math.floor((D0.weekly?META.weeklyBest:META.dailyBest).s/1000)+" 波":"还没打"}</p></div></div><button class="pb f-btn big" id="dgo">开始${D0.weekly?"每周":"今日"}挑战</button></div>`:`
+   <div class="maps">${Object.keys(MAPS).map(k=>`<button class="mp mp-${k} ${k===map?"on":""}" data-mp="${k}"><b>${MAPS[k].n}</b><small>${MAPS[k].d}</small>${k==="ocean"?"<i>新</i>":""}</button>`).join("")}</div>
    <div class="lbl2"><i class="stp">1</i>选角色</div><div class="chars"></div>
    <div ${META.dmax>0?"":"hidden"}><div class="lbl2">危险等级 <small>${DANGER[dg].d}</small></div><div class="dgs">${DANGER.map((D,i)=>`<button class="dg ${i===dg?"on":""} ${i>META.dmax?"lock":""}" data-i="${i}">${i}</button>`).join("")}</div></div>`}
    <button class="pb f-dark sm hatT" ${owned.length>1&&!showHat?"":"hidden"}>帽子：${hat==="none"?"不戴":HATS[hat].n} ›</button><div ${owned.length>1&&showHat?"":"hidden"}><div class="lbl2">帽子 <small>${owned.length>1?"完成成就解锁更多":"完成成就就能解锁帽子"}</small></div><div class="hats">${Object.keys(HATS).map(k=>`<button class="ht ${k===hat?"on":""} ${owned.includes(k)?"":"lock"}" data-h="${k}" title="${HATS[k].n}"></button>`).join("")}</div></div>
@@ -94,6 +95,7 @@ const UI={busy:false,
    s.querySelectorAll(".md").forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==="endless"&&!META.wins){AU.sfx("no");UI.banner("还没解锁","先通关一次普通模式");return}AU.sfx("ui");mode=m;draw()});
    s.querySelectorAll(".ht").forEach(b=>{const k=b.dataset.h;if(k!=="none"&&hatImg(k)){const c=document.createElement("canvas"),im=hatImg(k);c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);c.className="spr";c.style.width=im.width*4+"px";c.style.height=im.height*4+"px";b.append(c)}else b.textContent="不戴";
     b.onclick=()=>{if(!owned.includes(k)){AU.sfx("no");const A=ACH.find(a=>a.hat===k);UI.banner(HATS[k].n,A?`成就「${A.n}」：${A.d}`:"12 月限定");return}AU.sfx("ui");hat=k;draw()}});
+   s.querySelectorAll(".mp").forEach(b=>b.onclick=()=>{AU.sfx("ui");map=b.dataset.mp;draw()});
    const hT=s.querySelector(".hatT");if(hT)hT.onclick=()=>{AU.sfx("ui");showHat=true;draw()};
    s.querySelector("#back").onclick=()=>{AU.sfx("ui");UI.title()};
    if(D0){s.querySelector(".daily .pt").append(sprEl(CHARS[D0.char].spr,3));s.querySelector("#dgo").onclick=()=>go(D0.weapon,D0.char,1,D0);return}

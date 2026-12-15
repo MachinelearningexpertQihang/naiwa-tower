@@ -25,7 +25,7 @@ def pix(name,H,K=24,ol=DARK,flip=False,hue=None,sat=1.0,val=1.0):
 # 名字: (原图, 高度, 描边)
 S={
  # 主角
- 'p_xs':('xs',30,DARK),'p_hr':('hr',30,DARK),'p_hp':('hp',30,DARK),
+ 'p_xs':('xs',30,DARK),'p_nw':('/home/claude/naiwa-tower/img/nw',32,DARK),'p_hr':('hr',30,DARK),'p_hp':('hp',30,DARK),
  'p_kn':('kn',32,DARK),'p_m6':('m6',30,DARK),'p_tf':('timefrog',30,DARK),'p_hg':('hg',30,DARK),'p_fj':('fj',30,DARK),
  'e_leaf':('xc',20,RED,{'hue':-20,'sat':1.3}),'e_fly':('ms',12,RED,{'hue':40,'sat':1.4,'val':1.2}),'e_lava':('bn',24,RED,{'hue':105,'sat':1.6}),'e_lavas':('bn',15,RED,{'hue':105,'sat':1.6}),'e_pud':('pp',20,RED,{'hue':-10,'sat':1.1}),
  'e_bomb':('bn',22,RED),'e_split':('c1',28,RED),'e_splits':('c1',17,RED),'e_laser':('vp',28,RED),
