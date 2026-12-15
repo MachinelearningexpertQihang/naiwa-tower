@@ -1,7 +1,7 @@
 @font-face{font-family:PX;src:url(px.woff2) format("woff2");font-display:swap}
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#E9D4FF;font-family:PX,"PingFang SC","Microsoft YaHei",sans-serif;color:#4A2B55;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#1E1426;font-family:PX,"PingFang SC","Microsoft YaHei",sans-serif;color:#4A2B55;-webkit-user-select:none;user-select:none;touch-action:none}
 #app{position:fixed;inset:0;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
@@ -76,3 +76,32 @@ html,body{width:100%;height:100%;overflow:hidden;background:#E9D4FF;font-family:
 .rk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk em{font-style:normal;color:#FB6F9A}
 .rk.me{background:#FFF7DA;border-radius:10px}
 .rkTip{padding:30px 0;text-align:center;color:#A07DB0;font-size:14px;line-height:1.7}
+
+/* ===== 新手引导：异世界奶蛙 ===== */
+#tut{position:absolute;inset:0;z-index:7;pointer-events:none}
+#tut.block{pointer-events:auto;background:rgba(40,20,60,.25)}
+#tut .tBub{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);display:flex;align-items:flex-end;gap:4px;pointer-events:auto;animation:tIn .35s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes tIn{from{transform:translateY(30px);opacity:0}}
+#tut .tBub img{width:96px;flex:none;margin-bottom:-8px;filter:drop-shadow(0 6px 10px rgba(80,30,110,.35));animation:bob 2.2s ease-in-out infinite}
+#tut .tBub>div{flex:1;min-width:0;background:#fff;border-radius:20px 20px 20px 6px;padding:10px 14px 9px;box-shadow:0 12px 30px rgba(80,30,110,.3);margin-bottom:22px}
+#tut small{display:block;font-size:12px;color:#FB6F9A;letter-spacing:.08em}
+#tut p{font-size:16px;line-height:1.5;color:#4A2B55;margin-top:2px}#tut p b{font-weight:normal;color:#FB6F9A}
+#tut em{display:block;margin-top:4px;text-align:right;font-style:normal;font-size:12px;color:#B49AC4;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+#tutHand{position:absolute;left:50%;top:44%;font-size:46px;transform:translateX(-50%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.3));display:none}
+#tutHand.drag{display:block;animation:hand 1.6s ease-in-out infinite}
+#tutHand.tap{display:block;animation:handT 1s ease-in-out infinite}
+@keyframes hand{0%,100%{transform:translateX(-160%)}50%{transform:translateX(60%)}}
+@keyframes handT{50%{transform:translate(-50%,12px) scale(.9)}}
+
+/* 0.6 精致版：顶部 HUD 深色玻璃，暖色点缀 */
+.sc,.nx{background:rgba(46,26,40,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(243,195,174,.35);box-shadow:0 8px 22px rgba(0,0,0,.28);color:#FBE9EE}
+.sc *, .nx *{color:inherit}
+#next{background:radial-gradient(circle at 40% 35%,#FFF6F2,#EBC9CF);box-shadow:inset 0 -3px 0 rgba(120,60,70,.18)}
+#mute{background:rgba(46,26,40,.62);color:#F3C3AE;border:1px solid rgba(243,195,174,.35);box-shadow:0 8px 22px rgba(0,0,0,.28)}
+#bot{background:rgba(255,250,248,.88);box-shadow:0 10px 28px rgba(40,10,30,.3)}
+#shake{background:linear-gradient(180deg,#F2A3B6,#D9708D);box-shadow:0 4px 0 #A9506A}
+.sc b{color:#FFF3F6}.sc small,.nx small{color:#E9B9A8}
+#title{background:linear-gradient(180deg,rgba(30,20,38,.35),rgba(58,30,46,.62))}
+#start,#again{background:linear-gradient(180deg,#F7B5C4,#E07E98);color:#fff;box-shadow:0 5px 0 #A9506A,0 10px 20px rgba(169,80,106,.3)}
+.sub{background:#F6EAEA;color:#7A3F55;box-shadow:0 3px 0 #E2C9CC}

@@ -22,14 +22,14 @@ renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
 const scene=new THREE.Scene();
 /* 背景：游戏厅——深紫色、远处一排排霓虹光斑 */
 {const c=document.createElement("canvas");c.width=512;c.height=1024;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,0,1024);
- gr.addColorStop(0,"#3B1F5E");gr.addColorStop(.55,"#6A3B8C");gr.addColorStop(1,"#E58BB5");g.fillStyle=gr;g.fillRect(0,0,512,1024);
+ gr.addColorStop(0,"#1E1426");gr.addColorStop(.6,"#3A2537");gr.addColorStop(1,"#6B4552");g.fillStyle=gr;g.fillRect(0,0,512,1024);
  let s7=9;const r7=()=>(s7=(s7*16807)%2147483647)/2147483647;
- for(let i=0;i<46;i++){const x=r7()*512,y=r7()*900,r=12+r7()*60,col=["255,120,200","120,220,255","255,230,120","180,140,255","255,255,255"][i%5];const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,`rgba(${col},.55)`);rg.addColorStop(1,`rgba(${col},0)`);g.fillStyle=rg;g.fillRect(x-r,y-r,r*2,r*2)}
+ for(let i=0;i<26;i++){const x=r7()*512,y=r7()*900,r=12+r7()*60,col=["255,190,170","255,220,190","255,160,180","255,240,220","200,170,255"][i%5];const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,`rgba(${col},.32)`);rg.addColorStop(1,`rgba(${col},0)`);g.fillStyle=rg;g.fillRect(x-r,y-r,r*2,r*2)}
  scene.background=new THREE.CanvasTexture(c)}
 const camera=new THREE.PerspectiveCamera(34,1,.1,200);
 
 /* ===== 环境反光：一个看不见的「摄影棚」，让亮面塑料、金属、玻璃都有真实的高光和倒影 ===== */
-{const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();es.background=new THREE.Color(0xB9AFCB);
+{const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();es.background=new THREE.Color(0xD2BEB8);
  const lb=(c,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);es.add(m)};
  lb(0xFFFFFF,0,10,2,10,.4,6);lb(0xFFB6DA,-10,3,0,.4,8,10);lb(0xA8E6FF,10,3,0,.4,8,10);lb(0xFFF4E0,0,3,12,14,5,.4);lb(0x6E5A80,0,-8,0,30,.4,30);lb(0xFF7FB0,0,4,-12,8,3,.4);
  scene.environment=pm.fromScene(es,.035).texture}
@@ -39,11 +39,11 @@ const fill=new THREE.DirectionalLight(0xFFC8E6,.28);fill.position.set(-9,5,8);sc
 
 /* ===== 娃娃机 ===== */
 const DEPTH=3.5,GH=16.2,SIGN_H=2.7;
-const M={pink:new THREE.MeshPhysicalMaterial({color:0xFF7FB2,roughness:.38,metalness:0,clearcoat:1,clearcoatRoughness:.12}),
- pinkD:new THREE.MeshPhysicalMaterial({color:0xE75A97,roughness:.4,clearcoat:.8,clearcoatRoughness:.2}),
- cream:new THREE.MeshPhysicalMaterial({color:0xFFF3EA,roughness:.45,clearcoat:.7,clearcoatRoughness:.2}),
+const M={pink:new THREE.MeshPhysicalMaterial({color:0xDCC5C3,envMapIntensity:.7,roughness:.3,metalness:0,clearcoat:1,clearcoatRoughness:.08,sheen:0}),
+ pinkD:new THREE.MeshStandardMaterial({color:0xE9AE9C,metalness:.85,roughness:.28}),
+ cream:new THREE.MeshPhysicalMaterial({color:0xF6C9D4,roughness:.4,clearcoat:.9,clearcoatRoughness:.12}),
  chrome:new THREE.MeshStandardMaterial({color:0xFFFFFF,metalness:1,roughness:.14}),
- gold:new THREE.MeshStandardMaterial({color:0xFFC94A,metalness:1,roughness:.24}),
+ gold:new THREE.MeshStandardMaterial({color:0xF0BFA8,metalness:1,roughness:.22}),
  dark:new THREE.MeshStandardMaterial({color:0x2B1A3A,roughness:.6}),
  rubber:new THREE.MeshStandardMaterial({color:0x3A3442,roughness:.8})};
 /* 圆角方块：所有机身零件都用它，边缘会接住高光 */
@@ -57,44 +57,77 @@ const ledge=put(rbox(TW+2.3,.8,2.1,.35,M.cream),0,-.62,DEPTH+1.45);
 put(rbox(TW+2.3,.16,2.1,.08,M.pinkD),0,-1.05,DEPTH+1.45);
 {const stick=put(new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.8,14),M.chrome),-2.6,.1,DEPTH+1.45);
  put(new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.08,24),M.chrome),-2.6,-.2,DEPTH+1.45);
- put(new THREE.Mesh(new THREE.SphereGeometry(.34,28,18),new THREE.MeshPhysicalMaterial({color:0xFF2E6A,roughness:.18,clearcoat:1,clearcoatRoughness:.05})),-2.6,.62,DEPTH+1.45);
+ put(new THREE.Mesh(new THREE.SphereGeometry(.34,28,18),new THREE.MeshPhysicalMaterial({color:0xE8738F,roughness:.18,clearcoat:1,clearcoatRoughness:.05})),-2.6,.62,DEPTH+1.45);
  put(new THREE.Mesh(new THREE.TorusGeometry(.56,.07,12,32),M.chrome),2.4,-.2,DEPTH+1.45).rotation.x=Math.PI/2;
- put(new THREE.Mesh(new THREE.CylinderGeometry(.5,.52,.26,32),new THREE.MeshPhysicalMaterial({color:0x38D39F,roughness:.2,clearcoat:1,clearcoatRoughness:.05})),2.4,-.1,DEPTH+1.45);
+ put(new THREE.Mesh(new THREE.CylinderGeometry(.5,.52,.26,32),new THREE.MeshPhysicalMaterial({color:0xF6C2CF,roughness:.2,clearcoat:1,clearcoatRoughness:.05})),2.4,-.1,DEPTH+1.45);
  put(rbox(1.5,.5,.12,.12,M.chrome),0,-.62,DEPTH+2.52);put(rbox(.9,.1,.14,.05,M.dark),0,-.62,DEPTH+2.56)}
 // 柜子里：后墙（粉色，奶蛙小剪影图案，下暗上亮）、地垫（薄荷绒布）
-function wallTex(){const c=document.createElement("canvas");c.width=256;c.height=512;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,"#FFF5FA");gr.addColorStop(1,"#E9D9F7");g.fillStyle=gr;g.fillRect(0,0,256,512);
- g.fillStyle="rgba(214,170,230,.35)";for(let y=24;y<512;y+=64)for(let x=((y/64)%2)*32+16;x<256;x+=64){g.beginPath();g.ellipse(x,y,11,13,0,0,TAU);g.fill();g.beginPath();g.arc(x-6,y-11,4,0,TAU);g.arc(x+6,y-11,4,0,TAU);g.fill()}
- const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.repeat.set(3,1);return t}
+function wallTex(){const c=document.createElement("canvas");c.width=512;c.height=1024;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,0,1024);gr.addColorStop(0,"#F3D9D6");gr.addColorStop(.55,"#E7B7BF");gr.addColorStop(1,"#C98E9E");g.fillStyle=gr;g.fillRect(0,0,512,1024);
+ const sp=g.createRadialGradient(256,380,10,256,380,420);sp.addColorStop(0,"rgba(255,248,240,.75)");sp.addColorStop(1,"rgba(255,248,240,0)");g.fillStyle=sp;g.fillRect(0,0,512,1024);
+ let s8=3;const r8=()=>(s8=(s8*16807)%2147483647)/2147483647;
+ for(let i=0;i<18;i++){const x=r8()*512,y=r8()*700,r=14+r8()*34;const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,"rgba(255,255,255,.28)");rg.addColorStop(.7,"rgba(255,255,255,.12)");rg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+ // 细竖条纹（丝绒帘）
+ for(let x=0;x<512;x+=16){const lg=g.createLinearGradient(x,0,x+16,0);lg.addColorStop(0,"rgba(120,60,80,.07)");lg.addColorStop(.5,"rgba(255,255,255,.05)");lg.addColorStop(1,"rgba(120,60,80,.07)");g.fillStyle=lg;g.fillRect(x,0,16,1024)}
+ return new THREE.CanvasTexture(c)}
 put(new THREE.Mesh(new THREE.PlaneGeometry(TW,GH),new THREE.MeshLambertMaterial({map:wallTex()})),0,GH/2,-DEPTH);
-{const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");g.fillStyle="#8EDFC6";g.fillRect(0,0,256,256);for(let i=0;i<2500;i++){g.fillStyle=`rgba(${Math.random()<.5?"255,255,255":"40,140,110"},${Math.random()*.12})`;g.fillRect(Math.random()*256,Math.random()*256,2,2)}
- const rg=g.createRadialGradient(128,128,20,128,128,180);rg.addColorStop(0,"rgba(255,255,255,.18)");rg.addColorStop(1,"rgba(0,60,40,.18)");g.fillStyle=rg;g.fillRect(0,0,256,256);
+{const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");g.fillStyle="#F2E4DC";g.fillRect(0,0,256,256);for(let i=0;i<2500;i++){g.fillStyle=`rgba(${Math.random()<.5?"255,255,255":"150,100,90"},${Math.random()*.1})`;g.fillRect(Math.random()*256,Math.random()*256,2,2)}
+ const rg=g.createRadialGradient(128,128,20,128,128,180);rg.addColorStop(0,"rgba(255,255,255,.18)");rg.addColorStop(1,"rgba(110,60,60,.16)");g.fillStyle=rg;g.fillRect(0,0,256,256);
  const fm=new THREE.Mesh(new THREE.PlaneGeometry(TW+.2,DEPTH*2+.2),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));fm.rotation.x=-Math.PI/2;put(fm,0,.02,0)}
 // 玻璃：清透、有环境倒影
 const glassM=new THREE.MeshPhysicalMaterial({color:0xFFFFFF,metalness:0,roughness:.04,transparent:true,opacity:.06,clearcoat:.35,clearcoatRoughness:0,envMapIntensity:.45,side:THREE.DoubleSide,depthWrite:false});
 function glass(w,h,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),glassM);m.position.set(x,y,z);m.rotation.y=ry||0;m.renderOrder=2;scene.add(m);return m}
 glass(DEPTH*2,GH,-TW/2,GH/2,0,Math.PI/2);glass(DEPTH*2,GH,TW/2,GH/2,0,Math.PI/2);glass(TW,GH,0,GH/2,DEPTH);
 {const rm=new THREE.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending});
- for(const [x,w,o] of [[-3.2,1.1,.13],[-1.8,.3,.1],[3.9,.6,.08]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,GH*1.05),rm.clone());m.material.opacity=o;m.position.set(x,GH/2,DEPTH+.02);m.rotation.z=-.28;m.renderOrder=4;scene.add(m)}}
+ for(const [x,w,o] of [[-3.4,.5,.05],[-2.7,.12,.06]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,GH*1.05),rm.clone());m.material.opacity=o;m.position.set(x,GH/2,DEPTH+.02);m.rotation.z=-.28;m.renderOrder=4;scene.add(m)}}
 // 四根立柱 + 前面两根嵌 LED 灯条
-const LEDS=[];
+const LEDS=[],NEON=[];
 for(const x of [-TW/2-.24,TW/2+.24])for(const z of [-DEPTH-.24,DEPTH+.24]){put(rbox(.62,GH+.4,.62,.24,M.pink),x,GH/2,z);
  if(z>0){const led=new THREE.Mesh(new THREE.BoxGeometry(.12,GH-.4,.06),new THREE.MeshBasicMaterial({color:0xFFE3F2}));led.position.set(x+(x<0?.2:-.2),GH/2,z+.32);scene.add(led);LEDS.push(led)}}
 // 顶上：招牌盒子 + 霓虹字 + 一圈带光晕的灯泡
 put(rbox(TW+1.9,SIGN_H,DEPTH*2+1.9,.55,M.pink),0,GH+SIGN_H/2,0);
-put(rbox(TW+.2,SIGN_H-.45,.34,.6,M.cream),0,GH+SIGN_H/2,DEPTH+.9);   // 奶油色圆角招牌板
+put(rbox(TW+.2,SIGN_H-.45,.34,.6,new THREE.MeshPhysicalMaterial({color:0x3A1E2E,roughness:.3,clearcoat:1,clearcoatRoughness:.06})),0,GH+SIGN_H/2,DEPTH+.9);put(rbox(TW+.42,SIGN_H-.23,.2,.7,M.pinkD),0,GH+SIGN_H/2,DEPTH+.8);   // 奶油色圆角招牌板
 const signC=document.createElement("canvas");signC.width=1024;signC.height=240;
 {const g=signC.getContext("2d"),T="奶蛙挤挤乐",X=560,Y=124;g.textAlign="center";g.textBaseline="middle";g.font='900 140px "PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif';g.lineJoin="round";
- for(let i=10;i>=1;i--){g.fillStyle=`rgba(196,64,120,${.08+i*.02})`;g.fillText(T,X,Y+i)}   // 立体厚度
- g.lineWidth=16;g.strokeStyle="#FFFFFF";g.strokeText(T,X,Y);
- const gr=g.createLinearGradient(0,Y-70,0,Y+70);gr.addColorStop(0,"#FF9CC4");gr.addColorStop(.55,"#FF5E95");gr.addColorStop(1,"#F2427E");g.fillStyle=gr;g.fillText(T,X,Y);
+ g.shadowColor="rgba(255,150,180,.85)";g.shadowBlur=34;g.fillStyle="#FFB8C8";g.fillText(T,X,Y);g.shadowBlur=0;   // 霓虹晕光
+ g.lineWidth=5;g.strokeStyle="#F3C3AE";g.strokeText(T,X,Y);
+ const gr=g.createLinearGradient(0,Y-70,0,Y+70);gr.addColorStop(0,"#FFFFFF");gr.addColorStop(.6,"#FFE6EC");gr.addColorStop(1,"#FFC2D2");g.fillStyle=gr;g.fillText(T,X,Y);
  g.save();g.globalCompositeOperation="source-atop";const hl=g.createLinearGradient(0,Y-70,0,Y);hl.addColorStop(0,"rgba(255,255,255,.55)");hl.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=hl;g.fillRect(0,0,1024,Y-8);g.restore();
- g.fillStyle="#FFD24A";for(const[x,y,r]of[[168,40,13],[940,62,14],[960,170,10],[190,196,9]]){g.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=k%2?r*.42:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.fill()}}
+ g.fillStyle="#F3C3AE";for(const[x,y,r]of[[178,46,9],[944,64,10],[962,172,7],[196,192,6]]){g.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=k%2?r*.42:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.fill()}}
 const signTex=new THREE.CanvasTexture(signC);signTex.anisotropy=4;put(new THREE.Mesh(new THREE.PlaneGeometry(TW-.6,(TW-.6)*240/1024),new THREE.MeshBasicMaterial({map:signTex,transparent:true})),0,GH+SIGN_H/2,DEPTH+1.1);
 // 招牌左边画一只初始奶蛙
 {const im=new Image();im.onload=()=>{const g=signC.getContext("2d"),h=210,w=h*im.width/im.height;g.save();g.translate(70,120);g.rotate(-.12);g.drawImage(im,-w/2,-h/2,w,h);g.restore();signTex.needsUpdate=true};im.src="img/l9.png"}
 let PEEK=null;
 const BULBS=[];
-function bulbTick(now){const hue=(now/5000)%1;for(const l of LEDS)l.material.color.setHSL(hue,.9,.82);if(PEEK)PEEK.position.y=GH+SIGN_H+.35+Math.sin(now/420)*.08}
+function bulbTick(now){const hue=(now/5000)%1;for(const l of LEDS)l.material.color.setHSL(.03,.7,.86+.06*Math.sin(now/700));NEON.forEach((n,i)=>n.material.color.setHSL(i?.95:.05,.75,.72+.06*Math.sin(now/500+i)));if(PEEK)PEEK.position.y=GH+SIGN_H+.35+Math.sin(now/420)*.08}
+
+/* ===== 0.6 机器细节 ===== */
+// 弧形顶盖：招牌上面一个半圆柱，带两条奶油色装饰条
+{const dome=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,TW+1.9,40,1,false,0,Math.PI),M.pink);dome.rotation.z=Math.PI/2;dome.rotation.y=Math.PI/2;dome.scale.set(1,1,1);
+ dome.rotation.set(0,0,Math.PI/2);dome.position.set(0,GH+SIGN_H,0);dome.scale.set(1,1,(DEPTH*2+1.9)/2.2);scene.add(dome);
+ for(const z of [DEPTH*.45,-DEPTH*.45]){const st=new THREE.Mesh(new THREE.CylinderGeometry(1.115,1.115,.16,40,1,false,0,Math.PI),M.cream);st.rotation.set(0,0,Math.PI/2);st.position.set(0,GH+SIGN_H,z);st.scale.set(1,1,1);scene.add(st)}
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.32,18,12),M.gold);cap.position.set(0,GH+SIGN_H+1.12,0);scene.add(cap)}
+// 前玻璃镀铬边框
+put(rbox(TW+.5,.22,.26,.1,M.chrome),0,GH-.02,DEPTH+.12);put(rbox(TW+.5,.26,.3,.1,M.chrome),0,.06,DEPTH+.12);
+for(const x of [-TW/2-.05,TW/2+.05])put(rbox(.2,GH,.26,.09,M.chrome),x,GH/2,DEPTH+.12);
+// 立柱上下的镀铬帽
+for(const x of [-TW/2-.24,TW/2+.24])for(const z of [-DEPTH-.24,DEPTH+.24])for(const y of [.18,GH-.05]){put(rbox(.74,.28,.74,.12,M.chrome),x,y,z)}
+// 柜子里的角落阴影：后墙四边、顶下面、地面靠墙一圈（让柜子有深度，不是一块平板）
+function shadeTex(dir){const c=document.createElement("canvas");c.width=4;c.height=128;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,"rgba(60,20,70,.55)");gr.addColorStop(1,"rgba(60,20,70,0)");g.fillStyle=gr;g.fillRect(0,0,4,128);const t=new THREE.CanvasTexture(c);return t}
+const SH_T=shadeTex();
+function shade(w,h,x,y,z,rx,ry,rz){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:SH_T,transparent:true,depthWrite:false}));m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);m.renderOrder=1;scene.add(m)}
+shade(TW,2.6,0,GH-1.3,-DEPTH+.01);                       // 后墙顶部
+shade(GH,1.6,-TW/2+.8,GH/2,-DEPTH+.01,0,0,Math.PI/2);     // 后墙左边
+shade(GH,1.6,TW/2-.8,GH/2,-DEPTH+.01,0,0,-Math.PI/2);     // 后墙右边
+shade(TW,1.4,0,.7,-DEPTH+.01,0,0,Math.PI);               // 后墙底部
+shade(TW,1.2,0,.03,-DEPTH+.6,-Math.PI/2,0,Math.PI);       // 地垫靠后墙
+// 操作台：深色亮面面板 + 按钮霓虹圈 + 小字
+{put(rbox(TW+.6,.06,1.5,.3,new THREE.MeshPhysicalMaterial({color:0x3A1E2E,roughness:.25,clearcoat:1,clearcoatRoughness:.08})),0,-.2,DEPTH+1.45);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.045,10,40),new THREE.MeshBasicMaterial({color:0x7CFFD8}));ring.rotation.x=Math.PI/2;ring.position.set(2.4,-.15,DEPTH+1.45);scene.add(ring);NEON.push(ring);
+ const ring2=new THREE.Mesh(new THREE.TorusGeometry(.58,.04,10,40),new THREE.MeshBasicMaterial({color:0xFF7FC8}));ring2.rotation.x=Math.PI/2;ring2.position.set(-2.6,-.15,DEPTH+1.45);scene.add(ring2);NEON.push(ring2);
+ const lab=(t,x)=>{const c=document.createElement("canvas");c.width=256;c.height=64;const g=c.getContext("2d");g.font='bold 40px "PingFang SC",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillStyle="#FFE3F2";g.fillText(t,128,34);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));m.rotation.x=-Math.PI/2;m.position.set(x,-.16,DEPTH+2.05);scene.add(m)};
+ lab("移动",-2.6);lab("投放",2.4)}
+
 // 柜顶灯管 + 往下打的灯
 put(rbox(TW-.2,.16,.5,.07,new THREE.MeshBasicMaterial({color:0xFFF8FC})),0,GH-.12,DEPTH-.5);
 {const pl=new THREE.PointLight(0xFFF0F8,.45,30,1.6);pl.position.set(0,GH-1,1.5);scene.add(pl)}
@@ -203,22 +236,22 @@ function doMerges(){for(const m of merges){
  if(lv+1===LV.length-1){banner("奶蛙大魔王降临！","挤出最大的奶蛙啦");voice("laugh3");camShake=.5}
  else if(lv+1>=7||combo>=3)voice(["laugh1","laugh2","laugh3"][Math.min(2,Math.floor((lv+combo)/4))],.7)}
  merges=[]}
-function reach(lv){if(!SAVE.dex.includes(lv)){SAVE.dex.push(lv);save();if(lv>=1)newCard(lv)}if(lv>maxLv){maxLv=lv;if(lv===11){shakes++;$("#shakeN").textContent=shakes;$("#shake").disabled=false;say(`合出${LV[11].n}！送你一次摇一摇～`)}}drawChain()}
+function reach(lv){if(state==="title")return;if(lv===1&&TUT.on){TUT.event("merge")}if(lv===1&&!SAVE.followed&&TUT.on){TUT.gateAfter=1}else if(lv===1&&!SAVE.followed&&state==="play"&&window.FOLLOW_GATE&&!window.__gateOn){window.__gateOn=1;state="gate";setTimeout(()=>FOLLOW_GATE({title:"关注主播，继续挤奶蛙",desc:"关注 {who}，<br>就能一直玩奶蛙挤挤乐！",ok:()=>{SAVE.followed=1;save();window.__gateOn=0;if(state==="gate")state="play";say("谢谢关注！继续挤～")},no:()=>{}}),650)}if(!SAVE.dex.includes(lv)){SAVE.dex.push(lv);save();if(lv>=1)newCard(lv)}if(lv>maxLv){maxLv=lv;if(lv===11){shakes++;$("#shakeN").textContent=shakes;$("#shake").disabled=false;say(`合出${LV[11].n}！送你一次摇一摇～`)}}drawChain()}
 function drawChain(){[...$("#chain").children].forEach((e,i)=>{e.classList.toggle("got",i<=maxLv);e.classList.toggle("max",i===maxLv)});$("#evoMax").textContent="最大："+LV[maxLv].n;$("#evoN").textContent=(maxLv+1)+"/"+LV.length}
 function addScore(n,at){score+=n;$("#score").textContent=score;if(at)floatTxt(at.x,at.y,"+"+n)}
 
 /* ---------- 掉落 ---------- */
-let cur=0,nxt=0,aimX=0,cd=0,held=null;
-function rollLv(){if(++drops>=andiAt){andiAt=drops+18+Math.floor(rnd()*10);return -1}const w=[.3,.27,.22,.14,.07],top=Math.min(4,1+Math.floor(maxLv/2));let s=0;for(let i=0;i<=top;i++)s+=w[i];let r=rnd()*s;for(let i=0;i<=top;i++){r-=w[i];if(r<=0)return i}return 0}
+let cur=0,nxt=0,aimX=0,cd=0,held=null,lastDropT=0;
+function rollLv(){if(TUT.on&&TUT.step<=4)return 0;if(++drops>=andiAt){andiAt=drops+18+Math.floor(rnd()*10);return -1}const w=[.3,.27,.22,.14,.07],top=Math.min(4,1+Math.floor(maxLv/2));let s=0;for(let i=0;i<=top;i++)s+=w[i];let r=rnd()*s;for(let i=0;i<=top;i++){r-=w[i];if(r<=0)return i}return 0}
 function newHeld(){const lv=cur;held=mkBall(lv<0?0:lv,aimX,DROPY,lv<0);held.held=true;held.age=-99;held.grow=.5;showNext();if(state==="play")SFX.ding()}
 function showNext(){$("#next").innerHTML=`<img src="${nxt<0?"img/andi.png":`img/l${nxt+1}.png`}" alt="">`}
-function drop(){if(state!=="play"||!held||cd>0)return;SFX.click();held.held=false;held.age=0;held.vy=-2;held=null;cd=.55;blip(520,.05,"triangle",.06);if(cur<0)say("彩虹奶蛙下去了！碰到谁，谁就升一级～");cur=nxt;nxt=rollLv();setTimeout(()=>{if(state==="play")newHeld()},300);hideTip()}
+function drop(){if(state!=="play"||!held||performance.now()-lastDropT<520||(TUT.on&&TUT.block))return;if(TUT.on)TUT.event("drop");SFX.click();held.held=false;held.age=0;held.vy=-2;held=null;lastDropT=performance.now();blip(520,.05,"triangle",.06);if(cur<0)say("彩虹奶蛙下去了！碰到谁，谁就升一级～");cur=nxt;nxt=rollLv();setTimeout(()=>{if(state==="play")newHeld()},300);hideTip()}
 
 /* ---------- 输入 ---------- */
 function toWorldX(cx){const r=cv.getBoundingClientRect(),ndc=((cx-r.left)/r.width)*2-1;const v=new THREE.Vector3(ndc,0,.5).unproject(camera);const dir=v.sub(camera.position).normalize();const t=(0-camera.position.z)/dir.z;return camera.position.x+dir.x*t}
 let down=false;
 cv.addEventListener("pointerdown",e=>{audio();down=true;aimX=toWorldX(e.clientX)});
-cv.addEventListener("pointermove",e=>{if(down||e.pointerType==="mouse")aimX=toWorldX(e.clientX)});
+cv.addEventListener("pointermove",e=>{if(down||e.pointerType==="mouse"){aimX=toWorldX(e.clientX);if(down&&TUT.on)TUT.event("drag")}});
 addEventListener("pointerup",e=>{if(!down)return;down=false;aimX=toWorldX(e.clientX);drop()});
 $("#shake").onclick=()=>{audio();if(state!=="play"||shakes<=0)return;shakes--;$("#shakeN").textContent=shakes;$("#shake").disabled=shakes<=0;camShake=.5;voice("gaga",.6);
  for(const b of balls)if(!b.held){b.vy+=7+rnd()*5;b.vx+=(rnd()-.5)*7;b.av+=(rnd()-.5)*8}say("摇摇摇！")};
@@ -268,14 +301,14 @@ function restart(){for(const b of balls){scene.remove(b.o);scene.remove(b.sh)}ba
 
 /* ---------- 镜头 ---------- */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
- const vf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const needW=(TW+2.4)/2,needH=(GH+SIGN_H+1.6)/2;   // 鱼缸 + 上下给界面留的位置
+ const vf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const needW=(TW+2.4)/2,needH=(GH+SIGN_H+2.4)/2;   // 鱼缸 + 上下给界面留的位置
  const top=96/h,bot=104/h;const hFrac=1-top-bot;const dH=needH/(vf*hFrac),dW=needW/(vf*camera.aspect);const d=Math.max(dH,dW);
- const cy=(GH+SIGN_H)/2-.2+(top-bot)*vf*d;camera.position.set(0,cy+d*.22,d);camera.lookAt(0,cy-.4,0);camera.updateProjectionMatrix();camBase.copy(camera.position)}
+ const cy=(GH+SIGN_H+.8)/2-.2+(top-bot)*vf*d;camera.position.set(0,cy+d*.22,d);camera.lookAt(0,cy-.4,0);camera.updateProjectionMatrix();camBase.copy(camera.position)}
 const camBase=new THREE.Vector3();addEventListener("resize",resize);
 
 /* ---------- 主循环 ---------- */
 let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.033,(now-last)/1000);last=now;
+function frame(now){requestAnimationFrame(frame);if(window.BILI_BLOCK){renderer.render(scene,camera);return}const dt=Math.min(.033,(now-last)/1000);last=now;
  if(state==="play"||state==="title"){const n=8;for(let i=0;i<n;i++){if(held){held.x=clamp(aimX,L+held.r,R-held.r);held.y=DROPY;held.vx=held.vy=0}step(dt/n);doMerges()}
   if(cd>0)cd-=dt;if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
   if(state==="play"){let over=false,near=false;for(const b of balls){if(b.held)continue;if(b.age>1.2&&b.y+b.r>DL)over=true;if(b.age>1.2&&b.y+b.r>DL-1.6)near=true}dangerT=over?dangerT+dt:Math.max(0,dangerT-dt*2);if(dangerT>2.6)gameOver();
@@ -336,7 +369,7 @@ const LB={ok(){return !!(window.toy&&toy.getRankList&&toy.submitScore)},to(p,ms)
 $("#tRank").onclick=()=>{audio();LB.show()};$("#oRank").onclick=()=>{audio();LB.show()};
 
 /* 背景音乐：一段轻快的小曲（代码合成，不占包体） */
-const music={on:false,t:0,step:0,timer:0,
+window.music=null;const music={on:false,t:0,step:0,timer:0,
  start(){if(SAVE.mute||!AC||this.on)return;this.on=true;this.t=AC.currentTime+.1;this.step=0;this.timer=setInterval(()=>this.sched(),100)},
  stop(){this.on=false;clearInterval(this.timer)},
  sched(){if(!AC||document.hidden)return;const bpm=112,sp=60/bpm/2;
@@ -347,7 +380,7 @@ const music={on:false,t:0,step:0,timer:0,
    const m=MEL[s%32];if(s%32<28||s%2===0)this.note(m,sp*.9,.03,"square");
    this.t+=sp;this.step++}},
  note(n,d,v,type){const f=440*Math.pow(2,(n-69)/12),o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,this.t);g.gain.linearRampToValueAtTime(v,this.t+.01);g.gain.exponentialRampToValueAtTime(.0005,this.t+d);o.connect(g).connect(AC.destination);o.start(this.t);o.stop(this.t+d+.05)}};
-function muteUI(){$("#mute").classList.toggle("off",!!SAVE.mute)}muteUI();
+window.music=music;function muteUI(){$("#mute").classList.toggle("off",!!SAVE.mute)}muteUI();
 $("#mute").onclick=()=>{audio();SAVE.mute=SAVE.mute?0:1;save();muteUI();if(SAVE.mute)music.stop();else music.start()};
 {const _v=voice;voice=function(k,v){if(SAVE.mute)return;_v(k,v)}}
 {const _b=blip;blip=function(){if(SAVE.mute)return;_b.apply(this,arguments)}}
@@ -363,3 +396,23 @@ function shock(x,y,r,lv){const R2=r*2.6+1.2,P=7+lv*1.6;for(const b of balls){if(
 function emote(b){const p=toScreen(b.x,b.y+b.r*1.05),e=document.createElement("b");e.textContent=["！","♪","？！","嘿","哎呀"][Math.floor(Math.random()*5)];
  e.style.cssText=`position:absolute;left:${p.x}px;top:${p.y}px;transform:translate(-50%,-50%) scale(.6);font-size:18px;color:#fff;background:#FB6F9A;padding:2px 8px;border-radius:10px 10px 10px 2px;pointer-events:none;transition:transform .25s cubic-bezier(.3,1.7,.5,1),opacity .6s .5s;font-weight:normal;z-index:3;white-space:nowrap`;
  $("#app").appendChild(e);requestAnimationFrame(()=>{e.style.transform="translate(-50%,-140%) scale(1)";e.style.opacity="0"});setTimeout(()=>e.remove(),1150)}
+
+/* ===== 新手引导：异世界奶蛙来讲解（第一次玩才出现） ===== */
+const TUT={on:false,step:0,block:false,gateAfter:0,
+ S:[{t:"你好呀！我是从异世界掉进奶蛙池的<b>异世界奶蛙</b>～<br>这台娃娃机，我来教你玩！",tap:1},
+  {t:"手指按住屏幕<b>左右拖动</b>，<br>上面的爪子会跟着你走～",wait:"drag",hand:"drag"},
+  {t:"好！现在<b>松开手</b>，<br>爪子就会把奶蛙丢下去！",wait:"drop",hand:"tap"},
+  {t:"再丢一只<b>一样的</b>奶蛙蛋，<br>让它们<b>挤在一起</b>——",wait:"merge"},
+  {t:"看！两只奶蛙蛋挤成了<b>鼠鼠奶蛙</b>！<br>越挤越大，一路挤到<b>奶蛙大魔王</b>！",tap:1},
+  {t:"注意这条<b>红色虚线</b>：<br>奶蛙堆过线太久，这局就结束啦。",tap:1,line:1},
+  {t:"偶尔会掉下<b>彩虹奶蛙</b>，碰到谁谁就升一级～<br>卡住了就按左下角的<b>摇一摇</b>！加油！",tap:1}],
+ start(){if(SAVE.tut)return;this.on=true;this.step=0;cur=0;nxt=0;if(held){held.dead=true;scene.remove(held.o);scene.remove(held.sh);balls=balls.filter(b=>b!==held);held=null}newHeld();this.show()},   // 引导时前两只都是奶蛙蛋，保证能合成
+ show(){const s=this.S[this.step];$("#tut").hidden=false;$("#tutTx").innerHTML=s.t;$("#tutNext").style.display=s.tap?"":"none";this.block=!!s.tap;$("#tut").classList.toggle("block",this.block);
+  const hd=$("#tutHand");hd.className=s.hand||"";const b=$("#tut .tBub");b.style.animation="none";void b.offsetWidth;b.style.animation="";
+  if(s.line){dline.material.opacity=1;this.lineT=2.5}voice(this.step===0?"laugh1":"gaga",.4)},
+ next(){this.step++;if(this.step>=this.S.length)return this.end();this.show()},
+ event(k){if(!this.on)return;const s=this.S[this.step];if(s&&s.wait===k)setTimeout(()=>{if(this.on&&this.S[this.step]===s)this.next()},k==="merge"?700:k==="drop"?250:500)},
+ end(){this.on=false;this.block=false;$("#tut").hidden=true;SAVE.tut=1;save();
+  if(this.gateAfter&&!SAVE.followed&&window.FOLLOW_GATE){this.gateAfter=0;state="gate";FOLLOW_GATE({title:"关注主播，继续挤奶蛙",desc:"关注 {who}，<br>就能一直玩奶蛙挤挤乐！",ok:()=>{SAVE.followed=1;save();if(state==="gate")state="play";say("谢谢关注！继续挤～")},no:()=>{}})}}};
+$("#tut").addEventListener("click",()=>{if(TUT.on&&TUT.S[TUT.step].tap){audio();TUT.next()}});
+{const _r=restart;restart=function(){_r();setTimeout(()=>TUT.start(),400)}}
