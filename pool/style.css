@@ -1,0 +1,34 @@
+@font-face{font-family:PX;src:url(px.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#1B1426;color:#F6F2EA;font-family:PX,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#app{position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:12px;width:250px;padding:12px 14px 10px;background:rgba(27,20,38,.78);border-radius:14px;box-shadow:0 0 0 3px #120C1A,5px 6px 0 3px rgba(0,0,0,.3);pointer-events:none}
+.tt{font-size:26px;line-height:1;color:#FFD23E;text-shadow:3px 3px 0 #120C1A}
+.sub{margin-top:6px;font-size:12px;line-height:1.45;color:#CFC6DC}
+.sub b{color:#FFD23E;font-weight:normal}
+.numRow{margin-top:6px;display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+#num{font-size:36px;line-height:1.05;color:#FFF6C8;text-shadow:3px 3px 0 #120C1A,0 0 16px rgba(255,210,62,.45);font-variant-numeric:tabular-nums}
+.unit{font-size:16px;color:#FFD23E}
+.stRow{margin-top:6px;display:flex;justify-content:space-between;font-size:12px;white-space:nowrap}
+#stName{color:#9FE8FF}#stNext{color:#A89CB8}
+.bar{margin-top:4px;height:8px;background:#120C1A;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F2C14E,#FFE27A);transition:width .4s}
+#stat{margin-top:6px;font-size:11px;color:#9A8EAC;line-height:1.4}
+#stat.live::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#5BE37D;box-shadow:0 0 6px #5BE37D;vertical-align:1px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+#banner{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;white-space:nowrap;padding:10px 26px;background:#FFD23E;color:#1D1A22;font-size:28px;box-shadow:0 0 0 4px #1D1A22,6px 6px 0 4px rgba(0,0,0,.45);transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+#banner small{display:block;font-size:15px;margin-top:3px;color:#5A4630}
+#banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#andiBox{position:absolute;left:max(6px,env(safe-area-inset-left,0px));bottom:8px;display:flex;align-items:flex-end;gap:6px;pointer-events:none;max-width:420px}
+#andi{width:96px;flex:none;filter:drop-shadow(2px 3px 0 #120C1A);transform-origin:50% 100%}
+#andi.talk{animation:bob .45s ease-out}
+@keyframes bob{40%{transform:translateY(-6px) rotate(-4deg)}}
+#say{position:relative;margin-bottom:34px;background:#F6F2EA;color:#2A2030;font-size:13px;line-height:1.4;padding:7px 10px;border-radius:10px;box-shadow:3px 3px 0 #120C1A;max-width:260px}
+#say::before{content:"";position:absolute;left:-8px;bottom:10px;border:6px solid transparent;border-right:8px solid #F6F2EA;border-left:0}
+#watch{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:14px;font:inherit;font-size:16px;color:#fff;background:#FB7299;border:0;border-radius:12px;padding:11px 16px;box-shadow:0 4px 0 #C9456E,0 0 0 3px #120C1A;cursor:pointer}
+#watch:active{transform:translateY(3px);box-shadow:0 1px 0 #C9456E,0 0 0 3px #120C1A}
+#tapHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;color:#fff;background:rgba(18,12,26,.55);padding:4px 12px;border-radius:12px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+#pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#pops b{position:absolute;font-weight:normal;font-size:20px;color:#FFF6C8;-webkit-text-stroke:3px #1D1A22;paint-order:stroke fill;transform:translate(-50%,-50%);animation:pop .9s ease-out forwards;white-space:nowrap}
+@keyframes pop{0%{transform:translate(-50%,-30%) scale(.6);opacity:0}20%{transform:translate(-50%,-60%) scale(1.1);opacity:1}100%{transform:translate(-50%,-160%) scale(1);opacity:0}}

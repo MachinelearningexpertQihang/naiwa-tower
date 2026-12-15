@@ -1,0 +1,247 @@
+/* ===================== 奶蛙池 3D =====================
+   视频每多 1 次播放，池子里就掉进 1 只初始奶蛙。
+   - 奶蛙是用代码捏的 3D 模型（梨形黄身子、奶白肚皮、侧边绿眼睛、手捧肚子），几千只用 InstancedMesh 一次画完
+   - 堆积：池底是一张高度图（96×96 格），奶蛙落在哪里就把那里垫高；旁边低得多就往下滚，所以会堆成山
+   - 更早被埋住的奶蛙不再单独画，变成高度图上那层「奶蛙地形」（贴着奶蛙纹理），所以几百万只也画得动
+   - 池子快满了：池壁往外扩一倍、镜头往后拉，奶蛙山 → 奶蛙海 → 奶蛙星球
+   - 数据：每 30 秒问一次云函数当前播放量；涨多少，接下来 30 秒陆续掉多少。没配云函数 = 演示模式
+   - 随机数有固定种子：同一个播放量，每次打开看到的池子都一样 */
+"use strict";
+const CFG=Object.assign({api:"",bvid:"",poll:30},window.POOL_CFG||{});
+const QS=new URLSearchParams(location.search);
+if(QS.get("api"))CFG.api=QS.get("api");if(QS.get("bvid"))CFG.bvid=QS.get("bvid");
+const DEMO_START=QS.get("demo")!=null?Math.max(0,+QS.get("demo")||0):null;
+const $=s=>document.querySelector(s);
+const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k;
+let seed=20261215;
+function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+let fs=7;const frnd=()=>(fs=(fs*16807)%2147483647)/2147483647;   // 特效用，不影响池子
+
+/* ---------- 横屏：竖着拿手机时把整个画面转 90 度 ---------- */
+let VW=0,VH=0,ROT=false;
+function fitApp(){let w=innerWidth,h=innerHeight;ROT=h>w;if(ROT)[w,h]=[h,w];VW=w;VH=h;const a=$("#app");a.style.width=w+"px";a.style.height=h+"px";a.style.transform=ROT?`translate(${innerWidth}px,0) rotate(90deg)`:"none"}
+function toLocal(x,y){return ROT?{x:y,y:innerWidth-x}:{x,y}}
+function askLandscape(){try{const t=window.toy;if(t&&t.setContainerMode)t.setContainerMode({orientation:"landscape"})}catch(e){}}
+
+/* ---------- 阶段 ---------- */
+const STAGES=["奶蛙池","满满一池奶蛙","奶蛙小山","奶蛙山","奶蛙山脉","奶蛙海","奶蛙大陆","奶蛙星球","奶蛙星系","奶蛙宇宙"];
+const stName=k=>k<STAGES.length?STAGES[k]:STAGES[STAGES.length-1]+" ×"+(k-STAGES.length+2);
+const R0=4.2;            // 第一阶段池子半径（一只奶蛙高 1）
+const N=96;              // 高度图格数
+const MAXI=20000;         // 最多同时单独画多少只奶蛙（更早的变成地形）
+const SINK=.42;          // 地形比奶蛙顶低一点，藏在奶蛙下面
+let stage=0,R=R0,cell=2*R0/N;
+let hm=new Float32Array(N*N),maxH=0;
+let count=0,target=null,pending=0,dripT=0,dripGap=.5,shown=0;
+
+/* ---------- three.js 场景 ---------- */
+const cv=$("#cv");
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+const scene=new THREE.Scene();
+const SKY_TOP=new THREE.Color("#7EC4F2"),SKY_BOT=new THREE.Color("#FCE7C0");
+scene.background=SKY_BOT.clone();scene.fog=new THREE.Fog(SKY_BOT.clone(),30,120);
+const camera=new THREE.PerspectiveCamera(38,16/9,.1,40000);
+scene.add(new THREE.HemisphereLight(0xEAF4FF,0x6A5A3A,.62));
+const sun=new THREE.DirectionalLight(0xFFF1D6,.62);sun.position.set(6,12,5);scene.add(sun);
+const rim=new THREE.DirectionalLight(0xBFD8FF,.25);rim.position.set(-8,5,-6);scene.add(rim);
+
+/* 天空：一个反着贴的大球，上蓝下暖 */
+{const g=new THREE.SphereGeometry(1,24,16),c=[];const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);const col=SKY_BOT.clone().lerp(SKY_TOP,clamp(y*1.6+.1,0,1));c.push(col.r,col.g,col.b)}
+ g.setAttribute("color",new THREE.Float32BufferAttribute(c,3));var skyM=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));skyM.renderOrder=-1;scene.add(skyM)}
+
+/* ---------- 初始奶蛙：用奶蛙之塔的原图（3D 渲染图）做「立体贴图」，永远转向镜头 ----------
+   每只奶蛙 = 一个四边形；位置、大小、左右朝向存在 instanceMatrix 里，着色器里让它面朝镜头。
+   贴图有透明边，用 alphaTest 丢掉透明像素，所以前后遮挡是对的，堆起来像一座真奶蛙山 */
+const texL=new THREE.TextureLoader();
+function spriteTex(src){const t=texL.load(src);t.anisotropy=4;return t}
+const NW_T=spriteTex("img/nw_s.png"),AN_T=spriteTex("img/andi_s.png");
+function bbMat(tex){return new THREE.ShaderMaterial({uniforms:{map:{value:tex},fogC:{value:new THREE.Color()},fogN:{value:10},fogF:{value:100}},
+ vertexShader:`varying vec2 vUv;varying vec3 vT;varying float vD;
+  void main(){vUv=uv;vec3 c=vec3(instanceMatrix[3]);float s=instanceMatrix[1][1];float fl=sign(instanceMatrix[0][0]);
+   vec3 r=normalize(vec3(viewMatrix[0][0],0.0,viewMatrix[2][0]));vec3 cu=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);vec3 u=normalize(mix(vec3(0.0,1.0,0.0),cu,0.45));
+   vec3 p=c+r*position.x*s*fl+u*position.y*s;
+   #ifdef USE_INSTANCING_COLOR
+   vT=instanceColor;
+   #else
+   vT=vec3(1.0);
+   #endif
+   vec4 mv=viewMatrix*vec4(p,1.0);vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform sampler2D map;uniform vec3 fogC;uniform float fogN;uniform float fogF;varying vec2 vUv;varying vec3 vT;varying float vD;
+  void main(){vec4 t=texture2D(map,vUv);if(t.a<0.5)discard;vec3 col=t.rgb*vT;gl_FragColor=vec4(mix(col,fogC,smoothstep(fogN,fogF,vD)),1.0);}`})}
+const frogMat=bbMat(NW_T),andiMat=bbMat(AN_T);
+const FROG=new THREE.PlaneGeometry(269/512,1);FROG.translate(0,.5,0);
+const ANDI=new THREE.PlaneGeometry(327/256*.85,.85);ANDI.translate(0,.42,0);
+const frogs=new THREE.InstancedMesh(FROG,frogMat,MAXI);frogs.count=0;frogs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);frogs.frustumCulled=false;scene.add(frogs);
+frogs.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(MAXI*3).fill(1),3);
+const andis=new THREE.InstancedMesh(ANDI,andiMat,400);andis.count=0;andis.frustumCulled=false;andis.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(400*3).fill(1),3);scene.add(andis);
+let fi=0,ai=0;   // 环形写入位置
+const TINT={n:[1,1,1],dim:[.9,.87,.82],gold:[1.12,1.0,.55],crown:[1.2,1.06,.5],warm:[1.04,.97,.9]};
+function kindOf(i){if(i%1000===0)return"crown";if(i%100===0)return"gold";const r=rnd();if(r<.0025)return"andi";if(r<.25)return"dim";if(r<.45)return"warm";return"n"}
+/* 立体贴图的 instanceMatrix：位置 + 大小 + 左右朝向（x 缩放的正负） */
+function bbM(m,x,y,z,s,flip){m.set(s*flip,0,0,x, 0,s,0,y, 0,0,s,z, 0,0,0,1);return m}
+
+/* ---------- 池子、奶茶、草地、树 ---------- */
+const ground=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshLambertMaterial({color:0x5E9A48}));ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.scale.setScalar(60000);scene.add(ground);
+const wallG=new THREE.CylinderGeometry(1,1,1,72,1,true);const wall=new THREE.Mesh(wallG,new THREE.MeshLambertMaterial({color:0xB49373,side:THREE.DoubleSide}));scene.add(wall);
+const rimM=new THREE.Mesh(new THREE.TorusGeometry(1,.05,8,96),new THREE.MeshLambertMaterial({color:0xD8C0A0}));rimM.rotation.x=Math.PI/2;scene.add(rimM);
+const tea=new THREE.Mesh(new THREE.CircleGeometry(1,72),new THREE.MeshLambertMaterial({color:0xC99A62}));tea.rotation.x=-Math.PI/2;scene.add(tea);
+let poolR=R0,poolRT=R0;
+function setPool(r){const h=Math.max(.9,r*.16);wall.scale.set(r,h,r);wall.position.y=h/2-.05;rimM.scale.set(r,r,Math.max(1,r*.16/.9));rimM.position.y=h-.05;tea.scale.setScalar(r*.995);tea.position.y=.1}
+setPool(R0);
+/* 树：撒在池子外面，越拉远越像小点 —— 用来显出池子有多大。镜头附近的树会缩没，免得挡住池子 */
+const TREE=[];const treeI=new THREE.InstancedMesh(new THREE.ConeGeometry(.9,2.4,7),new THREE.MeshLambertMaterial({color:0x3F8A44}),900),trunkI=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.22,.8,6),new THREE.MeshLambertMaterial({color:0x7A5532}),900);
+treeI.frustumCulled=trunkI.frustumCulled=false;
+{let s2=99;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;for(let i=0;i<900;i++){const d=R0*2.2*Math.pow(2,r2()*12),a=r2()*TAU;TREE.push({x:Math.cos(a)*d,z:Math.sin(a)*d,d,k:.8+r2()*1.8})}}
+scene.add(treeI,trunkI);let treeD=-1;
+function updTrees(camD){if(Math.abs(camD-treeD)<treeD*.01)return;treeD=camD;const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3();
+ for(let i=0;i<TREE.length;i++){const t=TREE[i];const f=clamp((t.d-camD*1.15)/(camD*.35),0,1),k=t.k*f*Math.max(1,camD/40);sc.set(k,k,k);
+  v.set(t.x,1.8*k,t.z);m.compose(v,q,sc);treeI.setMatrixAt(i,m);v.set(t.x,.4*k,t.z);m.compose(v,q,sc);trunkI.setMatrixAt(i,m)}
+ treeI.instanceMatrix.needsUpdate=trunkI.instanceMatrix.needsUpdate=true}
+
+/* ---------- 奶蛙地形（被埋住的奶蛙） ---------- */
+function frogTex(){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");g.fillStyle="#D9A034";g.fillRect(0,0,256,256);
+ let s3=5;const r3=()=>(s3=(s3*16807)%2147483647)/2147483647;
+ for(let i=0;i<46;i++){const x=r3()*256,y=r3()*256,r=18+r3()*10;for(const [dx,dy] of [[0,0],[256,0],[-256,0],[0,256],[0,-256]]){const X=x+dx,Y=y+dy;
+  g.fillStyle=["#F2B63A","#E8AC34","#F5C14A","#EAB040"][i%4];g.beginPath();g.ellipse(X,Y,r,r*1.1,0,0,TAU);g.fill();g.fillStyle="#F5DDB0";g.beginPath();g.ellipse(X,Y+r*.35,r*.55,r*.4,0,0,TAU);g.fill();
+  g.fillStyle="#fff";g.beginPath();g.arc(X-r*.45,Y-r*.45,r*.2,0,TAU);g.arc(X+r*.45,Y-r*.45,r*.2,0,TAU);g.fill();g.fillStyle="#5FAE5A";g.beginPath();g.arc(X-r*.5,Y-r*.45,r*.12,0,TAU);g.arc(X+r*.5,Y-r*.45,r*.12,0,TAU);g.fill()}}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;
+ const im=new Image();im.onload=()=>{g.fillStyle="#C9902C";g.fillRect(0,0,256,256);let s4=11;const r4=()=>(s4=(s4*16807)%2147483647)/2147483647;   // 用真奶蛙图铺满：远看就是一片奶蛙
+  for(let i=0;i<140;i++){const h=34+r4()*14,w=h*im.width/im.height,x=r4()*256,y=r4()*256,fl=r4()<.5;for(const [dx,dy] of [[0,0],[256,0],[-256,0],[0,256],[0,-256],[256,256],[-256,-256],[256,-256],[-256,256]]){g.save();g.translate(x+dx,y+dy);if(fl)g.scale(-1,1);g.globalAlpha=.75+r4()*.25;g.drawImage(im,-w/2,-h/2,w,h);g.restore()}}
+  t.needsUpdate=true};im.src="img/nw_s.png";return t}
+const TEX=frogTex();
+const terrG=new THREE.PlaneGeometry(1,1,N-1,N-1);terrG.rotateX(-Math.PI/2);
+const terr=new THREE.Mesh(terrG,new THREE.MeshLambertMaterial({map:TEX,emissive:0x5A4010,emissiveIntensity:.35}));scene.add(terr);
+let terrDirty=true;
+let SM=new Float32Array(N*N),SM2=new Float32Array(N*N);
+function smooth(){SM.set(hm);for(let pass=0;pass<2;pass++){for(let j=0;j<N;j++)for(let i=0;i<N;i++){let a=0,n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=N||jj>=N)continue;a+=SM[jj*N+ii];n++}SM2[j*N+i]=a/n}[SM,SM2]=[SM2,SM]}return SM}
+function updTerrain(){const p=terrG.attributes.position,HS=smooth();for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,h=Math.min(hm[k],HS[k]+.3);const x=-R+(i+.5)*cell,z=-R+(j+.5)*cell;p.setXYZ(k,x,Math.hypot(x,z)>R-cell?-2:(h>.05?Math.max(.02,h-SINK*Math.min(1,h/.6)):.02),z)}
+ p.needsUpdate=true;terrG.computeVertexNormals();TEX.repeat.set(R*2/6,R*2/6);terrDirty=false}
+terr.scale.set(1,1,1);
+
+/* ---------- 堆积 ---------- */
+const idx=(x,z)=>{const i=Math.floor((x+R)/cell),j=Math.floor((z+R)/cell);return(i<0||j<0||i>=N||j>=N)?-1:j*N+i};
+function foot(x,z,f,cb){const i0=Math.floor((x-f+R)/cell),i1=Math.floor((x+f+R)/cell),j0=Math.floor((z-f+R)/cell),j1=Math.floor((z+f+R)/cell);
+ for(let j=Math.max(0,j0);j<=Math.min(N-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(N-1,i1);i++){const cx=-R+(i+.5)*cell,cz=-R+(j+.5)*cell,d=Math.hypot(cx-x,cz-z);if(d<=f+cell*.5)cb(j*N+i,d)}}
+function landH(x,z,f){let m=0;foot(x,z,f,k=>{if(hm[k]>m)m=hm[k]});return m}
+const inPool=(x,z,s)=>Math.hypot(x,z)<=R-.45*s;
+function slide(x,z,f){const st=Math.max(f*1.6,cell),th=st*.62;let h=landH(x,z,f);
+ for(let k=0;k<60;k++){let bx=x,bz=z,bh=h;for(let a=0;a<6;a++){const an=a/6*TAU+rnd()*.5,nx=x+Math.cos(an)*st,nz=z+Math.sin(an)*st;if(!inPool(nx,nz,1))continue;const nh=landH(nx,nz,f);if(nh<bh){bh=nh;bx=nx;bz=nz}}
+  if(bh<h-th){x=bx;z=bz;h=bh}else break}return[x,z,h]}
+const tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion(),tmpE=new THREE.Euler(),tmpV=new THREE.Vector3(),tmpS=new THREE.Vector3();
+let skipInst=0;
+function settle(x,z,kind,yaw,tilt){const sc=kind==="crown"?1.6:1,f=Math.max(.3*sc,cell*.55);let h;[x,z,h]=slide(x,z,f);
+ // 垫高：格子比奶蛙小就按形状垫，比奶蛙大就按体积摊
+ if(cell<.6){foot(x,z,f,(k,d)=>{const top=h+.86*sc*(.55+.45*Math.sqrt(Math.max(0,1-(d/f)**2)));if(top>hm[k]){hm[k]=top;if(top>maxH)maxH=top}})}
+ else{const k=idx(x,z);if(k>=0){hm[k]=Math.max(hm[k],h)+.42*sc*sc/(cell*cell)*1.6;if(hm[k]>maxH)maxH=hm[k];h=hm[k]-.86*sc}}
+ terrDirty=true;
+ if(skipInst>0)skipInst--;else{const sz=sc*(.9+rnd()*.22),flip=rnd()<.5?-1:1;bbM(tmpM,x,h-.04,z,sz,flip);
+  if(kind==="andi"){andis.setMatrixAt(ai%400,tmpM);ai++;andis.count=Math.min(400,ai);andis.instanceMatrix.needsUpdate=true}
+  else{const s=fi%MAXI;frogs.setMatrixAt(s,tmpM);const t=TINT[kind]||TINT.n;frogs.instanceColor.setXYZ(s,t[0],t[1],t[2]);fi++;frogs.count=Math.min(MAXI,fi);frogs.instanceMatrix.needsUpdate=true;frogs.instanceColor.needsUpdate=true}}
+ if(maxH>R*.62+.6)zoomOut();return{x,y:h,z}}
+function zoomOut(){const o=hm;hm=new Float32Array(N*N);maxH=0;
+ for(let j=0;j<N/2;j++)for(let i=0;i<N/2;i++){const a=(j*2)*N+i*2,v=(o[a]+o[a+1]+o[a+N]+o[a+N+1])/4,k=(j+N/4)*N+(i+N/4);hm[k]=v;if(v>maxH)maxH=v}
+ stage++;R*=2;cell=2*R/N;poolRT=R;terrDirty=true;
+ if(!baking){banner("池子变大了！",stName(stage));say(`都堆成「${stName(stage)}」了！`);playVox("laugh"+(1+stage%3))}}
+let baking=false;
+function randPos(){const a=rnd()*TAU,g=Math.sqrt(-2*Math.log(1-rnd()*.999999)),r=Math.min(R-.6,g*R*.3);return[Math.cos(a)*r,Math.sin(a)*r]}   // 多往中间落，才堆得成山
+function bake(n){baking=true;for(let k=0;k<n;k++){count++;const kind=kindOf(count);const[x,z]=randPos();settle(x,z,kind,rnd()*TAU,.5)}baking=false}
+
+/* ---------- 掉落中的奶蛙 ---------- */
+const FALLMAX=160;const fallI=new THREE.InstancedMesh(FROG,frogMat,FALLMAX);fallI.count=0;fallI.frustumCulled=false;fallI.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(FALLMAX*3).fill(1),3);scene.add(fallI);
+const fallA=new THREE.InstancedMesh(ANDI,andiMat,20);fallA.count=0;fallA.frustumCulled=false;fallA.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(20*3).fill(1),3);scene.add(fallA);
+let falling=[];
+function drop(){count++;const kind=kindOf(count);const[x,z]=randPos();const yaw=rnd()*TAU;
+ if(falling.length>=FALLMAX){settle(x,z,kind,yaw,.5);return}
+ falling.push({x,z,y:maxH+R*.9+4+frnd()*R*.4,vy:-2-frnd()*3,kind,yaw,spin:(frnd()-.5)*6,t:0});
+ if(count%100===0)milestone(count)}
+/* 粒子（落地溅起的奶花、金奶蛙的金光） */
+const PN=600,pPos=new Float32Array(PN*3),pCol=new Float32Array(PN*3),pts=[];
+const pGeo=new THREE.BufferGeometry();pGeo.setAttribute("position",new THREE.BufferAttribute(pPos,3));pGeo.setAttribute("color",new THREE.BufferAttribute(pCol,3));
+const pMesh=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.16,vertexColors:true,transparent:true,depthWrite:false}));pMesh.frustumCulled=false;scene.add(pMesh);
+function burst(x,y,z,n,col,sp){for(let i=0;i<n;i++){if(pts.length>=PN)pts.shift();const a=frnd()*TAU,u=frnd();pts.push({x,y,z,vx:Math.cos(a)*sp*u,vy:sp*(.6+frnd()),vz:Math.sin(a)*sp*u,t:.6+frnd()*.4,c:col})}}
+
+/* ---------- 开场：从 0 一路涨到当前播放量 ---------- */
+let intro=null;
+function startIntro(v){const d=v-count;if(d<=0)return;if(d<=40){pending+=d;dripGap=Math.min(.5,2.4/d);return}
+ intro={from:count,to:v-30,t:0,T:clamp(1.4+Math.log10(d)*1.1,1.8,7)};pending+=30;dripGap=.12}
+function introTick(dt){if(!intro)return;intro.t+=dt;const k=Math.min(1,intro.t/intro.T),e=1-Math.pow(1-k,2.4);const want=Math.floor(intro.from+(intro.to-intro.from)*e);
+ if(want>count){const n=want-count;skipInst=clamp(intro.to-MAXI-count,0,n);if(n<=4)for(let i=0;i<n;i++)drop();else bake(n);skipInst=0}if(k>=1)intro=null}
+
+/* ---------- 数据 ---------- */
+let demo=false,lastOk=0,fails=0;
+function onView(v){v=Math.max(0,Math.floor(v));if(target===null){target=v;startIntro(v);return}
+ if(v>target){const d=v-target;target=v;if(d>400){bake(d-150);pending+=150}else pending+=d;dripGap=clamp(CFG.poll*.85/Math.max(1,pending),.06,6)}}
+async function poll(){if(!CFG.api||!CFG.bvid){startDemo();return}
+ try{const u=CFG.api+(CFG.api.includes("?")?"&":"?")+"bvid="+encodeURIComponent(CFG.bvid);const r=await fetch(u,{cache:"no-store"});const j=await r.json();
+  if(!j||!j.ok||typeof j.view!=="number")throw new Error("bad");fails=0;lastOk=Date.now();onView(j.view);setStat()}
+ catch(e){fails++;setStat();if(target===null&&fails>=2){startDemo("连不上服务器，先用演示数字");return}}
+ setTimeout(poll,CFG.poll*1000)}
+function startDemo(why){demo=true;$("#stat").className="";$("#stat").textContent=(why||"演示模式")+" · 接上云函数后就是真实播放量";
+ onView(DEMO_START!=null?DEMO_START:2333);let v=target;setInterval(()=>{if(frnd()<.7){v+=1+Math.floor(frnd()*frnd()*6);onView(v)}},2500)}
+function setStat(){if(demo)return;const el=$("#stat");if(lastOk){const s=Math.round((Date.now()-lastOk)/1000);el.className="live";el.textContent=`实时播放量 · ${s<5?"刚刚":s+" 秒前"}更新`}else{el.className="";el.textContent=fails?"正在重连……":"正在连接……"}}
+setInterval(setStat,5000);
+
+/* ---------- 声音 ---------- */
+let AC=null,VB={};
+function audioUnlock(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();for(const k of Object.keys(window.__PV||{})){const b=Uint8Array.from(atob(__PV[k]),c=>c.charCodeAt(0)).buffer;AC.decodeAudioData(b,d=>VB[k]=d,()=>{})}}catch(e){}}
+function playVox(k,vol){if(!AC||!VB[k])return;const s=AC.createBufferSource();s.buffer=VB[k];const g=AC.createGain();g.gain.value=vol||.8;s.connect(g).connect(AC.destination);s.start()}
+let plopT=0;function plop(big){if(!AC||plopT>0)return;plopT=.07;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime,f=big?260:480+frnd()*280;o.type="sine";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.45,t+.1);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.13);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.14)}
+document.addEventListener("visibilitychange",()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+
+/* ---------- 安迪、横幅、里程碑 ---------- */
+const IDLE=["每一只奶蛙，都是一个看过视频的你。","再多点播放，奶蛙就要堆成山了！","嘎嘎滴辣虾！","看到金色的了吗？每第 100 只是金奶蛙。","每第 1000 只是大一号的王冠金奶蛙！","听说池子里偶尔会掉进一个白色的我？","把视频转给朋友，池子涨得更快哦。","拖一拖屏幕，可以绕着池子看。"];
+let sayT=7;function say(t){$("#say").textContent=t;const a=$("#andi");a.classList.remove("talk");void a.offsetWidth;a.classList.add("talk");sayT=9}
+let bT=0;function banner(a,b){const el=$("#banner");el.innerHTML=a+(b?`<small>${b}</small>`:"");el.classList.add("on");bT=1.9}
+function milestone(n){if(baking)return;if(n%1000===0){banner(`第 ${n.toLocaleString("zh-CN")} 只！`,"王冠金奶蛙来了");say(`第 ${n.toLocaleString("zh-CN")} 只奶蛙到了！谢谢你们！`);playVox("laugh3")}else playVox("gaga",.45)}
+
+/* ---------- 镜头：自动慢慢转，手指拖动自己转 ---------- */
+let yaw=.6,pitch=.34,dist=10,distT=10,drag=null,idleT=0,lookY=1;
+cv.addEventListener("pointerdown",e=>{audioUnlock();askLandscape();const p=toLocal(e.clientX,e.clientY);drag={x:p.x,y:p.y,sx:p.x,sy:p.y,t:performance.now()};cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const p=toLocal(e.clientX,e.clientY);yaw-=(p.x-drag.x)*.008;pitch=clamp(pitch+(p.y-drag.y)*.005,.12,1.25);drag.x=p.x;drag.y=p.y;idleT=4});
+cv.addEventListener("pointerup",e=>{if(!drag)return;const p=toLocal(e.clientX,e.clientY);const moved=Math.hypot(p.x-drag.sx,p.y-drag.sy);if(moved<8&&performance.now()-drag.t<400)tap(p.x,p.y);drag=null});
+cv.addEventListener("pointercancel",()=>drag=null);
+let hops=[];
+function tap(x,y){const b=document.createElement("b");b.textContent=["嘎！","呱～","嘿嘿","别戳我","奶蛙在此"][Math.floor(frnd()*5)];b.style.left=x+"px";b.style.top=y+"px";$("#pops").appendChild(b);setTimeout(()=>b.remove(),950);
+ playVox(frnd()<.5?"gaga":"laugh1",.55);$("#tapHint").style.opacity=0;
+ const n=Math.min(frogs.count,24);for(let k=0;k<n;k++){const s=(fi-1-Math.floor(frnd()*Math.min(frogs.count,600))+MAXI*4)%MAXI;if(hops.some(h=>h.s===s))continue;const m=new THREE.Matrix4();frogs.getMatrixAt(s,m);hops.push({s,m,t:0,T:.45+frnd()*.2,h:.5+frnd()*.6})}}
+function hopTick(dt){if(!hops.length)return;const m=new THREE.Matrix4(),v=new THREE.Vector3();for(let i=hops.length-1;i>=0;i--){const h=hops[i];h.t+=dt;const k=Math.min(1,h.t/h.T);m.copy(h.m);v.setFromMatrixPosition(m);v.y+=Math.sin(k*Math.PI)*h.h;m.setPosition(v);frogs.setMatrixAt(h.s,m);if(k>=1){frogs.setMatrixAt(h.s,h.m);hops.splice(i,1)}}frogs.instanceMatrix.needsUpdate=true}
+$("#watch").onclick=()=>{audioUnlock();askLandscape();const t=window.toy;if(t&&typeof t.navigate==="function"&&CFG.bvid){try{Promise.resolve(t.navigate({type:"video",id:CFG.bvid})).catch(()=>say("没跳过去……去 UP 主主页找这条视频吧！"))}catch(e){say("没跳过去……去 UP 主主页找这条视频吧！")}}else say(CFG.bvid?"在 B站 App 里打开才能跳过去哦。":"现在是演示模式，还没绑定视频～")};
+
+/* ---------- 主循环 ---------- */
+function resize(){fitApp();renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix()}
+window.addEventListener("resize",()=>{clearTimeout(window.__rz);window.__rz=setTimeout(resize,120)});
+let last=performance.now(),TIME=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;TIME+=dt;
+ introTick(dt);
+ if(pending>0){dripT-=dt;while(dripT<=0&&pending>0){drop();pending--;dripT+=dripGap}}else dripT=0;
+ // 掉落
+ const g=Math.max(14,R*2.2);let fiN=0,faN=0;
+ for(let i=falling.length-1;i>=0;i--){const f=falling[i];f.t+=dt;f.vy-=g*dt;f.y+=f.vy*dt;const sc=f.kind==="crown"?1.6:1,top=landH(f.x,f.z,Math.max(.3*sc,cell*.55));
+  if(f.y<=top){falling.splice(i,1);const p=settle(f.x,f.z,f.kind,f.yaw,.5);if(R<30)burst(p.x,p.y+.3,p.z,f.kind==="crown"?26:6,f.kind==="crown"||f.kind==="gold"?[1,.85,.3]:[1,.96,.85],f.kind==="crown"?5:2.2);plop(f.kind==="crown");continue}}
+ for(const f of falling){const sc=f.kind==="crown"?1.6:1,fl=Math.sin(f.t*f.spin*2+f.yaw)>0?1:-1;bbM(tmpM,f.x,f.y,f.z,sc,fl);
+  if(f.kind==="andi"){if(faN<20)fallA.setMatrixAt(faN++,tmpM)}else if(fiN<FALLMAX){fallI.setMatrixAt(fiN,tmpM);const t=TINT[f.kind]||TINT.n;fallI.instanceColor.setXYZ(fiN,t[0],t[1],t[2]);fiN++}}
+ fallI.count=fiN;fallA.count=faN;fallI.instanceMatrix.needsUpdate=true;fallI.instanceColor.needsUpdate=true;fallA.instanceMatrix.needsUpdate=true;
+ // 粒子
+ for(let i=pts.length-1;i>=0;i--){const p=pts[i];p.t-=dt;if(p.t<=0){pts.splice(i,1);continue}p.vy-=9*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}
+ for(let i=0;i<PN;i++){const p=pts[i];if(p){pPos[i*3]=p.x;pPos[i*3+1]=p.y;pPos[i*3+2]=p.z;pCol[i*3]=p.c[0];pCol[i*3+1]=p.c[1];pCol[i*3+2]=p.c[2]}else{pPos[i*3+1]=-999}}
+ pGeo.attributes.position.needsUpdate=true;pGeo.attributes.color.needsUpdate=true;pMesh.material.size=.14+R*.004;
+ hopTick(dt);
+ terr.visible=fi>MAXI*.9;if(terrDirty&&terr.visible)updTerrain();
+ // 池子长大
+ if(poolR<poolRT-1e-3){poolR=lerp(poolR,poolRT,Math.min(1,dt*2.2));if(poolRT-poolR<.01)poolR=poolRT;setPool(poolR)}
+ // 镜头
+ distT=R*1.75+3.2;dist=lerp(dist,distT,Math.min(1,dt*1.4));if(idleT>0)idleT-=dt;else yaw+=dt*.07;
+ lookY=lerp(lookY,Math.max(.7,maxH*.55),Math.min(1,dt*1.5));
+ updTrees(dist);camera.position.set(Math.cos(yaw)*Math.cos(pitch)*dist,lookY+Math.sin(pitch)*dist,Math.sin(yaw)*Math.cos(pitch)*dist);camera.lookAt(0,lookY,0);
+ camera.near=Math.max(.05,dist*.01);camera.far=dist*60;camera.updateProjectionMatrix();
+ scene.fog.near=dist*3;scene.fog.far=dist*16;for(const mm of [frogMat,andiMat]){mm.uniforms.fogC.value.copy(scene.fog.color);mm.uniforms.fogN.value=scene.fog.near;mm.uniforms.fogF.value=scene.fog.far}skyM.scale.setScalar(dist*20);skyM.position.copy(camera.position);
+ renderer.render(scene,camera);
+ // 界面
+ if(plopT>0)plopT-=dt;if(bT>0){bT-=dt;if(bT<=0)$("#banner").classList.remove("on")}
+ sayT-=dt;if(sayT<=0)say(IDLE[Math.floor(frnd()*IDLE.length)]);
+ const d=count-shown;shown+=d>0?Math.max(1,Math.ceil(d*Math.min(1,dt*8))):d;$("#num").textContent=Math.floor(shown).toLocaleString("zh-CN");
+ $("#stName").textContent=stName(stage);$("#stNext").textContent="下一站："+stName(stage+1);$("#barI").style.width=Math.round(clamp(maxH/(R*.62+.6),0,1)*100)+"%";
+ requestAnimationFrame(frame)}
+resize();askLandscape();setTimeout(askLandscape,1500);requestAnimationFrame(frame);poll();
+document.addEventListener("pointerdown",audioUnlock,{once:true});

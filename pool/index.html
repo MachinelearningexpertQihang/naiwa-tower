@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>奶蛙池</title>
+<script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+<script>
+/* ====== 配置：服务器地址 + 视频 BV 号 ======
+   api：云函数的网址（server/ 里的脚本部署后得到，例如 https://xxxx.tencentscf.com/view）
+   bvid：要统计播放量的那条视频的 BV 号
+   两个都留空 = 演示模式（数字自己慢慢涨），先看效果用 */
+window.POOL_CFG={api:"",bvid:"",poll:30};
+</script>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="app">
+ <canvas id="cv"></canvas>
+ <div id="hud">
+  <div class="tt">奶蛙池</div>
+  <div class="sub">这条视频每多 <b>1</b> 次播放<br>池子里就多 <b>1</b> 只奶蛙</div>
+  <div class="numRow"><span id="num">0</span><span class="unit">只</span></div>
+  <div class="stRow"><span id="stName">奶蛙池</span><span id="stNext"></span></div>
+  <div class="bar"><i id="barI"></i></div>
+  <div id="stat">正在连接……</div>
+ </div>
+ <div id="banner"></div>
+ <div id="andiBox"><img id="andi" src="img/andi.png" alt=""><div id="say">嘎！我是安迪，这个池子归我管。</div></div>
+ <button id="watch">去看这条视频</button>
+ <div id="tapHint">拖动转视角 · 点一下奶蛙会跳</div>
+ <div id="pops"></div>
+</div>
+<script src="three.min.js"></script>
+<script src="vox.js"></script>
+<script src="pool3d.js"></script>
+</body></html>
