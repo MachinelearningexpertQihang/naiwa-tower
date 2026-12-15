@@ -337,17 +337,31 @@ UI.coachCheck=function(){if(!G)return;const t=G.tut||0;$$(".coach").forEach(x=>x
  if(t===2){if(upLv("auto")){G.tut=3;UI.say("牌桌会自己翻了～你可以发会儿呆");return UI.coachCheck()}if(B.ge(G.money,costUp(UPI.auto,0))){if(!ovOn)UI.coach($('#side [data-m=up]'),"去买「自动翻牌」，牌桌就会自己翻");else if(W==="up"&&SUB==="tree"){if(TREE.sel!=="auto"&&$('.nd[data-u=auto]'))UI.coach($('.nd[data-u=auto]'),"点「自动翻牌」",true);else UI.coach($('.ndDet .pbtn'),"点「买」")}}return}
  if(t===3){if(G.tables[0].hand>=2){G.tut=4;return}if(!ovOn&&B.ge(G.money,costHand(G.tables[0])))UI.coach($('#bar [data-a=hand]'),"多一张牌，就能翻出「一对」！")}};
 
-/* ---------- 排行榜（B站） ---------- */
-const LBX={ok(){return !!(window.toy&&toy.getRankList&&toy.submitScore)},
- to(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))])},
- /* 1 号：历史总收入（数量级 ×100）；2 号：最快还清 1 亿（100000-秒）；3 号：转生次数（王冠 ×100） */
- submit(b,score){if(!this.ok()||!(score>0))return;this.to(toy.submitScore({board:b,score:Math.floor(score)}),10000).catch(()=>{})},
- submitAll(){if(!G)return;this.submit(1,Math.round(Math.max(0,G.lifeAll)*100));if(G.y8T)this.submit(2,Math.max(1,100000-Math.round(G.y8T)));this.submit(3,G.stats.prest+G.stats.crown*100)},
- show(){if(!this.ok()){UI.ov(`<div class="box"><h2>排行榜</h2><p>在 B站 里打开才能看排行榜。</p><div class="btns"><button class="pbtn" onclick="UI.close()">好</button></div></div>`);return}
-  UI.ov(`<div class="box wide"><h2>排行榜</h2><div class="tabs" style="justify-content:center;margin:6px 0 12px"><button data-b="1" class="on">最有钱</button><button data-b="2">最快还清 1 亿</button><button data-b="3">转生次数</button></div><div id="lbL" style="max-height:380px;overflow-y:auto"><p>加载中……</p></div><div class="btns"><button class="pbtn w" onclick="UI.close()">关上</button></div></div>`);
-  const ld=b=>{$$("#ov .tabs button").forEach(x=>x.classList.toggle("on",+x.dataset.b===b));$("#lbL").innerHTML="<p>加载中……</p>";
-   this.to(toy.getRankList({board:b,count:30}),10000).then(r=>{const L=(r&&(r.list||r.data||r))||[];$("#lbL").innerHTML=L.length?L.slice(0,30).map((x,i)=>{const v=+x.score||0;const s=b===1?fmt(v/100):b===2?`${Math.floor((100000-v)/60)} 分钟`:`${v%100} 次${v>=100?` · 王冠 ${Math.floor(v/100)}`:""}`;return`<div class="row" style="margin:0 4px 10px"><div class="ic">${i+1}</div><div class="tx"><b>${(x.nickname||x.name||"奶蛙").slice(0,12)}</b></div><b style="font-size:22px;font-weight:normal">${s}</b></div>`}).join(""):"<p>还没有人上榜</p>"}).catch(()=>$("#lbL").innerHTML="<p>暂时连不上</p>")};
-  $$("#ov .tabs button").forEach(x=>x.onclick=()=>ld(+x.dataset.b));ld(1)}};
+/* ---------- 排行榜（B站）：跟奶蛙卡牌铺同一套写法 ---------- */
+const LBX={
+ /* 分数都换成整数，单个分数上限 16777215 */
+ BOARDS:{1:{n:"最有钱",p:"all",v:()=>Math.round(Math.max(0,G.lifeAll)*100),show:v=>fmt(v/100)},
+  2:{n:"最快还清 1 亿",p:"all",v:()=>G.y8T?Math.max(1,100000-Math.round(G.y8T)):0,show:v=>{const s=100000-v;return`${Math.floor(s/3600)}时${Math.floor(s%3600/60)}分`}},
+  3:{n:"转生次数",p:"all",v:()=>G.stats.prest+G.stats.crown*100,show:v=>`${v%100} 次${v>=100?` · 王冠 ${Math.floor(v/100)}`:""}`},
+  4:{n:"今日牌桌",p:"day",v:()=>G.dailyBest&&G.dailyBest.k===DAILY.key()?Math.max(1,10000-G.dailyBest.f):0,show:v=>`${10000-v} 次`}},
+ TO(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))])},
+ ok(){return !!(window.toy&&toy.getRankList&&toy.submitScore)},
+ submit(b,score){if(!this.ok())return;const v=Math.min(16777215,Math.floor(score||0));G.lbSent=G.lbSent||{};const key=b===4?b+"_"+DAILY.key():b;if(v<=0||v<=(G.lbSent[key]||0))return;
+  this.TO(toy.submitScore({board:b,score:v}),10000).then(()=>{G.lbSent[key]=Math.max(G.lbSent[key]||0,v)}).catch(()=>{})},
+ submitAll(){if(!G)return;for(const b in this.BOARDS)this.submit(+b,this.BOARDS[b].v())},
+ async get(b){const o={list:[],me:null};if(!this.ok()){o.off=1;return o}const p=this.BOARDS[b].p;
+  try{o.list=await this.TO(toy.getRankList({board:+b,period:p,limit:50}),8000)||[];o.me=toy.getMyRank?await this.TO(toy.getMyRank({board:+b,period:p}),8000).catch(()=>null):null}catch(e){o.err=1}return o},
+ list(list,b){const B_=this.BOARDS[b],nm=r=>String(r.nickname||"奶蛙").replace(/[<>&"]/g,"").slice(0,10),sc=r=>B_.show(+r.score||0),av=i=>["xs","ck","ct","hr","mg","nw","i5","timefrog"][i%8];
+  const t3=list.slice(0,3),rest=list.slice(3),order=[1,0,2];
+  return`<div class="rkPod">${order.filter(i=>t3[i]).map(i=>`<div class="pd p${i+1}"><div class="pdAv"><img src="${PX(av(i))}"><i>${i+1}</i></div><b>${nm(t3[i])}</b><em>${sc(t3[i])}</em><span class="pdBase">${["冠军","亚军","季军"][i]}</span></div>`).join("")}</div>
+   <div class="rkList">${rest.map((r,i)=>`<div class="rkR"><b>${r.rank||i+4}</b><img src="${PX(av(i+3))}"><span>${nm(r)}</span><em>${sc(r)}</em></div>`).join("")}</div>`},
+ show(b){b=b||1;this.submitAll();UI.openWin("rank",UI.winH("排行榜",`<div class="tabs">${Object.keys(this.BOARDS).map(k=>`<button data-b="${k}" class="${+k===b?"on":""}">${this.BOARDS[k].n}</button>`).join("")}</div>`));
+  $$(".wH .tabs button").forEach(x=>x.onclick=()=>{AU.sfx("ui");this.show(+x.dataset.b)});
+  const B_=$("#pB");B_.innerHTML=`<div class="rkMe" id="rkMe"></div><div class="rk"><p class="note" style="text-align:center">读取中……</p></div>`;
+  this.get(b).then(o=>{if(UI.win!=="rank")return;const el=$("#pB .rk");
+   el.innerHTML=o.off?'<p class="note" style="text-align:center">在 B站 App 里打开游戏，就能看到全服排行榜</p>':o.err?'<p class="note" style="text-align:center">读取失败，稍后再试</p>':!o.list.length?'<p class="note" style="text-align:center">还没有人上榜，第一名就是你！</p>':this.list(o.list,b);
+   const mine=this.BOARDS[b].v();$("#rkMe").innerHTML=`<span>我的成绩</span><b>${mine>0?this.BOARDS[b].show(mine):"还没有"}</b>${o.me&&o.me.rank?`<em>第 ${o.me.rank} 名</em>`:""}`})}};
+setInterval(()=>{try{LBX.submitAll()}catch(e){}},60000);
 
 /* ---------- 标题 ---------- */
 UI.title=function(cont){const fan=[{s:1,r:14,q:0},{s:0,r:13,q:2},{s:2,r:15,q:4},{s:3,r:11,q:1},{s:0,r:17,q:5}];

@@ -83,7 +83,7 @@ const DAILY={key(){const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1
   const draw=(cs,t)=>{$("#dyH").innerHTML=(cs||[]).map((c,i)=>cardH(c,{w:110,i,cls:"in still"})).join("")||Array.from({length:5},()=>backH(110)).join("");if(cs)$("#dyR").textContent=`${HANDS[t].n} +${Math.round(cs.reduce((a,c)=>a+cardVal(c.r)*QUAL[c.q].m,0)*HANDS[t].m)}`};draw();
   $("#dyGo").onclick=()=>{if(D.done)return;const pool=deck.slice(),cs=[];for(let i=0;i<5;i++){const j=Math.floor(Math.random()*pool.length);cs.push(pool.splice(j,1)[0])}
    const t=evalHand(cs),v=cs.reduce((a,c)=>a+cardVal(c.r)*QUAL[c.q].m,0)*HANDS[t].m;D.earn+=v;D.flips++;AU.sfx(t>=3?"trips":t>=1?"pair":"flip");draw(cs,t);$("#dyE").textContent=Math.floor(D.earn);$("#dyF").textContent=D.flips;
-   if(D.earn>=1e5){D.done=true;AU.sfx("win");AU.laugh();if(!G.dailyBest||G.dailyBest.k!==k||D.flips<G.dailyBest.f)G.dailyBest={k,f:D.flips};LBX.submit(4,Math.max(1,10000-D.flips));UI.banner("每日牌桌完成！",`${D.flips} 次`,2000);$("#dyGo").textContent="今天完成了";save()}};
+   if(D.earn>=1e5){D.done=true;AU.sfx("win");AU.laugh();if(!G.dailyBest||G.dailyBest.k!==k||D.flips<G.dailyBest.f)G.dailyBest={k,f:D.flips};LBX.submitAll();UI.banner("每日牌桌完成！",`${D.flips} 次`,2000);$("#dyGo").textContent="今天完成了";save()}};
   $("#dyRe").onclick=()=>{G.daily={k,earn:0,t:0,flips:0,done:false};AU.sfx("ui");this.open()}}};
 
 /* ---------- 7. 牌背 / 桌布 ---------- */
@@ -133,3 +133,18 @@ setInterval(()=>{if(!G||PAUSE)return;QS.ensure();ACH.check();UI.info();const s=s
 {const _go=UI.title;UI.title=function(c){_go.apply(this,arguments);applyDress()}}
 
 BOOT();
+
+/* ---------- 关注门：开第 3 张牌桌、看排行榜都要先关注主播（只在 B站 里生效） ---------- */
+{const _bu=buyUp;buyUp=function(id){if(id==="tables"&&upLv("tables")===1&&!G.followed&&typeof window.FOLLOW_GATE==="function"&&!buyUp.busy){buyUp.busy=1;
+  window.FOLLOW_GATE({title:"关注主播，开第三张牌桌",desc:"前两张牌桌免费～<br>关注 {who}，<br>就能一直开下去！",noTxt:"先不开了",
+   ok:()=>{buyUp.busy=0;G.followed=1;FOLLOWED=1;save();if(_bu("tables")){AU.sfx("unlock");SEL=G.tables.length-1;UI.layout();UI.say("谢谢关注！第三张桌子给你摆好了～")}},no:()=>{buyUp.busy=0}});return false}
+ return _bu.apply(this,arguments)}}
+{const _sh=LBX.show.bind(LBX);LBX.show=function(b){if(!G.followed&&typeof window.FOLLOW_GATE==="function"){window.FOLLOW_GATE({title:"关注主播，看排行榜",desc:"关注 {who}，<br>就能看全服排行榜，和大家比谁更有钱！",noTxt:"先不看了",ok:()=>{G.followed=1;FOLLOWED=1;save();_sh(b)},no:()=>{}});return}_sh(b)}}
+
+/* ---------- 只能在 B站 App 里玩：微信、QQ、浏览器里打开会挡住（打包时才开启） ---------- */
+const BILI_ONLY=!!document.querySelector('script[src*="toy-sdk"]');
+function biliBlock(why){if($("#biliOnly"))return;PAUSE=true;const t=h(`<div class="title" id="biliOnly" style="z-index:200"><div class="tl"><h1 style="font-size:64px">请在<em style="font-size:84px">B站 App</em>里打开</h1>
+ <p style="font-size:24px;color:#e8d4b8;text-align:center;line-height:1.6;margin-top:24px">${why}<br>打开 B站 App → 搜索「奶蛙牌：凑大钱」<br>或者在 UP 主主页的「小游戏」里找到它</p></div></div>`);$("#stage").appendChild(t)}
+if(BILI_ONLY){const ua=navigator.userAgent||"";
+ if(/MicroMessenger|QQ\/|MQQBrowser|Weibo|DingTalk|AlipayClient/i.test(ua))biliBlock("这个游戏只能在 B站 里玩～");
+ else setTimeout(()=>{if(!(window.toy&&typeof toy.getAuthorRelation==="function"))biliBlock("没有检测到 B站 环境～")},6000)}
