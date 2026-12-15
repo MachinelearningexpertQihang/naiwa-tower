@@ -20,14 +20,20 @@
  </div>
  <div id="andiTip"><img src="img/andi.png" alt=""><span id="say">两个一样的碰在一起，就会合成更大的！</span></div>
  <div id="over" hidden><div class="box">
-  <h2>满啦！</h2><div class="big" id="oScore">0</div><p id="oBest"></p><p id="oMax"></p>
-  <button id="again">再来一局</button><div class="row2"><button class="sub" id="oRank">排行榜</button><button class="sub" id="oHome">回主页</button></div></div></div>
+  <h2>满啦！</h2>
+  <div class="oHero"><img id="oImg" src="img/l1.png" alt=""><div><small>这局合到了</small><b id="oMaxN">奶蛙蛋</b><span id="oLvN">第 1 级</span></div></div>
+  <div class="oSc"><small>得分</small><div class="big" id="oScore">0</div><p id="oBest"></p><p id="oRankL"></p><p id="oMax" hidden></p></div>
+  <button id="again">再来一局</button>
+  <div class="row3"><button class="sub" id="oShare">晒成绩</button><button class="sub gold" id="oRank">🏆 排行榜</button><button class="sub" id="oHome">回主页</button></div></div></div>
  <div id="title"><div class="tBox">
   <img class="tFrog" src="img/l9.png" alt=""><div class="tName"><small>奶蛙工作室</small>奶蛙挤挤乐</div>
   <p class="tSub">用爪子把奶蛙丢进娃娃机<br>两只一样的挤在一起，就变成更大的<br>一路挤出——<b>奶蛙大魔王</b>！</p>
+  <div id="daily"><i>今日目标</i><b id="dTx">合出初始奶蛙</b><em id="dRw">奖励：摇一摇 +1</em></div>
   <button id="start">开始游戏</button>
-  <div class="row2"><button class="sub" id="tRank">排行榜</button><button class="sub" id="tDex">奶蛙图鉴</button></div>
+  <button id="tRank" class="rkBig"><span class="cup">🏆</span><span class="rkT"><b>全站排行榜</b><small id="tTop">看看谁挤出了最多分</small></span><span class="go">›</span></button>
+  <div class="row3"><button class="sub" id="tDex">图鉴</button><button class="sub" id="tMail">信箱</button><button class="sub" id="tZan">赞赏</button></div>
   <p class="tBest" id="tBest"></p></div></div>
+ <div id="vig"></div><div id="cdn"></div><div id="flash"></div>
  <div id="newCard" hidden><img id="ncImg" alt=""><div><small id="ncLv">新奶蛙！</small><b id="ncName"></b></div></div>
  <div id="tut" hidden><div id="tutHand">👆</div><div class="tBub"><img src="img/yjx.png" alt=""><div><small>异世界奶蛙</small><p id="tutTx"></p><em id="tutNext">点一下继续 ▶</em></div></div></div>
  <div id="modal" hidden><div class="mBox"><div class="mHead"><b id="mTitle"></b><button id="mX">×</button></div><div id="mBody"></div></div></div>
@@ -36,4 +42,5 @@
 <script src="follow.js"></script>
 <script src="vox.js"></script>
 <script src="game.js"></script>
+<script src="v10.js"></script>
 </body></html>

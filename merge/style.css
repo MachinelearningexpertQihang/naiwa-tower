@@ -105,3 +105,54 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1E1426;font-family:
 #title{background:linear-gradient(180deg,rgba(30,20,38,.35),rgba(58,30,46,.62))}
 #start,#again{background:linear-gradient(180deg,#F7B5C4,#E07E98);color:#fff;box-shadow:0 5px 0 #A9506A,0 10px 20px rgba(169,80,106,.3)}
 .sub{background:#F6EAEA;color:#7A3F55;box-shadow:0 3px 0 #E2C9CC}
+/* ===== 1.0 ===== */
+/* 安迪提示：一行小胶囊，放在柜子前面板上，不挡奶蛙 */
+#andiTip{bottom:calc(env(safe-area-inset-bottom,0px) + 100px);gap:4px;z-index:2}
+#andiTip img{width:30px}
+#andiTip span{font-size:12px;padding:5px 11px;border-radius:12px 12px 12px 3px;max-width:78vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(46,26,40,.82);color:#FBE9EE;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+/* 合成闪光 / 快满红框 / 倒计时 */
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(255,246,240,.95),rgba(255,220,230,.5));opacity:0;pointer-events:none;z-index:3}
+#vig{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;box-shadow:inset 0 0 70px 22px rgba(255,40,80,.85);border-radius:0}
+#cdn{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.3);font-size:120px;color:#FFF1F4;-webkit-text-stroke:8px #C2264F;paint-order:stroke fill;opacity:0;pointer-events:none;z-index:4}
+#cdn.on{animation:cdn 1s ease-out both}
+@keyframes cdn{0%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
+/* 结算页 */
+#over .box{padding:20px 18px 18px;width:min(88vw,340px)}
+#oBest{color:#E8A400!important}
+.oHero{display:flex;align-items:center;gap:12px;margin:10px 0 6px;padding:10px 12px;border-radius:20px;background:radial-gradient(circle at 25% 50%,#FFE3EA,#F8EEF0 70%);text-align:left}
+.oHero img{width:96px;height:96px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 8px rgba(90,40,60,.25));animation:bob 2.4s ease-in-out infinite}
+.oHero small{display:block;font-size:12px;color:#A9506A}.oHero b{display:block;font-weight:normal;font-size:24px;color:#3A1E2E;line-height:1.2}.oHero span{font-size:12px;color:#B08A98}
+.oSc small{font-size:12px;color:#B08A98}
+#over .big{font-size:50px;margin:0}
+#oRankL{color:#C2264F!important;font-size:15px!important}
+.row3{display:flex;gap:8px;margin-top:10px}.row3 .sub{flex:1;font-size:14px;padding:10px 0}
+.sub.gold{background:linear-gradient(180deg,#FFE9A8,#F7C65A);color:#5A3A00;box-shadow:0 3px 0 #C9962E}
+/* 首页：每日目标 + 排行榜大按钮 */
+#daily{margin-top:12px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:9px 12px;border-radius:16px;background:#FFF3F5;border:1.5px dashed #F0A9BC}
+#daily i{grid-row:1/3;font-style:normal;font-size:12px;color:#fff;background:#D9708D;border-radius:10px;padding:6px 7px;line-height:1.2;width:3.2em;text-align:center}
+#daily b{font-weight:normal;font-size:16px;color:#3A1E2E}#daily em{font-style:normal;font-size:12px;color:#B08A98}
+#daily.done{border-style:solid;border-color:#9ED9B8;background:#F1FBF5}#daily.done i{background:#4FB883}#daily.done em{color:#4FB883}
+.rkBig{margin-top:10px;width:100%;display:flex;align-items:center;gap:10px;font:inherit;text-align:left;padding:10px 14px;border:0;border-radius:18px;background:linear-gradient(135deg,#3A1E2E,#6B3550);color:#FBE9EE;box-shadow:0 4px 0 #24121C,0 10px 22px rgba(58,30,46,.35)}
+.rkBig .cup{font-size:30px;filter:drop-shadow(0 0 8px rgba(255,200,90,.6))}.rkBig .rkT{flex:1;min-width:0}.rkBig b{display:block;font-weight:normal;font-size:18px;color:#FFE3A0}
+.rkBig small{display:block;font-size:12px;color:#E9B9C8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkBig .go{font-size:28px;color:#F3C3AE}
+.tFrog{width:128px;margin-top:-78px}.tName{font-size:40px}.tSub{font-size:13px;margin-top:6px}
+.sub{position:relative}.sub.dot::after{content:"";position:absolute;right:10px;top:8px;width:8px;height:8px;border-radius:50%;background:#FF3B5C;box-shadow:0 0 0 2px #fff}
+/* 排行榜领奖台 */
+.pod{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:6px;margin:6px 0 10px}
+.pod>div{display:flex;flex-direction:column;align-items:center;min-width:0}
+.pod i{font-style:normal;font-size:28px}.pod span{max-width:100%;font-size:13px;color:#3A1E2E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pod em{font-style:normal;font-size:14px;color:#C2264F}
+.pod .st{width:100%;margin-top:4px;border-radius:12px 12px 4px 4px;color:#fff;font-size:22px;text-align:center;padding-top:6px}
+.pod .p1 .st{height:74px;background:linear-gradient(180deg,#FFD66B,#E8A400)}.pod .p2 .st{height:54px;background:linear-gradient(180deg,#D9DEE8,#9FA6B5)}.pod .p3 .st{height:40px;background:linear-gradient(180deg,#F0C29A,#C98A55)}
+.pod .p1 i{font-size:36px}
+.rk.me{position:sticky;bottom:0;background:#FFF3C4;border:0;margin-top:6px}
+/* 信箱、赞赏、晒成绩 */
+.mlL{display:flex;flex-direction:column;gap:8px}
+.mlI{font:inherit;text-align:left;padding:12px 14px;border:0;border-radius:14px;background:#F6EEF0;color:#7A6A70;font-size:14px;display:flex;align-items:center;gap:8px}
+.mlI.new{background:#FFF0F3;color:#3A1E2E;box-shadow:inset 0 0 0 1.5px #F0A9BC}.mlI i{width:8px;height:8px;border-radius:50%;background:#FF3B5C;flex:none}
+.letter{background:#FFFBF5;border-radius:16px;padding:14px 16px;box-shadow:inset 0 0 0 1px #F1E2D6}
+.ltH b{display:block;font-weight:normal;font-size:17px;color:#3A1E2E}.ltH span{font-size:12px;color:#B08A98}
+.letter p,.zsBox p{font-size:14px;line-height:1.7;color:#5A4550;margin-top:8px}.letter b,.zsBox b{font-weight:normal;color:#C2264F}
+.ltS{text-align:right;font-size:13px;color:#B08A98;margin:10px 0}.letter .sub{width:100%}
+.zsBox{text-align:center}.zsBox img{width:200px;max-width:70%;border-radius:12px;box-shadow:0 6px 18px rgba(58,30,46,.2)}.zsBox small{display:block;font-size:12px;color:#B08A98;margin-top:4px}.zsBox p{text-align:left}
+.shareImg{display:block;width:100%;border-radius:16px;box-shadow:0 8px 22px rgba(58,30,46,.25);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.shareTip{text-align:center;font-size:13px;color:#A9506A;margin-top:8px}

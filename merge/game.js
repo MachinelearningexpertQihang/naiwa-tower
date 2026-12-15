@@ -165,7 +165,7 @@ const guide=new THREE.Mesh(new THREE.PlaneGeometry(.06,1),new THREE.MeshBasicMat
 
 /* 团子：球 + 印在正面的角色（贴图画在球的正面），滚起来脸会跟着转 */
 const SPH=new THREE.SphereGeometry(1,40,28);
-const SHG=new THREE.CircleGeometry(1,28),SHM=new THREE.MeshBasicMaterial({color:0x5A3A20,transparent:true,opacity:.22,depthWrite:false});
+const SHG=new THREE.CircleGeometry(1,28),SHM=new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(70,30,40,.55)');r.addColorStop(.6,'rgba(70,30,40,.25)');r.addColorStop(1,'rgba(70,30,40,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})(),transparent:true,depthWrite:false});
 function ballTex(img,col){const c=document.createElement("canvas");c.width=1024;c.height=512;const g=c.getContext("2d");g.fillStyle=col;g.fillRect(0,0,1024,512);
  const gr=g.createRadialGradient(256,240,10,256,240,260);gr.addColorStop(0,"rgba(255,255,255,.12)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,1024,512);
  if(img&&img.width){const h=400,w=Math.min(460,h*img.width/img.height),hh=w*img.height/img.width;g.drawImage(img,256-w/2,252-hh/2,w,hh)}
@@ -189,7 +189,7 @@ let balls=[],uid=0;
 function mkBall(lv,x,y,andi){const r=andi?ANDI.r:LV[lv].r;const o=new THREE.Object3D(),m=new THREE.Mesh(PLANE,andi?ANDI_CM:CMAT[lv]);const sz=andi?ANDI_SZ:CSZ[lv];m.scale.set(sz[0],sz[1],1);o.add(m);scene.add(o);const sh=new THREE.Mesh(SHG,SHM);sh.rotation.x=-Math.PI/2;scene.add(sh);
  const b={id:uid++,lv,andi:!!andi,x,y,vx:0,vy:0,r,m:r*r,ang:0,av:0,age:0,dead:false,o,mesh:m,sh,sq:0,sqT:9,sqA:0,grow:1,sw:0,px:x,z:-(andi?0:lv)*.035-(uid%9)*.004};upd3(b);balls.push(b);return b}
 function kill(b){b.dead=true;scene.remove(b.o);scene.remove(b.sh)}
-function upd3(b){const s=b.r*b.grow;b.o.position.set(b.x,b.y,b.z);{const k=Math.max(.25,1-(b.y-b.r)/9)*b.r*b.grow;b.sh.position.set(b.x+.15,.02,.25);b.sh.scale.set(k,k*.55,1);b.sh.material=SHM}
+function upd3(b){const s=b.r*b.grow;b.o.position.set(b.x,b.y,b.z);{const k=Math.max(.25,1-(b.y-b.r)/9)*b.r*b.grow;b.sh.position.set(b.x+.08,.07,.15);b.sh.scale.set(k*1.05,k*.42,1);b.sh.material=SHM;b.sh.renderOrder=1}
  const t=b.sqT,a=b.sq*Math.cos(t*28)*Math.exp(-t*7),br=1+.028*Math.sin(performance.now()/330+b.id*1.7);
  if(b.held){b.sw=lerp(b.sw,clamp(-(b.x-b.px)*2.2,-.5,.5),.18);b.px=b.x}
  const tilt=b.held?b.sw:clamp(Math.sin(b.ang)*.38,-.45,.45);   // 滚的时候左右歪着晃，不会倒立
@@ -219,7 +219,7 @@ function step(h){
 
 /* ---------- 合成 ---------- */
 let warnCd=0,score=0,best=0,maxLv=0,combo=0,comboT=0,state="play",dangerT=0,shakes=1,drops=0,andiAt=20,camShake=0;
-let SAVE={best:0,games:0,followed:0,dex:[0],mute:0,v:5};try{const o=JSON.parse(localStorage.getItem("naiwa-merge")||"{}");if(o.v!==5){o.dex=[0];o.v=5}Object.assign(SAVE,o)}catch(e){}   // v2：进化链换了，图鉴重新收集best=SAVE.best||0;
+let SAVE={best:0,games:0,followed:0,dex:[0],mute:0,v:5};try{const o=JSON.parse(localStorage.getItem("naiwa-merge")||"{}");if(o.v!==5){o.dex=[0];o.v=5}Object.assign(SAVE,o)}catch(e){}best=SAVE.best||0;   // v2：进化链换了，图鉴重新收集
 function save(){SAVE.best=best;try{localStorage.setItem("naiwa-merge",JSON.stringify(SAVE))}catch(e){}}
 const TRI=n=>n*(n+1)/2;
 function doMerges(){for(const m of merges){
@@ -234,7 +234,7 @@ function doMerges(){for(const m of merges){
  addScore(TRI(lv+2)*(combo>1?combo:1),nb);reach(lv+1);pop(lv+1);
  if(combo>=2)showCombo(combo);
  if(lv+1===LV.length-1){banner("奶蛙大魔王降临！","挤出最大的奶蛙啦");voice("laugh3");camShake=.5}
- else if(lv+1>=7||combo>=3)voice(["laugh1","laugh2","laugh3"][Math.min(2,Math.floor((lv+combo)/4))],.7)}
+ else if(lv+1>=7||combo>=2)voice(["laugh1","laugh2","laugh3"][Math.min(2,Math.floor((lv+combo)/3))],clamp(.45+combo*.15,.5,1.3))}
  merges=[]}
 function reach(lv){if(state==="title")return;if(lv===1&&TUT.on){TUT.event("merge")}if(lv===1&&!SAVE.followed&&TUT.on){TUT.gateAfter=1}else if(lv===1&&!SAVE.followed&&state==="play"&&window.FOLLOW_GATE&&!window.__gateOn){window.__gateOn=1;state="gate";setTimeout(()=>FOLLOW_GATE({title:"关注主播，继续挤奶蛙",desc:"关注 {who}，<br>就能一直玩奶蛙挤挤乐！",ok:()=>{SAVE.followed=1;save();window.__gateOn=0;if(state==="gate")state="play";say("谢谢关注！继续挤～")},no:()=>{}}),650)}if(!SAVE.dex.includes(lv)){SAVE.dex.push(lv);save();if(lv>=1)newCard(lv)}if(lv>maxLv){maxLv=lv;if(lv===11){shakes++;$("#shakeN").textContent=shakes;$("#shake").disabled=false;say(`合出${LV[11].n}！送你一次摇一摇～`)}}drawChain()}
 function drawChain(){[...$("#chain").children].forEach((e,i)=>{e.classList.toggle("got",i<=maxLv);e.classList.toggle("max",i===maxLv)});$("#evoMax").textContent="最大："+LV[maxLv].n;$("#evoN").textContent=(maxLv+1)+"/"+LV.length}
@@ -303,7 +303,7 @@ function restart(){for(const b of balls){scene.remove(b.o);scene.remove(b.sh)}ba
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
  const vf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const needW=(TW+2.4)/2,needH=(GH+SIGN_H+2.4)/2;   // 鱼缸 + 上下给界面留的位置
  const top=96/h,bot=104/h;const hFrac=1-top-bot;const dH=needH/(vf*hFrac),dW=needW/(vf*camera.aspect);const d=Math.max(dH,dW);
- const cy=(GH+SIGN_H+.8)/2-.2+(top-bot)*vf*d;camera.position.set(0,cy+d*.22,d);camera.lookAt(0,cy-.4,0);camera.updateProjectionMatrix();camBase.copy(camera.position)}
+ const cy=(GH+SIGN_H+.8)/2-.2+(top-bot)*vf*d;camera.position.set(0,cy+d*.1,d);camera.lookAt(0,cy-.2,0);camera.updateProjectionMatrix();camBase.copy(camera.position)}
 const camBase=new THREE.Vector3();addEventListener("resize",resize);
 
 /* ---------- 主循环 ---------- */
@@ -311,7 +311,7 @@ let last=performance.now();
 function frame(now){requestAnimationFrame(frame);if(window.BILI_BLOCK){renderer.render(scene,camera);return}const dt=Math.min(.033,(now-last)/1000);last=now;
  if(state==="play"||state==="title"){const n=8;for(let i=0;i<n;i++){if(held){held.x=clamp(aimX,L+held.r,R-held.r);held.y=DROPY;held.vx=held.vy=0}step(dt/n);doMerges()}
   if(cd>0)cd-=dt;if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
-  if(state==="play"){let over=false,near=false;for(const b of balls){if(b.held)continue;if(b.age>1.2&&b.y+b.r>DL)over=true;if(b.age>1.2&&b.y+b.r>DL-1.6)near=true}dangerT=over?dangerT+dt:Math.max(0,dangerT-dt*2);if(dangerT>2.6)gameOver();
+  if(state==="play"){let over=false,near=false;for(const b of balls){if(b.held)continue;if(b.age>1.2&&b.y+b.r>DL)over=true;if(b.age>1.2&&b.y+b.r>DL-1.6)near=true}dangerT=over?dangerT+dt:Math.max(0,dangerT-dt*2);if(dangerT>3)gameOver();
    if(near&&warnCd<=0){warnCd=12;say("要满啦！快合掉上面的团子！");voice("gaga",.5)}warnCd-=dt}
   else titleTick(dt)}
  else for(const b of balls){b.sqT+=dt}
@@ -372,7 +372,7 @@ $("#tRank").onclick=()=>{audio();LB.show()};$("#oRank").onclick=()=>{audio();LB.
 window.music=null;const music={on:false,t:0,step:0,timer:0,
  start(){if(SAVE.mute||!AC||this.on)return;this.on=true;this.t=AC.currentTime+.1;this.step=0;this.timer=setInterval(()=>this.sched(),100)},
  stop(){this.on=false;clearInterval(this.timer)},
- sched(){if(!AC||document.hidden)return;const bpm=112,sp=60/bpm/2;
+ sched(){if(!AC||document.hidden)return;const bpm=this.bpm||112,sp=60/bpm/2;
   const C=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],MEL=[72,74,76,79,76,74,72,69, 72,74,76,74,72,69,67,69, 65,67,69,72,69,67,65,64, 67,69,71,74,71,69,67,62];
   while(this.t<AC.currentTime+.4){const s=this.step,bar=Math.floor(s/8)%4,ch=C[bar];
    if(s%8===0)for(const n of ch)this.note(n-12,sp*7.5,.035,"triangle");
