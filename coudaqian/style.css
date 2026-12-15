@@ -68,10 +68,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
 /* ---------- 中：牌桌 ---------- */
 #table{position:absolute;left:302px;right:262px;top:16px;bottom:16px;z-index:5}
-#felt{position:absolute;left:0;right:0;top:44px;bottom:90px;border-radius:18px;background:radial-gradient(ellipse 80% 70% at 50% 40%,rgba(28,110,90,.88),rgba(12,58,50,.92));
- box-shadow:inset 0 0 0 4px #0a2a24,inset 0 0 0 9px rgba(255,200,61,.35),inset 0 0 0 11px #0a2a24,0 8px 0 rgba(0,0,0,.45)}
-#slots{position:absolute;inset:16px;display:grid;gap:12px}
-.slot{position:relative;min-width:0;min-height:0;border-radius:12px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 2px rgba(255,200,61,.15);cursor:pointer;overflow:hidden}
+#felt{position:absolute;left:0;right:0;top:44px;bottom:90px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse 80% 70% at 50% 40%,#7a2a3a,#1d2a4a);
+ box-shadow:0 0 0 4px var(--ink),0 0 0 8px var(--edge),0 8px 0 4px rgba(0,0,0,.45)}
+#swirl{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0}
+#felt::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;box-shadow:inset 0 0 40px rgba(0,0,0,.55),inset 0 0 0 3px rgba(255,255,255,.08);z-index:1}
+#slots{position:absolute;inset:16px;display:grid;gap:12px;z-index:2}
+.slot{position:relative;min-width:0;min-height:0;border-radius:12px;background:rgba(10,6,16,.38);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),0 4px 0 rgba(0,0,0,.25);cursor:pointer;overflow:hidden}
 .slot.sel{box-shadow:inset 0 0 0 3px var(--gold),0 0 18px rgba(255,200,61,.25)}
 .slot:active .hand{transform:translateY(3px)}
 .sH{position:absolute;left:8px;top:6px;right:8px;display:flex;gap:6px;align-items:center;font-size:18px;color:#cfe8dc;z-index:5;pointer-events:none;white-space:nowrap}

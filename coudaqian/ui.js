@@ -1,5 +1,5 @@
 /* ===================== 奶蛙牌：凑大钱 · 界面（横屏 · 像素牌桌） ===================== */
-const SET={music:1,sfx:1,sci:0};
+const SET={music:1,sfx:1,sci:0,fx:1};
 const pick=a=>a[(Math.random()*a.length)|0];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const h=html=>{const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstChild};
@@ -17,7 +17,7 @@ function fit(){let w=innerWidth,hh=innerHeight;ROT=hh>w;if(ROT)[w,hh]=[hh,w];
  SW=Math.max(1280,Math.min(1560,Math.round(720*w/hh)));K=Math.min(w/SW,hh/720);
  const st=$("#stage");st.style.setProperty("--W",SW+"px");const ox=(w-SW*K)/2,oy=(hh-720*K)/2;
  st.style.transform=ROT?`translate(${innerWidth}px,0) rotate(90deg) translate(${ox}px,${oy}px) scale(${K})`:`translate(${ox}px,${oy}px) scale(${K})`;
- if(G&&UI.layout)UI.layout()}
+ if(G&&UI.layout){UI.layout();SWIRL.size()}}
 addEventListener("resize",fit);
 /* 元素在舞台里的位置（不受缩放/旋转影响） */
 function rel(el){let x=0,y=0,e=el;const st=$("#stage");while(e&&e!==st){x+=e.offsetLeft;y+=e.offsetTop;const p=e.offsetParent;let q=e.parentNode;while(q&&q!==p&&q!==st){x-=q.scrollLeft||0;y-=q.scrollTop||0;q=q.parentNode}e=p}return{x,y,w:el.offsetWidth,h:el.offsetHeight}}
@@ -106,7 +106,7 @@ UI.layout=function(){const S=$("#slots");if(!S)return;const n=G.tables.length+(G
  UI.slotHeads();UI.bar(true)};
 /* 按格子大小算牌宽 */
 function slotGeom(T){const e=$("#sl"+T.i);if(!e)return null;const W=e.clientWidth,H=e.clientHeight,n=Math.max(1,T.hand),gap=n>6?4:6;
- const w=Math.max(30,Math.floor(Math.min((W-24-(n-1)*gap)/n,(H-70)/1.396,132)));return{e,W,H,w,gap,top:Math.max(26,Math.round((H-w*1.4)/2)-6)}}
+ const w=Math.max(30,Math.floor(Math.min((W-24-(n-1)*gap)/n,(H-70)/1.396,n<=2?170:132)));return{e,W,H,w,gap,top:Math.max(26,Math.round((H-w*1.4)/2)-6)}}
 UI.drawHand=function(T,anim,hot){const g=slotGeom(T);if(!g)return;const hand=g.e.querySelector(".hand");hand.style.top=g.top+"px";hand.style.setProperty("--gap",g.gap+"px");
  const cs=T.lastCs;if(cs)hand.innerHTML=cs.map((c,i)=>cardH(c,{w:g.w,i,cls:(anim?"in":"")+(hot&&hot.has(c.id)?" hot":"")})).join("");
  else hand.innerHTML=Array.from({length:Math.max(1,T.hand)},()=>backH(g.w)).join("")+(T.flips?"":`<div class="hint">点桌子翻牌！</div>`);
@@ -287,7 +287,7 @@ UI.cdxPanel=function(){const S=G.stats,pt=S.play;UI.openWin("cdx",UI.winH("图�
 
 /* ---------- 设置 ---------- */
 UI.settings=function(){const t=(k,n)=>`<button data-k="${k}" class="${SET[k]?"on":""}">${n}：${SET[k]?"开":"关"}</button>`;
- UI.ov(`<div class="box"><h2>设置</h2><div class="set">${t("music","音乐")}${t("sfx","音效")}${t("sci","科学计数")}</div><p>奶蛙牌：凑大钱 v${VER} · 奶蛙工作室</p><div class="btns"><button class="pbtn r" id="rst">清空存档</button><button class="pbtn w" id="ovX">关上</button></div></div>`);
+ UI.ov(`<div class="box"><h2>设置</h2><div class="set">${t("music","音乐")}${t("sfx","音效")}${t("sci","科学计数")}${t("fx","流动桌面")}</div><p>奶蛙牌：凑大钱 v${VER} · 奶蛙工作室</p><div class="btns"><button class="pbtn r" id="rst">清空存档</button><button class="pbtn w" id="ovX">关上</button></div></div>`);
  $$("#ov [data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;SET[k]=SET[k]?0:1;SCI=!!SET.sci;AU.unlock();AU.setVol();HUDc={};save();UI.settings()});
  $("#ovX").onclick=UI.close;$("#rst").onclick=()=>{UI.ov(`<div class="box"><h2>真的清空？</h2><p>所有进度都会没有，不能恢复。</p><div class="btns"><button class="pbtn w" id="ovX">算了</button><button class="pbtn r" id="ok">清空</button></div></div>`);$("#ovX").onclick=UI.close;$("#ok").onclick=()=>{localStorage.removeItem(SKEY);location.reload()}}};
 
@@ -355,9 +355,32 @@ UI.title=function(cont){const fan=[{s:1,r:14,q:0},{s:0,r:13,q:2},{s:2,r:15,q:4},
   <div class="tl"><h1>奶蛙牌<em>凑大钱</em></h1><button class="pbtn" id="go">${cont?"继续凑钱":"开始凑钱"}</button></div><img class="andiT" src="${PX("an")}"><p class="ver">v${VER} · 奶蛙工作室</p></div>`);$("#stage").appendChild(t);
  $("#go").onclick=()=>{AU.unlock();AU.sfx("go");t.remove();AU.music(G.debt>=8?"rich":G.debt>=3?"table":"title");PAUSE=false;if(cont)offline();else setTimeout(()=>UI.say("欠我的 1 万，翻牌还吧～ 先翻一张试试？",5000),600);UI.coachCheck()}};
 
+
+/* ---------- 牌桌底：像小丑牌那样一直流动的颜色（WebGL，小画布放大，很省） ---------- */
+const SWIRL={on:false,gl:null,t0:performance.now(),last:0,
+ PAL:[[[.86,.27,.23],[.0,.42,.71],[.09,.14,.15]],[[.55,.18,.62],[.95,.62,.15],[.08,.05,.12]],[[.12,.55,.45],[.92,.35,.45],[.05,.1,.1]],[[.25,.5,.95],[.6,.9,1.],[.05,.08,.18]],
+  [[.95,.55,.1],[.55,.25,.1],[.12,.07,.03]],[[.95,.25,.1],[1.,.75,.2],[.15,.03,.02]],[[.0,.6,.75],[.2,.25,.8],[.02,.08,.15]],[[.9,.5,.9],[.4,.7,1.],[.1,.08,.2]],[[.5,.2,.9],[.1,.0,.25],[.02,.0,.06]],[[1.,.8,.2],[.9,.2,.3],[.1,.03,.05]]],
+ init(){const f=$("#felt");if(!f||this.cv)return;const cv=this.cv=document.createElement("canvas");cv.id="swirl";f.insertBefore(cv,f.firstChild);
+  const gl=cv.getContext("webgl",{antialias:false,premultipliedAlpha:false});if(!gl)return;this.gl=gl;
+  const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+  const fs=`precision mediump float;uniform float t;uniform vec2 r;uniform vec3 a,b,c;
+   void main(){vec2 uv=(gl_FragCoord.xy-.5*r)/r.y;float l=length(uv);float an=atan(uv.y,uv.x)+t*.12-l*2.6;uv=l*vec2(cos(an),sin(an))*5.;vec2 q=uv;
+    for(int i=0;i<5;i++){q+=vec2(sin(q.y*1.2+t*.5),cos(q.x*1.05-t*.45))*.55;}
+    float v=sin(q.x*.55+q.y*.45)*.5+.5,w=sin(length(q)*.9-t*.8)*.5+.5;
+    vec3 col=mix(a,b,smoothstep(.25,.75,v));col=mix(col,c,smoothstep(.45,1.,w)*.75);
+    col=floor(col*14.)/14.;gl_FragColor=vec4(col,1.);}`;
+  const sh=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){this.gl=null;return}
+  gl.useProgram(pr);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const lp=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+  this.u={t:gl.getUniformLocation(pr,"t"),r:gl.getUniformLocation(pr,"r"),a:gl.getUniformLocation(pr,"a"),b:gl.getUniformLocation(pr,"b"),c:gl.getUniformLocation(pr,"c")};this.on=true;this.size()},
+ size(){if(!this.cv)return;const f=$("#felt");const w=Math.max(40,Math.round(f.clientWidth/5)),h=Math.max(30,Math.round(f.clientHeight/5));this.cv.width=w;this.cv.height=h;if(this.gl)this.gl.viewport(0,0,w,h)},
+ draw(now){if(!this.gl||!SET.fx||document.hidden)return;if(now-this.last<40)return;this.last=now;const gl=this.gl,P=this.PAL[Math.min(this.PAL.length-1,G?G.debt:0)];
+  gl.uniform1f(this.u.t,(now-this.t0)/1000);gl.uniform2f(this.u.r,this.cv.width,this.cv.height);gl.uniform3fv(this.u.a,P[0]);gl.uniform3fv(this.u.b,P[1]);gl.uniform3fv(this.u.c,P[2]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}};
+
 /* ---------- 主循环 ---------- */
 let lastT=performance.now(),coachT=0;
-function frame(now){requestAnimationFrame(frame);let dt=(now-lastT)/1000;lastT=now;if(PAUSE||!G)return;if(dt>1){bigStep(dt);return}dt=Math.min(dt,.25);
+function frame(now){requestAnimationFrame(frame);SWIRL.draw(now);let dt=(now-lastT)/1000;lastT=now;if(PAUSE||!G)return;if(dt>1){bigStep(dt);return}dt=Math.min(dt,.25);
  const rs=tick(dt);for(const r of rs)UI.onFlip(r);evTick(dt);UI.hudTick();UI.timers();UI.bar();
  if(G.lifeR>=8&&!G.y8T)G.y8T=G.stats.play;
  coachT-=dt;if(coachT<=0){coachT=1;UI.coachCheck();UI.dots()}}
@@ -366,5 +389,5 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)lastT=perf
 
 /* ---------- 启动 ---------- */
 (function boot(){const had=load();if(!had)newRun();SCI=!!SET.sci;
- UI.ledger();UI.side();fit();UI.layout();UI.hudTick();PAUSE=true;UI.title(had&&G.stats.flips>0);requestAnimationFrame(frame);
+ UI.ledger();UI.side();fit();SWIRL.init();UI.layout();UI.hudTick();PAUSE=true;UI.title(had&&G.stats.flips>0);requestAnimationFrame(frame);
  setTimeout(()=>{if(G.followed)FOLLOWED=1},500)})();
