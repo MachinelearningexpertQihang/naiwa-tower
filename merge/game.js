@@ -55,12 +55,7 @@ put(rbox(TW+1.9,7.4,DEPTH*2+1.9,.55,M.pink),0,-3.88,0);
 put(rbox(TW+.9,.22,DEPTH*2+.9,.1,M.chrome),0,-.24,0);   // 地面镀铬边（比地垫低一点，只露出一圈边）
 const ledge=put(rbox(TW+2.3,.8,2.1,.35,M.cream),0,-.62,DEPTH+1.45);
 put(rbox(TW+2.3,.16,2.1,.08,M.pinkD),0,-1.05,DEPTH+1.45);
-{const stick=put(new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.8,14),M.chrome),-2.6,.1,DEPTH+1.45);
- put(new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.08,24),M.chrome),-2.6,-.2,DEPTH+1.45);
- put(new THREE.Mesh(new THREE.SphereGeometry(.34,28,18),new THREE.MeshPhysicalMaterial({color:0xE8738F,roughness:.18,clearcoat:1,clearcoatRoughness:.05})),-2.6,.62,DEPTH+1.45);
- put(new THREE.Mesh(new THREE.TorusGeometry(.56,.07,12,32),M.chrome),2.4,-.2,DEPTH+1.45).rotation.x=Math.PI/2;
- put(new THREE.Mesh(new THREE.CylinderGeometry(.5,.52,.26,32),new THREE.MeshPhysicalMaterial({color:0xF6C2CF,roughness:.2,clearcoat:1,clearcoatRoughness:.05})),2.4,-.1,DEPTH+1.45);
- put(rbox(1.5,.5,.12,.12,M.chrome),0,-.62,DEPTH+2.52);put(rbox(.9,.1,.14,.05,M.dark),0,-.62,DEPTH+2.56)}
+// （摇杆、按钮在下面「操作台 1.2」里）
 // 柜子里：后墙（粉色，奶蛙小剪影图案，下暗上亮）、地垫（薄荷绒布）
 function wallTex(){const c=document.createElement("canvas");c.width=512;c.height=1024;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,0,1024);gr.addColorStop(0,"#F3D9D6");gr.addColorStop(.55,"#E7B7BF");gr.addColorStop(1,"#C98E9E");g.fillStyle=gr;g.fillRect(0,0,512,1024);
  const sp=g.createRadialGradient(256,380,10,256,380,420);sp.addColorStop(0,"rgba(255,248,240,.75)");sp.addColorStop(1,"rgba(255,248,240,0)");g.fillStyle=sp;g.fillRect(0,0,512,1024);
@@ -120,13 +115,27 @@ shade(GH,1.6,-TW/2+.8,GH/2,-DEPTH+.01,0,0,Math.PI/2);     // 后墙左边
 shade(GH,1.6,TW/2-.8,GH/2,-DEPTH+.01,0,0,-Math.PI/2);     // 后墙右边
 shade(TW,1.4,0,.7,-DEPTH+.01,0,0,Math.PI);               // 后墙底部
 shade(TW,1.2,0,.03,-DEPTH+.6,-Math.PI/2,0,Math.PI);       // 地垫靠后墙
-// 操作台：深色亮面面板 + 按钮霓虹圈 + 小字
-{put(rbox(TW+.6,.06,1.5,.3,new THREE.MeshPhysicalMaterial({color:0x3A1E2E,roughness:.25,clearcoat:1,clearcoatRoughness:.08})),0,-.2,DEPTH+1.45);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.045,10,40),new THREE.MeshBasicMaterial({color:0x7CFFD8}));ring.rotation.x=Math.PI/2;ring.position.set(2.4,-.15,DEPTH+1.45);scene.add(ring);NEON.push(ring);
- const ring2=new THREE.Mesh(new THREE.TorusGeometry(.58,.04,10,40),new THREE.MeshBasicMaterial({color:0xFF7FC8}));ring2.rotation.x=Math.PI/2;ring2.position.set(-2.6,-.15,DEPTH+1.45);scene.add(ring2);NEON.push(ring2);
- const lab=(t,x)=>{const c=document.createElement("canvas");c.width=256;c.height=64;const g=c.getContext("2d");g.font='bold 40px "PingFang SC",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillStyle="#FFE3F2";g.fillText(t,128,34);
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));m.rotation.x=-Math.PI/2;m.position.set(x,-.16,DEPTH+2.05);scene.add(m)};
- lab("移动",-2.6);lab("投放",2.4)}
+// 操作台 1.2：深色亮面面板 + 街机摇杆（跟着爪子方向歪）+ 发光大按钮（投放时按下去）+ 投币口
+const CTRL={joy:null,btn:null,press:0};
+{const PZ=DEPTH+1.45,PY=-.2;
+ put(rbox(TW+.6,.06,1.5,.3,new THREE.MeshPhysicalMaterial({color:0x2E1724,roughness:.22,clearcoat:1,clearcoatRoughness:.05})),0,PY,PZ);
+ // 摇杆：镀铬底座 + 黑色防尘套 + 杆 + 亮面球头
+ put(new THREE.Mesh(new THREE.CylinderGeometry(.42,.46,.06,32),M.chrome),-2.6,PY+.05,PZ);
+ const joy=new THREE.Group();joy.position.set(-2.6,PY+.08,PZ);
+ const boot=new THREE.Mesh(new THREE.CylinderGeometry(.08,.24,.2,20),new THREE.MeshStandardMaterial({color:0x1A0F16,roughness:.6}));boot.position.y=.1;joy.add(boot);
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.42,12),M.chrome);shaft.position.y=.36;joy.add(shaft);
+ const ball=new THREE.Mesh(new THREE.SphereGeometry(.24,28,18),new THREE.MeshPhysicalMaterial({color:0xE8738F,roughness:.12,clearcoat:1,clearcoatRoughness:.03}));ball.position.y=.62;joy.add(ball);
+ scene.add(joy);CTRL.joy=joy;
+ // 大按钮：镀铬圈 + 会发光的粉色圆顶
+ put(new THREE.Mesh(new THREE.CylinderGeometry(.56,.6,.1,36),M.chrome),2.4,PY+.06,PZ);
+ const btn=new THREE.Mesh(new THREE.SphereGeometry(.44,32,16,0,TAU,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0xFF8FB0,emissive:0xFF4D86,emissiveIntensity:.35,roughness:.15,clearcoat:1,clearcoatRoughness:.04}));
+ btn.scale.y=.5;btn.position.set(2.4,PY+.1,PZ);scene.add(btn);CTRL.btn=btn;
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.7,.035,10,48),new THREE.MeshBasicMaterial({color:0xFF9CC0}));ring.rotation.x=Math.PI/2;ring.position.set(2.4,PY+.05,PZ);scene.add(ring);NEON.push(ring);
+ const ring2=new THREE.Mesh(new THREE.TorusGeometry(.52,.03,10,48),new THREE.MeshBasicMaterial({color:0xF3C3AE}));ring2.rotation.x=Math.PI/2;ring2.position.set(-2.6,PY+.05,PZ);scene.add(ring2);NEON.push(ring2);
+ // 中间投币口
+ put(rbox(1.3,.06,.62,.1,M.chrome),0,PY+.05,PZ);put(rbox(.5,.03,.08,.02,M.dark),-.25,PY+.09,PZ);put(rbox(.5,.03,.08,.02,M.dark),.25,PY+.09,PZ);
+ const coinL=new THREE.Mesh(new THREE.PlaneGeometry(.9,.2),new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement("canvas");c.width=256;c.height=56;const g=c.getContext("2d");g.font='bold 34px "PingFang SC",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillStyle="#F3C3AE";g.fillText("投 币  ·  1 局",128,30);return new THREE.CanvasTexture(c)})(),transparent:true}));
+ coinL.rotation.x=-Math.PI/2;coinL.position.set(0,PY+.04,PZ+.52);scene.add(coinL)}
 
 // 柜顶灯管 + 往下打的灯
 put(rbox(TW-.2,.16,.5,.07,new THREE.MeshBasicMaterial({color:0xFFF8FC})),0,GH-.12,DEPTH-.5);
@@ -134,32 +143,69 @@ put(rbox(TW-.2,.16,.5,.07,new THREE.MeshBasicMaterial({color:0xFFF8FC})),0,GH-.1
 // 爪子龙门：前后两根镀铬导轨 + 跟着爪子走的横梁
 put(new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,TW,12),M.chrome),0,GH-.55,-DEPTH+.4).rotation.z=Math.PI/2;
 put(new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,TW,12),M.chrome),0,GH-.55,DEPTH-.4).rotation.z=Math.PI/2;
+// ===== 1.2 机器细节：招牌一圈跑马灯泡、后墙霓虹、柜内三束射灯 =====
+const MARQ={m:null,n:0};
+{const w=TW-.2,h=SIGN_H-.75,z=DEPTH+1.1,y0=GH+SIGN_H/2,pts=[];const step=.42;
+ for(let x=-w/2;x<=w/2+1e-6;x+=w/Math.round(w/step))pts.push([x,y0+h/2]);
+ for(let y=y0+h/2-h/Math.round(h/step);y>y0-h/2+1e-6;y-=h/Math.round(h/step))pts.push([w/2,y]);
+ for(let x=w/2;x>=-w/2-1e-6;x-=w/Math.round(w/step))pts.push([x,y0-h/2]);
+ for(let y=y0-h/2+h/Math.round(h/step);y<y0+h/2-1e-6;y+=h/Math.round(h/step))pts.push([-w/2,y]);
+ const im=new THREE.InstancedMesh(new THREE.SphereGeometry(.075,10,8),new THREE.MeshBasicMaterial({color:0xFFFFFF}),pts.length);
+ const o=new THREE.Object3D();pts.forEach(([x,y],i)=>{o.position.set(x,y,z);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,new THREE.Color(0xFFE9C8))});
+ im.instanceColor.needsUpdate=true;scene.add(im);MARQ.m=im;MARQ.n=pts.length}
+const MC1=new THREE.Color(0xFFF1D6),MC2=new THREE.Color(0x9A5A6A);
+function marqTick(now){if(!MARQ.m)return;const k=Math.floor(now/140);for(let i=0;i<MARQ.n;i++)MARQ.m.setColorAt(i,(i+k)%4===0?MC2:MC1);MARQ.m.instanceColor.needsUpdate=true}
+// 后墙霓虹：「♡ NAIWA ♡」手写体，柔光
+{const c=document.createElement("canvas");c.width=1024;c.height=256;const g=c.getContext("2d");g.textAlign="center";g.textBaseline="middle";g.font='italic 700 150px "Snell Roundhand","Brush Script MT","Segoe Script",Georgia,serif';
+ for(const[b,a,col]of[[40,.9,"#FF6FA4"],[18,1,"#FF9CC0"],[0,1,"#FFF1F6"]]){g.shadowColor=col;g.shadowBlur=b;g.fillStyle=col;g.globalAlpha=a;g.fillText("♡ Naiwa ♡",512,132)}
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.62,depthWrite:false,blending:THREE.AdditiveBlending}));
+ m.position.set(0,9.6,-DEPTH+.05);scene.add(m)}
+// 射灯：三束从顶上打下来的柔光
+{const c=document.createElement("canvas");c.width=4;c.height=128;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,"rgba(255,240,245,.9)");gr.addColorStop(1,"rgba(255,240,245,0)");g.fillStyle=gr;g.fillRect(0,0,4,128);
+ const tx=new THREE.CanvasTexture(c),mat=new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:.07,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+ for(const x of[-3.4,0,3.4]){const cone=new THREE.Mesh(new THREE.CylinderGeometry(.25,2.2,GH-1.2,24,1,true),mat);cone.position.set(x,(GH-1.2)/2+.3,-.8);scene.add(cone);
+  const spot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,.2,16),M.chrome);spot.position.set(x,GH-.85,-.8);scene.add(spot);
+  const glow=new THREE.Mesh(new THREE.CircleGeometry(.2,16),new THREE.MeshBasicMaterial({color:0xFFF6EE}));glow.rotation.x=Math.PI/2;glow.position.set(x,GH-.96,-.8);scene.add(glow)}}
 // 危险线
 const dline=new THREE.Group();{const dm=new THREE.MeshBasicMaterial({color:0xFF4D6A,transparent:true,opacity:.55,depthWrite:false});for(let x=-TW/2+.2;x<TW/2;x+=.6){const d=new THREE.Mesh(new THREE.PlaneGeometry(.34,.1),dm);d.position.set(x+.17,0,0);dline.add(d)}dline.position.set(0,DL,DEPTH+.03);dline.renderOrder=5;scene.add(dline);dline.material=dm}
 
 /* ===== 机械爪：横梁 + 滑车 + 镀铬钢丝 + 爪头（钟形镀铬 + 金环）+ 三根两节爪指（橡胶爪尖） ===== */
-const CLAW={x:0,open:0,carr:null,beam:null,cable:null,head:null,fingers:[],sc:1};
-{CLAW.beam=put(new THREE.Mesh(new THREE.BoxGeometry(.22,.18,DEPTH*2-.8),M.chrome),0,GH-.55,0);
- const carr=new THREE.Group();carr.add(rbox(.95,.5,.8,.15,M.pinkD));const lamp=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),new THREE.MeshBasicMaterial({color:0x7CFFC8}));lamp.position.set(0,.05,.42);carr.add(lamp);scene.add(carr);CLAW.carr=carr;
- CLAW.cable=put(new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1,8),M.chrome),0,0,0);
+const CLAW={x:0,open:0,carr:null,beam:null,cable:null,head:null,fingers:[],sc:1,led:null};
+{CLAW.beam=put(new THREE.Mesh(new THREE.BoxGeometry(.26,.2,DEPTH*2-.8),M.chrome),0,GH-.55,0);
+ // 滑车：玫瑰金小车 + 两个滚轮 + 绿色指示灯
+ const carr=new THREE.Group();carr.add(rbox(1.05,.42,.9,.16,M.pinkD));
+ for(const z of[-.32,.32]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.08,16),M.dark);w.rotation.x=Math.PI/2;w.position.set(0,.26,z);carr.add(w)}
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:0x7CFFC8}));lamp.position.set(.3,0,.46);carr.add(lamp);scene.add(carr);CLAW.carr=carr;
+ CLAW.cable=put(new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,8),M.chrome),0,0,0);
  const head=new THREE.Group();
- const bell=new THREE.Mesh(new THREE.LatheGeometry([[0,.42],[.18,.42],[.26,.34],[.36,.12],[.44,-.1],[.46,-.2],[0,-.2]].map(([x,y])=>new THREE.Vector2(x,y)),28),M.chrome);head.add(bell);
- const ringG=new THREE.Mesh(new THREE.TorusGeometry(.45,.06,10,28),M.gold);ringG.rotation.x=Math.PI/2;ringG.position.y=-.18;head.add(ringG);
- const capT=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.18,12),M.gold);capT.position.y=.5;head.add(capT);
- for(let i=0;i<3;i++){const piv=new THREE.Group();piv.rotation.y=i/3*TAU+Math.PI/2;const arm=new THREE.Group();arm.position.set(.36,-.2,0);
-  const u=rbox(.14,.95,.18,.06,M.chrome);u.position.set(.05,-.45,0);u.rotation.z=.12;arm.add(u);
-  const j=new THREE.Mesh(new THREE.SphereGeometry(.1,12,8),M.gold);j.position.set(.1,-.92,0);arm.add(j);
-  const l=rbox(.13,.7,.17,.06,M.chrome);l.position.set(-.06,-1.22,0);l.rotation.z=-.5;arm.add(l);
-  const tip=new THREE.Mesh(new THREE.SphereGeometry(.1,12,8),M.rubber);tip.scale.set(1,1.4,1);tip.position.set(-.22,-1.52,0);arm.add(tip);
+ // UFO 机身：上面一个小玻璃罩，中间玫瑰金圆盘，盘边一圈会变色的灯，下面镀铬轴
+ const body=new THREE.Mesh(new THREE.LatheGeometry([[0,.3],[.2,.3],[.3,.22],[.56,.06],[.62,-.02],[.56,-.1],[.3,-.16],[0,-.16]].map(([x,y])=>new THREE.Vector2(x,y)),40),M.pinkD);head.add(body);
+ const band=new THREE.Mesh(new THREE.TorusGeometry(.6,.035,8,48),M.chrome);band.rotation.x=Math.PI/2;band.position.y=-.02;head.add(band);
+ const led=new THREE.Mesh(new THREE.TorusGeometry(.5,.028,8,48),new THREE.MeshBasicMaterial({color:0xFF9CC0}));led.rotation.x=Math.PI/2;led.position.y=-.1;head.add(led);CLAW.led=led;
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(.24,24,12,0,TAU,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0xFFE6EE,transparent:true,opacity:.55,roughness:.05,clearcoat:1,envMapIntensity:1.6}));dome.position.y=.28;head.add(dome);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.2,20),M.chrome);hub.position.y=-.24;head.add(hub);
+ // 三根弯爪：镀铬弯管，爪尖粉色橡胶
+ const curve=new THREE.CatmullRomCurve3([[0,0],[.16,-.2],[.34,-.62],[.4,-1.05],[.32,-1.42],[.14,-1.62]].map(([x,y])=>new THREE.Vector3(x,y,0)));
+ const tubeG=new THREE.TubeGeometry(curve,32,.05,10,false);
+ for(let i=0;i<3;i++){const piv=new THREE.Group();piv.rotation.y=i/3*TAU+Math.PI/2;const arm=new THREE.Group();arm.position.set(.14,-.3,0);
+  arm.add(new THREE.Mesh(tubeG,M.chrome));
+  const kn=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),M.pinkD);kn.position.set(.39,-.88,0);arm.add(kn);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.085,12,8),M.rubber);tip.scale.set(1.5,.8,1);tip.position.set(.12,-1.63,0);arm.add(tip);
+  const pin=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.12,10),M.dark);pin.rotation.x=Math.PI/2;arm.add(pin);
   piv.add(arm);head.add(piv);CLAW.fingers.push(arm)}
  scene.add(head);CLAW.head=head}
 function clawTick(dt,now){const tx=held?held.x:CLAW.x;CLAW.speed=Math.abs(tx-CLAW.x)/Math.max(dt,1e-3);CLAW.x=tx;
  const tOpen=held?0:1;CLAW.open+=(tOpen-CLAW.open)*Math.min(1,dt*14);
- const r=held?held.r:CLAW.lastR||.6;CLAW.lastR=r;const sc=clamp(1.0+r*.42,1.2,2.0);CLAW.sc+=(sc-CLAW.sc)*Math.min(1,dt*8);
- const headY=DROPY+r*.8+.72*CLAW.sc+Math.sin(now/260)*.05,top=GH-.75;
+ const r=held?held.r:CLAW.lastR||.6;CLAW.lastR=r;const sc=clamp(1.15+r*.45,1.4,2.2);CLAW.sc+=(sc-CLAW.sc)*Math.min(1,dt*8);
+ const headY=DROPY+r*.55+.98*CLAW.sc+Math.sin(now/260)*.05,top=GH-.75;
  CLAW.beam.position.x=CLAW.x;CLAW.carr.position.set(CLAW.x,GH-.85,0);CLAW.head.position.set(CLAW.x,headY,0);CLAW.head.scale.setScalar(CLAW.sc);CLAW.head.rotation.z=clamp(-CLAW.speed*.004,-.12,.12)*(held&&held.sw<0?-1:1);
- const len=Math.max(.05,top-(headY+.55*CLAW.sc));CLAW.cable.scale.y=len;CLAW.cable.position.set(CLAW.x,headY+.55*CLAW.sc+len/2,0);
- for(const f of CLAW.fingers)f.rotation.z=-.06+CLAW.open*.7;SFX.motor(CLAW.speed)}
+ const len=Math.max(.05,top-(headY+.3*CLAW.sc));CLAW.cable.scale.y=len;CLAW.cable.position.set(CLAW.x,headY+.3*CLAW.sc+len/2,0);
+ const grip=held?clamp(r/CLAW.sc*.55,.12,.45):0;for(const f of CLAW.fingers)f.rotation.z=(held?grip-.12:0)+CLAW.open*.55;
+ CLAW.led.material.color.setHSL((now/2600)%1*.15+.88,.8,.72+.12*Math.sin(now/180));
+ // 摇杆跟着爪子方向歪，按钮投放时按下去再弹起
+ const vx=(tx-(CLAW.px??tx))/Math.max(dt,1e-3);CLAW.px=tx;CTRL.joy.rotation.z+=(clamp(-vx*.06,-.42,.42)-CTRL.joy.rotation.z)*Math.min(1,dt*12);
+ CTRL.press=Math.max(0,CTRL.press-dt*5);CTRL.btn.position.y=-.1+.0-CTRL.press*.08+.0;CTRL.btn.material.emissiveIntensity=.3+CTRL.press*1.2+.12*Math.sin(now/300);
+ SFX.motor(CLAW.speed)}
 
 const guide=new THREE.Mesh(new THREE.PlaneGeometry(.06,1),new THREE.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:.55}));guide.position.z=-.2;scene.add(guide);
 
@@ -245,7 +291,7 @@ let cur=0,nxt=0,aimX=0,cd=0,held=null,lastDropT=0;
 function rollLv(){if(TUT.on&&TUT.step<=4)return 0;if(++drops>=andiAt){andiAt=drops+18+Math.floor(rnd()*10);return -1}const w=[.3,.27,.22,.14,.07],top=Math.min(4,1+Math.floor(maxLv/2));let s=0;for(let i=0;i<=top;i++)s+=w[i];let r=rnd()*s;for(let i=0;i<=top;i++){r-=w[i];if(r<=0)return i}return 0}
 function newHeld(){const lv=cur;held=mkBall(lv<0?0:lv,aimX,DROPY,lv<0);held.held=true;held.age=-99;held.grow=.5;showNext();if(state==="play")SFX.ding()}
 function showNext(){$("#next").innerHTML=`<img src="${nxt<0?"img/andi.png":`img/l${nxt+1}.png`}" alt="">`}
-function drop(){if(state!=="play"||!held||performance.now()-lastDropT<520||(TUT.on&&TUT.block))return;if(TUT.on)TUT.event("drop");SFX.click();held.held=false;held.age=0;held.vy=-2;held=null;lastDropT=performance.now();blip(520,.05,"triangle",.06);if(cur<0)say("彩虹奶蛙下去了！碰到谁，谁就升一级～");cur=nxt;nxt=rollLv();setTimeout(()=>{if(state==="play")newHeld()},300);hideTip()}
+function drop(){if(state!=="play"||!held||performance.now()-lastDropT<520||(TUT.on&&TUT.block))return;if(TUT.on)TUT.event("drop");SFX.click();held.held=false;held.age=0;held.vy=-2;held=null;lastDropT=performance.now();CTRL.press=1;blip(520,.05,"triangle",.06);if(cur<0)say("彩虹奶蛙下去了！碰到谁，谁就升一级～");cur=nxt;nxt=rollLv();setTimeout(()=>{if(state==="play")newHeld()},300);hideTip()}
 
 /* ---------- 输入 ---------- */
 function toWorldX(cx){const r=cv.getBoundingClientRect(),ndc=((cx-r.left)/r.width)*2-1;const v=new THREE.Vector3(ndc,0,.5).unproject(camera);const dir=v.sub(camera.position).normalize();const t=(0-camera.position.z)/dir.z;return camera.position.x+dir.x*t}
@@ -301,9 +347,17 @@ function restart(){for(const b of balls){scene.remove(b.o);scene.remove(b.sh)}ba
 
 /* ---------- 镜头 ---------- */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
- const vf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const needW=(TW+2.4)/2,needH=(GH+SIGN_H+2.4)/2;   // 鱼缸 + 上下给界面留的位置
- const top=96/h,bot=104/h;const hFrac=1-top-bot;const dH=needH/(vf*hFrac),dW=needW/(vf*camera.aspect);const d=Math.max(dH,dW);
- const cy=(GH+SIGN_H+.8)/2-.2+(top-bot)*vf*d;camera.position.set(0,cy+d*.1,d);camera.lookAt(0,cy-.2,0);camera.updateProjectionMatrix();camBase.copy(camera.position)}
+ const vf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const needW=(TW+1.0)/2,needH=(GH+SIGN_H+.9)/2;   // 鱼缸 + 上下给界面留的位置
+ const TB=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tb"))||0;const top=(90+TB)/h,bot=96/h;const hFrac=1-top-bot;const dH=needH/(vf*hFrac),dW=needW/(vf*camera.aspect);const d=Math.max(dH,dW);
+ const cy=(GH+SIGN_H-.5)/2+(top-bot)*vf*d;camera.position.set(0,cy+d*.1,d);camera.lookAt(0,cy-.2,0);camera.updateProjectionMatrix();camBase.copy(camera.position);CAMP.tg.set(0,cy-.2,0);
+ // 主页：机器占上面约 60%，下面留给面板；镜头离近一点、斜着看
+ const tTop=(40+TB)/h,tBot=.3,tf=1-tTop-tBot,tH=(GH+SIGN_H+2.2)/2,td=Math.max(tH/(vf*tf),needW*1.02/(vf*camera.aspect));
+ const tcy=(GH+SIGN_H+.6)/2+(tTop-tBot)*vf*td;CAMP.td=td;CAMP.tt.set(0,tcy-.6,0);CAMP.ty=tcy+td*.16}
+const CAMP={k:1,tg:new THREE.Vector3(),tt:new THREE.Vector3(),td:30,ty:10,p:new THREE.Vector3(),t:new THREE.Vector3()};
+function camPose(dt,now){CAMP.k+=((state==="title"?1:0)-CAMP.k)*Math.min(1,dt*2.6);const k=CAMP.k*CAMP.k*(3-2*CAMP.k);
+ const a=Math.sin(now/5200)*.3;const tp=new THREE.Vector3(Math.sin(a)*CAMP.td,CAMP.ty,Math.cos(a)*CAMP.td);
+ CAMP.p.copy(camBase).lerp(tp,k);CAMP.t.copy(CAMP.tg).lerp(CAMP.tt,k);
+ camera.position.copy(CAMP.p);if(camShake>0)camera.position.add(new THREE.Vector3((rnd()-.5)*camShake*.6,(rnd()-.5)*camShake*.6,0));camera.lookAt(CAMP.t)}
 const camBase=new THREE.Vector3();addEventListener("resize",resize);
 
 /* ---------- 主循环 ---------- */
@@ -318,12 +372,12 @@ function frame(now){requestAnimationFrame(frame);if(window.BILI_BLOCK){renderer.
  fxTick(dt);
  for(const b of balls){if(b.held&&b.grow<1)b.grow=Math.min(1,b.grow+dt*5);upd3(b)}
  if(held&&state==='play'){guide.visible=true;guide.position.x=held.x;const h=DROPY-held.r;guide.scale.y=h;guide.position.y=h/2}else guide.visible=false;
- clawTick(dt,now);bulbTick(now);
+ clawTick(dt,now);bulbTick(now);marqTick(now);
  dline.material.opacity=dangerT>0?.55+.45*Math.sin(now/80):.4;
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;if(p.t<=0){parts.splice(i,1);continue}p.vy-=18*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
  for(let i=0;i<PN;i++){const p=parts[i];if(p){pPos[i*3]=p.x;pPos[i*3+1]=p.y;pPos[i*3+2]=p.z;pCol[i*3]=p.c.r;pCol[i*3+1]=p.c.g;pCol[i*3+2]=p.c.b}else pPos[i*3+1]=-99}
  pGeo.attributes.position.needsUpdate=pGeo.attributes.color.needsUpdate=true;
- if(camShake>0){camShake-=dt;camera.position.set(camBase.x+(rnd()-.5)*camShake*.6,camBase.y+(rnd()-.5)*camShake*.6,camBase.z)}else camera.position.copy(camBase);
+ if(camShake>0)camShake-=dt;camPose(dt,now);
  if(cT>0){cT-=dt;if(cT<=0)$("#combo").classList.remove("on")}
  if(sayT>0){sayT-=dt;if(sayT<=0)$("#andiTip").style.opacity=0}
  renderer.render(scene,camera)}

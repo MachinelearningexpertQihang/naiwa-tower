@@ -1,6 +1,7 @@
 /* 只能在 B站 App 里玩（只打进 B站 包；233/TapTap 包里没有这个文件）
    微信/QQ/微博/钉钉/支付宝里打开直接挡住；其他浏览器等 6 秒还没有 B站 环境也挡住 */
 window.BILI_LINE="B站搜索<b>乔乔 奶蛙工作室</b>、<b>龙井茉莉 奶蛙工作室</b>，继续关注我们。";
+document.documentElement.classList.add("bili");   // B站 顶上有一条自己的栏（作者、分享、关闭），界面整体往下让
 (function(){
  function block(why){if(document.getElementById("biliOnly"))return;try{window.BILI_BLOCK=true}catch(e){}
   var d=document.createElement("div");d.id="biliOnly";

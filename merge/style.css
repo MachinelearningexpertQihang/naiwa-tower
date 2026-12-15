@@ -165,3 +165,43 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1E1426;font-family:
 #pauseM .sub{padding:11px 0}
 #start small{display:block;font-size:13px;opacity:.85;margin-top:2px}
 #tNew{margin-top:8px;font:inherit;font-size:13px;color:#B08A98;background:none;border:0;text-decoration:underline}
+/* ===== 1.2 界面大升级 ===== */
+:root{--tb:0px}html.bili{--tb:50px}
+#hud{padding-top:calc(env(safe-area-inset-top,0px) + 10px + var(--tb))}
+/* 顶栏：深色玻璃卡片，分数大字 */
+.sc,.nx{border-radius:20px;background:linear-gradient(160deg,rgba(70,36,56,.78),rgba(36,20,32,.78))}
+.sc{min-width:112px;padding:8px 14px 9px}.sc b{font-size:32px;letter-spacing:.02em;text-shadow:0 0 14px rgba(255,150,180,.45)}
+.nx{padding:7px 10px 8px}#next{width:48px;height:48px;box-shadow:0 0 0 2px rgba(243,195,174,.6),inset 0 -3px 0 rgba(120,60,70,.18)}
+#pause,#mute{width:38px;height:38px;background:linear-gradient(160deg,rgba(70,36,56,.78),rgba(36,20,32,.78))}
+/* 底栏：同一套深色玻璃 + 玫瑰金描边 */
+#bot{background:linear-gradient(160deg,rgba(70,36,56,.86),rgba(30,16,26,.9));border:1px solid rgba(243,195,174,.35);box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+.evoT{color:#C99AAE}.evoT b{color:#FBE9EE}.evoT #evoN{color:#FF9CC0}
+#chain i{background-color:rgba(255,255,255,.08);opacity:.5;filter:grayscale(1) brightness(1.6)}
+#chain i.got{opacity:1;filter:none;background-color:rgba(255,230,236,.95)}
+#chain i.max{box-shadow:0 0 0 2px #2E1724,0 0 0 4px #F3C3AE,0 0 14px 4px rgba(255,156,192,.6)}
+#shake{background:linear-gradient(180deg,#FF9CC0,#D9708D);box-shadow:0 4px 0 #8E3A55,inset 0 1px 0 rgba(255,255,255,.4)}
+#shake:disabled{background:linear-gradient(180deg,#5A3A4C,#47293A);color:#9A7A8C;box-shadow:0 4px 0 #2A1520}
+#shake:disabled em{background:#5A3A4C;color:#C99AAE}
+/* 主页：全屏，3D 娃娃机就是背景；上面一行小字，下面一块玻璃面板 */
+#title{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;background:linear-gradient(180deg,rgba(20,12,20,.55) 0,rgba(20,12,20,0) 16%,rgba(20,12,20,0) 46%,rgba(24,12,22,.82) 64%,#1E1426 100%);backdrop-filter:none;-webkit-backdrop-filter:none}
+.tTop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px + var(--tb)) 18px 0;font-size:12px;color:#E9B9A8;letter-spacing:.14em}
+.tTop .tBest{margin:0;font-size:12px;color:#FBE9EE;letter-spacing:0;text-align:right}
+.tPanel{margin:0 12px calc(env(safe-area-inset-bottom,0px) + 12px);padding:16px 16px 14px;border-radius:28px;background:linear-gradient(170deg,rgba(74,38,58,.9),rgba(34,18,30,.94));border:1px solid rgba(243,195,174,.38);box-shadow:0 -10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:tUp .5s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes tUp{from{transform:translateY(40px);opacity:0}}
+.tHead{display:flex;align-items:center;gap:12px;margin-top:-56px}
+.tFrog{width:96px;margin:0;flex:none;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+.tName{font-size:36px;line-height:1.05;margin:26px 0 0;color:#FFF1F4;text-shadow:0 0 18px rgba(255,140,180,.75),0 3px 0 #A9506A}
+.tSub{margin:6px 0 0;font-size:13px;line-height:1.5;color:#E9C4CF;text-align:left}.tSub b{color:#FF9CC0}
+#daily{margin-top:12px;background:rgba(255,255,255,.06);border:1.5px dashed rgba(255,156,192,.55)}
+#daily b{color:#FFF1F4}#daily em{color:#C99AAE}
+#daily.done{background:rgba(79,184,131,.12);border-color:#4FB883}
+#start{margin-top:12px;font-size:24px;padding:15px 0;border-radius:20px;background:linear-gradient(180deg,#FFB8CB,#E86F92);box-shadow:0 5px 0 #8E3A55,0 12px 26px rgba(232,111,146,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+#tNew{color:#C99AAE}
+.rkBig{background:linear-gradient(135deg,#FFE9A8,#F2B84B);color:#4A2E00;box-shadow:0 4px 0 #A87A1E,0 10px 22px rgba(242,184,75,.25)}
+.rkBig b{color:#4A2E00}.rkBig small{color:#7A5410}.rkBig .go{color:#7A5410}.rkBig .cup{filter:none}
+.tPanel .sub{background:rgba(255,255,255,.08);color:#FBE9EE;box-shadow:0 3px 0 rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08)}
+.tPanel .sub.dot::after{box-shadow:0 0 0 2px #3A1E2E}
+#app:has(#title:not(.hide)) #hud,#app:has(#title:not(.hide)) #bot,#app:has(#title:not(.hide)) #andiTip{opacity:0;pointer-events:none}
+#hud,#bot{transition:opacity .4s}
+/* 机器放大后，安迪的提示放到顶栏下面（压在招牌上，不挡奶蛙） */
+#andiTip{top:calc(env(safe-area-inset-top,0px) + var(--tb) + 96px);bottom:auto}
