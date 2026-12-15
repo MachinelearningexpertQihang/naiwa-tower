@@ -21,7 +21,7 @@ const ACRY={geo:{},edge:{},T:.32,
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sx=x0+Math.floor((x+.5)/sc),sy=y0+Math.floor((y+.5)/sc);if(d[(sy*c.width+sx)*4+3]>40)m[(y+P)*GW+x+P]=1}
   const dil=(a,r)=>{const o=new Uint8Array(a.length);for(let y=0;y<GH2;y++)for(let x=0;x<GW;x++){let v=0;for(let j=-r;j<=r&&!v;j++)for(let i=-r;i<=r;i++){if(i*i+j*j>r*r+1)continue;const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<GW&&Y<GH2&&a[Y*GW+X]){v=1;break}}o[y*GW+x]=v}return o};
   const ero=(a,r)=>{const inv=a.map(v=>1-v);return dil(inv,r).map(v=>1-v)};
-  m=dil(ero(dil(m,6),3),2);   // 先合拢（光环、翅膀连成一块），再留一圈 2 格白边
+  m=dil(ero(dil(m,4),3),1);   // 先合拢（光环、翅膀连成一块），再留一圈 2 格白边
   // 最大连通块
   const lab=new Int32Array(m.length);let best=0,bestN=0,id=0;
   for(let s=0;s<m.length;s++){if(!m[s]||lab[s])continue;id++;let n=0;const st=[s];lab[s]=id;while(st.length){const p=st.pop();n++;const x=p%GW,y=(p/GW)|0;for(const[q,ok]of[[p-1,x>0],[p+1,x<GW-1],[p-GW,y>0],[p+GW,y<GH2-1]])if(ok&&m[q]&&!lab[q]){lab[q]=id;st.push(q)}}if(n>bestN){bestN=n;best=id}}
