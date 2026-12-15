@@ -197,7 +197,7 @@ const UI={busy:false,
  shopDraw(say,anim){saveRun();if(!META.tutShop){META.tutShop=1;saveMeta();say="第一次来？买武器和装备变强。两把一样的武器能合成，锁住的商品下次还在！"}const old=$(".shop");const keepScroll=old?old.scrollTop:0;if(old)old.remove();calcStats();
   const s=layer("shop"+(anim?" anim":""));
   s.innerHTML=`<div class="top"><div class="andi"></div><div class="say f-cream">${say}</div></div>
-   <div class="bar2"><div class="rib">安迪的小店</div><div class="money f-hud">${drop()}<b>${G.money}</b></div></div>
+   <div class="bar2"><div class="rib">安迪的小店${earlyDisc()<1?`<em class="sale">开业特价 ${+(earlyDisc()*10).toFixed(1)} 折</em>`:""}</div><div class="money f-hud">${drop()}<b>${G.money}</b></div></div>
    <div class="offers"></div>
    <div class="row"><button class="pb f-blue sm" id="rr">刷新 ${rerollCost()}${drop()}</button><span class="tip">锁住的商品下次还在</span></div>
    <div class="inv f-panel">
@@ -213,7 +213,7 @@ const UI={busy:false,
    const body=isW?`<div class="nums"><div><small>伤害</small><b>${D.dmg[t]}</b></div><div><small>冷却</small><b>${D.cd[t]}s</b></div></div><p class="d">${D.d}</p>`:`${D.d?`<p class="fxd">${D.d}</p>`:""}<div class="srs">${statRows(D.s)}</div>`;
    const hint=offerHint(o);
    const b=h(`<div class="offer f-t${t} ${o.lock?"locked":""}" style="--c:${col};--d:${i*.05}s"><div class="hd"><span class="tr">${TIER[t].n}</span>${chip}<button class="lk">${o.lock?"已锁":"锁"}</button></div>
-     <div class="tile" style="--c:${col}"></div>${hint?`<div class="ohint">${hint}</div>`:""}<b class="nm">${D.n}</b>${body}<button class="buy f-${G.money<o.price?"dark":"btn"}">${o.price}${drop()}</button></div>`);
+     <div class="tile" style="--c:${col}"></div>${hint?`<div class="ohint">${hint}</div>`:""}<b class="nm">${D.n}</b>${body}<button class="buy f-${G.money<o.price?"dark":"btn"}">${o.full&&o.full>o.price?`<s>${o.full}</s>`:""}${o.price}${drop()}</button></div>`);
    b.querySelector(".tile").append(isW?wEl(o.id,5):iconEl(D.ic,4));
    b.querySelector(".lk").onclick=e=>{e.stopPropagation();o.lock=!o.lock;AU.sfx("ui");UI.shopDraw(say)};
    b.querySelector(".buy").onclick=()=>buy(i,say);O.append(b)});
@@ -282,12 +282,14 @@ function rollTier(bonus){const w=G.wave,l=ST().luck+(bonus||0),r=Math.random()*1
  const p4=clamp((w-9)*1.5+l*.15,0,10),p3=clamp((w-5)*3+l*.3,0,25),p2=clamp((w-1)*6+l*.5,0,60);
  return r<p4?4:r<p4+p3?3:r<p4+p3+p2?2:1}
 const waveMul=()=>1+(G.wave-1)*.2;
+/* 开业特价：前几波钱少，商品打折（第 1 波 5 折 → 第 5 波 95 折），第 6 波起原价 */
+const EARLY=[1,.5,.6,.72,.85,.95];const earlyDisc=()=>G.wave<EARLY.length?EARLY[G.wave]:1;
 const W_MUL=[0,1,1.9,3.6,6.5];
 function rollOffer(){const t=rollTier();const noW=CHARS[G.char].rule==="noweapon";
- if(!noW&&Math.random()<.4){const ws=Object.keys(WEAPONS).filter(k=>!WEAPONS[k].evo&&META.unW.includes(k)&&offerAllowed("w",k));const id=pick(ws);return{type:"w",id,t,price:Math.round(WEAPONS[id].price*W_MUL[t]*waveMul())}}
+ if(!noW&&Math.random()<.4){const ws=Object.keys(WEAPONS).filter(k=>!WEAPONS[k].evo&&META.unW.includes(k)&&offerAllowed("w",k));const id=pick(ws);const full=Math.round(WEAPONS[id].price*W_MUL[t]*waveMul());return{type:"w",id,t,price:Math.max(1,Math.round(full*earlyDisc())),full}}
  const okI=k=>!UNLOCK_I[k]||META.unI.includes(k);
  let ids=Object.keys(ITEMS).filter(k=>ITEMS[k].r===t&&okI(k));if(!ids.length)ids=Object.keys(ITEMS).filter(k=>ITEMS[k].r<=t&&okI(k));
- const id=pick(ids);return{type:"i",id,t:ITEMS[id].r,price:Math.round(ITEM_PRICE[ITEMS[id].r]*waveMul()*(noW?.75:1)*(hasMod('rich')?1.3:1))}}
+ const id=pick(ids);const full=Math.round(ITEM_PRICE[ITEMS[id].r]*waveMul()*(noW?.75:1)*(hasMod('rich')?1.3:1));return{type:"i",id,t:ITEMS[id].r,price:Math.max(1,Math.round(full*earlyDisc())),full}}
 function rerollCost(){return Math.max(1,1+Math.floor(G.wave*.6)+G.rerolls*Math.max(1,Math.floor(G.wave/3))-talentLv('reroll'))}
 function buy(i,say){const o=G.offers[i];if(!o)return;if(G.money<o.price){AU.sfx("no");UI.shopDraw("奶滴不够呀～");return}
  if(o.type==="w"){META.seenW[o.id]=1;
@@ -340,13 +342,13 @@ const TITLE={on:false,mobs:[],
  start(){bakeGround(0,1234);bakeVig(0);this.on=true;this.mobs=[];const ks=["e_dog","e_mouse","e_snake","e_chick","e_cat","e_purple"];
   for(let i=0;i<9;i++)this.mobs.push({s:ks[i%ks.length],x:rnd(20,W-20),y:rnd(H*.5,H-20),vx:rnd(12,26)*(Math.random()<.5?-1:1),t:rnd(0,6)})},
  stop(){this.on=false},
- draw(dt){cx.drawImage(ground,200,300,W,H,0,0,W,H);const L=this.mobs.slice().sort((a,b)=>a.y-b.y);
+ draw(dt){cx.drawImage(ground,Math.min(200,ground.width-W),300,W,H,0,0,W,H);const L=this.mobs.slice().sort((a,b)=>a.y-b.y);
   for(const m of L){m.t+=dt;m.x+=m.vx*dt;if(m.x<-20)m.x=W+20;if(m.x>W+20)m.x=-20;const w=Math.sin(m.t*10);shadow(m.x,m.y,8);spr(m.s,m.x,m.y-Math.abs(w)*2,m.vx<0,1,1,w*.08)}cx.drawImage(VIG,0,0)}};
 const _draw=draw;draw=function(dt){if(TITLE.on&&!WV){cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;TITLE.draw(dt||1/60);return}_draw(dt)};
 
 /* ---------- 舞台缩放 ---------- */
 function fit(){const st=$("#stage"),vw=Math.min(innerWidth,document.documentElement.clientWidth||innerWidth),vh=innerHeight,SH=H*2;
- st.style.height=SH+"px";cv.style.height=SH+"px";if(cv.height!==H)cv.height=H;cx.imageSmoothingEnabled=false;const k=Math.min(vw/720,vh/SH);
+ const SW=W*2;st.style.width=SW+"px";cv.style.width=SW+"px";st.style.height=SH+"px";cv.style.height=SH+"px";if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;cx.imageSmoothingEnabled=false;const k=Math.min(vw/SW,vh/SH);
  st.style.transform=`translate(-50%,-50%) scale(${k})`}
-addEventListener("resize",fit);fit();setTimeout(fit,300);
+addEventListener("resize",()=>{fit();if(isLand()!==LAND&&!RUN)setTimeout(()=>{if(isLand()!==LAND&&!RUN)location.reload()},400)});fit();setTimeout(fit,300);
 document.fonts.load("12px FP").finally(()=>{if(atlas.complete)UI.title();else atlas.onload=(o=>()=>{o&&o();UI.title()})(atlas.onload)});

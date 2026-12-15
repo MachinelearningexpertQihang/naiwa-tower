@@ -487,8 +487,12 @@ cv.addEventListener("pointerdown",e=>{AU.unlock();if(INPUT.id!=null)return;const
 cv.addEventListener("pointermove",e=>{if(e.pointerId!==INPUT.id)return;const p=toCanvas(e);INPUT.x=p.x;INPUT.y=p.y;
  const dx=INPUT.x-INPUT.ox,dy=INPUT.y-INPUT.oy,d=hyp(dx,dy);if(d>34&&!SET.fixedStick){INPUT.ox=INPUT.x-dx/d*34;INPUT.oy=INPUT.y-dy/d*34}});
 const pUp=e=>{if(e.pointerId===INPUT.id)INPUT.id=null};cv.addEventListener("pointerup",pUp);cv.addEventListener("pointercancel",pUp);
-addEventListener("keydown",e=>{INPUT.keys[e.key.toLowerCase()]=1;if(e.key===" ")laughNow();if(e.key==="Escape"&&RUN)UI.pause()});
-addEventListener("keyup",e=>{INPUT.keys[e.key.toLowerCase()]=0});
+const KMAP={KeyW:"w",KeyA:"a",KeyS:"s",KeyD:"d",ArrowUp:"arrowup",ArrowDown:"arrowdown",ArrowLeft:"arrowleft",ArrowRight:"arrowright"};
+const kName=e=>KMAP[e.code]||KMAP[e.key]||(e.key||"").toLowerCase();
+addEventListener("keydown",e=>{const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;const k=kName(e);
+ if(KMAP[e.code]||e.key===" "||e.key.startsWith("Arrow"))e.preventDefault();INPUT.keys[k]=1;if(e.key===" "&&!e.repeat)laughNow();if(e.key==="Escape"&&RUN)UI.pause()},{passive:false});
+addEventListener("keyup",e=>{INPUT.keys[kName(e)]=0});
+const keysOff=()=>{for(const k in INPUT.keys)INPUT.keys[k]=0};addEventListener("blur",keysOff);document.addEventListener("visibilitychange",()=>{if(document.hidden)keysOff()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&RUN&&!PAUSE)UI.pause()});
 
 /* ---------- 新手引导：第一局前 2 波 ---------- */

@@ -1,9 +1,13 @@
 /* ===================== 奶蛙幸存者 · 数据表 =====================
    内部画布宽 360 像素（高度随手机比例 640–800），显示时放大 2 倍。速度单位：像素/秒。 */
-const VER="1.5.1";
-const W=360,TOP=0;
-/* 画布高度跟着手机屏幕比例变：最矮 640，最高 800，手机上不留黑边 */
-const H=(()=>{const a=(innerHeight||640)/(innerWidth||360);return Math.round(Math.min(800,Math.max(640,360*a))/2)*2})();
+const VER="1.6.0";
+/* 横屏版：电脑、iPad 横着拿（宽高比 ≥1.2 且短边 ≥600）→ 画布 400 高、宽度跟屏幕比例走（560–760）
+   竖屏（手机）：画布宽 360，高度跟着手机屏幕比例变：最矮 640，最高 800，不留黑边 */
+const isLand=()=>{const w=innerWidth||360,h=innerHeight||640;return w/h>=1.2&&Math.min(w,h)>=600};
+const LAND=isLand();
+const W=LAND?Math.round(Math.min(760,Math.max(560,400*(innerWidth/innerHeight)))/2)*2:360,TOP=0;
+const H=LAND?400:(()=>{const a=(innerHeight||640)/(innerWidth||360);return Math.round(Math.min(800,Math.max(640,360*a))/2)*2})();
+if(LAND)document.documentElement.classList.add("land");
 const HUD_H=58;                       // 顶部 HUD 占的高度（屏幕上）
 const WW=800,WH=1400;                 // 大地图尺寸，镜头跟着奶蛙走
 const WAVES=20;

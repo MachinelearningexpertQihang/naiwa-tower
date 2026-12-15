@@ -391,3 +391,14 @@ p.big{font-size:30px;color:#F6F2EA!important;margin:10px 0 18px!important}
 .mp-grass{background:linear-gradient(180deg,#8ED36A 0,#4E8A4A 55%,#2C4A2C)}.mp-ocean{background:radial-gradient(ellipse at 50% 120%,#06101E 20%,transparent 60%),repeating-linear-gradient(100deg,rgba(191,240,255,.12) 0 14px,transparent 14px 46px),linear-gradient(180deg,#46AEBE,#14304A 70%,#061220)}
 .mp.on{box-shadow:0 0 0 4px #1D1A22,0 0 0 9px #F2C14E}.mp:not(.on){filter:saturate(.6) brightness(.75)}
 .mp i{position:absolute;right:10px;top:10px;font-style:normal;font-size:18px;background:#E8473B;color:#fff;padding:2px 10px;box-shadow:0 0 0 3px #1D1A22}
+
+/* ===== 1.6 横屏版（电脑 / iPad）：战场变宽；菜单、商店、结算这些界面缩放成中间一列 ===== */
+html.land #stage{width:auto}
+html.land #ui>.layer{left:50%;right:auto;bottom:auto;width:720px;height:1280px;margin-left:-360px;transform:scale(.625);transform-origin:50% 0}
+html.land #ui:has(>.layer:not(.hud)){background:rgba(20,18,28,.55)}
+/* 横屏小店：面板更宽，4 件商品排一行，武器栏和装备一屏放下 */
+html.land #ui>.layer.shop{width:1500px;margin-left:-750px}
+html.land .shop .offers{grid-template-columns:repeat(4,1fr)!important}
+html.land .shop .top{height:140px}
+.shop .buy s{font-size:.7em;opacity:.6;margin-right:6px;text-decoration-thickness:3px}
+.shop .rib .sale{font-style:normal;margin-left:10px;font-size:.75em;color:#1D1A22;background:#FF8FB1;padding:0 8px;box-shadow:0 0 0 3px #1D1A22;animation:urg 1s steps(2) infinite}
