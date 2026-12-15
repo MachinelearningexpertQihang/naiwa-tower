@@ -21,6 +21,10 @@ UI.showcase=function(r){const now=performance.now();if(now-SHOW_T<6000&&!r.manua
  if(r.t>=HI.quads)UI.showcase(Object.assign({},r,{manual}));QS.on(r,manual);if(G.boss)BOSS.hit(r)}}
 
 /* ---------- 3. 账本中间：下一个目标 / 最赚钱的牌型 / 最近一次大牌型 ---------- */
+/* 下一个要追的牌型：没翻出过的里面最小的那个，手牌不够就提示去加牌 */
+const MINC={high:1,pair:2,two:4,trips:3,straight:5,flush:5,full:5,quads:4,sflush:5,five:5,ffive:5,six:6,seven:7,fseven:7,eight:8,nine:9,royal:9};
+function nextHandH(){let n=-1;for(let i=1;i<HANDS.length;i++)if(!G.seen[i]){n=i;break}if(n<0)return"";const H_=HANDS[n],need=MINC[H_.k]||5,mx=Math.max(...G.tables.map(T=>T.hand));
+ return`<div class="lgN"><small>下一个牌型</small><b class="gd">${H_.n} · ×${fmt(Math.log10(H_.m))}</b>${need>mx?`<div class="lgTip">要 ${need} 张牌，先给牌桌加牌</div>`:`<div class="lgTip">多翻几次，它会来的</div>`}</div>`}
 UI.info=function(){const L=$("#lgX");if(!L)return;
  let nx=null;for(const u of UPS){const lv=upLv(u.id);if(lv<u.max&&reqOk(u,upLv)){const c=costUp(u,lv);if(!nx||c<nx.c)nx={n:u.n,c}}}
  for(const T of G.tables)if(T.hand<handCap()){const c=costHand(T);if(!nx||c<nx.c)nx={n:`${T.i+1}号桌加一张牌`,c}}
@@ -29,6 +33,7 @@ UI.info=function(){const L=$("#lgX");if(!L)return;
  const bl=G.stats.bigLast;
  L.innerHTML=`<div class="lgN"><small>下一个能买</small><b>${nx?nx.n:"都买齐了"}</b>${nx?`<div class="bar"><i style="transform:scaleX(${k})"></i><em>${F(nx.c)}</em></div>`:""}</div>
   <div class="lgN"><small>最赚钱的牌型</small><b>${best>=0?`${HANDS[best].n} · 共 ${F(bv)}`:"还没有"}</b></div>
+  ${nextHandH()}
   ${bl?`<div class="lgN"><small>最近一次大牌型</small><b class="gd">${HANDS[bl.t].n} +${F(bl.L)}</b></div>`:""}
   ${QS.html()}`};
 {const _l=UI.ledger;UI.ledger=function(){_l();$("#lgL").insertAdjacentHTML("beforebegin",`<div class="lgX" id="lgX"></div>`)}}
@@ -151,6 +156,13 @@ if(BILI_ONLY){const ua=navigator.userAgent||"";
 
 /* ---------- 信箱 + 赞赏码（账本底下第二排按钮） ---------- */
 const LETTERS=[
+ {id:"v11",t:"1.1：一开局就自动翻牌！",p:[
+  "听了大家的意见，前几分钟改了很多：",
+  "· 每手从 <b>3 张牌</b>起步，第一分钟就能翻出对子、两对、三条。",
+  "· 一开局牌桌就会<b>自己翻牌</b>；升级树里的「自动翻牌」变成了「双倍翻牌」。",
+  "· 前期的升级更便宜、更密，几乎每半分钟都有东西可买。",
+  "· 账本里多了「下一个牌型」，告诉你接下来该追什么。",
+  "· 手机吃力时会自动省电；切出去再回来，声音会自己恢复。"]},
  {id:"v10",t:"1.0 来了：大牌演出、安迪决战、每日牌桌",p:[
   "《奶蛙牌：凑大钱》1.0 正式上线啦！这一版加了很多东西：",
   "· 凑出大牌型会有<b>计分演出</b>，一步一步算给你看。",
@@ -183,3 +195,18 @@ function mailDot(){const b=$("#bMail");if(!b)return;const d=b.querySelector(".do
 function addMailRow(){if($("#lgS2")||!$("#ledger .lgS"))return;$("#ledger .lgS").insertAdjacentHTML("afterend",`<div class="lgS" id="lgS2"><button class="pbtn w" id="bMail">信箱</button><button class="pbtn w" id="bZan">赞赏</button></div>`);
  $("#bMail").onclick=()=>{AU.unlock();AU.sfx("ui");UI.mail()};$("#bZan").onclick=()=>{AU.unlock();AU.sfx("ui");UI.zan()};mailDot()}
 {const _lg=UI.ledger;UI.ledger=function(){_lg.apply(this,arguments);addMailRow()}}addMailRow();
+
+/* ---------- 手机吃力时自动降级：先让流动背景变粗、变慢，再关掉它和牌面的晃动 ---------- */
+{let n=0,sum=0,last=0,lv=0;const loop=now=>{requestAnimationFrame(loop);if(last&&!document.hidden&&!PAUSE){const d=now-last;if(d<500){sum+=d;n++}}last=now;
+ if(n>=120){const avg=sum/n;n=0;sum=0;if(avg>40&&lv<2){lv++;
+  if(lv===1){SWIRL.div=9;SWIRL.iv=90;SWIRL.size()}
+  else{document.body.classList.add("lite");if(SET.fx){SET.fx=false;try{save()}catch(e){}UI.say("手机有点吃力，已经自动打开省电模式～",3500)}}}}};requestAnimationFrame(loop)}
+
+/* ---------- 切出去再回来：声音自动恢复 ---------- */
+(function(){const wake=()=>{const c=AU.ctx;if(!c)return;if(c.state!=="running"){try{c.resume()}catch(e){}}};
+ document.addEventListener("visibilitychange",()=>{const c=AU.ctx;if(!c)return;if(document.hidden){try{c.suspend()}catch(e){}}else{wake();setTimeout(wake,300)}});
+ addEventListener("pageshow",wake);addEventListener("focus",wake);
+ ["pointerdown","touchend","keydown"].forEach(t=>addEventListener(t,wake,{capture:true,passive:true}))})();
+
+/* 老存档：牌桌至少 3 张牌（1.1 起开局就是 3 张） */
+if(G&&G.tables)G.tables.forEach(T=>{if(T.hand<3)T.hand=3});

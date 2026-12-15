@@ -73,7 +73,7 @@ function bossStart(e,A,ux,uy){const B=e.E.B,dm=Math.max(1,e.dmg-1);e.fireSq=.2;
   case"pools":for(let i=0;i<A.n;i++){const x=clamp(P.x+rnd(-120,120),14,WW-14),y=clamp(P.y+rnd(-160,160),14,WH-14);WV.marks.push({x,y,r:18,t:.6,T:.6,kind:"pool_"+A.kind,dmg:Math.max(1,e.dmg-2),silent:1})}break;
   case"sweep":e.act={a:"sweep",t:0,A,ang:Math.atan2(P.y-e.y,P.x-e.x)-A.arc/2};AU.sfx("charge");break;
   case"mines":for(let i=0;i<A.n;i++){const a=rnd(0,TAU),dd=rnd(40,150);WV.mines.push({x:clamp(P.x+Math.cos(a)*dd,14,WW-14),y:clamp(P.y+Math.sin(a)*dd,14,WH-14),t:0,dmg:e.dmg,arm:1})}AU.sfx("mine");break;
-  case"clones":for(let i=0;i<A.n;i++){const c=enemyOf("decoy",clamp(e.x+rnd(-80,80),20,WW-20),clamp(e.y+rnd(-80,80),20,WH-20));c.sp=1;c.hp=c.max=20+G.wave*3;c.dmg=e.dmg-1;c.cl=e;WV.en.push(c);poof(c.x,c.y,10,"#9FE8FF")}AU.sfx("tele");break;
+  case"clones":for(let i=0;i<A.n;i++){const c=enemyOf(A.k||"decoy",clamp(e.x+rnd(-80,80),20,WW-20),clamp(e.y+rnd(-80,80),20,WH-20));c.sp=1;c.hp=c.max=20+G.wave*3;c.dmg=e.dmg-1;c.cl=e;WV.en.push(c);poof(c.x,c.y,10,"#9FE8FF")}AU.sfx("tele");break;
   case"tele":WV.warn.push({x:clamp(P.x+rnd(-100,100),20,WW-20),y:clamp(P.y+rnd(-120,120),20,WH-20),t:.9,T:.9,k:"tele",tele:e});break;
   case"minis":{const ks=["m_kungfu","m_napo"];ks.forEach((k,i)=>WV.warn.push({x:clamp(e.x+(i?90:-90),20,WW-20),y:e.y,t:1,T:1,k,mini:1}));break}
   case"coins":{WV.drops.push({x:e.x,y:e.y,v:1+(G.wave>8?1:0),t:0,vy:-60,z:0,vx:rnd(-40,40)});AU.sfx("coinDrop");break}

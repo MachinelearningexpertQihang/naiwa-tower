@@ -187,6 +187,7 @@ function updEnemies(dt){buildGrid();
   const dx=P.x-e.x,dy=P.y-e.y,d=hyp(dx,dy)||1,ux=dx/d,uy=dy/d;let mx=ux,my=uy,sp=e.spd;if(e.slowT>0){e.slowT-=dt;sp*=.55}
   if(Math.abs(dx)>3)e.face=dx>0?1:-1;
   switch(e.E.ai){
+   default:{const o={mx,my,sp};aiExtra(e,dt,d,ux,uy,o);mx=o.mx;my=o.my;sp=o.sp;break}
    case"zig":{const w=Math.sin(e.t*4+e.ph)*.9;mx=ux-uy*w;my=uy+ux*w;break}
    case"shoot":{if(d<95){mx=-ux;my=-uy}else if(d<135){mx=-uy*.6;my=ux*.6}
     e.stT+=dt;if(e.stT>1.9&&e.stT<2.2){sp=0;e.fireSq=.1}if(e.stT>2.2&&d<230&&!P.hidden){e.stT=0;ebullet(e.x,e.y-8,ux,uy,95,Math.round(e.E.bdmg+e.E.bdmgw*(G.wave-1)),"egg");AU.sfx("spit")}break}
@@ -323,7 +324,7 @@ function updDrops(dt){const R=30*(1+ST().pick/100);mergeT-=dt;if(mergeT<=0){merg
   if(d.t>10&&!d.mag&&!d.heal){d.drift=1}
   if(d.drift&&!d.mag){d.x+=dx/dd*40*dt;d.y+=dy/dd*40*dt}
   if(d.pop>0)d.pop-=dt;
-  if(d.mag===2&&!SET.lite&&Math.random()<.5)WV.fx.push({x:d.x,y:d.y-3,vx:0,vy:0,t:.25,c:Math.random()<.5?"#FFF6C8":"#F2C14E",sz:1});
+  if(d.mag&&!SET.lite&&Math.random()<(d.mag===2?.5:.3))WV.fx.push({x:d.x,y:d.y-3,vx:0,vy:0,t:.25,c:Math.random()<.5?"#FFF6C8":"#F2C14E",sz:1});
   if(d.t>.3&&(dd<R||d.mag)){d.mag=d.mag||1;const sp=(d.mag===2?320:170)+d.t*80;d.x+=dx/dd*sp*dt;d.y+=dy/dd*sp*dt}
   if(dd<8&&d.t>.25){WV.drops.splice(i,1);
    if(d.heal){heal(d.heal);AU.sfx("heal")}else if(!WV.done){let v=d.v;G.money+=v;addXp(v);G.pc++;G.pcT=.6;AU.pick(G.pc)}else{G.money+=d.v;addXp(d.v,true);AU.pick(++G.pc)}}}}
@@ -380,12 +381,13 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;
  // 掉落
  for(const d of WV.drops){if(!vis(d.x,d.y,20))continue;const y=Math.round(d.y+d.z),x=Math.round(d.x);if(d.heal){shadow(x,d.y,3);drawImgRot(ICON("heart"),x,y-6,0);continue}
   const s=d.pop>0?1:0;
-  if(d.v<3){// 小奶滴：3×4，不画轮廓，只画一点影子
-   cx.fillStyle="rgba(0,0,0,.25)";cx.fillRect(x-1,y,3,1);cx.fillStyle="#E8E2D4";cx.fillRect(x-1,y-3-s,3,3+s);cx.fillRect(x,y-4-s,1,1);cx.fillStyle="#FFFFFF";cx.fillRect(x-1,y-3-s,1,1)}
-  else if(d.v<8){// 中：一滴大奶
-   shadow(x,d.y+1,3);cx.fillStyle="#1D1A22";cx.fillRect(x-3,y-6,6,7);cx.fillRect(x-2,y-8,4,2);cx.fillStyle="#F6F2EA";cx.fillRect(x-2,y-5,4,5);cx.fillRect(x-1,y-7,2,2);cx.fillStyle="#FFFFFF";cx.fillRect(x-1,y-5,1,2);cx.fillStyle="#C9C3B6";cx.fillRect(x-2,y-1,4,1)}
-  else{// 大：一小瓶奶，会闪
-   shadow(x,d.y+1,4);cx.fillStyle="#1D1A22";cx.fillRect(x-4,y-9,8,10);cx.fillRect(x-2,y-12,4,3);cx.fillStyle="#F6F2EA";cx.fillRect(x-3,y-8,6,8);cx.fillStyle="#F2C14E";cx.fillRect(x-1,y-11,2,2);cx.fillStyle="#4FA0E8";cx.fillRect(x-3,y-7,6,1);if((TIME*3+d.x|0)%4===0){cx.fillStyle="#FFFFFF";cx.fillRect(x-2,y-6,1,3)}}}
+  const sh=(TIME*4+d.x*.37|0)%6===0;   // 金奶滴：带黑边，隔一会儿闪一下
+  if(d.v<3){// 小：4×5 金滴
+   shadow(x,d.y+1,2);cx.fillStyle="#1D1A22";cx.fillRect(x-3,y-5-s,6,6+s);cx.fillRect(x-2,y-7-s,4,2);cx.fillStyle="#F2C14E";cx.fillRect(x-2,y-4-s,4,4+s);cx.fillRect(x-1,y-6-s,2,2);cx.fillStyle="#C8902A";cx.fillRect(x-2,y-1,4,1);cx.fillStyle=sh?"#FFFFFF":"#FFF2A8";cx.fillRect(x-1,y-4-s,1,2)}
+  else if(d.v<8){// 中：大金滴
+   shadow(x,d.y+1,3);cx.fillStyle="#1D1A22";cx.fillRect(x-4,y-7,8,8);cx.fillRect(x-3,y-9,6,2);cx.fillRect(x-1,y-11,2,2);cx.fillStyle="#F2C14E";cx.fillRect(x-3,y-6,6,6);cx.fillRect(x-2,y-8,4,2);cx.fillStyle="#C8902A";cx.fillRect(x-3,y-1,6,1);cx.fillRect(x+2,y-5,1,4);cx.fillStyle=sh?"#FFFFFF":"#FFF2A8";cx.fillRect(x-2,y-6,1,3);cx.fillRect(x-1,y-8,1,1)}
+  else{// 大：一小瓶金奶，会闪
+   shadow(x,d.y+1,4);cx.fillStyle="#1D1A22";cx.fillRect(x-5,y-10,10,11);cx.fillRect(x-3,y-13,6,3);cx.fillStyle="#F2C14E";cx.fillRect(x-4,y-9,8,9);cx.fillStyle="#E8473B";cx.fillRect(x-2,y-12,4,2);cx.fillStyle="#C8902A";cx.fillRect(x-4,y-1,8,1);cx.fillStyle="#FFF6C8";cx.fillRect(x-4,y-6,8,1);if(sh||(TIME*3+d.x|0)%4===0){cx.fillStyle="#FFFFFF";cx.fillRect(x-3,y-8,1,4)}}}
  // 角色按 y 排序
  const L=[];for(const o of OBS)if(vis(o.x,o.y,60))L.push([o.y,3,o]);for(const e of WV.en)if(vis(e.x,e.y,80))L.push([e.y,0,e]);for(const g of WV.eggs)L.push([g.y,2,g]);L.push([P.y,1,P]);L.sort((a,b)=>a[0]-b[0]);
  for(const it of L){const ty=it[1],o=it[2];if(ty!==1&&!vis(o.x,o.y,80))continue;if(ty===0)drawEnemy(o);else if(ty===2)drawEgg(o);else if(ty===3)drawObs(o);else drawPlayer()}

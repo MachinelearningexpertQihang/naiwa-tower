@@ -6,14 +6,14 @@ const CFG={
  mastBase:1000,mastTF:3,mastG:1.25,mastM:.1,
  expBase:5000,expG:1.6,expDur:240,
  chipDiv:8,chipPow:1/5,chipBonus:.1,chipK:30,
- tapCd:1.1,crownAt:28,crownM:.5,costScale:5,autoInt:8
+ tapCd:.6,crownAt:28,crownM:.5,costScale:12,autoInt:3
 };
 let G=null;const CB={};       // CB.flip/CB.debt/CB.unit… 由界面挂
 let UID=1;const GROWN=40;
 const R=Math.random;
 function newCard(s,r,q){return{id:UID++,s,r,q:q||0}}
 function stdDeck(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<=14;r++)d.push(newCard(s,r,0));return d}
-function newTable(i){return{i,deck:stdDeck(),hand:1,auto:0,t:0,cd:0,last:null,flips:0,badge:null,exp:null,windNext:false,earn:Z,best:0}}
+function newTable(i){return{i,deck:stdDeck(),hand:3,auto:0,t:0,cd:0,last:null,flips:0,badge:null,exp:null,windNext:false,earn:Z,best:0}}
 function freshMeta(){return{chips:0,chipsGot:0,cup:{},crowns:0,crownsGot:0,kup:{},seen:{},units:0,ach:{},lifeAll:Z,lifeK:Z,debt:0,
  expN:0,stats:{flips:0,hands:{},taps:0,prest:0,crown:0,play:0},muted:false,saveT:0,cupLast:{},bossHp:null}}
 function newRun(keepMeta){
@@ -55,13 +55,15 @@ const mastStep=()=>CFG.mastM*(1+.2*cupLv("cmast"));
 const MS=lv=>Math.floor(lv/CFG.autoMs)*Math.log10(2);
 function handL(t){const l=mastLv(t);return Math.log10(HANDS[t].m)+Math.log10(1+l*mastStep())+MS(l)}
 function tableL(T){return Math.log10(1+T.auto*CFG.autoM)+MS(T.auto)}
-function autoInt(T){let v=CFG.autoInt*Math.pow(.93,upLv("speed"));if(T.badge==="horse")v*=.75;return Math.max(.5,v)}
+function autoInt(T){let v=CFG.autoInt*(upLv("auto")?.5:1)*Math.pow(.93,upLv("speed"));if(T.badge==="horse")v*=.75;return Math.max(.5,v)}
 
 /* ---------- 翻牌 ---------- */
 let GL_CACHE=0,GL_T=-1;
 function flip(T,manual,ctx){
  const k=Math.min(T.hand,T.deck.length),pool=T.deck.slice(),cs=[];
  for(let i=0;i<k;i++){const j=(R()*pool.length)|0;cs.push(pool[j]);pool[j]=pool[pool.length-1];pool.pop()}
+ /* 新手好运：还没翻出过对子的话，第 3 次翻牌保证一对 */
+ if(!G.seen[HI.pair]&&G.stats.flips>=2&&cs.length>=2){const j=pool.findIndex(c=>c.r===cs[0].r);if(j>=0)cs[1]=pool[j]}
  const t=evalHand(cs);
  for(const c of cs)if(c.gr&&c.r<maxRank()){c.gn=(c.gn||0)+1;if(c.gn>=GROWN){c.gn=0;c.r++;if(c.r>=14)G.stats.grown=(G.stats.grown||0)+1;CB.grow&&CB.grow(T,c)}}
  const aceM=Math.pow(1.25,upLv("ace"));
@@ -85,11 +87,13 @@ function spend(L){if(!B.ge(G.money,L))return false;G.money=B.sub(G.money,L);retu
 
 /* ---------- 价格 ---------- */
 const lg=Math.log10;const CS=()=>lg(CFG.costScale);
-function costUp(u,lv){return lg(u.c)+lv*lg(u.g)+CS()}
-function costHand(T){return CS()+lg(CFG.handBase)+(T.hand-1)*lg(CFG.handG)+T.i*lg(CFG.tableG)}
-function costAuto(T,lv){return CS()+lg(CFG.autoBase)+(lv==null?T.auto:lv)*lg(CFG.autoG)+T.i*lg(CFG.autoTF)}
-function costMast(t){return CS()+lg(CFG.mastBase)+t*lg(CFG.mastTF)+mastLv(t)*lg(CFG.mastG)}
-function costExp(kind){const b=CS()+lg(CFG.expBase)+G.expN*lg(CFG.expG);return kind==="destroy"?b-lg(2):kind==="merge"?b+lg(2):b}
+/* 前期便宜、后期贵：原价越低涨得越少（原价 100 约 ×1.2，2000 约 ×5，6000 以上 ×12） */
+const SC=r=>r+lg(Math.min(CFG.costScale,1+Math.pow(10,Math.min(r,9))/500));
+function costUp(u,lv){return SC(lg(u.c)+lv*lg(u.g))}
+function costHand(T){return SC(lg(CFG.handBase)+(T.hand-3)*lg(CFG.handG)+T.i*lg(CFG.tableG))}
+function costAuto(T,lv){return SC(lg(CFG.autoBase)+(lv==null?T.auto:lv)*lg(CFG.autoG)+T.i*lg(CFG.autoTF))}
+function costMast(t){return SC(lg(CFG.mastBase)+t*lg(CFG.mastTF)+mastLv(t)*lg(CFG.mastG))}
+function costExp(kind){const b=SC(lg(CFG.expBase)+G.expN*lg(CFG.expG));return kind==="destroy"?b-lg(2):kind==="merge"?b+lg(2):b}
 const reqOk=(u,lvf)=>!u.req||u.req.every(r=>lvf(r)>0);
 
 function buyUp(id){const u=UPI[id],lv=upLv(id);if(lv>=u.max||!reqOk(u,upLv))return false;if(!spend(costUp(u,lv)))return false;
@@ -131,7 +135,7 @@ function pickMeta(){const M={};for(const k of Object.keys(freshMeta()))M[k]=G[k]
 function tick(dt){G.t+=dt;G.stats.play+=dt;
  G.buffs=G.buffs.filter(b=>(b.t-=dt)>0);
  const res={},out=[];
- if(upLv("auto")){for(const T of G.tables){T.t+=dt;const iv=autoInt(T);if(T.t>=iv){T.t-=iv;if(T.t>iv)T.t=0;out.push(T)}}}
+ {for(const T of G.tables){T.t+=dt;const iv=autoInt(T);if(T.t>=iv){T.t-=iv;if(T.t>iv)T.t=0;out.push(T)}}}
  for(const T of G.tables){if(T.cd>0)T.cd-=dt;if(T.frozen>0)T.frozen-=dt;
   if(T.exp&&!T.exp.done){T.exp.t+=dt;if(T.exp.t>=T.exp.dur){T.exp.done=true;CB.expDone&&CB.expDone(T)}}}
  const rs=[];for(const T of out){if(T.frozen>0)continue;const r=flip(T,false,{res,big3:G.big3||0});r.T=T;rs.push(r)}

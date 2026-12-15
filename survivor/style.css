@@ -359,3 +359,28 @@ p.big{font-size:30px;color:#F6F2EA!important;margin:10px 0 18px!important}
 .letter p{font-size:24px;line-height:1.55;margin:0 0 10px;color:#2A2630!important}.letter p b{font-weight:normal;color:#C8541E}.letter .ltS{text-align:right;font-size:22px;color:#6E6A62;margin:6px 0 16px}.letter .pb{display:block;margin:0 auto}
 .zanB{width:600px;text-align:center}.zanB img{width:300px;display:block;margin:12px auto 4px;box-shadow:0 0 0 5px #1D1A22}.zanB small{font-size:22px;color:#9A93AA}
 .zanB p{text-align:left;font-size:23px;line-height:1.55;margin:10px 0 0}.zanB p b{font-weight:normal;color:#F2C14E}.zanB .pb{margin-top:16px}
+.chOk[hidden]{display:none!important}
+/* 1.3 出发页 */
+.first{width:600px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 30px;margin:20px 0 26px}.first .pt{height:170px;display:flex;align-items:center}
+.first>b{font-weight:normal;font-size:36px;color:#F2C14E;margin-bottom:6px}.first p{font-size:27px;line-height:1.5;margin:2px 0;color:#F6F2EA;text-align:center}.first p b{font-weight:normal;color:#7BE0A0}
+.pb.big{font-size:44px;padding:18px 70px;margin-bottom:18px}.pb.big small{display:block;font-size:22px;opacity:.85}
+.stp{display:inline-block;width:40px;height:40px;line-height:40px;text-align:center;margin-right:10px;font-style:normal;color:#1D1A22;background:#F2C14E;box-shadow:0 0 0 3px #1D1A22}
+.goBar{position:sticky;bottom:0;width:100%;display:flex;gap:16px;align-items:center;justify-content:center;padding:14px 0 6px;background:linear-gradient(transparent,#1D1A22 30%)}.goBar .pb.big{margin:0;flex:1}
+.wcard.on{transform:translateY(-6px);box-shadow:0 0 0 4px #F2C14E,0 0 20px rgba(242,193,78,.6)}
+.pick [hidden]{display:none!important}.hatT{align-self:flex-start;margin:4px 0 10px}
+/* 1.3 本波目标 */
+.goal{position:absolute;left:16px;top:128px;width:300px;padding:8px 14px 10px;pointer-events:none;animation:bin .3s both}
+.goal small{display:block;font-size:18px;color:#9A93AA}.goal b{display:block;font-weight:normal;font-size:22px;color:#F6F2EA}
+.goal i{display:block;height:8px;margin-top:6px;background:#1D1A22}.goal s{display:block;height:100%;background:#F2C14E;transform-origin:0 50%;text-decoration:none}
+.goal.ok{box-shadow:0 0 0 4px #7BE0A0}.goal.ok b{color:#7BE0A0}.goal.ok s{background:#7BE0A0}.goal.no{opacity:.45}.goal.no b{text-decoration:line-through}
+/* 1.3 小店数值预览 */
+.sr em{font-style:normal;font-size:18px;color:#9A93AA;margin-left:auto;padding-left:8px}
+/* 1.3 图鉴 */
+.cdx .box{width:660px;max-height:88%;display:flex;flex-direction:column;align-items:center}.cdx .tabs{display:flex;gap:10px;margin:10px 0}
+.dex2{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;overflow-y:auto;padding:6px;flex:1;min-height:0}
+.cdC{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:8px 4px;min-height:130px;background:#F6F2EA;color:#1D1A22;border:0;font:inherit;box-shadow:0 0 0 4px #1D1A22}
+.cdC .p{flex:1;display:flex;align-items:center;justify-content:center}.cdC b{font-weight:normal;font-size:20px;line-height:1.2}
+.cdC.unk{background:#3A3346;color:#7A7488}.cdC.beat{box-shadow:0 0 0 4px #1D1A22,0 0 0 8px #F2C14E}
+.cdx1 .box{width:560px;display:flex;flex-direction:column;align-items:center;gap:8px}.cdx1 .bg{min-height:170px;display:flex;align-items:center;justify-content:center}
+.cdx1 .nm{font-weight:normal;font-size:40px;color:#F2C14E}.cdx1 p{font-size:24px;line-height:1.5;text-align:center;margin:0;color:#F6F2EA}
+.cdx1 .rows{width:100%;display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}.cdx1 .rows div{display:flex;gap:12px;font-size:22px;padding:6px 12px;background:#2C2536}.cdx1 .rows small{color:#9A93AA;font-size:20px;min-width:80px}

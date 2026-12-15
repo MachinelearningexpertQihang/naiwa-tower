@@ -7,7 +7,7 @@ SRC='/home/claude/naiwa-unbox/art/'
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DARK=(29,26,34);RED=(92,18,32)
 def pix(name,H,K=24,ol=DARK,flip=False,hue=None,sat=1.0,val=1.0):
-    im=Image.open(SRC+name+'.webp').convert('RGBA');im=im.crop(im.getbbox())
+    im=Image.open((name if name.startswith('/') else SRC+name)+'.webp').convert('RGBA');im=im.crop(im.getbbox())
     if flip:im=im.transpose(Image.FLIP_LEFT_RIGHT)
     w=max(1,round(im.width*H/im.height))
     sm=im.resize((w,H),Image.LANCZOS);a=np.array(sm).astype(np.float32);mask=a[...,3]>120
@@ -32,6 +32,14 @@ S={
  # 小怪（红描边，一眼看出是敌人）
  'e_dog':('dg',24,RED),'e_mouse':('ms',17,RED),'e_snake':('snar',25,RED),'e_chick':('ck',24,RED),
  'e_cat':('ct',32,RED),'e_purple':('e_v_m4',27,RED),'e_plague':('e_plague',36,RED),'e_imp':('e_imp',32,RED),
+ # 1.3 新小怪
+ 'e_nurse':('e_v_sage',28,RED),'e_shield':('e_v_castlelord',30,RED),'e_spit':('e_v_swampfrog',27,RED),'e_ghost':('e_v_jx_mist',28,RED),'e_mimic':('e_v_mimic2',26,RED),
+ # 1.3 奶蛙之塔的首领
+ 't_rockfrog':('/home/claude/naiwa-tower/img/e_v_brock',60,RED),'t_king':('/home/claude/naiwa-tower/img/e_xsk',60,RED),'t_fogwhite':('/home/claude/naiwa-tower/img/e_xsw_f',58,RED),'t_snakeking':('/home/claude/naiwa-tower/img/e_snb',60,RED),
+ 't_bishop':('/home/claude/naiwa-tower/img/e_v_bishop',62,RED),'t_count':('/home/claude/naiwa-tower/img/e_vp',60,RED),'t_witch':('/home/claude/naiwa-tower/img/e_dghw',60,RED),'t_buddha':('/home/claude/naiwa-tower/img/e_hg',60,RED),'t_tophat':('/home/claude/naiwa-tower/img/e_dm',60,RED),
+ 't_thunderking':('/home/claude/naiwa-tower/img/e_v_bthunder_f',62,RED),'t_iceking':('/home/claude/naiwa-tower/img/e_c7',62,RED),'t_bloodbeast':('/home/claude/naiwa-tower/img/e_xch',62,RED),'t_snowking':('/home/claude/naiwa-tower/img/e_v_snowk2',60,RED),
+ 't_fourhead':('/home/claude/naiwa-tower/img/e_v_bfour',64,RED),'t_boilerdragon':('/home/claude/naiwa-tower/img/e_xcf',62,RED),'t_lavagiant':('/home/claude/naiwa-tower/img/e_v_lava_f',66,RED),'t_pearlqueen':('/home/claude/naiwa-tower/img/e_v_pot',60,RED),
+ 't_general':('/home/claude/naiwa-tower/img/e_v_general_f',66,RED),'t_shadow':('/home/claude/naiwa-tower/img/e_xsh',62,RED),'t_fallen':('/home/claude/naiwa-tower/img/e_v_bfallen_f',64,RED),'t_cosmicegg':('/home/claude/naiwa-tower/img/e_egf',62,RED),
  # 首领
  'b_gate':('xcf',58,RED),'b_boss':('bx',72,RED),
  'b_dog':('dg',56,RED),'b_snake':('snar',60,RED,{'hue':-70,'sat':1.2}),'b_chick':('ck',58,RED,{'hue':150,'sat':1.3}),

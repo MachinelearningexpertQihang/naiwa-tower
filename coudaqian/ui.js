@@ -134,7 +134,7 @@ UI.bar=function(force){const now=performance.now();if(!force&&now-lastBar<250)re
  UI.slotHeads()};
 function bulkBuy(cost,buy){const n=upLv("bulk")?(BULK==="max"?1e4:BULK):1;let k=0;while(k<n&&B.ge(G.money,cost())&&buy())k++;return k}
 function bulkCost(cost,lv,step){const n=upLv("bulk")?(BULK==="max"?1:BULK):1;if(n===1)return cost;return cost+Math.log10((Math.pow(10,step*n)-1)/(Math.pow(10,step)-1))}
-UI.timers=function(){const on=upLv("auto");for(const T of G.tables){const e=document.querySelector(`#sl${T.i} .sT`);if(!e)continue;e.style.visibility=on?"":"hidden";if(on)e.firstChild.style.transform=`scaleX(${Math.min(1,T.t/autoInt(T))})`}};
+UI.timers=function(){const on=true;for(const T of G.tables){const e=document.querySelector(`#sl${T.i} .sT`);if(!e)continue;e.style.visibility=on?"":"hidden";if(on)e.firstChild.style.transform=`scaleX(${Math.min(1,T.t/autoInt(T))})`}};
 
 /* ---------- 翻牌结果 ---------- */
 let fltN=0,coinN=0,logT=0;
@@ -159,7 +159,7 @@ UI.coins=function(el,n){if(coinN>30)return;const p=rel(el),dd=$("#lgM .drop"),to
   setTimeout(()=>{c.remove();coinN--;if(i===0)AU.sfx("coin")},1000+i*40)}};
 UI.banner=function(big,small,ms){const old=$(".ban");if(old)old.remove();const b=h(`<div class="ban"><b>${big}</b>${small?`<small>${small}</small>`:""}</div>`);$("#fx").appendChild(b);setTimeout(()=>{b.classList.add("out");setTimeout(()=>b.remove(),400)},ms||1600)};
 UI.toast=t=>UI.banner("",t,1400);
-UI.newHand=function(t){AU.sfx(t>=HI.quads?"huge":"big");UI.banner("新牌型！"+HANDS[t].n,"图鉴 +1 · 全部收益永久 +5%",2000);UI.log(`<b>新牌型：${HANDS[t].n}</b>`);if(t>=HI.trips)setTimeout(()=>UI.say(pick(ANDI.big)),600)};
+UI.newHand=function(t){AU.sfx(t>=HI.quads?"huge":"big");UI.banner("新牌型！"+HANDS[t].n,`每次 ×${fmt(Math.log10(HANDS[t].m))} 倍 · 全部收益永久 +5%`,2200);UI.log(`<b>新牌型：${HANDS[t].n}</b>`);if(t>=HI.trips)setTimeout(()=>UI.say(pick(ANDI.big)),600)};
 
 /* ---------- 远征 ---------- */
 UI.expLabel=function(T,b){
@@ -332,10 +332,10 @@ function offline(){const now=Date.now();if(!G.saveT||G.ips===Z)return;let s=(now
 UI.coach=function(el,txt,below){$$(".coach").forEach(x=>x.remove());if(!el)return;const p=rel(el);const c=h(`<div class="coach${below?" up":""}">${txt}</div>`);$("#fx").appendChild(c);
  const w=c.offsetWidth,x=Math.max(10,Math.min(SW-w-10,p.x+p.w/2-w/2));c.style.left=x+"px";c.style.setProperty("--ax",(p.x+p.w/2-x)+"px");c.style.top=(below?p.y+p.h+18:p.y-c.offsetHeight-18)+"px"};
 UI.coachCheck=function(){if(!G)return;const t=G.tut||0;$$(".coach").forEach(x=>x.remove());const W=UI.win,ovOn=$("#ov").className==="on";
- if(t===0){if(G.stats.flips>0){G.tut=1;return UI.coachCheck()}if(!ovOn){const s=$("#sl0");s&&UI.coach(s.querySelector(".hand"),"点绿桌子翻一张牌，点数就是奶滴！",true)}return}
+ if(t===0){if(G.stats.flips>0){G.tut=1;return UI.coachCheck()}if(!ovOn){const s=$("#sl0");s&&UI.coach(s.querySelector(".hand"),"牌桌会自己翻牌～点它可以翻得更快！",true)}return}
  if(t===1){if(upLv("tap")){G.tut=2;return UI.coachCheck()}if(B.ge(G.money,costUp(UPI.tap,0))){if(!ovOn)UI.coach($('#side [data-m=up]'),"攒够了！去「升级」买「用力翻」");else if(W==="up"&&SUB==="tree")UI.coach($('.ndDet .pbtn'),"点「买」")}return}
- if(t===2){if(upLv("auto")){G.tut=3;UI.say("牌桌会自己翻了～你可以发会儿呆");return UI.coachCheck()}if(B.ge(G.money,costUp(UPI.auto,0))){if(!ovOn)UI.coach($('#side [data-m=up]'),"去买「自动翻牌」，牌桌就会自己翻");else if(W==="up"&&SUB==="tree"){if(TREE.sel!=="auto"&&$('.nd[data-u=auto]'))UI.coach($('.nd[data-u=auto]'),"点「自动翻牌」",true);else UI.coach($('.ndDet .pbtn'),"点「买」")}}return}
- if(t===3){if(G.tables[0].hand>=2){G.tut=4;return}if(!ovOn&&B.ge(G.money,costHand(G.tables[0])))UI.coach($('#bar [data-a=hand]'),"多一张牌，就能翻出「一对」！")}};
+ if(t===2){if(upLv("auto")){G.tut=3;UI.say("翻得快一倍了！你可以发会儿呆～");return UI.coachCheck()}if(B.ge(G.money,costUp(UPI.auto,0))){if(!ovOn)UI.coach($('#side [data-m=up]'),"去买「双倍翻牌」，自动翻得快一倍");else if(W==="up"&&SUB==="tree"){if(TREE.sel!=="auto"&&$('.nd[data-u=auto]'))UI.coach($('.nd[data-u=auto]'),"点「双倍翻牌」",true);else UI.coach($('.ndDet .pbtn'),"点「买」")}}return}
+ if(t===3){if(G.tables[0].hand>=4){G.tut=4;return}if(!ovOn&&B.ge(G.money,costHand(G.tables[0])))UI.coach($('#bar [data-a=hand]'),"多一张牌，更容易凑出「两对」「三条」！")}};
 
 /* ---------- 排行榜（B站）：跟奶蛙卡牌铺同一套写法 ---------- */
 const LBX={
@@ -388,8 +388,8 @@ const SWIRL={on:false,gl:null,t0:performance.now(),last:0,
   gl.useProgram(pr);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const lp=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
   this.u={t:gl.getUniformLocation(pr,"t"),r:gl.getUniformLocation(pr,"r"),a:gl.getUniformLocation(pr,"a"),b:gl.getUniformLocation(pr,"b"),c:gl.getUniformLocation(pr,"c")};this.on=true;this.size()},
- size(){if(!this.cv)return;const f=$("#felt");const w=Math.max(40,Math.round(f.clientWidth/5)),h=Math.max(30,Math.round(f.clientHeight/5));this.cv.width=w;this.cv.height=h;if(this.gl)this.gl.viewport(0,0,w,h)},
- draw(now){if(!this.gl||!SET.fx||document.hidden)return;if(now-this.last<40)return;this.last=now;const gl=this.gl,P=this.PAL[Math.min(this.PAL.length-1,G?G.debt:0)];
+ size(){if(!this.cv)return;const f=$("#felt"),dv=this.div||5;const w=Math.max(40,Math.round(f.clientWidth/dv)),h=Math.max(30,Math.round(f.clientHeight/dv));this.cv.width=w;this.cv.height=h;if(this.gl)this.gl.viewport(0,0,w,h)},
+ draw(now){if(!this.gl||!SET.fx||document.hidden)return;if(now-this.last<(this.iv||40))return;this.last=now;const gl=this.gl,P=this.PAL[Math.min(this.PAL.length-1,G?G.debt:0)];
   gl.uniform1f(this.u.t,(now-this.t0)/1000);gl.uniform2f(this.u.r,this.cv.width,this.cv.height);gl.uniform3fv(this.u.a,P[0]);gl.uniform3fv(this.u.b,P[1]);gl.uniform3fv(this.u.c,P[2]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}};
 
 /* ---------- 主循环 ---------- */
