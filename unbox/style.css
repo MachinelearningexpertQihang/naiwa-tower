@@ -1135,7 +1135,7 @@ button{font-family:inherit;cursor:pointer}
 .mc.r-BR b,.mc.r-BUR b{color:#111}
 /* ---------- 底部抽屉 v4：毛玻璃 ---------- */
 .nav.drw{left:10px;right:10px;bottom:10px;height:84px;gap:8px;padding:6px;border-radius:20px;
- background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+ background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.35),0 10px 26px rgba(0,0,0,.45)}
 .nav.drw button{border-radius:15px;padding-bottom:9px;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.4)}
@@ -1536,7 +1536,7 @@ button{font-family:inherit;cursor:pointer}
 .dPop.heal{color:#5CE08A}
 #duel .dBuff{position:absolute;z-index:6;display:flex;flex-wrap:wrap;gap:5px;pointer-events:none;top:auto;bottom:auto;right:auto}
 #duel .dBuff.op{left:470px;width:230px;top:362px}
-#duel .dBuff.me{left:466px;width:240px;top:752px}
+#duel .dBuff.me{left:14px;width:244px;top:776px}
 #duel .dBuff i{font-size:13px;padding:5px 8px}
 /* 2.2 选卡页：羁绊、职业、召唤师 */
 .pkInfo{position:absolute;top:38px;width:236px;color:#F3EFE7;z-index:2}
@@ -1755,3 +1755,18 @@ button{font-family:inherit;cursor:pointer}
 @keyframes hfSpark{0%{transform:translate(0,0) scale(var(--s)) rotate(0)}100%{transform:translate(var(--dx),var(--dy)) scale(0) rotate(200deg)}}
 #duel.lunge-me .dMe .dAct,#duel.lunge-op .dOp .dAct{visibility:hidden}
 .dHitFx{z-index:70}
+/* 2.5：评级卡的标签不再盖住卡面——卡缩进硬壳里，标签在上面 */
+.pc.graded{background:linear-gradient(160deg,#f4f7f9,#dbe2e8 45%,#f8fafb 70%,#cfd7de)}
+.pc.graded .pcIn{transform:scale(.84);transform-origin:50% 96%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 0 0 6px #ece6d8,0 0 0 8px #a89f8c}
+.slabL{height:62px}
+
+/* 2.5 性能：一直在重绘的动画改掉（手机上卡） */
+.bpSheen,.bpTop .face::after{animation:none!important}
+.cab .pcHolo,.room .pcHolo{animation:none!important}
+#snow{animation:none;background:none;overflow:hidden}
+#snow::before{content:"";position:absolute;left:-40px;right:-40px;top:-1260px;bottom:0;will-change:transform;
+ background-image:radial-gradient(circle,#fff 0 2px,transparent 2.6px),radial-gradient(circle,rgba(255,255,255,.8) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.6) 0 1px,transparent 1.5px);
+ background-size:140px 140px,90px 90px,60px 60px;background-position:0 0,40px 20px,10px 50px;animation:snowT 80s linear infinite}
+@keyframes snowT{to{transform:translate3d(0,1260px,0)}}
+.induel #snow::before,.induel .room *,.induel .room::before,.induel .room::after,.induel .bpBody::after,.induel .nav *{animation-play-state:paused!important}
+.bp.th-legend .bpBody::after{animation:none!important}

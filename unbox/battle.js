@@ -326,12 +326,13 @@ DU.logReset=function(){DU.logQ=[];DU.logLast="";DU.logBusy=0;if(DU.logEl){DU.log
 DU.bgPal=function(){const B=DU.B,F=B&&B.field;const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
  if(F&&F.c){const c=hex(F.c);return[[c[0]*.45|0,c[1]*.45|0,c[2]*.45|0],c.map(x=>Math.min(255,x*1.05|0)),[10,12,20]]}
  return[[18,92,112],[190,48,66],[8,14,22]]};
-DU.bg=function(){const d=DU.el;if(!d)return;const W=54,H=96;let cv=DU.bgEl;if(!cv){cv=DU.bgEl=document.createElement("canvas");cv.className="dBg";cv.width=W;cv.height=H}
- if(cv.parentNode!==d)d.insertBefore(cv,d.firstChild);if(DU.bgRun)return;DU.bgRun=1;const x=cv.getContext("2d"),img=x.createImageData(W,H),D=img.data;let last=0;
- /* 每个像素的半径、角度、暗角只算一次 */
- const N=W*H,RA=new Float32Array(N),AA=new Float32Array(N),VG=new Float32Array(N);for(let py=0,i=0;py<H;py++){const v=(py/H-.5)*1.8;for(let px=0;px<W;px++,i++){const u=px/W-.5,r=Math.sqrt(u*u+v*v);RA[i]=r;AA[i]=Math.atan2(v,u)+r*2.6;VG[i]=Math.min(1,r*1.25)*.55}}
- const step=t=>{if(!DU.el||!document.body.contains(cv)||!DU.B){DU.bgRun=0;return}requestAnimationFrame(step);if(t-last<66)return;last=t;const P=DU.bgPal(),T=t/1000*.22,a0=P[0],a1=P[1],a2=P[2];
-  for(let i=0,j=0;i<N;i++,j+=4){const r=RA[i],a=AA[i]-T*1.4;let k=Math.sin(a*2+Math.sin(r*5-T*2)*1.3)*.5+.5;k=k*k*(3-2*k);const k2=Math.sin(r*7-T*1.7)*.5+.5,m=k*.75+k2*.25,w=VG[i],q=1-w;
-   D[j]=(a0[0]+(a1[0]-a0[0])*m)*q+a2[0]*w;D[j+1]=(a0[1]+(a1[1]-a0[1])*m)*q+a2[1]*w;D[j+2]=(a0[2]+(a1[2]-a0[2])*m)*q+a2[2]*w;D[j+3]=255}
-  x.putImageData(img,0,0)};requestAnimationFrame(step)};
+DU.bg=function(){const d=DU.el;if(!d)return;const W=72,H=128;let cv=DU.bgEl;if(!cv){cv=DU.bgEl=document.createElement("canvas");cv.className="dBg";cv.width=W;cv.height=H}
+ if(cv.parentNode!==d)d.insertBefore(cv,d.firstChild);
+ /* 2.5：背景只在换场地时画一次（以前每秒重画 15 次，手机上卡、看着也像在闪） */
+ const P=DU.bgPal(),key=JSON.stringify(P);if(DU.bgKey===key)return;DU.bgKey=key;
+ const x=cv.getContext("2d"),img=x.createImageData(W,H),D=img.data,a0=P[0],a1=P[1],a2=P[2],T=1.3;
+ for(let py=0,j=0;py<H;py++){const v=(py/H-.5)*1.8;for(let px=0;px<W;px++,j+=4){const u=px/W-.5,r=Math.sqrt(u*u+v*v),a=Math.atan2(v,u)+r*2.6-T*1.4;
+  let k=Math.sin(a*2+Math.sin(r*5-T*2)*1.3)*.5+.5;k=k*k*(3-2*k);const k2=Math.sin(r*7-T*1.7)*.5+.5,m=k*.75+k2*.25,w=Math.min(1,r*1.25)*.55,q=1-w;
+  D[j]=(a0[0]+(a1[0]-a0[0])*m)*q+a2[0]*w;D[j+1]=(a0[1]+(a1[1]-a0[1])*m)*q+a2[1]*w;D[j+2]=(a0[2]+(a1[2]-a0[2])*m)*q+a2[2]*w;D[j+3]=255}}
+ x.putImageData(img,0,0)};
 {const _d=DU.draw;DU.draw=function(){const r=_d.apply(this,arguments);try{if(DU.B&&!DU.B.over&&DU.el&&DU.el.classList.contains("dBoard"))DU.bg()}catch(e){}return r}}

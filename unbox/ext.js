@@ -370,3 +370,5 @@ UI.rkList=function(list,b){const nm=r=>String(r.nickname||"奶蛙").replace(/[<>
  const t3=list.slice(0,3),rest=list.slice(3),order=[1,0,2];
  const pod=`<div class="rkPod">${order.filter(i=>t3[i]).map(i=>`<div class="pd p${i+1}"><div class="pdAv"><img src="art/${av(i)}.webp" alt=""><i>${i+1}</i></div><b>${nm(t3[i])}</b><em>${sc(t3[i])}</em><span class="pdBase">${["冠军","亚军","季军"][i]}</span></div>`).join("")}</div>`;
  return pod+`<div class="rkList">${rest.map((r,i)=>`<div class="rkR"><b>${r.rank||i+4}</b><img src="art/${av(i+3)}.webp" alt=""><span>${nm(r)}</span><em>${sc(r)}</em></div>`).join("")}</div>`};
+/* 2.5：对战/擂台盖住店里时，店里的动画先停 */
+(function(){const st=document.getElementById("stage")||document.body;const f=()=>document.body.classList.toggle("induel",!!document.getElementById("duel"));new MutationObserver(f).observe(st,{childList:true});f()})();

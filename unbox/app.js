@@ -79,7 +79,7 @@ function giftFrom(who,v){goal("gift");let gift=GIFTS[0];for(const q of GIFTS)if(
 function toast(s){const e=document.createElement("div");e.className="toast";e.textContent=s;const b=$("#toast");if(b.children.length>2)b.firstChild.remove();b.appendChild(e);setTimeout(()=>e.remove(),3600)}
 /* 彩纸（画在直播间上的 canvas） */
 const PFX={p:[],cv:null,g:null};
-function fxLoop(){requestAnimationFrame(fxLoop);if(!PFX.g)return;const g=PFX.g;g.clearRect(0,0,720,780);const dt=1/60;PFX.p=PFX.p.filter(p=>(p.t+=dt)<p.l);for(const p of PFX.p){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.min(1,(p.l-p.t)*2);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()}}
+function fxLoop(){requestAnimationFrame(fxLoop);if(!PFX.g)return;const g=PFX.g;if(!PFX.p.length){if(PFX.dirty){g.clearRect(0,0,720,780);PFX.dirty=0}return}PFX.dirty=1;g.clearRect(0,0,720,780);const dt=1/60;PFX.p=PFX.p.filter(p=>(p.t+=dt)<p.l);for(const p of PFX.p){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.min(1,(p.l-p.t)*2);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()}}
 /* ---------- 界面 ---------- */
 const UI={
  title(){$("#title").classList.remove("hide");const ids=[byRar("SSR","zhua")[3],byRar("SR","tower")[2],byRar("SSR","tower")[0],byRar("UR","zhua")[5],byRar("SSR","zhua")[10]];const tiers=["FSSR","SR","SSR","UR","FSR"];

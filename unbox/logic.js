@@ -2,7 +2,7 @@
    一场直播 = 一天：接若干位顾客 → 下播战报 → 第二天（签到、免费卡包）
    顾客订单：要某个稀有度 / 点名要某张卡 / 包场拆（顾客出钱、拆出来都归他）
    赚钱靠订单和打赏；单纯拆包卖给回收商是亏的 —— 库存经营才是关键 */
-const VER="2.4.0";
+const VER="2.5.0";
 /* ---------- 存档 ---------- */
 const SKEY="nwunbox2";
 function defSave(){return{v:2,coins:60,fans:0,day:1,inv:[],album:{},up:{light:0,mic:0,sign:0,safe:0,clerk:0},deco:{},pity:{ssr:0,sh:0},
@@ -190,7 +190,9 @@ const mkOwn=id=>{const w=mkSh(id);return S.inv.filter(c=>c.id===id&&(c.sh||0)===
 const mktMul=id=>{const x=S.mkt&&S.mkt.list.find(q=>q.id===id);return x?x.m:1};
 /* 2.3：UR、SR 在交易所/行情里的价格是原来的 250% */
 const MK_X={UR:2.5,SR:2.5};
-const mkPrice=id=>Math.max(1,Math.round(RAR[mkTier(id)].v*(MK_X[mkTier(id)]||1)*mktMul(id)));
+/* 2.5：交易所所有卡牌价格再 +75% */
+const MK_ALL=1.75;
+const mkPrice=id=>Math.max(1,Math.round(RAR[mkTier(id)].v*(MK_X[mkTier(id)]||1)*MK_ALL*mktMul(id)));
 const mkBid=id=>Math.max(1,Math.round(mkPrice(id)*.9)),mkAsk=id=>Math.ceil(mkPrice(id)*1.08)+1;
 const mkChg=x=>x.o?x.m/x.o-1:0;
 function mkBuy(id){const a=mkAsk(id);if(S.coins<a)return"coins";if(S.inv.length>=invCap())return"full";S.coins-=a;const c={id,sh:mkSh(id),u:Date.now()+Math.random()};S.inv.push(c);addAlbum(c);S.port=S.port||{};const p=S.port[id]||(S.port[id]={n:0,cost:0});p.n++;p.cost+=a;S.stats.mkBuy=(S.stats.mkBuy||0)+1;SFX.coin();save();return"ok"}
