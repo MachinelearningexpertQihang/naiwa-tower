@@ -13,6 +13,8 @@ for plat in ("233","taptap"):
     h=re.sub(r'<script src="follow\.js[^"]*"></script>\n?',"",h);assert "follow.js" not in h
     h=re.sub(r'<script src="cloud\.js[^"]*"></script>\n?',"",h)
     h=re.sub(r'<script src="bili\.js[^"]*"></script>\n?',"",h);assert "bili.js" not in h
+    if os.path.exists(D+"/art/zanshang.jpg"):os.remove(D+"/art/zanshang.jpg")
+    v=open(D+"/v12.js",encoding="utf8").read();assert "const ZAN_ON=true;" in v;open(D+"/v12.js","w",encoding="utf8").write(v.replace("const ZAN_ON=true;","const ZAN_ON=false;"))
     for f in ("follow.js","cloud.js","bili.js"):
         if os.path.exists(D+"/"+f):os.remove(D+"/"+f)
     open(D+"/index.html","w",encoding="utf8").write(h)

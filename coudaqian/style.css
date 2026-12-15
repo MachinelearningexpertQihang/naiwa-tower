@@ -364,3 +364,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 /* 关注弹窗：横屏矮屏时缩小，别被切掉 */
 @media (max-height:520px){.frB{transform:scale(.78);transform-origin:center}.frB .frAv{width:56px;height:56px;margin-bottom:4px}}
 @media (max-height:420px){.frB{transform:scale(.7)}}
+/* 信箱 / 赞赏 */
+.lgS .dot,.mlI .dot{display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:50%;background:#E8473B;box-shadow:0 0 0 2px #1D1A22;vertical-align:middle}
+#lgS2{margin-top:8px}
+.mlL{display:flex;flex-direction:column;gap:14px;max-width:760px;margin:10px auto}.mlL .pbtn{width:100%;text-align:left;font-size:24px;height:auto;padding:14px 20px}
+.letter{max-width:820px;margin:0 auto;padding:22px 30px;background:#F6EBD6;color:#2c1e15;border-radius:10px;box-shadow:inset 0 0 0 4px #7a5530}
+.letter .ltH{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px dashed #b08a5a;padding-bottom:10px;margin-bottom:14px}.letter .ltH b{font-weight:normal;font-size:30px}.letter .ltH span{font-size:18px;color:#7a5530}
+.letter p{font-size:22px;line-height:1.6;margin:0 0 8px}.letter p b{font-weight:normal;color:#c8541e}.letter .ltS{text-align:right;font-size:20px;color:#7a5530;margin:6px 0 10px}
+.zsBox{display:flex;gap:30px;align-items:center;max-width:900px;margin:10px auto}.zsBox img{width:260px;border-radius:12px;display:block}.zsBox .zsL p{text-align:center;font-size:22px;margin-top:8px;color:#e8d4b8}
+.zsBox .zsR h3{font-weight:normal;font-size:30px;color:var(--gold);margin:0 0 10px}.zsBox .zsR p{font-size:22px;line-height:1.6;margin:0 0 10px;color:#f3e6d0}.zsBox .zsR b{font-weight:normal;color:var(--gold)}

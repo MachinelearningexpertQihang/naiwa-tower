@@ -4,7 +4,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(ROOT);
 subprocess.run([sys.executable,"tools/font.py"],check=True)
 D="/tmp/survivor_dist";shutil.rmtree(D,ignore_errors=True);os.makedirs(D+"/fonts");os.makedirs(D+"/art")
 for f in ["vox.js","atlas.js","data.js","icons.js","terrain.js","audio.js","game.js","bosses.js","modes.js","content.js","ui.js","follow.js","cloud.js","v12.js","style.css","bili.js"]:shutil.copy(f,D)
-shutil.copy("fonts/fp.woff2",D+"/fonts/");shutil.copy("art/atlas.png",D+"/art/");shutil.copy("fonts/OFL.txt",D+"/fonts/")
+shutil.copy("fonts/fp.woff2",D+"/fonts/");shutil.copy("art/atlas.png",D+"/art/");shutil.copy("art/zanshang.jpg",D+"/art/");shutil.copy("fonts/OFL.txt",D+"/fonts/")
 h=open("index.html",encoding="utf8").read()
 h=h.replace('<meta charset="utf-8">','<meta charset="utf-8"><script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>',1)
 for f in ["vox.js","atlas.js","data.js","icons.js","terrain.js","audio.js","game.js","bosses.js","modes.js","content.js","ui.js","follow.js","cloud.js","v12.js","style.css"]:h=h.replace(f'"{f}"',f'"{f}?v={VER}"')

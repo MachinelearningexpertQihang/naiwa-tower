@@ -351,3 +351,11 @@ p.big{font-size:30px;color:#F6F2EA!important;margin:10px 0 18px!important}
 .stickG{position:relative;width:200px;height:200px;margin-top:20px;border-radius:50%;background:rgba(246,242,234,.12);box-shadow:0 0 0 5px rgba(246,242,234,.6);animation:stkR 1.4s ease-in-out infinite}
 .stickG i{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;background:rgba(246,242,234,.75);box-shadow:0 0 0 4px #1D1A22;animation:stkM 2.4s ease-in-out infinite}
 @keyframes stkR{50%{box-shadow:0 0 0 9px rgba(242,193,78,.8)}}@keyframes stkM{0%,100%{transform:none}25%{transform:translate(50px,-20px)}50%{transform:translate(-10px,50px)}75%{transform:translate(-50px,-10px)}}
+/* 信箱 / 赞赏 */
+.pb .dot,.mlI .dot{display:inline-block;width:14px;height:14px;margin-right:8px;background:#E8473B;box-shadow:0 0 0 3px #1D1A22;vertical-align:middle}
+.mailB{width:600px}.mlL{display:flex;flex-direction:column;gap:12px;width:100%;margin:10px 0 16px}.mlL .pb{width:100%;text-align:left;font-size:26px}
+.letter{width:620px;max-height:84%;overflow-y:auto;padding:26px 30px;background:#F6F2EA;color:#1D1A22;box-shadow:0 0 0 5px #1D1A22,0 0 0 11px #C9C3D6,0 0 0 15px #1D1A22;text-align:left}
+.letter .ltH{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px dashed #9A93AA;padding-bottom:10px;margin-bottom:14px}.letter .ltH b{font-weight:normal;font-size:32px}.letter .ltH span{font-size:20px;color:#6E6A62}
+.letter p{font-size:24px;line-height:1.55;margin:0 0 10px;color:#2A2630!important}.letter p b{font-weight:normal;color:#C8541E}.letter .ltS{text-align:right;font-size:22px;color:#6E6A62;margin:6px 0 16px}.letter .pb{display:block;margin:0 auto}
+.zanB{width:600px;text-align:center}.zanB img{width:300px;display:block;margin:12px auto 4px;box-shadow:0 0 0 5px #1D1A22}.zanB small{font-size:22px;color:#9A93AA}
+.zanB p{text-align:left;font-size:23px;line-height:1.55;margin:10px 0 0}.zanB p b{font-weight:normal;color:#F2C14E}.zanB .pb{margin-top:16px}

@@ -116,3 +116,34 @@ function overkill(e,over,w,dot){if(e.E.boss||e.E.mini)return;const evo=w&&WEAPON
  cx.setTransform(1,0,0,1,0,0);const x=8,y=HUD_H/2+22,k=(m-1),fl=(TIME*8|0)%2;
  cx.fillStyle="#1D1A22";cx.fillRect(x,y,92,14);cx.fillStyle=k>.66?(fl?"#FF4A3A":"#FF8A3D"):k>.33?"#FF8A3D":"#F2C14E";cx.fillRect(x+2,y+2,88*k,10);
  txt(`狂热 ×${m.toFixed(1)}`,x+46,y+1,"#FFF6C8","center",12)}}
+
+/* ---------- 赞赏码 + 信箱（商店包打包时会把 ZAN_ON 改成 false 并删掉赞赏码图片） ---------- */
+const ZAN_ON=true;
+const LETTERS=[
+ {id:"v12",t:"1.2 更新：开宝箱、全场哄笑、伤害爆炸",p:[
+  "这次更新的东西有点多，挑几个最好玩的说：",
+  "· <b>开宝箱</b>变成了开奖：转轮停下才知道是什么，运气好一次开出三样。首领宝箱还可能直接让你的武器进化。",
+  "· 1.1 的五把新武器也能<b>进化</b>了。带着「安迪的签名」用满三次奶蛙笑，会进化成<b>全场哄笑</b>。",
+  "· 后期连杀会叠<b>狂热</b>，伤害越打越高；还有超暴击、炸尸连锁、「×49 连爆」。",
+  "· 收藏馆多了 9 个天赋和 8 张<b>角色结局卡</b>，每个角色通关一次就能收一张。",
+  "· 升级时可以<b>换一批</b>或<b>跳过</b>；设置里能关掉伤害数字。",
+  "玩得开心！有 bug 或者想法都告诉我们。"]},
+ {id:"hello",t:"给新来的你",p:[
+  "欢迎来到《奶蛙幸存者》！",
+  "一波一波的怪会冲过来，你只管走位，武器会自己打。每波打完去安迪的小店买武器和装备，两把一样的武器能合成更强的。",
+  "攒满奶蛙笑就点右下角的按钮，全场的怪都会被笑晕。",
+  "打不过也没关系，每局结束都会发奶蛙币，可以去收藏馆点天赋，下一局会更强。",
+  "游戏还在一点点做。有什么想法、遇到 bug，都欢迎告诉我们。"]}];
+function mailUnread(){const r=META.mailRead||{};return LETTERS.some(l=>!r[l.id])}
+UI.mail=function(){const r=META.mailRead=META.mailRead||{};const m=h(`<div class="modal"><div class="box f-panel mailB"><div class="ttl f-cream">信箱</div><div class="mlL"></div><button class="pb f-dark" id="ok">关上</button></div></div>`);ui.append(m);
+ const L=m.querySelector(".mlL");LETTERS.forEach(Lt=>{const b=h(`<button class="pb f-${r[Lt.id]?"dark":"btn"} mlI">${r[Lt.id]?"":"<i class='dot'></i>"}${Lt.t}</button>`);b.onclick=()=>{AU.sfx("ui");r[Lt.id]=1;saveMeta();UI.letter(Lt,()=>{m.remove();UI.mail()})};L.append(b)});
+ m.querySelector("#ok").onclick=()=>{AU.sfx("ui");m.remove();const d=$("#mail .dot");if(d&&!mailUnread())d.remove()}};
+UI.letter=function(Lt,back){const m=h(`<div class="modal"><div class="box letter"><div class="ltH"><b>${Lt.t}</b><span>来自 奶蛙工作室</span></div>${Lt.p.map(x=>`<p>${x}</p>`).join("")}${window.BILI_LINE?`<p>${window.BILI_LINE}</p>`:""}<div class="ltS">—— 奶蛙工作室</div><button class="pb f-btn" id="ok">收好了</button></div></div>`);ui.append(m);
+ m.querySelector("#ok").onclick=()=>{AU.sfx("ui");m.remove();back&&back()}};
+UI.zan=function(){const m=h(`<div class="modal"><div class="box f-panel zanB"><div class="ttl f-cream">赞赏作者</div><img src="art/zanshang.jpg" alt="赞赏码"><small>微信扫一扫</small>
+ <p>《奶蛙幸存者》是我们下班后一点一点做出来的：每只怪、每把武器、安迪的每句话，都是自己画、自己调的。</p><p>如果你喜欢这个游戏，可以扫上面的码<b>支持</b>我们。也非常欢迎<b>提建议</b>，每一条我们都会认真看。</p>${window.BILI_LINE?`<p>${window.BILI_LINE}</p>`:""}
+ <button class="pb f-btn" id="ok">关闭</button></div></div>`);ui.append(m);m.querySelector("#ok").onclick=()=>{AU.sfx("ui");m.remove()}};
+function titleRow(){const s=ui.querySelector(".layer.title");if(!s||s.querySelector("#mail"))return;const row=s.querySelectorAll(".trow")[0];if(!row)return;
+ const r2=h(`<div class="trow"><button class="pb f-dark sm" id="mail">信箱${mailUnread()?"<i class='dot'></i>":""}</button>${ZAN_ON?`<button class="pb f-dark sm" id="zan">赞赏作者</button>`:""}</div>`);row.after(r2);
+ r2.querySelector("#mail").onclick=()=>{AU.unlock();AU.sfx("ui");UI.mail()};if(ZAN_ON)r2.querySelector("#zan").onclick=()=>{AU.unlock();AU.sfx("ui");UI.zan()}}
+{const _t=UI.title;UI.title=function(){_t.apply(this,arguments);titleRow()}}titleRow();

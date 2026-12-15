@@ -148,3 +148,38 @@ function biliBlock(why){if($("#biliOnly"))return;PAUSE=true;const t=h(`<div clas
 if(BILI_ONLY){const ua=navigator.userAgent||"";
  if(/MicroMessenger|QQ\/|MQQBrowser|Weibo|DingTalk|AlipayClient/i.test(ua))biliBlock("这个游戏只能在 B站 里玩～");
  else setTimeout(()=>{if(!(window.toy&&typeof toy.getAuthorRelation==="function"))biliBlock("没有检测到 B站 环境～")},6000)}
+
+/* ---------- 信箱 + 赞赏码（账本底下第二排按钮） ---------- */
+const LETTERS=[
+ {id:"v10",t:"1.0 来了：大牌演出、安迪决战、每日牌桌",p:[
+  "《奶蛙牌：凑大钱》1.0 正式上线啦！这一版加了很多东西：",
+  "· 凑出大牌型会有<b>计分演出</b>，一步一步算给你看。",
+  "· 还清一定的债以后，可以<b>和安迪决战</b>，赢了还有无尽轮。",
+  "· <b>每日牌桌</b>：今天所有人用同一副牌，比谁翻得最少就凑到 10 万。",
+  "· 45 个<b>成就</b>、任务、会长大的<b>成长牌</b>、可以换的牌背和桌布。",
+  "· 第三张牌桌和排行榜要先关注 UP 主，前两张桌子一直免费。",
+  "玩得开心！有 bug 或者想法都告诉我们。"]},
+ {id:"hello",t:"给新来的你",p:[
+  "欢迎来到《奶蛙牌：凑大钱》！",
+  "安迪借了你一大笔奶滴。你的任务很简单：翻牌、凑牌型、赚奶滴，把债还清。",
+  "牌型越大赚得越多；钱够了就去买升级、开新牌桌、请自动翻牌的帮手。",
+  "数字会越变越大，从「万」一路涨到「无量大数」。转生会清空奶滴，但能换来永久的加成。",
+  "如果你玩过《奶蛙牌》，会认出这些牌和老朋友。",
+  "B站搜索<b>乔乔 奶蛙工作室</b>、<b>龙井茉莉 奶蛙工作室</b>，继续关注我们。"]}];
+const MKEY="naiwa-cash-mail";
+function mailRead(){try{return JSON.parse(localStorage.getItem(MKEY)||"{}")}catch(e){return{}}}
+function mailUnread(){const r=mailRead();return LETTERS.some(l=>!r[l.id])}
+UI.mail=function(){const r=mailRead();UI.openWin("mail",UI.winH("信箱"));
+ $("#pB").innerHTML=`<div class="mlL">${LETTERS.map((L,i)=>`<button class="pbtn ${r[L.id]?"w":""} mlI" data-i="${i}">${r[L.id]?"":"<i class='dot'></i>"}${L.t}</button>`).join("")}</div>`;
+ $$("#pB .mlI").forEach(b=>b.onclick=()=>{AU.sfx("ui");UI.letter(LETTERS[+b.dataset.i])})};
+UI.letter=function(L){const r=mailRead();r[L.id]=1;try{localStorage.setItem(MKEY,JSON.stringify(r))}catch(e){}mailDot();UI.openWin("mail",UI.winH("信箱"));
+ $("#pB").innerHTML=`<div class="letter"><div class="ltH"><b>${L.t}</b><span>来自 奶蛙工作室</span></div>${L.p.map(x=>`<p>${x}</p>`).join("")}<div class="ltS">—— 奶蛙工作室</div>
+  <div class="btns"><button class="pbtn w" id="ltB">返回信箱</button></div></div>`;$("#ltB").onclick=()=>{AU.sfx("ui");UI.mail()}};
+UI.zan=function(){UI.openWin("zan",UI.winH("赞赏作者"));
+ $("#pB").innerHTML=`<div class="zsBox"><div class="zsL"><img src="img/zanshang.jpg" alt="赞赏码"><p>微信扫一扫</p></div><div class="zsR"><h3>作者的话</h3>
+  <p>做《奶蛙牌：凑大钱》的时候，我们白天上班，晚上熬夜，一张牌一张牌地画，一个数字一个数字地调。</p><p>如果你喜欢这个游戏，可以扫左边的码<b>支持</b>我们。也非常欢迎<b>提建议</b>，每一条我们都会认真看。</p>
+  <p>B站搜索<b>乔乔 奶蛙工作室</b>、<b>龙井茉莉 奶蛙工作室</b>，继续关注我们。</p></div></div>`};
+function mailDot(){const b=$("#bMail");if(!b)return;const d=b.querySelector(".dot");if(mailUnread()){if(!d)b.insertAdjacentHTML("afterbegin","<i class='dot'></i>")}else if(d)d.remove()}
+function addMailRow(){if($("#lgS2")||!$("#ledger .lgS"))return;$("#ledger .lgS").insertAdjacentHTML("afterend",`<div class="lgS" id="lgS2"><button class="pbtn w" id="bMail">信箱</button><button class="pbtn w" id="bZan">赞赏</button></div>`);
+ $("#bMail").onclick=()=>{AU.unlock();AU.sfx("ui");UI.mail()};$("#bZan").onclick=()=>{AU.unlock();AU.sfx("ui");UI.zan()};mailDot()}
+{const _lg=UI.ledger;UI.ledger=function(){_lg.apply(this,arguments);addMailRow()}}addMailRow();
