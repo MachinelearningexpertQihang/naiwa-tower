@@ -7,6 +7,7 @@
    - 数据：每 30 秒问一次云函数当前播放量；涨多少，接下来 30 秒陆续掉多少。没配云函数 = 演示模式
    - 随机数有固定种子：同一个播放量，每次打开看到的池子都一样 */
 "use strict";
+try{if(/BiliApp|bilibili/i.test(navigator.userAgent)||document.querySelector('script[src*="toy-sdk"]'))document.documentElement.classList.add('inbili')}catch(e){}
 const CFG=Object.assign({api:"",bvid:"",poll:30},window.POOL_CFG||{});
 const QS=new URLSearchParams(location.search);
 if(QS.get("api"))CFG.api=QS.get("api");if(QS.get("bvid"))CFG.bvid=QS.get("bvid");
@@ -197,7 +198,8 @@ async function viaOfficial(){const t=window.toy;if(!t)throw new Error("没有 B�
  const it=r&&r.items&&r.items[0];if(!r||!it)throw new Error("getAuthorVideos 返回空："+JSON.stringify(r).slice(0,80));
  if(it.status!=="ok"||!it.data)throw new Error("getAuthorVideos 状态 "+(it.status||r.status)+(it.status==="video_not_found"?"（BV 号不对）":it.status==="video_invisible"?"（视频还不可见，可能在审核）":""));
  return{view:it.data.stat.view,coin:it.data.stat.coin||0,how:"B站接口"}}
-async function viaToy(){try{return await viaOfficial()}catch(e){dbg(e.message||String(e));if(!window.toy)throw e}
+let OFFERR="";
+async function viaToy(){try{const r=await viaOfficial();OFFERR="";return r}catch(e){OFFERR=e.message||String(e);if(!window.toy)throw e}
  const t=window.toy;
  const names=[];for(let o=t;o&&o!==Object.prototype;o=Object.getPrototypeOf(o))for(const k of Object.getOwnPropertyNames(o))if(typeof t[k]==="function"&&/video|archive|arc/i.test(k)&&!names.includes(k))names.push(k);
  const ARGS=[{videos:[{bvid:CFG.bvid}]},{bvid:CFG.bvid},{page:1,pageSize:50},{pn:1,ps:50},{page:1,size:50},undefined];
@@ -220,7 +222,7 @@ async function poll(){if(!CFG.bvid){startDemo();return}
  setTimeout(poll,CFG.poll*1000)}
 function startDemo(why){demo=true;$("#stat").className="";$("#stat").textContent=(why||"演示模式")+" · 接上云函数后就是真实播放量";
  const v0=DEMO_START!=null?DEMO_START:2333;let v=v0,c=Math.floor(v0/25);onStat(v,c);setInterval(()=>{if(frnd()<.7)v+=1+Math.floor(frnd()*frnd()*6);if(frnd()<.25)c+=1;onStat(v,c)},2500)}
-function setStat(){if(demo)return;if(ERR&&!lastOk){const el=$("#stat");el.className="err";el.textContent=ERR;el.onclick=()=>{el.textContent=ERR+" ｜ "+DBG.join(" ｜ ")};return}const el=$("#stat");if(lastOk){const s=Math.round((Date.now()-lastOk)/1000);el.className="live";el.textContent=`实时播放量 · ${s<5?"刚刚":s+" 秒前"}更新`+(HOW?` · ${HOW}`:"")}else{el.className="";el.textContent=fails?"正在重连……":"正在连接……"}}
+function setStat(){if(demo)return;if(ERR&&!lastOk){const el=$("#stat");el.className="err";el.textContent="读不到播放量（v0.6.1）："+(OFFERR||ERR)+(OFFERR?" ｜ 其他："+ERR.replace("读不到播放量 · ",""):"");return}const el=$("#stat");if(lastOk){const s=Math.round((Date.now()-lastOk)/1000);el.className="live";el.textContent=`实时播放量 · ${s<5?"刚刚":s+" 秒前"}更新`+(HOW?` · ${HOW}`:"")}else{el.className="";el.textContent=fails?"正在重连……":"正在连接……"}}
 setInterval(setStat,5000);
 
 /* ---------- 声音 ---------- */

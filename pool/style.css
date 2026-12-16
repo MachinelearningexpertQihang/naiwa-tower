@@ -36,3 +36,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#1B1426;color:#F6F2E
 #pops b.coinPop{color:#FFE27A;font-size:18px}
 
 #stat.err{color:#FFB3B3;white-space:normal;max-width:92vw;font-size:12px;line-height:1.4}
+
+/* 0.6.1：右上角版本号（B站 里放在右上角胶囊按钮下面） */
+#ver{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px);padding:3px 9px;border-radius:9px;background:rgba(27,20,38,.72);color:#CFC6DC;font-size:12px;letter-spacing:.04em;pointer-events:none;z-index:6}
+html.inbili #ver{top:calc(env(safe-area-inset-top,0px) + 104px)}
+#stat{pointer-events:auto}
