@@ -184,14 +184,36 @@ function onStat(view,coin){view=Math.max(0,Math.floor(view||0));coin=Math.max(0,
  target=tView+tCoin*5;drawSrc()}
 function drawSrc(){$("#src").innerHTML=`播放 <b>${(tView||0).toLocaleString("zh-CN")}</b> · 硬币 <b>${tCoin.toLocaleString("zh-CN")}</b><i>×5</i>`}
 const onView=v=>onStat(v,tCoin);
-async function poll(){if(!CFG.api||!CFG.bvid){startDemo();return}
- try{const u=CFG.api+(CFG.api.includes("?")?"&":"?")+"bvid="+encodeURIComponent(CFG.bvid);const r=await fetch(u,{cache:"no-store"});const j=await r.json();
-  if(!j||!j.ok||typeof j.view!=="number")throw new Error("bad");fails=0;lastOk=Date.now();onStat(j.view,j.coin);setStat()}
- catch(e){fails++;setStat();if(target===null&&fails>=2){startDemo("连不上服务器，先用演示数字");return}}
+/* 0.5：先用 B站 SDK 读自己视频的播放/硬币（不经过外部服务器），读不到再走云函数；都失败就在屏幕上写出原因 */
+const DBG=[];function dbg(t){DBG.push(t);if(DBG.length>8)DBG.shift()}
+const tmo=(p,ms)=>Promise.race([Promise.resolve(p),new Promise((_,j)=>setTimeout(()=>j(new Error("超时")),ms))]);
+function numOf(o,ks){for(const k of ks){const v=k.split(".").reduce((a,b)=>a&&a[b],o);const n=typeof v==="string"?parseFloat(v.replace(/[^\d.]/g,"")):v;if(typeof n==="number"&&isFinite(n))return n}return null}
+function findBv(o,bv,d=0){if(!o||typeof o!=="object"||d>6)return null;const id=o.bvid||o.bvId||o.bv_id||o.BVID;if(id&&String(id).toLowerCase()===bv.toLowerCase())return o;
+ for(const k in o){const r=findBv(o[k],bv,d+1);if(r)return r}return null}
+let VIA=null;   // 记住读得到的那个接口
+async function viaToy(){const t=window.toy;if(!t)throw new Error("没有 B站 SDK");
+ const names=[];for(let o=t;o&&o!==Object.prototype;o=Object.getPrototypeOf(o))for(const k of Object.getOwnPropertyNames(o))if(typeof t[k]==="function"&&/video|archive|arc/i.test(k)&&!names.includes(k))names.push(k);
+ const ARGS=[{bvid:CFG.bvid},{page:1,pageSize:50},{pn:1,ps:50},{page:1,size:50},undefined];
+ const tries=VIA?[VIA]:names.flatMap(n=>ARGS.map(a=>({n,a})));
+ for(const tr of tries){try{const r=await tmo(t[tr.n](tr.a),6000);const o=findBv(r,CFG.bvid)||(tr.a&&tr.a.bvid&&r&&(r.data||r));
+   const v=o&&numOf(o,["view","play","vv","stat.view","stat.play","stat.vv","viewCount","playCount","view_count","play_count","data.view","data.stat.view"]);
+   if(v!=null){const c=numOf(o,["coin","stat.coin","coinCount","coin_count","data.coin","data.stat.coin"])||0;VIA=tr;return{view:v,coin:c,how:"B站接口 "+tr.n}}
+   dbg(tr.n+(tr.a?JSON.stringify(tr.a).slice(0,20):"")+"：没有这条视频的数据")}catch(e){dbg(tr.n+"："+(e.message||e).toString().slice(0,30))}}
+ throw new Error(names.length?"B站接口里没读到（试了 "+names.join("、")+"）":"B站 SDK 里没有视频数据接口")}
+async function viaApi(){if(!CFG.api)throw new Error("没填云函数");const u=CFG.api+(CFG.api.includes("?")?"&":"?")+"bvid="+encodeURIComponent(CFG.bvid)+"&_="+Date.now();
+ const r=await tmo(fetch(u,{cache:"no-store"}),8000);if(!r.ok)throw new Error("云函数 HTTP "+r.status);const j=await r.json();if(!j||!j.ok||typeof j.view!=="number")throw new Error("云函数返回不对："+JSON.stringify(j).slice(0,60));return{view:j.view,coin:j.coin||0,how:"云函数"}}
+let HOW="",ERR="";
+async function poll(){if(!CFG.bvid){startDemo();return}
+ if(!window.toy)for(let i=0;i<20&&!window.toy;i++)await new Promise(r=>setTimeout(r,250));
+ let res=null,e1="",e2="";
+ try{res=await viaToy()}catch(e){e1=e.message||String(e)}
+ if(!res)try{res=await viaApi()}catch(e){e2=(e.message||String(e)).replace("Failed to fetch","请求被拦截/连不上")}
+ if(res){fails=0;lastOk=Date.now();HOW=res.how;ERR="";onStat(res.view,res.coin);setStat()}
+ else{fails++;ERR="读不到播放量 · "+e1+" · "+e2;setStat()}
  setTimeout(poll,CFG.poll*1000)}
 function startDemo(why){demo=true;$("#stat").className="";$("#stat").textContent=(why||"演示模式")+" · 接上云函数后就是真实播放量";
  const v0=DEMO_START!=null?DEMO_START:2333;let v=v0,c=Math.floor(v0/25);onStat(v,c);setInterval(()=>{if(frnd()<.7)v+=1+Math.floor(frnd()*frnd()*6);if(frnd()<.25)c+=1;onStat(v,c)},2500)}
-function setStat(){if(demo)return;const el=$("#stat");if(lastOk){const s=Math.round((Date.now()-lastOk)/1000);el.className="live";el.textContent=`实时播放量 · ${s<5?"刚刚":s+" 秒前"}更新`}else{el.className="";el.textContent=fails?"正在重连……":"正在连接……"}}
+function setStat(){if(demo)return;if(ERR&&!lastOk){const el=$("#stat");el.className="err";el.textContent=ERR;el.onclick=()=>{el.textContent=ERR+" ｜ "+DBG.join(" ｜ ")};return}const el=$("#stat");if(lastOk){const s=Math.round((Date.now()-lastOk)/1000);el.className="live";el.textContent=`实时播放量 · ${s<5?"刚刚":s+" 秒前"}更新`+(HOW?` · ${HOW}`:"")}else{el.className="";el.textContent=fails?"正在重连……":"正在连接……"}}
 setInterval(setStat,5000);
 
 /* ---------- 声音 ---------- */
