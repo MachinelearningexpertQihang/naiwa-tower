@@ -3,8 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>奶蛙游戏厅</title>
+<script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <style>
-/* ===== 奶蛙游戏厅 2.1 =====
+/* ===== 奶蛙游戏厅 2.1.1（补回 B站 SDK） / 2.1 =====
    彩色的黑：底色是黑，背后透出当前游戏封面的颜色（像屏幕的环境光），换游戏时光跟着变。
    毛玻璃：按钮和卡片都是半透明磨砂玻璃，顶边一道高光，按钮偶尔扫过一道反光。 */
 :root{--ink:#F5F5F7;--ink2:rgba(235,235,245,.62);--ink3:rgba(235,235,245,.38);--bg:#050507;--line:rgba(255,255,255,.1);
@@ -333,9 +334,9 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();$("#zbox").hidd
 /* ===== 开始游戏：按钮像进度条一样填满，再跳过去 ===== */
 async function play(g,btn){if(btn&&btn.classList.contains("go"))return;chime();
  try{const R=recent().filter(k=>k!==g.k);R.unshift(g.k);localStorage.setItem(RK,JSON.stringify(R.slice(0,8)));drawRecent()}catch(e){}
- const t=window.toy;
  if(btn){btn.classList.add("go");const sp=btn.querySelector("span");if(sp)sp.textContent="正在打开";else btn.textContent="打开中"}
  await new Promise(r=>setTimeout(r,btn&&btn.classList.contains("launch")?850:350));
+ const t=window.toy||await waitToy(3000);
  const reset=()=>{if(!btn)return;btn.classList.remove("go");const sp=btn.querySelector("span");if(sp)sp.textContent="开始游戏";else btn.textContent=btn.classList.contains("get")?"开始":"开始游戏"};
  if(!t||typeof t.navigate!=="function"){reset();toast("在 B站 App 里打开，就能直接进游戏");return}
  try{if(g.toy){try{await t.navigate({type:"toy",id:String(g.toy)});setTimeout(reset,1200);return}catch(e){}}await t.navigate({type:"search",id:g.q});setTimeout(reset,1200)}catch(e){reset();toast(`没跳过去，可以在 B站 搜索「${g.q}」`)}}
@@ -369,8 +370,9 @@ function waitToy(ms=8000){return new Promise(r=>{const t0=Date.now();const f=()=
 function followed(){const b=$("#fo");b.textContent="已关注";b.classList.add("done")}
 waitToy().then(async t=>{if(!t)return;try{const p=await t.getAuthorProfile();if(p&&p.status==="ok"&&p.data)nick=p.data.nickname||""}catch(e){}
  try{const r=await t.getAuthorRelation();if(r&&r.status==="ok"&&r.data&&(r.data.isFollowing||r.data.isAuthor))followed()}catch(e){}});
-$("#fo").onclick=async()=>{tick();const t=window.toy;if(!t||typeof t.navigate!=="function")return toast("在 B站 App 里打开才能关注");
+$("#fo").onclick=async()=>{tick();const t=window.toy||await waitToy(3000);if(!t||typeof t.navigate!=="function")return toast("在 B站 App 里打开才能关注");
  if($("#fo").classList.contains("done")){voice("andi");return toast("谢谢你一直关注我们")}
+ if(!UP_MID&&!nick&&t.getAuthorProfile){try{const p=await t.getAuthorProfile();if(p&&p.status==="ok"&&p.data)nick=p.data.nickname||""}catch(e){}}
  try{if(UP_MID)await t.navigate({type:"space",id:String(UP_MID)});else if(nick)await t.navigate({type:"search",id:nick});else toast("正在读取 UP 主信息，稍等再点")}catch(e){toast("没跳过去，可以在 B站 搜索 UP 主")}};
 document.addEventListener("visibilitychange",async()=>{if(document.hidden||!window.toy)return;try{const r=await toy.getAuthorRelation();if(r&&r.status==="ok"&&r.data&&r.data.isFollowing&&!$("#fo").classList.contains("done")){followed();voice("laugh1");toast("关注成功，谢谢你")}}catch(e){}});
 
