@@ -191,9 +191,16 @@ function numOf(o,ks){for(const k of ks){const v=k.split(".").reduce((a,b)=>a&&a[
 function findBv(o,bv,d=0){if(!o||typeof o!=="object"||d>6)return null;const id=o.bvid||o.bvId||o.bv_id||o.BVID;if(id&&String(id).toLowerCase()===bv.toLowerCase())return o;
  for(const k in o){const r=findBv(o[k],bv,d+1);if(r)return r}return null}
 let VIA=null;   // 记住读得到的那个接口
-async function viaToy(){const t=window.toy;if(!t)throw new Error("没有 B站 SDK");
+/* 官方：toy.getAuthorVideos({videos:[{bvid}]}) → {status, items:[{ref,status,data:{bvid,stat:{view,coin,like,...}}}]} */
+async function viaOfficial(){const t=window.toy;if(!t)throw new Error("没有 B站 SDK");if(typeof t.getAuthorVideos!=="function")throw new Error("SDK 里没有 getAuthorVideos");
+ const r=await tmo(t.getAuthorVideos({videos:[{bvid:CFG.bvid}]}),8000);
+ const it=r&&r.items&&r.items[0];if(!r||!it)throw new Error("getAuthorVideos 返回空："+JSON.stringify(r).slice(0,80));
+ if(it.status!=="ok"||!it.data)throw new Error("getAuthorVideos 状态 "+(it.status||r.status)+(it.status==="video_not_found"?"（BV 号不对）":it.status==="video_invisible"?"（视频还不可见，可能在审核）":""));
+ return{view:it.data.stat.view,coin:it.data.stat.coin||0,how:"B站接口"}}
+async function viaToy(){try{return await viaOfficial()}catch(e){dbg(e.message||String(e));if(!window.toy)throw e}
+ const t=window.toy;
  const names=[];for(let o=t;o&&o!==Object.prototype;o=Object.getPrototypeOf(o))for(const k of Object.getOwnPropertyNames(o))if(typeof t[k]==="function"&&/video|archive|arc/i.test(k)&&!names.includes(k))names.push(k);
- const ARGS=[{bvid:CFG.bvid},{page:1,pageSize:50},{pn:1,ps:50},{page:1,size:50},undefined];
+ const ARGS=[{videos:[{bvid:CFG.bvid}]},{bvid:CFG.bvid},{page:1,pageSize:50},{pn:1,ps:50},{page:1,size:50},undefined];
  const tries=VIA?[VIA]:names.flatMap(n=>ARGS.map(a=>({n,a})));
  for(const tr of tries){try{const r=await tmo(t[tr.n](tr.a),6000);const o=findBv(r,CFG.bvid)||(tr.a&&tr.a.bvid&&r&&(r.data||r));
    const v=o&&numOf(o,["view","play","vv","stat.view","stat.play","stat.vv","viewCount","playCount","view_count","play_count","data.view","data.stat.view"]);
