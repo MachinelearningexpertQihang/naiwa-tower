@@ -1,6 +1,6 @@
 /* ===================== 奶蛙幸存者 · 数据表 =====================
    内部画布宽 360 像素（高度随手机比例 640–800），显示时放大 2 倍。速度单位：像素/秒。 */
-const VER="1.6.0";
+const VER="1.6.1";
 /* 横屏版：电脑、iPad 横着拿（宽高比 ≥1.2 且短边 ≥600）→ 画布 400 高、宽度跟屏幕比例走（560–760）
    竖屏（手机）：画布宽 360，高度跟着手机屏幕比例变：最矮 640，最高 800，不留黑边 */
 const isLand=()=>{const w=innerWidth||360,h=innerHeight||640;return w/h>=1.2&&Math.min(w,h)>=600};
@@ -149,6 +149,10 @@ SPAWN.push(["bomb",4,11],["split",4,11],["laser",2,13]);
 
 /* 武器进化：红色（满级）武器 + 指定装备 → 进化（在小店里点武器进化） */
 TIER[5]={n:"进化",c:"#FFD23E",d:"#8A6A12"};
+/* 1.6.1 神话（红色）：两把一样的传说（橙色）武器合成 → 神话。伤害 ×1.6、冷却 ×0.88；每把神话武器让奶滴吸附范围 +40% */
+TIER[6]={n:"神话",c:"#FF3B3B",d:"#8A1212"};const MYTH_PICK=40;
+const nextT=t=>t===4?6:t+1;   // 传说的下一级是神话（5 是进化武器专用）
+const canMergeT=w=>w.t<=4&&!WEAPONS[w.id].evo;
 const EVOS=[
  {from:"pistol",item:"crown",to:"gatling"},{from:"tongue",item:"candy",to:"rtongue"},{from:"hammer",item:"lid",to:"quake"},
  {from:"sling",item:"magnet",to:"msling"},{from:"knife",item:"straw",to:"vknife"},{from:"dart",item:"scope",to:"sdart"},
@@ -355,3 +359,17 @@ const ENDINGS={
  fj:{t:"想通了",a:"想了二十波，想明白了吗？……想明白了就好，反正我也不懂。"},
 };
 const ENDLESS_SAY={25:"第 25 波！再往前，我就看不清你了……",30:"30 波！你是奶蛙界的传说！",40:"40 波……我得给你立块牌子了",50:"50 波？！安迪服了，嘎……"};
+
+/* 1.6.1：普通武器补上神话档的数值 */
+for(const id in WEAPONS){const D=WEAPONS[id];if(D.evo||!Array.isArray(D.dmg)||D.dmg[4]==null)continue;D.dmg[6]=Math.round(D.dmg[4]*1.6);if(Array.isArray(D.cd))D.cd[6]=+(D.cd[4]*.88).toFixed(2)}
+
+/* 1.6.1 装备叠加合成：三个同样的装备 → 合成一个高一级的（白→蓝→紫→橙→红·神话）
+   G.items[id] 仍然记「一共拿到几个」；效果按合成后的件数算：高一级的一件 = 4 个（比三个多一点，攒第三个更划算）
+   合成到神话的装备：每件奶滴吸附范围 +40% */
+const ITEM_V=[1,4,13,40,121];
+const tierAt=(r,k)=>r+k<=4?r+k:6;
+function iPieces(id,n){if(!ITEMS[id])return[n||0];const r=ITEMS[id].r,K=(4-r)+1,a=[];let rest=n||0;for(let k=0;k<K;k++){a.push(rest%3);rest=Math.floor(rest/3)}a.push(rest);return a}
+function iEff(id,n){return iPieces(id,n).reduce((s,c,k)=>s+c*ITEM_V[k],0)}
+function iMyth(id,n){if(!ITEMS[id])return 0;const r=ITEMS[id].r,a=iPieces(id,n);let m=0;a.forEach((c,k)=>{if(tierAt(r,k)===6)m+=c});return m}
+/* 刚拿到第 n 个时是否发生了合成：返回合成到的品级，没合成返回 0 */
+function iMergedTo(id,n){if(!ITEMS[id])return 0;const r=ITEMS[id].r,K=(4-r)+1;let k=0;while(k<K&&n>0&&n%Math.pow(3,k+1)===0)k++;return k?tierAt(r,k):0}

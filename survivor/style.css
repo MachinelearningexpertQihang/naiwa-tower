@@ -402,3 +402,6 @@ html.land .shop .offers{grid-template-columns:repeat(4,1fr)!important}
 html.land .shop .top{height:140px}
 .shop .buy s{font-size:.7em;opacity:.6;margin-right:6px;text-decoration-thickness:3px}
 .shop .rib .sale{font-style:normal;margin-left:10px;font-size:.75em;color:#1D1A22;background:#FF8FB1;padding:0 8px;box-shadow:0 0 0 3px #1D1A22;animation:urg 1s steps(2) infinite}
+.bag .it em.nx{position:absolute;left:-6px;top:-10px;font-style:normal;font-size:16px;color:#1D1A22;background:#FFE59A;padding:0 4px;box-shadow:0 0 0 2px #1D1A22}
+.bag .it.myth{animation:mythG 1.2s steps(2) infinite}@keyframes mythG{50%{filter:drop-shadow(0 0 6px #FF4A4A)}}
+.ws.f-t6{animation:mythG 1.2s steps(2) infinite}

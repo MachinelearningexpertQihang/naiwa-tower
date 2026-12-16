@@ -13,7 +13,7 @@ function saveMeta(){try{localStorage.setItem(SAVE_K,JSON.stringify(META))}catch(
 (function makeFrames(){
  const F={panel:["#2E2838","#463D55","#221D2A"],cream:["#F6F2EA","#FFFFFF","#D6CDBB"],btn:["#F2C14E","#FFE59A","#B8801E"],dark:["#463D55","#5E5272","#2E2838"],
   red:["#E8473B","#FF8A80","#9A2A2A"],green:["#5BBE5A","#9AE38A","#2E7A3A"],blue:["#4FA0E8","#A8DCFF","#1E5C9A"],hud:["#1D1A22","#2E2838","#141218"],
-  t1:["#2E2838","#D8D2C4","#6E6A62",1],t2:["#2E2838","#4FB2FF","#1E4F86",1],t3:["#2E2838","#B57BFF","#4D2A86",1],t4:["#2E2838","#FF8A3D","#8A3A12",1],t5:["#3A2A12","#FFD23E","#B8801E",1]};
+  t1:["#2E2838","#D8D2C4","#6E6A62",1],t2:["#2E2838","#4FB2FF","#1E4F86",1],t3:["#2E2838","#B57BFF","#4D2A86",1],t4:["#2E2838","#FF8A3D","#8A3A12",1],t5:["#3A2A12","#FFD23E","#B8801E",1],t6:["#3A1418","#FF4A4A","#8A1212",1]};
  let css="";
  for(const k in F){const[bg,hi,sh,band]=F[k],c=document.createElement("canvas");c.width=c.height=12;const g=c.getContext("2d");
   const ol="#1D1A22";g.fillStyle=ol;g.fillRect(2,0,8,12);g.fillRect(0,2,12,8);g.fillRect(1,1,10,10);
@@ -222,11 +222,11 @@ const UI={busy:false,
   s.querySelector("#st").onclick=()=>{AU.sfx("ui");UI.stats()};
   const WS=s.querySelector(".wslots");if(maxSlots()>6)WS.classList.add("w8");for(let i=0;i<maxSlots();i++){const w=G.weapons[i];
    if(!w){WS.append(h(`<div class="ws f-hud"></div>`));continue}
-   const canM=w.t<4&&G.weapons.some((x,k)=>k!==i&&x.id===w.id&&x.t===w.t),canE=evoOf(w);
+   const canM=canMergeT(w)&&G.weapons.some((x,k)=>k!==i&&x.id===w.id&&x.t===w.t),canE=evoOf(w);
    const e=h(`<button class="ws f-t${w.t}">${canE?`<i class="up evo">进化</i>`:canM?`<i class="up">合</i>`:""}</button>`);e.append(wEl(w.id,3));e.onclick=()=>weaponMenu(i,say);WS.append(e)}
   const BG=s.querySelector(".bag");const ids=Object.keys(G.items);
   if(!ids.length)BG.append(h(`<p class="empty">还没有装备。装备会加属性，可以叠好几个。</p>`));
-  ids.forEach(id=>{const it=ITEMS[id],e=h(`<div class="it f-t${it.r}"></div>`);e.append(iconEl(it.ic,2));if(G.items[id]>1)e.append(h(`<i>${G.items[id]}</i>`));BG.append(e)});
+  ids.forEach(id=>{const it=ITEMS[id];iPieces(id,G.items[id]).forEach((c,k)=>{if(!c)return;const t=tierAt(it.r,k);const e=h(`<div class="it f-t${t}${t===6?" myth":""}"></div>`);e.append(iconEl(it.ic,2));if(c>1)e.append(h(`<i>${c}</i>`));if(k===0&&c===2)e.append(h(`<em class="nx">2/3</em>`));BG.append(e)})});
   const CL=s.querySelector(".cls");CL.innerHTML=Object.keys(CLASSES).map(k=>{const n=classCount(k),C=CLASSES[k],lv=Math.min(3,Math.floor(n/2));return`<span class="${lv?"on":""}" style="--c:${C.c}">${C.n} ${n}${lv?` · ${lv}级`:""}</span>`}).join("");
   s.querySelector("#next").onclick=()=>{AU.sfx("ui");startWave()};
   s.scrollTop=keepScroll},
@@ -273,8 +273,8 @@ const UI={busy:false,
 };
 
 function hatsOwned(){const L=["none"];for(const A of ACH)if(META.ach&&META.ach[A.k])L.push(A.hat);if(new Date().getMonth()===11||META.xmas){META.xmas=1;L.push("xmas")}return L}
-function offerHint(o){if(o.type==="w"){if(G.weapons.some(w=>w.id===o.id&&w.t===o.t&&w.t<4))return"可合成";return""}
- const ev=EVOS.find(e=>e.item===o.id&&G.weapons.some(w=>w.id===e.from&&w.t===4)&&!G.items[o.id]);if(ev)return"可进化";
+function offerHint(o){if(o.type==="i"&&G.items[o.id]&&G.items[o.id]%3===2){const t=iMergedTo(o.id,G.items[o.id]+1);if(t)return`再来一个合成${TIER[t].n}`}if(o.type==="w"){if(G.weapons.some(w=>w.id===o.id&&w.t===o.t&&canMergeT(w)))return"可合成";return""}
+ const ev=EVOS.find(e=>e.item===o.id&&G.weapons.some(w=>w.id===e.from&&(w.t===4||w.t===6))&&!G.items[o.id]);if(ev)return"可进化";
  const c=COMBOS.find(c=>(c.a===o.id&&G.items[c.b]&&!G.items[c.a])||(c.b===o.id&&G.items[c.a]&&!G.items[c.b]));if(c)return(META.combos&&META.combos[c.k])?"组合「"+c.n+"」":"凑成隐藏组合";return""}
 function charUnlocked(k){const c=CHARS[k];if(!c.lock)return true;if(META.chars[k])return true;const L=c.lock;let ok=false;if(L.t==="wave")ok=META.best>=L.v;else if(L.t==="ach")ok=!!(META.ach&&META.ach[L.v]);if(ok){META.chars[k]=1;saveMeta()}return ok}
 /* ---------- 小店逻辑 ---------- */
@@ -284,7 +284,7 @@ function rollTier(bonus){const w=G.wave,l=ST().luck+(bonus||0),r=Math.random()*1
 const waveMul=()=>1+(G.wave-1)*.2;
 /* 开业特价：前几波钱少，商品打折（第 1 波 5 折 → 第 5 波 95 折），第 6 波起原价 */
 const EARLY=[1,.5,.6,.72,.85,.95];const earlyDisc=()=>G.wave<EARLY.length?EARLY[G.wave]:1;
-const W_MUL=[0,1,1.9,3.6,6.5];
+const W_MUL=[0,1,1.9,3.6,6.5,6.5,11];
 function rollOffer(){const t=rollTier();const noW=CHARS[G.char].rule==="noweapon";
  if(!noW&&Math.random()<.4){const ws=Object.keys(WEAPONS).filter(k=>!WEAPONS[k].evo&&META.unW.includes(k)&&offerAllowed("w",k));const id=pick(ws);const full=Math.round(WEAPONS[id].price*W_MUL[t]*waveMul());return{type:"w",id,t,price:Math.max(1,Math.round(full*earlyDisc())),full}}
  const okI=k=>!UNLOCK_I[k]||META.unI.includes(k);
@@ -293,23 +293,23 @@ function rollOffer(){const t=rollTier();const noW=CHARS[G.char].rule==="noweapon
 function rerollCost(){return Math.max(1,1+Math.floor(G.wave*.6)+G.rerolls*Math.max(1,Math.floor(G.wave/3))-talentLv('reroll'))}
 function buy(i,say){const o=G.offers[i];if(!o)return;if(G.money<o.price){AU.sfx("no");UI.shopDraw("奶滴不够呀～");return}
  if(o.type==="w"){META.seenW[o.id]=1;
-  if(G.weapons.length>=maxSlots()){const j=G.weapons.findIndex(w=>w.id===o.id&&w.t===o.t&&w.t<4);
+  if(G.weapons.length>=maxSlots()){const j=G.weapons.findIndex(w=>w.id===o.id&&w.t===o.t&&canMergeT(w));
    if(j<0){AU.sfx("no");UI.shopDraw("武器格满了！先卖掉一把，或者买一样的来合成");return}
-   G.weapons[j].t++;G.money-=o.price;G.offers[i]=null;AU.sfx("merge");UI.shopDraw(`合成了${TIER[G.weapons[j].t].n}${WEAPONS[o.id].n}！`);return}
+   G.weapons[j].t=nextT(G.weapons[j].t);G.money-=o.price;G.offers[i]=null;AU.sfx(G.weapons[j].t===6?"evolve":"merge");UI.shopDraw(G.weapons[j].t===6?`神话${WEAPONS[o.id].n}诞生！奶滴吸附范围 +${MYTH_PICK}%`:`合成了${TIER[G.weapons[j].t].n}${WEAPONS[o.id].n}！`);return}
   G.weapons.push({id:o.id,t:o.t})}
- else{G.items[o.id]=(G.items[o.id]||0)+1;META.seenI[o.id]=1}
+ else{G.items[o.id]=(G.items[o.id]||0)+1;META.seenI[o.id]=1;const mt=iMergedTo(o.id,G.items[o.id]);if(mt){G.money-=o.price;G.offers[i]=null;calcStats();AU.sfx(mt===6?"evolve":"merge");UI.shopDraw(mt===6?`三合一！神话${ITEMS[o.id].n}诞生！奶滴吸附范围 +${MYTH_PICK}%`:`三个合成一个${TIER[mt].n}${ITEMS[o.id].n}！`);return}}
  G.money-=o.price;G.offers[i]=null;calcStats();AU.sfx("buy");const ev=G.weapons.find(evoOf);UI.shopDraw(ev?`你的${WEAPONS[ev.id].n}可以进化了！点它看看`:pick(["谢谢惠顾～","好眼光！","这个很适合你","嘎！"]))}
-function evoOf(w){if(w.t!==4)return null;const e=EVOS.find(x=>x.from===w.id);return e&&G.items[e.item]?e:null}
+function evoOf(w){if(w.t!==4&&w.t!==6)return null;const e=EVOS.find(x=>x.from===w.id);return e&&G.items[e.item]?e:null}
 function weaponMenu(i,say){AU.sfx("ui");const w=G.weapons[i],D=WEAPONS[w.id];const j=G.weapons.findIndex((x,k)=>k!==i&&x.id===w.id&&x.t===w.t);
- const sell=Math.max(1,Math.round((D.evo?WEAPONS[D.evo].price*12:D.price*W_MUL[w.t])*waveMul()*.25));const canM=j>=0&&w.t<4;const ev=evoOf(w),evN=EVOS.find(x=>x.from===w.id);
- const m=h(`<div class="modal"><div class="box f-t${Math.min(4,w.t)}"><div class="tile" style="--c:${TIER[w.t].c}"></div><div class="wn" style="color:${TIER[w.t].c}">${TIER[w.t].n} · ${D.n}</div>
+ const sell=Math.max(1,Math.round((D.evo?WEAPONS[D.evo].price*12:D.price*W_MUL[w.t])*waveMul()*.25));const canM=j>=0&&canMergeT(w);const ev=evoOf(w),evN=EVOS.find(x=>x.from===w.id);
+ const m=h(`<div class="modal"><div class="box f-t${w.t===6?6:Math.min(4,w.t)}"><div class="tile" style="--c:${TIER[w.t].c}"></div><div class="wn" style="color:${TIER[w.t].c}">${TIER[w.t].n} · ${D.n}</div>
   <div class="nums"><div><small>伤害</small><b>${Math.round(wDmg(w))}</b></div><div><small>冷却</small><b>${wCd(w).toFixed(2)}s</b></div><div><small>射程</small><b>${Math.round(wRng(w))}</b></div></div><p>${D.d}</p>
-  ${ev?`<button class="pb f-btn evob" id="e">进化 → ${WEAPONS[ev.to].n}</button>`:evN&&!D.evo?`<p class="evh">红色时配「${ITEMS[evN.item].n}」可以进化</p>`:""}
-  ${canM?`<button class="pb f-green" id="m">合成 → ${TIER[w.t+1].n}</button>`:""}
+  ${ev?`<button class="pb f-btn evob" id="e">进化 → ${WEAPONS[ev.to].n}</button>`:evN&&!D.evo?`<p class="evh">橙色或红色时配「${ITEMS[evN.item].n}」可以进化</p>`:""}
+  ${canM?`<button class="pb f-green" id="m">合成 → ${TIER[nextT(w.t)].n}${nextT(w.t)===6?`（吸附 +${MYTH_PICK}%）`:""}</button>`:""}
   <button class="pb f-dark" id="s">卖掉 +${sell}</button><button class="pb f-dark" id="x">算了</button></div></div>`);
  m.querySelector(".tile").append(wEl(w.id,5));ui.append(m);
  if(ev)m.querySelector("#e").onclick=()=>{w.id=ev.to;w.t=5;META.seenW[ev.to]=1;saveMeta();AU.sfx("evolve");m.remove();UI.evolveFx(ev);UI.shopDraw(`${WEAPONS[ev.to].n}！太帅了！`)};
- if(canM)m.querySelector("#m").onclick=()=>{G.weapons.splice(j,1);const k=G.weapons.indexOf(w);G.weapons[k].t++;AU.sfx("merge");m.remove();UI.shopDraw("合成成功！")};
+ if(canM)m.querySelector("#m").onclick=()=>{G.weapons.splice(j,1);const k=G.weapons.indexOf(w);G.weapons[k].t=nextT(G.weapons[k].t);const my=G.weapons[k].t===6;AU.sfx(my?"evolve":"merge");m.remove();UI.shopDraw(my?`神话${D.n}诞生！奶滴吸附范围 +${MYTH_PICK}%`:"合成成功！")};
  m.querySelector("#s").onclick=()=>{if(G.weapons.length<=1){m.remove();AU.sfx("no");UI.shopDraw("至少留一把武器呀");return}G.weapons.splice(i,1);G.money+=sell;AU.sfx("buy");m.remove();UI.shopDraw("收下了～")};
  m.querySelector("#x").onclick=()=>{AU.sfx("ui");m.remove()}}
 UI.streak=function(n){const old=document.querySelector(".streak");if(old)old.remove();const e=h(`<div class="streak s${n>=100?3:n>=50?2:1}"><b>${n}</b><small>连杀！</small></div>`);ui.appendChild(e);setTimeout(()=>e.classList.add("out"),1400);setTimeout(()=>e.remove(),1800)};

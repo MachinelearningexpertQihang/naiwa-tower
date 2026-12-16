@@ -144,7 +144,7 @@ setInterval(()=>{if(!RUN||!WV||!WV.goal)return;const g=WV.goal;if(g.k==="elite"&
    ===================================================================== */
 {const _sr=statRows;statRows=function(o){if(!G||!RUN&&!ui.querySelector(".layer.shop"))return _sr(o);if(!ui.querySelector(".layer.shop"))return _sr(o);const S0=ST(),r=v=>Math.round(v*10)/10;
  return Object.entries(o).map(([k,v])=>`<div class="sr ${v<0?"neg":""}"><i data-ic="${STATS[k].ic}"></i><span>${STATS[k].n}</span><b>${fmtV(k,v)}</b><em>${r(S0[k]||0)}→${r((S0[k]||0)+v)}</em></div>`).join("")}}
-{const _oh=offerHint;offerHint=function(o){if(o.type==="w"){const W_=WEAPONS[o.id];const same=G.weapons.find(w=>w.id===o.id&&w.t===o.t&&w.t<4);if(same)return`可合成 · 伤害 ${W_.dmg[o.t]}→${W_.dmg[o.t+1]}`;
+{const _oh=offerHint;offerHint=function(o){if(o.type==="w"){const W_=WEAPONS[o.id];const same=G.weapons.find(w=>w.id===o.id&&w.t===o.t&&canMergeT(w));if(same)return`可合成 · 伤害 ${W_.dmg[o.t]}→${W_.dmg[nextT(o.t)]}`+(nextT(o.t)===6?` · 吸附+${MYTH_PICK}%`:"");
   const ev=EVOS.find(e=>e.from===o.id&&G.items[e.item]);if(ev)return`配「${ITEMS[ev.item].n}」能进化`;
   const nc=G.weapons.filter(w=>WEAPONS[w.id].cls===W_.cls).length;if(nc>=2)return`同类加成（已有 ${nc} 把）`;return""}
  const r=_oh(o);if(r)return r;const ev=EVOS.find(e=>e.item===o.id&&G.weapons.some(w=>w.id===e.from)&&!G.items[o.id]);if(ev)return`「${WEAPONS[ev.from].n}」满级后能进化`;return""}}

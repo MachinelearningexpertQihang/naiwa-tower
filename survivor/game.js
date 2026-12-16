@@ -60,12 +60,13 @@ function splat(x,y,col){if(SET.lite)return;const g=decal.getContext("2d");g.glob
 /* ---------- 属性 ---------- */
 function classCount(c){return G.weapons.filter(w=>WEAPONS[w.id].cls===c).length}
 function calcStats(){const s={};STAT_ORDER.forEach(k=>s[k]=STATS[k].b+(G.st[k]||0));
- for(const id in G.items){const it=ITEMS[id],n=G.items[id];for(const k in it.s)s[k]+=it.s[k]*n}
+ for(const id in G.items){const it=ITEMS[id],n=iEff(id,G.items[id]);for(const k in it.s)s[k]+=it.s[k]*n;s.pick+=iMyth(id,G.items[id])*MYTH_PICK}
+ for(const w of G.weapons)if(w.t===6)s.pick+=MYTH_PICK;   // 神话武器：吸附范围
  const CH=CHARS[G.char||"xs"];for(const k in CH.s)s[k]+=CH.s[k];
  talentStats(s);if(hasMod('glass')){s.dmg+=50}if(hasMod('crit'))s.crit+=25;
  for(const c in CLASSES){const b=CLASSES[c].b[Math.min(3,Math.floor(classCount(c)/2))];for(const k in b)s[k]+=b[k]}
  s.hp+=G.lv-1;if(hasMod('glass'))s.hp*=.6;s.hp=Math.max(1,Math.round(s.hp));G.S=s;
- const F={};for(const id in G.items){const it=ITEMS[id];if(it.fx)for(const k in it.fx)F[k]=(F[k]||0)+it.fx[k]*G.items[id]}G.FX=F;try{checkCombos()}catch(e){}return s}
+ const F={};for(const id in G.items){const it=ITEMS[id];if(it.fx)for(const k in it.fx)F[k]=(F[k]||0)+it.fx[k]*iEff(id,G.items[id])}G.FX=F;try{checkCombos()}catch(e){}return s}
 const FX=()=>G.FX||{};
 const ST=()=>G.S;
 function wDmg(w){const D=WEAPONS[w.id],s=ST();let d=D.dmg[w.t]+D.sc*(D.m==="melee"?s.melee:s.ranged);d*=(1+s.dmg/100)*(1+moneyDmgBonus());if(FX().rage&&P)d*=1+Math.min(.6*FX().rage,(1-P.hp/s.hp)*.6*FX().rage);return Math.max(1,d)}
@@ -313,11 +314,13 @@ function hitEgg(g,d){g.hp-=d;g.fl=.1;AU.sfx("egghit");if(g.hp<=0){const i=WV.egg
  if(Math.random()<.35)WV.drops.push({x:g.x,y:g.y,v:0,heal:3,t:0,vy:-60,z:0,vx:0})}}
 
 /* ---------- 掉落 ---------- */
-function mergeDrops(){const L=WV.drops;if(L.length<12)return;
- for(let i=0;i<L.length;i++){const a=L[i];if(a.heal||a.mag||a.z<0||a.t<.4)continue;
-  for(let j=i+1;j<L.length;j++){const b=L[j];if(b.heal||b.mag||b.z<0||b.t<.4)continue;if(Math.abs(a.x-b.x)<18&&Math.abs(a.y-b.y)<18){const v=a.v+b.v;a.x=(a.x*a.v+b.x*b.v)/v;a.y=(a.y*a.v+b.y*b.v)/v;a.v=v;a.pop=.15;L.splice(j,1);j--}}}}
+/* 1.6.1：奶滴合得更快——落地 0.2 秒就开始合，离得近的会互相靠拢，攒成大金瓶 */
+function mergeDrops(){const L=WV.drops;if(L.length<3)return;
+ for(let i=0;i<L.length;i++){const a=L[i];if(a.heal||a.mag||a.z<0||a.t<.2)continue;let nb=null,nd=52;
+  for(let j=i+1;j<L.length;j++){const b=L[j];if(b.heal||b.mag||b.z<0||b.t<.2)continue;const ex=Math.abs(a.x-b.x),ey=Math.abs(a.y-b.y);if(ex<52&&ey<52){const q=ex+ey;if(q<nd){nd=q;nb=b}}if(ex<24&&ey<24){const v=a.v+b.v;a.x=(a.x*a.v+b.x*b.v)/v;a.y=(a.y*a.v+b.y*b.v)/v;a.v=v;a.pop=.15;L.splice(j,1);j--;nb=null}}
+  if(nb){const k=.22;const mx=(nb.x-a.x)*k,my=(nb.y-a.y)*k;a.x+=mx;a.y+=my;nb.x-=mx;nb.y-=my}}}
 let mergeT=0;
-function updDrops(dt){const R=30*(1+ST().pick/100);mergeT-=dt;if(mergeT<=0){mergeT=.25;mergeDrops()}
+function updDrops(dt){const R=30*(1+ST().pick/100);mergeT-=dt;if(mergeT<=0){mergeT=.1;mergeDrops()}
  for(let i=WV.drops.length-1;i>=0;i--){const d=WV.drops[i];d.t+=dt;
   if(d.z<0||d.vy<0){d.vy+=300*dt;d.z+=d.vy*dt;d.x+=d.vx*dt;if(d.z>0){d.z=0;d.vy=0}}
   const dx=P.x-d.x,dy=P.y-6-d.y,dd=hyp(dx,dy)||1;
@@ -382,8 +385,8 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;
  for(const d of WV.drops){if(!vis(d.x,d.y,20))continue;const y=Math.round(d.y+d.z),x=Math.round(d.x);if(d.heal){shadow(x,d.y,3);drawImgRot(ICON("heart"),x,y-6,0);continue}
   const s=d.pop>0?1:0;
   const sh=(TIME*4+d.x*.37|0)%6===0;   // 金奶滴：带黑边，隔一会儿闪一下
-  {const gr=(d.v<3?7:d.v<8?9:11)*(1+.18*Math.sin(TIME*6+d.x*.21));cx.globalCompositeOperation="lighter";cx.globalAlpha=.28;cx.fillStyle="#FFB800";cx.beginPath();cx.arc(x,y-4,gr,0,TAU);cx.fill();cx.globalAlpha=.35;cx.fillStyle="#FFE27A";cx.beginPath();cx.arc(x,y-4,gr*.55,0,TAU);cx.fill();cx.globalAlpha=1;cx.globalCompositeOperation="source-over"}   // 1.5：一圈呼吸的金光
-  cx.save();cx.translate(x,y);cx.scale(1.5,1.5);cx.translate(-x,-y);   // 1.5：奶滴放大 1.5 倍
+  {const gr=(d.v<3?7:d.v<8?9:d.v<20?11:15)*(1+.18*Math.sin(TIME*6+d.x*.21));cx.globalCompositeOperation="lighter";cx.globalAlpha=.28;cx.fillStyle="#FFB800";cx.beginPath();cx.arc(x,y-4,gr,0,TAU);cx.fill();cx.globalAlpha=.35;cx.fillStyle="#FFE27A";cx.beginPath();cx.arc(x,y-4,gr*.55,0,TAU);cx.fill();cx.globalAlpha=1;cx.globalCompositeOperation="source-over"}   // 1.5：一圈呼吸的金光
+  cx.save();cx.translate(x,y);const dsc=d.v>=20?2.1:1.5;cx.scale(dsc,dsc);cx.translate(-x,-y);   // 1.5：奶滴放大 1.5 倍；1.6.1：20 滴以上的大金瓶更大
   if(d.v<3){// 小：4×5 金滴
    shadow(x,d.y+1,2);cx.fillStyle="#1D1A22";cx.fillRect(x-3,y-5-s,6,6+s);cx.fillRect(x-2,y-7-s,4,2);cx.fillStyle="#F2C14E";cx.fillRect(x-2,y-4-s,4,4+s);cx.fillRect(x-1,y-6-s,2,2);cx.fillStyle="#C8902A";cx.fillRect(x-2,y-1,4,1);cx.fillStyle=sh?"#FFFFFF":"#FFF2A8";cx.fillRect(x-1,y-4-s,1,2)}
   else if(d.v<8){// 中：大金滴
