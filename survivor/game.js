@@ -92,12 +92,12 @@ function fightSong(){return["fight","fight2","night","demon"][biomeIdx(G.wave)]}
 function ambOne(any){const B=biomeOf(G.wave);return{x:rnd(0,W),y:any?rnd(0,H):(B.amb==="ember"?H+4:-4),vx:rnd(-6,6),vy:B.amb==="ember"?-rnd(8,18):B.amb==="fly"?rnd(-4,4):rnd(6,14),ph:rnd(0,TAU),k:B.amb}}
 
 /* ---------- 刷怪 ---------- */
-function enemyOf(k,x,y){const E=ENEMIES[k],w=G.wave-1,dm=dangerHp(G.danger),dz=(G.wave>=15?1.15:1)*dm;const hp=(E.hp+E.hpw*w)*dz*(G.wave>20?Math.pow(1.07,G.wave-20):1);try{if(!META.seenE[k]){META.seenE[k]=1;saveMeta()}}catch(_){}
- return{k,E,x,y,hp,max:hp,dmg:Math.round((E.dmg+E.dmgw*w)*dm*(G.wave>20?Math.pow(1.045,G.wave-20):1)),spd:E.spd*rnd(.92,1.08)*(hasMod('fast')?1.25:1)*(WV&&WV.wx&&WV.wx.k==="snow"?.9:1),r:E.r,t:rnd(0,3),st:0,stT:0,fl:0,kb:0,kbx:0,kby:0,stun:0,face:1,ph:Math.random()*6,sp:0,sq:0,fireSq:0}}
+function enemyOf(k,x,y){const E=ENEMIES[k],w=G.wave-1,dm=dangerHp(G.danger),dz=(G.wave>=15?1.15:1)*dm;const hp=(E.hp+E.hpw*w)*dz*(G.wave>20?Math.pow(1.09,G.wave-20):1);try{if(!META.seenE[k]){META.seenE[k]=1;saveMeta()}}catch(_){}
+ return{k,E,x,y,hp,max:hp,dmg:Math.round((E.dmg+E.dmgw*w)*dm*(G.wave>20?Math.pow(1.06,G.wave-20):1)),spd:E.spd*rnd(.92,1.08)*(hasMod('fast')?1.25:1)*(WV&&WV.wx&&WV.wx.k==="snow"?.9:1),r:E.r,t:rnd(0,3),st:0,stT:0,fl:0,kb:0,kbx:0,kby:0,stun:0,face:1,ph:Math.random()*6,sp:0,sq:0,fireSq:0}}
 function spawnTick(dt){
  WV.spawnT-=dt;if(WV.spawnT>0)return;const w=G.wave,alive=WV.en.length+WV.warn.length;
- WV.spawnT=Math.max(1.1,3.1-w*.09);if(alive>150)return;
- const ev=WV.ev&&WV.ev.k,mul=(ev==='party'?2:ev==='night'?1.3:1)*(G.wave>20?1+(G.wave-20)*.05:1);
+ WV.spawnT=Math.max(1.1,3.1-w*.09);if(alive>(w>20?170:150))return;
+ const ev=WV.ev&&WV.ev.k,mul=(ev==='party'?2:ev==='night'?1.3:1)*(G.wave>20?1+(G.wave-20)*.08:1)*(G.wave>=12?1+Math.min(8,G.wave-12)*.04:1);
  if(w>=4&&!isBossWave(w)&&Math.random()<.16&&formation(w,mul))return;
  const n=Math.round((1+w*.55+Math.max(0,w-7)*.6+rnd(0,1.5))*dangerSpawn(G.danger)*mul),pool=SPAWN.filter(s=>w>=s[2]),tot=pool.reduce((a,s)=>a+s[1],0);
  let x0,y0,tries=0;do{const a=rnd(0,TAU),d=rnd(150,300);x0=clamp(P.x+Math.cos(a)*d,30,WW-30);y0=clamp(P.y+Math.sin(a)*d,30,WH-30);tries++}while(hyp(x0-P.x,y0-P.y)<130&&tries<20);

@@ -405,3 +405,9 @@ html.land .shop .top{height:140px}
 .bag .it em.nx{position:absolute;left:-6px;top:-10px;font-style:normal;font-size:16px;color:#1D1A22;background:#FFE59A;padding:0 4px;box-shadow:0 0 0 2px #1D1A22}
 .bag .it.myth{animation:mythG 1.2s steps(2) infinite}@keyframes mythG{50%{filter:drop-shadow(0 0 6px #FF4A4A)}}
 .ws.f-t6{animation:mythG 1.2s steps(2) infinite}
+/* 1.8 紧急任务 */
+.mis{position:absolute;left:16px;top:200px;width:330px;padding:8px 14px 10px;pointer-events:none;animation:bin .3s both}
+.mis small{display:block;font-size:18px;color:#FFD23E}.mis b{display:block;font-weight:normal;font-size:24px;color:#FFFFFF;margin:2px 0 6px}
+.mis i{display:block;height:10px;background:#1D1A22}.mis s{display:block;height:100%;background:#FFD23E;transform-origin:0 50%;transition:transform .25s linear}
+.mis.hurry s{background:#E8473B}.mis.hurry b{color:#FF8A80;animation:urg 1s steps(2) infinite}
+.mis.ok s{background:#7BE0A0}.mis.ok b{color:#7BE0A0}.mis.no b{color:#E8473B}

@@ -84,7 +84,7 @@ UI.endTab=function(B){const ks=Object.keys(ENDINGS),got=ks.filter(k=>META.ends&&
 
 /* ---------- 无尽：每 5 波说句话，怪越来越强 ---------- */
 {const _sw=startWave;startWave=function(){_sw.apply(this,arguments);if(G.mode!=="endless"||G.wave<=20)return;const w=G.wave;
- setTimeout(()=>{if(!RUN)return;if(ENDLESS_SAY[w])UI.banner(`无尽 · 第 ${w} 波`,"安迪："+ENDLESS_SAY[w]);else if(w%5===1)UI.banner(`无尽 · 第 ${w} 波`,`怪物血量 ×${Math.pow(1.07,w-20).toFixed(1)}　伤害 ×${Math.pow(1.045,w-20).toFixed(1)}`)},2300)}}
+ setTimeout(()=>{if(!RUN)return;if(ENDLESS_SAY[w])UI.banner(`无尽 · 第 ${w} 波`,"安迪："+ENDLESS_SAY[w]);else if(w%5===1)UI.banner(`无尽 · 第 ${w} 波`,`怪物血量 ×${Math.pow(1.09,w-20).toFixed(1)}　伤害 ×${Math.pow(1.06,w-20).toFixed(1)}`)},2300)}}
 
 /* ---------- 伤害数字开关 ---------- */
 {const _tx=addTx;addTx=function(x,y,s,c,big){if(!big&&/^[\d.]+(万|亿)?!*$/.test(String(s))){if(SET.dmgNum===false)return;if(WV&&WV.en.length>50&&Math.random()<.65)return}return _tx.apply(this,arguments)}}
