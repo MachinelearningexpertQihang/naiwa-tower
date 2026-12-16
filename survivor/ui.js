@@ -310,7 +310,7 @@ function weaponMenu(i,say){AU.sfx("ui");const w=G.weapons[i],D=WEAPONS[w.id];con
  m.querySelector(".tile").append(wEl(w.id,5));ui.append(m);
  if(ev)m.querySelector("#e").onclick=()=>{w.id=ev.to;w.t=5;META.seenW[ev.to]=1;saveMeta();AU.sfx("evolve");m.remove();UI.evolveFx(ev);UI.shopDraw(`${WEAPONS[ev.to].n}！太帅了！`)};
  if(canM)m.querySelector("#m").onclick=()=>{G.weapons.splice(j,1);const k=G.weapons.indexOf(w);G.weapons[k].t=nextT(G.weapons[k].t);const my=G.weapons[k].t===6;AU.sfx(my?"evolve":"merge");m.remove();UI.shopDraw(my?`神话${D.n}诞生！奶滴吸附范围 +${MYTH_PICK}%`:"合成成功！")};
- m.querySelector("#s").onclick=()=>{if(G.weapons.length<=1){m.remove();AU.sfx("no");UI.shopDraw("至少留一把武器呀");return}G.weapons.splice(i,1);G.money+=sell;AU.sfx("buy");m.remove();UI.shopDraw("收下了～")};
+ m.querySelector("#s").onclick=()=>{if(G.weapons.length<=1){m.remove();AU.sfx("no");UI.shopDraw("至少留一把武器呀");return}G.weapons.splice(i,1);G.money+=sell;try{srcAdd("sell",sell)}catch(_){}AU.sfx("buy");m.remove();UI.shopDraw("收下了～")};
  m.querySelector("#x").onclick=()=>{AU.sfx("ui");m.remove()}}
 UI.streak=function(n){const old=document.querySelector(".streak");if(old)old.remove();const e=h(`<div class="streak s${n>=100?3:n>=50?2:1}"><b>${n}</b><small>连杀！</small></div>`);ui.appendChild(e);setTimeout(()=>e.classList.add("out"),1400);setTimeout(()=>e.remove(),1800)};
 UI.andiBubble=function(t){const old=document.querySelector(".andib");if(old)old.remove();const e=h(`<div class="andib"><div class="pt"></div><div class="tx f-cream">${t}</div></div>`);e.querySelector(".pt").append(sprEl("andi_s",3));ui.appendChild(e);setTimeout(()=>e.classList.add("out"),1900);setTimeout(()=>e.remove(),2300)};

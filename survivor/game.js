@@ -154,8 +154,8 @@ function endWave(win){WV.done=true;WV.endT=0;
  const hv=Math.max(0,Math.round(ST().harvest));
  G.endHv=hv;G.pc=0;G.endStart=G.money;
  AU.sfx("clear");UI.banner(win?"通关！":"撑住了！",hv?`收获 +${hv} 奶滴`:"");G.win=win;UI.bossBar(null)}
-function afterWave(){const left=WV.drops.reduce((a,d)=>a+(d.heal?0:d.v),0);WV.drops=[];G.money+=left+G.endHv;addXp(left+G.endHv,true);
- const ins=FX().interest;if(ins){const add=Math.min(30*ins*(hasCombo('vault')?2:1),Math.floor(G.money*.1*ins));if(add>0){G.money+=add;G.interestMsg=`利息 +${add}`}}
+function afterWave(){const left=WV.drops.reduce((a,d)=>a+(d.heal?0:d.v),0);try{for(const d of WV.drops)if(!d.heal)srcAdd(d.src||"kill",d.v);srcAdd("kill",G.endHv)}catch(_){}WV.drops=[];G.money+=left+G.endHv;addXp(left+G.endHv,true);
+ const ins=FX().interest;if(ins){const add=Math.min(30*ins*(hasCombo('vault')?2:1),Math.floor(G.money*.1*ins));if(add>0){G.money+=add;try{srcAdd("interest",add)}catch(_){}G.interestMsg=`利息 +${add}`}}
  waveAch();if(G.win){UI.over(true);return}G.wave++;if(G.wave%5===1)UI.travel(biomeOf(G.wave),()=>UI.afterWave());else UI.afterWave()}
 
 /* ---------- 主角受伤 / 回血 / 经验 ---------- */
@@ -185,7 +185,7 @@ function updEnemies(dt){buildGrid();
   if(e.sp<1){e.sp=Math.min(1,e.sp+dt/.35);continue}
   if(e.kb>0){e.x+=e.kbx*dt*8;e.y+=e.kby*dt*8;e.kb-=dt}
   if(e.stun>0){e.stun-=dt;continue}
-  const dx=P.x-e.x,dy=P.y-e.y,d=hyp(dx,dy)||1,ux=dx/d,uy=dy/d;let mx=ux,my=uy,sp=e.spd;if(e.slowT>0){e.slowT-=dt;sp*=.55}
+  const dx=P.x-e.x,dy=P.y-e.y,d=hyp(dx,dy)||1,ux=dx/d,uy=dy/d;let mx=ux,my=uy,sp=e.spd;if(e.slowT>0){e.slowT-=dt;sp*=.55}if(e.hasteT>0)sp*=1.25;if(e.rageT>0)sp*=1.35;
   if(Math.abs(dx)>3)e.face=dx>0?1:-1;
   switch(e.E.ai){
    default:{const o={mx,my,sp};aiExtra(e,dt,d,ux,uy,o);mx=o.mx;my=o.my;sp=o.sp;break}
@@ -248,10 +248,13 @@ function hitEnemy(e,dmg,w,kx,ky,kb,dot){if(e.hp<=0||e.sp<1)return;const s=ST();
   if(F.chain&&Math.random()*100<F.chain){let n=0;const L=[];near(e.x,e.y,80,o=>{if(o!==e&&o.hp>0&&n<3&&hyp(o.x-e.x,o.y-e.y)<80){n++;L.push(o)}});L.forEach(o=>{WV.fx.push({zap:1,x0:e.x,y0:e.y-8,x1:o.x,y1:o.y-8,t:.15});if(hasCombo('shatter')&&o.frz>0){hitEnemy(o,dmg*1.5,null,0,0,0,1);poof(o.x,o.y-6,8,"#BFEFFF");AU.sfx("freeze")}else hitEnemy(o,dmg*.5,null,0,0,0,1)});if(n)AU.sfx("zap")}}
  if(crit){AU.sfx("crit");if(HS<=0)HS=.03}else if(!dot)AU.sfx(e.E.boss?"bosshit":"hit");
  if(e.hp<=0){overkill(e,-e.hp,w,dot);kill(e,w)}}
+/* 1.8.2：中后期奶滴控量——第 7 波起每颗怪掉的奶滴按波数递减（第 12 波约 70%，第 22 波约 47%，第 30 波约 37%） */
+function dropMul(){const w=G.wave||1;return w<=6?1:1/(1+.07*(w-6))}
+function dropScale(n){const x=n*dropMul();return Math.floor(x)+(Math.random()<x%1?1:0)}
 function kill(e,w){const i=WV.en.indexOf(e);if(i>=0)WV.en.splice(i,1);G.kills++;streakKill();
  WV.dead.push({spr:e.E.spr,x:e.x,y:e.y,face:e.face,t:.14});poof(e.x,e.y-6,e.E.boss?30:9,e.E.col);splat(e.x,e.y,e.E.col);
  AU.sfx(e.E.boss?"bossdie":e.E.elite?"elitedie":"pop");if(e.E.elite)HS=Math.max(HS,.06);
- const evk=WV.ev&&WV.ev.k;let n=e.E.drop===1?(Math.random()<(evk==='night'?.8:.6)*(hasMod('fast')?1.3:1)?1:0):e.E.drop;if(evk==='party'||(evk==='elite'&&e.E.elite))n*=2;if(w&&WEAPONS[w.id].pull)n+=WEAPONS[w.id].pull;
+ const evk=WV.ev&&WV.ev.k;let n=e.E.drop===1?(Math.random()<(evk==='night'?.8:.6)*(hasMod('fast')?1.3:1)?1:0):e.E.drop;if(evk==='party'||(evk==='elite'&&e.E.elite))n*=2;if(w&&WEAPONS[w.id].pull)n+=WEAPONS[w.id].pull;n=dropScale(n);
  for(let k=0;k<n;k++)WV.drops.push({x:e.x+rnd(-6,6),y:e.y+rnd(-6,6),v:1,t:0,vy:-rnd(30,60),z:0,vx:rnd(-30,30)});
  if(Math.random()*100<1.5+ST().luck*.1)WV.drops.push({x:e.x,y:e.y,v:0,heal:3,t:0,vy:-50,z:0,vx:0});
  if(e.E.split){for(let k=0;k<2;k++){const s2=enemyOf(typeof e.E.split==="string"?e.E.split:"splits",e.x+(k?8:-8),e.y);s2.sp=1;s2.kb=.2;s2.kbx=(k?1:-1)*30;s2.kby=rnd(-10,10);WV.en.push(s2)}}
@@ -310,7 +313,7 @@ function updShots(dt){for(let i=WV.shots.length-1;i>=0;i--){const b=WV.shots[i];
  if(!gone&&hitObs(b.x,b.y+6,2,b.dmg))gone=true;
  if(gone){WV.shots.splice(i,1);WV.fx.push({spark:1,x:b.x,y:b.y,t:.08})}}}
 function hitEgg(g,d){g.hp-=d;g.fl=.1;AU.sfx("egghit");if(g.hp<=0){const i=WV.eggs.indexOf(g);if(i>=0)WV.eggs.splice(i,1);poof(g.x,g.y-8,14,"#F2C14E");AU.sfx("eggbreak");
- const n=g.gold?22+G.wave*2:3+ri(0,2)+Math.floor(ST().harvest/20);if(g.gold){AU.sfx("jackpot");UI.banner("金蛋打破了！","")}for(let k=0;k<n;k++)WV.drops.push({x:g.x+rnd(-8,8),y:g.y+rnd(-8,8),v:g.gold?2:1,t:0,vy:-rnd(40,80),z:0,vx:rnd(-40,40)});
+ const n=dropScale(g.gold?22+G.wave*2:3+ri(0,2)+Math.floor(ST().harvest/20));if(g.gold){AU.sfx("jackpot");UI.banner("金蛋打破了！","")}for(let k=0;k<n;k++)WV.drops.push({src:"egg",x:g.x+rnd(-8,8),y:g.y+rnd(-8,8),v:g.gold?2:1,t:0,vy:-rnd(40,80),z:0,vx:rnd(-40,40)});
  if(Math.random()<.35)WV.drops.push({x:g.x,y:g.y,v:0,heal:3,t:0,vy:-60,z:0,vx:0})}}
 
 /* ---------- 掉落 ---------- */
@@ -319,7 +322,8 @@ function mergeDrops(){const L=WV.drops;if(L.length<3)return;
  for(let i=0;i<L.length;i++){const a=L[i];if(a.heal||a.mag||a.z<0||a.t<.2)continue;let nb=null,nd=52;
   for(let j=i+1;j<L.length;j++){const b=L[j];if(b.heal||b.mag||b.z<0||b.t<.2)continue;const ex=Math.abs(a.x-b.x),ey=Math.abs(a.y-b.y);if(ex<52&&ey<52){const q=ex+ey;if(q<nd){nd=q;nb=b}}if(ex<24&&ey<24){const v=a.v+b.v;a.x=(a.x*a.v+b.x*b.v)/v;a.y=(a.y*a.v+b.y*b.v)/v;a.v=v;a.pop=.15;L.splice(j,1);j--;nb=null}}
   if(nb){const k=.22;const mx=(nb.x-a.x)*k,my=(nb.y-a.y)*k;a.x+=mx;a.y+=my;nb.x-=mx;nb.y-=my}}}
-let mergeT=0;
+let mergeT=0,_glow=null;
+function GLOW(){if(_glow)return _glow;const c=document.createElement("canvas");c.width=c.height=32;const x=c.getContext("2d");const r=x.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,"rgba(255,226,122,.55)");r.addColorStop(.5,"rgba(255,184,0,.3)");r.addColorStop(1,"rgba(255,184,0,0)");x.fillStyle=r;x.fillRect(0,0,32,32);return _glow=c}
 function updDrops(dt){const R=30*(1+ST().pick/100);mergeT-=dt;if(mergeT<=0){mergeT=.1;mergeDrops()}
  for(let i=WV.drops.length-1;i>=0;i--){const d=WV.drops[i];d.t+=dt;
   if(d.z<0||d.vy<0){d.vy+=300*dt;d.z+=d.vy*dt;d.x+=d.vx*dt;if(d.z>0){d.z=0;d.vy=0}}
@@ -330,7 +334,7 @@ function updDrops(dt){const R=30*(1+ST().pick/100);mergeT-=dt;if(mergeT<=0){merg
   if(d.mag&&!SET.lite&&Math.random()<(d.mag===2?.5:.3))WV.fx.push({x:d.x,y:d.y-3,vx:0,vy:0,t:.25,c:Math.random()<.5?"#FFF6C8":"#F2C14E",sz:1});
   if(d.t>.3&&(dd<R||d.mag)){d.mag=d.mag||1;const sp=(d.mag===2?320:170)+d.t*80;d.x+=dx/dd*sp*dt;d.y+=dy/dd*sp*dt}
   if(dd<8&&d.t>.25){WV.drops.splice(i,1);
-   if(d.heal){heal(d.heal);AU.sfx("heal")}else if(!WV.done){let v=d.v;G.money+=v;addXp(v);G.pc++;G.pcT=.6;AU.pick(G.pc)}else{G.money+=d.v;addXp(d.v,true);AU.pick(++G.pc)}}}}
+   if(d.heal){heal(d.heal);AU.sfx("heal")}else if(!WV.done){let v=d.v;G.money+=v;try{srcAdd(d.src||"kill",v)}catch(_){}addXp(v);G.pc++;G.pcT=.6;AU.pick(G.pc)}else{G.money+=d.v;try{srcAdd(d.src||"kill",d.v)}catch(_){}addXp(d.v,true);AU.pick(++G.pc)}}}}
 /* 波末飞过来的奶滴在 afterWave 里一次算钱，这里只播声音 */
 
 /* ---------- 特效 ---------- */
@@ -381,18 +385,19 @@ function draw(){cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;
  drawHazards();
  // 冲刺预警线
  for(const e of WV.en)if(e.E.ai==="charge"&&e.st===1){cx.globalAlpha=.35+.3*Math.sin(TIME*30);cx.strokeStyle="#FF3A3A";cx.lineWidth=e.r;cx.beginPath();cx.moveTo(e.x,e.y-4);cx.lineTo(e.x+e.cx*110,e.y-4+e.cy*110);cx.stroke();cx.globalAlpha=1}
- // 掉落
+ // 掉落：先一次性画所有金光（贴图），再画奶滴本体
+ {cx.globalCompositeOperation="lighter";const br=1+.06*Math.sin(TIME*2);for(const d of WV.drops){if(d.heal||!vis(d.x,d.y,20))continue;const gr=(d.v<3?7:d.v<8?9:d.v<20?11:15)*br,y=Math.round(d.y+d.z);cx.drawImage(GLOW(),Math.round(d.x)-gr,y-4-gr,gr*2,gr*2)}cx.globalCompositeOperation="source-over"}
  for(const d of WV.drops){if(!vis(d.x,d.y,20))continue;const y=Math.round(d.y+d.z),x=Math.round(d.x);if(d.heal){shadow(x,d.y,3);drawImgRot(ICON("heart"),x,y-6,0);continue}
   const s=d.pop>0?1:0;
-  const sh=(TIME*4+d.x*.37|0)%6===0;   // 金奶滴：带黑边，隔一会儿闪一下
-  {const gr=(d.v<3?7:d.v<8?9:d.v<20?11:15)*(1+.18*Math.sin(TIME*6+d.x*.21));cx.globalCompositeOperation="lighter";cx.globalAlpha=.28;cx.fillStyle="#FFB800";cx.beginPath();cx.arc(x,y-4,gr,0,TAU);cx.fill();cx.globalAlpha=.35;cx.fillStyle="#FFE27A";cx.beginPath();cx.arc(x,y-4,gr*.55,0,TAU);cx.fill();cx.globalAlpha=1;cx.globalCompositeOperation="source-over"}   // 1.5：一圈呼吸的金光
+  const sh=false;   // 1.8.2：不再一闪一闪
+
   cx.save();cx.translate(x,y);const dsc=d.v>=20?2.1:1.5;cx.scale(dsc,dsc);cx.translate(-x,-y);   // 1.5：奶滴放大 1.5 倍；1.6.1：20 滴以上的大金瓶更大
   if(d.v<3){// 小：4×5 金滴
    shadow(x,d.y+1,2);cx.fillStyle="#1D1A22";cx.fillRect(x-3,y-5-s,6,6+s);cx.fillRect(x-2,y-7-s,4,2);cx.fillStyle="#F2C14E";cx.fillRect(x-2,y-4-s,4,4+s);cx.fillRect(x-1,y-6-s,2,2);cx.fillStyle="#C8902A";cx.fillRect(x-2,y-1,4,1);cx.fillStyle=sh?"#FFFFFF":"#FFF2A8";cx.fillRect(x-1,y-4-s,1,2)}
   else if(d.v<8){// 中：大金滴
    shadow(x,d.y+1,3);cx.fillStyle="#1D1A22";cx.fillRect(x-4,y-7,8,8);cx.fillRect(x-3,y-9,6,2);cx.fillRect(x-1,y-11,2,2);cx.fillStyle="#F2C14E";cx.fillRect(x-3,y-6,6,6);cx.fillRect(x-2,y-8,4,2);cx.fillStyle="#C8902A";cx.fillRect(x-3,y-1,6,1);cx.fillRect(x+2,y-5,1,4);cx.fillStyle=sh?"#FFFFFF":"#FFF2A8";cx.fillRect(x-2,y-6,1,3);cx.fillRect(x-1,y-8,1,1)}
   else{// 大：一小瓶金奶，会闪
-   shadow(x,d.y+1,4);cx.fillStyle="#1D1A22";cx.fillRect(x-5,y-10,10,11);cx.fillRect(x-3,y-13,6,3);cx.fillStyle="#F2C14E";cx.fillRect(x-4,y-9,8,9);cx.fillStyle="#E8473B";cx.fillRect(x-2,y-12,4,2);cx.fillStyle="#C8902A";cx.fillRect(x-4,y-1,8,1);cx.fillStyle="#FFF6C8";cx.fillRect(x-4,y-6,8,1);if(sh||(TIME*3+d.x|0)%4===0){cx.fillStyle="#FFFFFF";cx.fillRect(x-3,y-8,1,4)}}cx.restore()}
+   shadow(x,d.y+1,4);cx.fillStyle="#1D1A22";cx.fillRect(x-5,y-10,10,11);cx.fillRect(x-3,y-13,6,3);cx.fillStyle="#F2C14E";cx.fillRect(x-4,y-9,8,9);cx.fillStyle="#E8473B";cx.fillRect(x-2,y-12,4,2);cx.fillStyle="#C8902A";cx.fillRect(x-4,y-1,8,1);cx.fillStyle="#FFF6C8";cx.fillRect(x-4,y-6,8,1);cx.fillStyle="#FFFFFF";cx.fillRect(x-3,y-8,1,4)}cx.restore()}
  // 角色按 y 排序
  const L=[];for(const o of OBS)if(vis(o.x,o.y,60))L.push([o.y,3,o]);for(const e of WV.en)if(vis(e.x,e.y,80))L.push([e.y,0,e]);for(const g of WV.eggs)L.push([g.y,2,g]);L.push([P.y,1,P]);L.sort((a,b)=>a[0]-b[0]);
  for(const it of L){const ty=it[1],o=it[2];if(ty!==1&&!vis(o.x,o.y,80))continue;if(ty===0)drawEnemy(o);else if(ty===2)drawEgg(o);else if(ty===3)drawObs(o);else drawPlayer()}

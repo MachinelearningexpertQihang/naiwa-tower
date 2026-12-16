@@ -52,7 +52,7 @@ function escDraw(){if(!G||!WV)return;const C=WV.cage;
 /* 每波开始：幸存者回到身边，回点血 */
 {const _sw=startWave;startWave=function(){_sw.apply(this,arguments);if(!G.esc)G.esc=[];for(const f of G.esc){f.x=P.x+rnd(-20,20);f.y=P.y+rnd(-14,14);f.max=escHp();f.hp=Math.min(f.max,f.hp+f.max*.35)}}}
 /* 每波结束：活着的幸存者，每人多给奶滴 */
-{const _aw=afterWave;afterWave=function(){const n=(G&&G.esc||[]).length;if(n){const bonus=n*(3+G.wave);G.money+=bonus;setTimeout(()=>UI.banner(`保护了 ${n} 位幸存者`,`奶滴 +${bonus}`),300)}return _aw.apply(this,arguments)}}
+{const _aw=afterWave;afterWave=function(){const n=(G&&G.esc||[]).length;if(n){const bonus=n*(3+G.wave);G.money+=bonus;try{srcAdd("mis",bonus)}catch(_){}setTimeout(()=>UI.banner(`保护了 ${n} 位幸存者`,`奶滴 +${bonus}`),300)}return _aw.apply(this,arguments)}}
 /* 新的一局：幸存者清空 */
 {const _nr=newRun;newRun=function(){const r=_nr.apply(this,arguments);if(G)G.esc=[];return r}}
 
