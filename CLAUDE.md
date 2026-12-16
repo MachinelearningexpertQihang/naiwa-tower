@@ -1,0 +1,52 @@
+# 奶蛙工作室 · 给 Claude 的备忘（每次开工先读）
+
+两个人：龙井茉莉、乔乔。做 B站 Toy 小游戏。用户说中文、比较急：先做事，主动汇报进度，别绕。
+
+## 先查再说，别靠记忆
+- **B站 Toy SDK 的官方类型声明在 `docs/toy-sdk.d.ts`**。要用任何 SDK 能力之前先 grep 这个文件，不要猜接口名，也不要说「官方文档要登录看不了」。
+- 下面「已确认的事实」是踩过坑定下来的，别再推翻。
+
+## B站 Toy SDK 速查（来自 docs/toy-sdk.d.ts）
+- 读自己视频的播放/硬币：`toy.getAuthorVideos({videos:[{bvid}]})` → `{status, items:[{ref,status,data:{bvid,title,stat:{view,like,coin,favorite,share,comment,danmaku}}}]}`。只能读本 Toy 作者参与创作的视频。
+- 用户对视频的点赞/投币/收藏：`toy.getVideoUserActions({videos:[{bvid}]})`
+- 关注状态：`toy.getAuthorRelation()`（只能**查**，SDK 没有替玩家关注的接口）；跳转：`toy.navigate({type:'space'|'video'|'search'|'toy'|'opus'|'tribee', id})`
+- 作者/用户资料：`getAuthorProfile()`、`getUserProfile()`
+- 云存档 `getCloudStorage/setCloudStorage/removeCloudStorage`；排行榜 `submitScore/getRankList/getMyRank`
+- 容器：`getContainerState/onContainerChange/setContainerMode`；其他：`share`、`getQrCode`、`saveImageToAlbum`、`closeBrowser`、相机/麦克风、`isSupport`
+- 页面要加载 `<script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js">`，漏了就会提示「要在 B站 里才能打开」（游戏厅 2.0 踩过）。
+- Toy 里访问外部网址（比如腾讯云云函数）不可靠，能用 SDK 就用 SDK。
+
+## 已确认的事实
+- UP 主（奶蛙工作室 / 乔乔_奶蛙工作室）mid：411229659。follow.js 里 `MID` 已填。
+- 奶蛙池绑定视频：BV1bcmUzXEeJ（奶蛙要溢出来了）。奶蛙池 0.6 起用 getAuthorVideos 读播放和硬币。
+- 「关注」按钮：游戏里查关注状态 + 跳到 UP 主主页，玩家在主页点关注。用户认为「游戏里就能关注」——不要再为这事来回解释，按现状保持即可。
+- 每个游戏都要有奶蛙笑声和安迪。默认只打 B站 包，用手机竖屏视口测试。
+- 每次改动都推到本仓库；最新 B站 包和宣传视频放 `naiwa 6-10/`。
+- iOS 上舞台被 transform 缩放时，`position:sticky` 会算错位置（幸存者 2.0.2 修过），别再用 sticky。
+
+## 安全红线
+- 不要向用户要密码、cookie、token；凭证在 `$HOME/.233-agent/`，不要读也不要打印。AppSecret、模型 API Key 只放服务端（云函数环境变量），不进客户端包和仓库。
+- 游戏里不能出现茶杯头/Cuphead 名字、「宝可梦」字样；233/TapTap/百度包里不能有 B站 痕迹。
+- 软著：不配合写「未使用 AI」的承诺材料。
+- 腾讯云账号、实名、协议都由用户自己操作。
+
+## 各游戏当前版本（B站 包）
+| 游戏 | 目录 | 版本 |
+|---|---|---|
+| 奶蛙之塔 | 本仓库根 | 6.4 |
+| 奶蛙牌 | naiwa-poker | 2.8 |
+| 数字门 | naiwa-gates | 1.6.1 |
+| 抓奶蛙 | zhua-nai-wa- | 12.07 |
+| 推币机 | pusher3d | 1.7.1 |
+| 卡牌铺 TCG | naiwa-unbox | 2.5.0 |
+| 幸存者 | naiwa-survivor（仓库 survivor/） | 2.0.2 |
+| 凑大钱 | naiwa-cash（仓库 coudaqian/） | 1.2 |
+| 挤挤乐 | naiwa-merge（仓库 merge/） | 1.2.1 |
+| 奶蛙池 | naiwa-pool（仓库 pool/） | 0.6 |
+| 奶蛙弹珠 | naiwa-pachinko（仓库 pachinko/） | 0.2（未上线） |
+| 游戏厅 | hub/ | 2.2.4 |
+
+## 待办
+- 奶蛙弹珠：外观（机台颜色/弹珠皮肤）、今日榜/总榜、关注、加进游戏厅。
+- 奶蛙池过审后加进游戏厅（要 Toy 链接）。
+- 奶蛙 agent（LangChain + 腾讯云 SCF + 知识库）：讲完原理，等用户说开工。
