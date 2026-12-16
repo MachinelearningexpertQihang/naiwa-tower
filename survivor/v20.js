@@ -77,3 +77,12 @@ if(typeof LETTERS!=="undefined")LETTERS.unshift({id:"v20",t:"2.0：精英军团�
  "<b>精英军团</b>：第 18 波起，一个头戴皇冠的<b>军团长</b>会带着 6 只精英出现。军团长每 6 秒给全军团套<b>护盾</b>，身边的成员更痛；两只护卫用白线替它挡一半伤害，两只奶妈专门给它回血，还有加速和召唤；成员倒下，军团长会叫新的精英来<b>补位</b>。",
  "<b>怎么打</b>：先拆护卫和奶妈，再集火军团长。军团长一倒，全军团<b>军心大乱</b>——护盾消失、晕 2 秒、不再配合。打掉有一大笔奶滴！",
  "<b>装备叠多了效果递减</b>：护甲、生命、生命恢复、吸血、闪避，同一项堆得越多，后面的效果越小。小店里会提示你哪项叠太多了，试试凑不同的组合吧。"]});
+
+/* ---------- 2.0.1：修「出发」底栏在 iPhone B站 里跑到屏幕中间 ----------
+   原来 .goBar 用 position:sticky 贴底，但整个舞台被 transform 缩放过，iOS 会把贴底位置算错。
+   改成 absolute，滚动时用 translateY 跟着滚动距离，始终停在可见区域底部。 */
+function pinGo(){const l=document.querySelector(".layer.pick");if(!l)return;const g=l.querySelector(".goBar");if(!g)return;
+ if(!g.dataset.pin){g.dataset.pin=1;const cs=getComputedStyle(l);g.style.cssText+=`;position:absolute;top:auto;bottom:0;left:${cs.paddingLeft};right:${cs.paddingRight};width:auto;z-index:5`}
+ g.style.transform=`translateY(${l.scrollTop}px)`}
+{const _pp=UI.prep;UI.prep=function(){const r=_pp.apply(this,arguments);try{const l=document.querySelector(".layer.pick");if(l&&!l.dataset.pinOn){l.dataset.pinOn=1;l.addEventListener("scroll",pinGo,{passive:true});new MutationObserver(pinGo).observe(l,{childList:true,subtree:true})}pinGo()}catch(e){}return r}}
+{const s=document.createElement("style");s.textContent=`.layer.pick::after{content:"";display:block;height:200px}`;document.head.appendChild(s)}
