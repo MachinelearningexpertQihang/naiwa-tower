@@ -5,7 +5,7 @@
 <title>奶蛙游戏厅</title>
 <script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <style>
-/* ===== 奶蛙游戏厅 2.2.5：关注直接跳 UP 主主页 / 2.2：首屏 3D 封面墙+倒影，列表带类型/版本和游戏色按钮 / 2.1.1 补回 B站 SDK / 2.1 =====
+/* ===== 奶蛙游戏厅 2.3：首页加「奶蛙池 · 实时」卡片 / 2.2.5：关注直接跳 UP 主主页 / 2.2：首屏 3D 封面墙+倒影，列表带类型/版本和游戏色按钮 / 2.1.1 补回 B站 SDK / 2.1 =====
    彩色的黑：底色是黑，背后透出当前游戏封面的颜色（像屏幕的环境光），换游戏时光跟着变。
    毛玻璃：按钮和卡片都是半透明磨砂玻璃，顶边一道高光，按钮偶尔扫过一道反光。 */
 :root{--ink:#F5F5F7;--ink2:rgba(235,235,245,.62);--ink3:rgba(235,235,245,.38);--bg:#050507;--line:rgba(255,255,255,.1);
@@ -31,6 +31,29 @@ img{display:block;max-width:100%}
 .grain{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,5,7,0) 0,rgba(5,5,7,.35) 45%,rgba(5,5,7,.9) 100%)}
 
 /* 毛玻璃 */
+/* ---------- 奶蛙池 · 实时 ---------- */
+.poolW{margin-top:6px}
+.pool{position:relative;overflow:hidden;border-radius:24px;min-height:208px;isolation:isolate;cursor:pointer;box-shadow:0 24px 60px -26px rgba(255,190,60,.55),inset 0 0 0 1px rgba(255,255,255,.1);transition:transform .3s var(--ease)}
+.pool:active{transform:scale(.985)}
+.pool .pbg{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,6,4,.9) 0%,rgba(8,6,4,.62) 40%,rgba(8,6,4,0) 72%),url(cover/pool.webp) right center/cover;transform:scale(1.04);transition:transform 6s var(--ease)}
+.pool.bump .pbg{transform:scale(1.08);transition:transform .25s var(--ease)}
+.pool .pin{padding:20px 20px 18px}.pool .ph,.pool .pn,.pool .ps{max-width:66%}
+.pool .ph{display:flex;align-items:center;gap:10px}
+.pool h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.pool .live{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#FFE7A8;background:rgba(255,196,60,.16);box-shadow:inset 0 0 0 1px rgba(255,210,100,.35)}
+.pool .live i{width:7px;height:7px;border-radius:50%;background:#FFC93C;box-shadow:0 0 8px #FFC93C;animation:livep 1.6s ease-in-out infinite}
+@keyframes livep{50%{opacity:.25}}
+.pool .pn{display:flex;align-items:baseline;gap:6px;margin-top:10px}
+.pool .pn b{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#FFF4CC,#FFC93C 70%,#F29A1E);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,190,60,.35));transition:transform .25s var(--ease)}
+.pool.bump .pn b{transform:scale(1.08)}
+.pool .pn span{font-size:14px;color:var(--ink2)}
+.pool .ps{margin-top:8px;font-size:12px;line-height:1.5;color:var(--ink2)}
+.pool .pbt{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.pool .pbt button{height:34px;padding:0 15px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;white-space:nowrap}
+.pool .pgo{background:linear-gradient(180deg,#FFD46A,#F2A11E);color:#3A2200!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 20px -8px rgba(242,161,30,.9)}
+.pool .pvid{background:var(--glass);box-shadow:var(--glassEdge);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.pool .plus{position:absolute;font-size:15px;font-weight:800;color:#FFE08A;pointer-events:none;animation:pplus 1.2s var(--ease) forwards;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+@keyframes pplus{from{opacity:0;transform:translateY(6px)}20%{opacity:1}to{opacity:0;transform:translateY(-26px)}}
 .glass{background:var(--glass);box-shadow:var(--glassEdge),0 10px 30px -12px rgba(0,0,0,.6);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
 
 /* ---------- 顶栏 ---------- */
@@ -208,6 +231,15 @@ section.sec{padding:34px 0 6px}
  </section>
 
  <div class="w">
+  <section class="sec poolW"><div class="pool" id="pool" role="button" tabindex="0" aria-label="奶蛙池，实时">
+   <div class="pbg"></div>
+   <div class="pin">
+    <div class="ph"><span class="live"><i></i>实时</span><h2>奶蛙池</h2></div>
+    <div class="pn"><b id="pN">—</b><span>只奶蛙</span></div>
+    <div class="ps" id="pS">每 1 次播放 +1 只 · 每个硬币 +5 只金奶蛙</div>
+    <div class="pbt"><button class="pgo" id="pGo">进奶蛙池</button><button class="pvid" id="pVid">去看视频涨奶蛙</button></div>
+   </div>
+  </div></section>
   <section class="sec" id="recW" hidden><div class="hd"><h2>最近玩过</h2></div><div class="rec" id="rec"></div></section>
   <section class="sec"><div class="hd"><h2>全部游戏</h2><span id="cnt"></span></div><div class="chips" id="chips"></div><div class="list" id="list"></div></section>
   <div class="soon"><small>即将推出</small><h3>奶蛙 · 生死斗</h3><p>像素风横版 Boss 车轮战。跑、跳、射、冲刺，拍飞粉色子弹攒大招，每一局随机强化。第一个 Boss 是风暴海上的深海守卫。</p></div>
@@ -375,6 +407,26 @@ if(location.hash==="#log")tab("log",true);
 
 /* ===== 关注 ===== */
 let nick="";
+/* ---------- 奶蛙池 · 实时：和奶蛙池用同一个接口读同一条视频（播放 + 硬币×5） ---------- */
+const POOL={bv:"BV1bcmUzXEeJ",toy:"",n:null,shown:0,raf:0};   // toy：奶蛙池的 Toy id（拿到链接后填）
+const fmtN=n=>Math.round(n).toLocaleString("zh-CN");
+function poolShow(n){const from=POOL.shown,t0=performance.now(),T=from?900:1400;cancelAnimationFrame(POOL.raf);
+ const f=t=>{const k=Math.min(1,(t-t0)/T),e=1-Math.pow(1-k,3);POOL.shown=from+(n-from)*e;$("#pN").textContent=fmtN(POOL.shown);if(k<1)POOL.raf=requestAnimationFrame(f)};POOL.raf=requestAnimationFrame(f)}
+function poolBump(d){const p=$("#pool");p.classList.remove("bump");void p.offsetWidth;p.classList.add("bump");setTimeout(()=>p.classList.remove("bump"),400);
+ const b=document.createElement("span");b.className="plus";b.textContent="+"+fmtN(d);const r=$("#pN");b.style.left=(r.offsetLeft+r.offsetWidth+8)+"px";b.style.top=(r.offsetTop-4)+"px";$("#pool .pin").appendChild(b);setTimeout(()=>b.remove(),1300);
+ if(d>0)voice(d>=5?"laugh1":"gaga")}
+async function poolPoll(){const t=window.toy||await waitToy(6000);
+ if(t&&typeof t.getAuthorVideos==="function"){try{const r=await t.getAuthorVideos({videos:[{bvid:POOL.bv}]});const it=r&&r.items&&r.items[0];
+   if(it&&it.status==="ok"&&it.data){const st=it.data.stat,n=st.view+(st.coin||0)*5;$("#pS").innerHTML=`播放 <b>${fmtN(st.view)}</b> · 硬币 <b>${fmtN(st.coin||0)}</b> ×5`;
+    if(POOL.n!==null&&n>POOL.n)poolBump(n-POOL.n);POOL.n=n;poolShow(n)}}catch(e){}}
+ else if(!t)$("#pS").textContent="在 B站 里打开，看奶蛙池实时有多少只奶蛙";
+ setTimeout(poolPoll,10000)}
+$("#pGo").onclick=async e=>{e.stopPropagation();tick();const t=window.toy||await waitToy(3000);if(!t)return toast("要在 B站 里打开哦");
+ try{if(POOL.toy)await t.navigate({type:"toy",id:POOL.toy});else await t.navigate({type:"search",id:"奶蛙池"})}catch(err){toast("没跳过去，可以在 B站 搜「奶蛙池」")}};
+$("#pVid").onclick=async e=>{e.stopPropagation();tick();const t=window.toy||await waitToy(3000);if(!t)return toast("要在 B站 里打开哦");
+ try{await t.navigate({type:"video",id:POOL.bv})}catch(err){toast("没跳过去")}};
+$("#pool").onclick=()=>$("#pGo").click();
+setTimeout(poolPoll,300);
 function waitToy(ms=8000){return new Promise(r=>{const t0=Date.now();const f=()=>{if(window.toy)return r(window.toy);if(Date.now()-t0>ms)return r(null);setTimeout(f,120)};f()})}
 function followed(){const b=$("#fo");b.textContent="已关注";b.classList.add("done")}
 waitToy().then(async t=>{if(!t)return;try{const p=await t.getAuthorProfile();if(p&&p.status==="ok"&&p.data)nick=p.data.nickname||""}catch(e){}
