@@ -109,6 +109,18 @@ function hudShift(){const st=$("#stage");if(!st)return;const m=/scale\(([\d.]+)\
 setTimeout(()=>{try{hudShift()}catch(e){}},300);setTimeout(()=>{try{hudShift()}catch(e){}},1800);
 {const s=document.createElement("style");s.textContent=`.hud{top:var(--hudT,0px)!important}.goal,.mis,.acht{margin-top:var(--hudT,0px)}.over .src .wdr span{min-width:7em}.over .src .wdr em{min-width:3em;text-align:right}`;document.head.appendChild(s)}
 
+/* ---------- 1.9.1：中后期更难 ---------- */
+/* 怪更肉：第 10 波起血量每波 ×1.05（第 15 波 +34%，第 20 波 +71%，第 25 波 +118%）；首领不变 */
+/* 怪更痛：第 12 波起伤害每波 ×1.04（第 20 波 +37%，第 30 波 +103%） */
+function hpUp(w){return w<10?1:Math.pow(1.05,w-9)}
+function dmgUp(w){return w<12?1:Math.pow(1.04,w-11)}
+{const _eo=enemyOf;enemyOf=function(k){const e=_eo.apply(this,arguments);try{if(G&&!e.E.boss&&!e.E.mini){const w=G.wave;e.hp*=hpUp(w);e.max=e.hp;e.dmg=Math.max(1,Math.round(e.dmg*dmgUp(w)))}}catch(_){}return e}}
+{const _eb=ebullet;ebullet=function(x,y,ux,uy,sp,dmg,kind){if(G)arguments[5]=Math.round(dmg*dmgUp(G.wave));return _eb.apply(this,arguments)}}
+/* 吸血上限：每秒最多回几次血。前 9 波基本不限；第 10 波起每秒最多 4 次，之后每波少一点，最低每秒 1.5 次 */
+const STL={tok:6,last:0};
+function stealRate(w){return w<10?20:Math.max(1.5,4-(w-10)*.15)}
+function stealOk(){const now=performance.now()/1000,r=stealRate(G.wave||1);STL.tok=Math.min(r*1.5,STL.tok+(now-STL.last)*r);STL.last=now;if(STL.tok>=1){STL.tok-=1;return true}return false}
+
 /* ---------- 信箱 ---------- */
 if(typeof LETTERS!=="undefined")LETTERS.unshift({id:"v19",t:"1.9：精英会配合了！",p:[
  "<b>中后期精英更多</b>：第 10 波约 8%，第 20 波 20%，无尽最高 32%，同屏最多 16 只。",
@@ -116,3 +128,8 @@ if(typeof LETTERS!=="undefined")LETTERS.unshift({id:"v19",t:"1.9：精英会配�
  "<b>精英小队</b>：第 12 波起，铁壁组、冲锋组、兵团组、不死组成队出现。小队里死一只剩下的会狂暴，全灭额外给奶滴。",
  "<b>奶滴不再爆炸</b>：精英掉落减半，第 7 波起普通掉落随波数慢慢变少。第 8 波起小店有<b>安迪的高级抽奖</b>，花一大笔奶滴抽史诗/传说。",
  "<b>其他</b>：结算页能看到奶滴从哪来；奶滴不再一闪一闪；省电模式更省；在 B站 里顶部不再被挡住。"]});
+if(typeof LETTERS!=="undefined")LETTERS.unshift({id:"v191",t:"1.9.1：后期更硬核",p:[
+ "<b>怪更肉</b>：第 10 波起怪的血量每波多 5%，第 20 波大约 1.7 倍。",
+ "<b>怪更痛</b>：第 12 波起怪的伤害每波多 4%，第 20 波大约 1.4 倍，子弹也一样。",
+ "<b>吸血有上限了</b>：第 10 波起每秒最多回 4 次血，越往后越少（最低 1.5 次），站着不动吸血扛不住啦。",
+ "<b>后期升级更慢</b>：15 级以后每级要的经验更多。"]});

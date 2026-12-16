@@ -172,7 +172,8 @@ function hurt(d){if(P.inv>0||WV.done)return;const s=ST();const F=FX();
 function revive(f,msg){P.hp=Math.ceil(ST().hp*(f||.6));P.inv=2.5;PAUSE=false;RUN=true;WV.eb=[];WV.marks=[];stunAll(2.5,140);AU.sfx("revive");AU.laugh();AU.music(WV.boss&&WV.boss.E.B&&WV.boss.E.B.music||fightSong());
  WV.fx.push({ring:1,white:1,x:P.x,y:P.y-8,r:140,t:.6,T:.6});UI.banner(msg||"复活！",msg?"":"谢谢关注～接着打！");UI.hud(true);UI.bossBar(WV.boss)}
 function heal(n){const s=ST();if(P.hp>=s.hp)return;P.hp=Math.min(s.hp,P.hp+n);addTx(P.x,P.y-24,"+"+n,"#7BE0A0")}
-function need(lv){return(lv+3)*(lv+3)}
+/* 1.9.1：15 级以后每级多要 6% 经验（36 级约 2.3 倍） */
+function need(lv){return Math.round((lv+3)*(lv+3)*(1+Math.max(0,lv-15)*.06))}
 function addXp(n,quiet){G.xp+=n;while(G.xp>=need(G.lv)){G.xp-=need(G.lv);G.lv++;G.lvQ++;calcStats();P.hp+=1;if(!quiet&&WV&&!WV.done){AU.sfx("lvready")}}}
 
 /* ---------- 怪 ---------- */
@@ -242,8 +243,8 @@ function hitEnemy(e,dmg,w,kx,ky,kb,dot){if(e.hp<=0||e.sp<1)return;const s=ST();
  if(kb&&!e.E.boss){e.kb=.12;e.kbx=kx*kb;e.kby=ky*kb}
  addTx(e.x+rnd(-4,4),e.y-ATLAS[e.E.spr][3]-2,fmtDmg(dmg)+(sc?"!!":crit?"!":""),sc?"#FF4A3A":crit?"#FFD23E":"#FFFFFF",crit,dmgSz(dmg,crit,sc));if(sc){shake(3);HS=Math.max(HS,.05);WV.fx.push({ring:1,x:e.x,y:e.y-8,r:26,t:.22,T:.22})}
  for(let i=0;i<(crit?6:3);i++){const a=Math.atan2(ky,kx)+rnd(-.8,.8),v=rnd(40,110);WV.fx.push({x:e.x,y:e.y-6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:rnd(.12,.25),c:crit?"#FFD23E":"#FFFFFF",sz:crit?2:1})}
- if(s.steal>0&&Math.random()*100<s.steal)heal(1);
- if(w&&WEAPONS[w.id].vamp&&Math.random()*100<WEAPONS[w.id].vamp)heal(1);
+ if(s.steal>0&&Math.random()*100<s.steal&&stealOk())heal(1);
+ if(w&&WEAPONS[w.id].vamp&&Math.random()*100<WEAPONS[w.id].vamp&&stealOk())heal(1);
  const F=FX();if(!dot){if(F.freeze&&!e.E.boss&&e.hp>0&&Math.random()*100<F.freeze){e.stun=Math.max(e.stun,1.2);e.frz=1.2;AU.sfx("freeze")}
   if(F.chain&&Math.random()*100<F.chain){let n=0;const L=[];near(e.x,e.y,80,o=>{if(o!==e&&o.hp>0&&n<3&&hyp(o.x-e.x,o.y-e.y)<80){n++;L.push(o)}});L.forEach(o=>{WV.fx.push({zap:1,x0:e.x,y0:e.y-8,x1:o.x,y1:o.y-8,t:.15});if(hasCombo('shatter')&&o.frz>0){hitEnemy(o,dmg*1.5,null,0,0,0,1);poof(o.x,o.y-6,8,"#BFEFFF");AU.sfx("freeze")}else hitEnemy(o,dmg*.5,null,0,0,0,1)});if(n)AU.sfx("zap")}}
  if(crit){AU.sfx("crit");if(HS<=0)HS=.03}else if(!dot)AU.sfx(e.E.boss?"bosshit":"hit");
