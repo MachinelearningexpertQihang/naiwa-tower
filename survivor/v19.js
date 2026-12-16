@@ -46,15 +46,15 @@ function squadGap(w){return Math.max(11,30-(w-12)*1.2)}
 function spawnSquad(){const w=G.wave,pool=SQUADS.filter(s=>w>=s.w),S=pick(pool);const id=SQID++;
  const a=rnd(0,TAU),cx0=clamp(P.x+Math.cos(a)*190,40,WW-40),cy0=clamp(P.y+Math.sin(a)*230,40,WH-40);let n=0;
  S.m.forEach(([k,af],i)=>{const x=clamp(cx0+(i-1)*26,14,WW-14),y=clamp(cy0+rnd(-12,12),14,WH-14);if(solidAt(x,y,10)||!ENEMIES[k])return;
-  const e=enemyOf(k,x,y);e.noEl=1;const s0=e.spd,h0=e.hp;makeElite(e);e.af=[af];e.spd=s0*(af==="fast"?1.55:1);e.hp=e.max=h0*3.5*(af==="tough"?1.2:1);e.sq=id;e.sp=1;WV.en.push(e);poof(x,y-6,12,AFX[af].c);n++});
+  const e=enemyOf(k,x,y);e.noEl=1;const s0=e.spd,h0=e.hp;makeElite(e);e.af=[af];e.spd=s0*(af==="fast"?1.55:1);e.hp=e.max=h0*3.5*(af==="tough"?1.2:1);e.squad=id;e.sp=1;WV.en.push(e);poof(x,y-6,12,AFX[af].c);n++});
  if(n){WV.squads=WV.squads||{};WV.squads[id]={S,left:n};AU.sfx("elitedie");UI.banner("精英小队："+S.n+"！",S.d);shake(3)}}
 {const _k=kill;kill=function(e,w){const r=_k.apply(this,arguments);try{if(RUN&&WV&&!WV.done){
   // 殉爆：自爆精英炸到的同伴狂暴
   if(has(e,"bomb"))for(const o of WV.en)if(o!==e&&isElite(o)&&hyp(o.x-e.x,o.y-e.y)<72)rage(o,5);
   // 小队：死一只剩下的狂暴；全灭给奖励
-  if(e.sq&&WV.squads&&WV.squads[e.sq]){const q=WV.squads[e.sq];q.left--;
-   if(q.left>0){for(const o of WV.en)if(o.sq===e.sq&&o.hp>0)rage(o,6)}
-   else{delete WV.squads[e.sq];const tot=12+G.wave*2;UI.banner("小队全灭！",`奶滴 +${tot}`);AU.sfx("jackpot");
+  if(e.squad&&WV.squads&&WV.squads[e.squad]){const q=WV.squads[e.squad];q.left--;
+   if(q.left>0){for(const o of WV.en)if(o.squad===e.squad&&o.hp>0)rage(o,6)}
+   else{delete WV.squads[e.squad];const tot=12+G.wave*2;UI.banner("小队全灭！",`奶滴 +${tot}`);AU.sfx("jackpot");
     for(let i=0;i<6;i++){const a=rnd(0,TAU),s=rnd(40,100);WV.drops.push({x:e.x,y:e.y-6,v:Math.ceil(tot/6),t:0,vx:Math.cos(a)*s,vy:-rnd(80,140),z:-1,pop:.2,src:"elite"})}}}
   // 传承：分裂出的小怪带上附近精英的词条
   if(has(e,"split")&&!e.lite){let k=null;near(e.x,e.y,160,o=>{if(!k&&o!==e&&isElite(o)&&!o.lite){k=o.af.find(a=>a!=="split"&&a!=="summon")||null}});
