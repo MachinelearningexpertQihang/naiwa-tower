@@ -20,17 +20,17 @@ const fresh=newDay();
 /* ---------- 升级（只让奶滴更多，不让一天玩更久；每日弹珠最多 +100） ---------- */
 const UPS=[
  {k:"mult",n:"奶滴加成",d:l=>`所有槽和口袋赢的奶滴 ×${(1+l*.25).toFixed(2)}`,max:12,cost:l=>Math.round(150*Math.pow(1.55,l))},
- {k:"mouth",n:"奶蛙嘴张大",d:l=>`头奖口变宽：约 ${JACK_P[Math.min(l,5)]}% 进头奖`,max:5,cost:l=>Math.round(400*Math.pow(1.9,l))},
+ {k:"mouth",n:"奶蛙嘴张大",d:l=>`头奖口变宽：约 ${JACK_P[Math.min(l,4)]}% 进头奖`,max:4,cost:l=>Math.round(400*Math.pow(1.9,l))},
  {k:"party",n:"狂欢更久",d:l=>`头奖时天上掉 ${20+l*5} 颗金弹珠`,max:6,cost:l=>Math.round(300*Math.pow(1.7,l))},
  {k:"pocket",n:"小口袋奖励",d:l=>`两边小口袋：+${2+Math.floor(l/2)} 颗弹珠，奶滴 ×${(1+l*.3).toFixed(1)}`,max:6,cost:l=>Math.round(250*Math.pow(1.65,l))},
  {k:"daily",n:"每日弹珠",d:l=>`每天 ${300+l*20} 颗（最多 400）`,max:5,cost:l=>Math.round(1200*Math.pow(2,l))}];
 /* 奶蛙嘴每级加宽后的实测概率（tools/sim.cjs 跑出来的） */
-const JACK_P=["1.2","1.5","1.8","2.1","2.4","2.8"];
-const MOUTH_W=[.44,.455,.47,.485,.5,.515];
+const JACK_P=["1.5","1.9","2.1","2.9","3.9"];
+const MOUTH_W=[.44,.47,.5,.53,.56];
 
 /* ---------- 物理 ---------- */
-const PB=PACH.makeBoard({pockets:[{x:0,y:4.35,w:MOUTH_W[Math.min(lv("mouth"),5)],k:"jack"},{x:-3.15,y:7.55,w:.44,k:"mid"},{x:3.15,y:7.55,w:.44,k:"mid"}]});
-const SLOT_V=[10,5,3,2,1,2,3,5,10];
+const PB=PACH.makeBoard({pockets:[{x:0,y:4.35,w:MOUTH_W[Math.min(lv("mouth"),4)],k:"jack"},{x:-3.15,y:7.55,w:.44,k:"mid"},{x:3.15,y:7.55,w:.44,k:"mid"}]});
+const SLOT_V=[10,5,2,1,3,1,2,5,10];
 
 /* ---------- three.js ---------- */
 const cv=$("#cv");
@@ -42,14 +42,14 @@ const scene=new THREE.Scene();
  let s7=5;const r7=()=>(s7=(s7*16807)%2147483647)/2147483647;
  for(let i=0;i<24;i++){const x=r7()*512,y=r7()*900,r=12+r7()*60,col=["255,190,170","255,220,190","255,160,180","200,170,255"][i%4];const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,`rgba(${col},.3)`);rg.addColorStop(1,`rgba(${col},0)`);g.fillStyle=rg;g.fillRect(x-r,y-r,r*2,r*2)}
  scene.background=new THREE.CanvasTexture(c)}
-const camera=new THREE.PerspectiveCamera(32,1,.1,200);
+const camera=new THREE.PerspectiveCamera(40,1,.1,300);
 {const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();es.background=new THREE.Color(0xC9B6C2);
  const lb=(c,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);es.add(m)};
  lb(0xFFFFFF,0,10,2,10,.4,6);lb(0xFFB6DA,-10,3,0,.4,8,10);lb(0xA8E6FF,10,3,0,.4,8,10);lb(0xFFF4E0,0,3,12,14,5,.4);lb(0x4E3A60,0,-8,0,30,.4,30);lb(0xFF7FB0,0,4,-12,8,3,.4);
  scene.environment=pm.fromScene(es,.035).texture}
 scene.add(new THREE.HemisphereLight(0xFFF4FF,0x8A5AA8,.45));
-const key=new THREE.DirectionalLight(0xFFFFFF,.6);key.position.set(5,14,16);scene.add(key);
-const M={pearl:new THREE.MeshPhysicalMaterial({color:0xDCC5C3,envMapIntensity:.7,roughness:.3,clearcoat:1,clearcoatRoughness:.08}),
+const key=new THREE.DirectionalLight(0xFFFFFF,.6);key.position.set(7,20,14);scene.add(key);
+const M={pearl:new THREE.MeshPhysicalMaterial({color:0xB99A9E,envMapIntensity:.45,roughness:.3,clearcoat:1,clearcoatRoughness:.08}),
  rose:new THREE.MeshStandardMaterial({color:0xE9AE9C,metalness:.85,roughness:.28}),
  chrome:new THREE.MeshStandardMaterial({color:0xFFFFFF,metalness:1,roughness:.14}),
  gold:new THREE.MeshStandardMaterial({color:0xF2C46A,metalness:1,roughness:.2}),
@@ -66,9 +66,13 @@ function buildMachine(){
  // 背板：深丝绒 + 中间一束柔光 + 玫瑰金细弧线
  const bt=canvasTex(512,820,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#3A1830");gr.addColorStop(.5,"#2A1226");gr.addColorStop(1,"#1C0C1A");g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sp=g.createRadialGradient(w/2,h*.45,10,w/2,h*.45,w*.75);sp.addColorStop(0,"rgba(255,170,200,.18)");sp.addColorStop(1,"rgba(255,170,200,0)");g.fillStyle=sp;g.fillRect(0,0,w,h);
-  g.strokeStyle="rgba(240,190,170,.18)";g.lineWidth=2;for(let i=0;i<6;i++){g.beginPath();g.arc(w/2,h*1.05,180+i*70,Math.PI*1.12,Math.PI*1.88);g.stroke()}
-  for(let x=0;x<w;x+=14){g.fillStyle=`rgba(255,255,255,${x%28?.012:.025})`;g.fillRect(x,0,7,h)}});
+  const vg=g.createRadialGradient(w/2,h/2,w*.3,w/2,h/2,w*1.05);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.55)");g.fillStyle=vg;g.fillRect(0,0,w,h)});
  put(new THREE.Mesh(new THREE.PlaneGeometry(10,16.4),new THREE.MeshLambertMaterial({map:bt})),0,8.2,BACKZ);
+ // 内壁（从背板一直到玻璃，倾斜后能看到厚度）
+ for(const x of[-5.08,5.08])put(rbox(.16,16.4,GLASSZ-BACKZ+.1,.05,M.rose),x,8.2,(BACKZ+GLASSZ)/2);
+ put(rbox(10.3,.16,GLASSZ-BACKZ+.1,.05,M.rose),0,16.42,(BACKZ+GLASSZ)/2);
+ // 墙上的斜挡片
+ for(const y of PB.ledges)for(const sx of[-1,1]){const m=rbox(.78,.12,.62,.05,M.rose);m.rotation.z=sx*Math.atan2(.42,.65);put(m,sx*4.67,y-.21,BACKZ+.31)}
  // 两侧立柱、底座、顶上弧形招牌
  for(const x of[-5.32,5.32])put(rbox(.64,17.4,1.5,.24,M.pearl),x,7.9,.05);
  for(const x of[-5.02,5.02])put(rbox(.06,16.6,.6,.02,M.rose),x,8.1,.4);
@@ -100,15 +104,18 @@ const BULBS={m:null,n:0};const BC1=new THREE.Color(0xFFF1D6),BC2=new THREE.Color
 function bulbTick(now){if(!BULBS.m)return;const fast=PARTY.t>0,k=Math.floor(now/(fast?60:150));for(let i=0;i<BULBS.n;i++)BULBS.m.setColorAt(i,fast?((i+k)%2?BC3:BC2):((i+k)%4===0?BC2:BC1));BULBS.m.instanceColor.needsUpdate=true}
 
 /* ---------- 钉子、弹簧球、口袋、安迪挡板、槽 ---------- */
-const PEG={pin:null,cap:null,hit:new Map()};const CAPC=new THREE.Color(0xF6B8CC),CAPH=new THREE.Color(0xFFFFFF),CAPD=new THREE.Color(0xC9A0B4);
+const PEG={pin:null,cap:null,hit:new Map()};const CAPC=new THREE.Color(0xFFFFFF),CAPH=new THREE.Color(0xFF7FAE),CAPD=new THREE.Color(0xF2C9A8);
 function buildField(){
  const pins=PB.pegs;
- PEG.pin=new THREE.InstancedMesh(new THREE.CylinderGeometry(PB.pr,PB.pr,.62,10),M.chrome,pins.length);
- PEG.cap=new THREE.InstancedMesh(new THREE.SphereGeometry(.12,12,8),new THREE.MeshStandardMaterial({color:0xFFFFFF,metalness:.3,roughness:.25}),pins.length);
+ PEG.pin=new THREE.InstancedMesh(new THREE.CylinderGeometry(PB.pr*.55,PB.pr*.55,.62,10),M.chrome,pins.length);
+ PEG.cap=new THREE.InstancedMesh(new THREE.SphereGeometry(PB.pr*1.15,16,10),new THREE.MeshStandardMaterial({color:0xFFFFFF,metalness:1,roughness:.16}),pins.length);
+ const pst=canvasTex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(10,0,10,.55)");r.addColorStop(1,"rgba(10,0,10,0)");g.fillStyle=r;g.fillRect(0,0,64,64)});
+ PEG.sh=new THREE.InstancedMesh(new THREE.PlaneGeometry(.34,.62),new THREE.MeshBasicMaterial({map:pst,transparent:true,depthWrite:false}),pins.length);
  const o=new THREE.Object3D();pins.forEach((p,i)=>{o.position.set(p.x,p.y,BACKZ+.31);o.rotation.set(Math.PI/2,0,0);o.updateMatrix();PEG.pin.setMatrixAt(i,o.matrix);
-  o.position.set(p.x,p.y,BACKZ+.64);o.rotation.set(0,0,0);o.scale.set(1,1,.6);o.updateMatrix();PEG.cap.setMatrixAt(i,o.matrix);o.scale.set(1,1,1);
+  o.position.set(p.x,p.y,BACKZ+.62);o.rotation.set(0,0,0);o.scale.set(1,1,.7);o.updateMatrix();PEG.cap.setMatrixAt(i,o.matrix);o.scale.set(1,1,1);
+  o.position.set(p.x-.05,p.y-.2,BACKZ+.012);o.rotation.set(0,0,-.2);o.updateMatrix();PEG.sh.setMatrixAt(i,o.matrix);
   PEG.cap.setColorAt(i,p.div||p.rim||p.guard?CAPD:CAPC)});
- PEG.cap.instanceColor.needsUpdate=true;scene.add(PEG.pin,PEG.cap);
+ PEG.cap.instanceColor.needsUpdate=true;scene.add(PEG.pin,PEG.cap,PEG.sh);
  // 弹簧球：玫瑰金圆柱，顶上是奶蛙脸
  const face=IMG.l9?canvasTex(256,256,(g,w,h)=>{g.fillStyle="#FFE6EE";g.beginPath();g.arc(128,128,128,0,TAU);g.fill();const im=IMG.l9,s=Math.min(220/im.width,300/im.height);g.save();g.beginPath();g.arc(128,128,118,0,TAU);g.clip();g.drawImage(im,128-im.width*s/2,20,im.width*s,im.height*s);g.restore()}):null;
  PB.bumps.forEach(b=>{const grp=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(b.r,b.r*1.05,.5,32),M.rose);body.rotation.x=Math.PI/2;grp.add(body);
@@ -121,7 +128,7 @@ function buildField(){
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(q.w+.2,.36),new THREE.MeshBasicMaterial({color:jack?0xFFD27A:0xFF9CC0,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));put(glow,q.x,q.y-.24,BACKZ+.02);q.glow=glow;
   const lt=canvasTex(256,80,(g,w,h)=>{g.textAlign="center";g.textBaseline="middle";g.font='bold 46px "PingFang SC",sans-serif';g.fillStyle=jack?"#FFE3A0":"#FFC2D6";g.fillText(jack?"奶蛙嘴":"+弹珠",w/2,h/2)});
   put(new THREE.Mesh(new THREE.PlaneGeometry(1.4,.44),new THREE.MeshBasicMaterial({map:lt,transparent:true})),q.x,q.y-.86,BACKZ+.03);
-  if(jack&&IMG.l9){const im=IMG.l9,a=im.width/im.height,fr=new THREE.Mesh(new THREE.PlaneGeometry(1.5*a,1.5),new THREE.MeshBasicMaterial({map:new THREE.Texture(im),transparent:true,opacity:.35,depthWrite:false}));fr.material.map.needsUpdate=true;put(fr,q.x,q.y+.2,BACKZ+.01)}});
+  if(jack&&IMG.l9){const im=IMG.l9,a=im.width/im.height,fr=new THREE.Mesh(new THREE.PlaneGeometry(1.5*a,1.5),new THREE.MeshBasicMaterial({map:new THREE.Texture(im),transparent:true,opacity:.9,depthWrite:false}));fr.material.map.needsUpdate=true;put(fr,q.x,q.y+.2,BACKZ+.01)}});
  // 安迪挡板
  {const P=PB.paddle;const grp=new THREE.Group();grp.add(rbox(P.len,P.th*2,.5,P.th*.9,M.rose));
   if(IMG.andi){const im=IMG.andi,a=im.width/im.height,h=.95;const sp=new THREE.Mesh(new THREE.PlaneGeometry(h*a,h),new THREE.MeshBasicMaterial({map:new THREE.Texture(im),transparent:true,alphaTest:.3}));sp.material.map.needsUpdate=true;sp.position.set(0,P.th+h/2-.04,.05);grp.add(sp)}
@@ -130,15 +137,15 @@ function buildField(){
  PB.edges.forEach((x,i)=>{if(i===0||i===PB.edges.length-1)return;const m=new THREE.Mesh(new THREE.BoxGeometry(.06,PB.slotTop,.5),M.chrome);put(m,x,PB.slotTop/2,0)});
  SLOTS.length=0;for(let i=0;i<PB.slots;i++){const x0=PB.edges[i],x1=PB.edges[i+1],v=SLOT_V[i],big=v>=10;
   const strip=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0-.06,PB.slotTop),new THREE.MeshBasicMaterial({color:big?0xFFD27A:v>=5?0xFF9CC0:0xB98AA8,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false}));put(strip,(x0+x1)/2,PB.slotTop/2,BACKZ+.02);
-  const lt=canvasTex(128,128,(g,w,h)=>{g.textAlign="center";g.textBaseline="middle";g.font=`bold ${v>=10?64:58}px "PingFang SC",sans-serif`;g.fillStyle=big?"#FFE3A0":v>=5?"#FFC2D6":"#E9C4CF";g.fillText(String(v),w/2,h/2)});
-  put(new THREE.Mesh(new THREE.PlaneGeometry(.62,.62),new THREE.MeshBasicMaterial({map:lt,transparent:true})),(x0+x1)/2,.75,BACKZ+.03);
+  const lt=canvasTex(128,128,(g,w,h)=>{g.textAlign="center";g.textBaseline="middle";g.font=`900 ${v>=10?54:76}px "PingFang SC",sans-serif`;g.shadowColor=big?"#FFB040":"#FF7FAE";g.shadowBlur=v>=5?18:6;g.fillStyle=big?"#FFE3A0":v>=5?"#FFC2D6":"#F4DDE4";g.fillText(String(v),w/2,h/2)});
+  put(new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),new THREE.MeshBasicMaterial({map:lt,transparent:true})),(x0+x1)/2,.85,BACKZ+.03);
   SLOTS.push({strip,pulse:0})}}
 const SLOTS=[];
 
 /* ---------- 弹珠（一个实例网格画所有弹珠）、影子 ---------- */
 const MAXB=180;
 const BALLS={m:null,sh:null};const BWHITE=new THREE.Color(0xFFFFFF),BGOLD=new THREE.Color(0xFFD27A);
-function buildBalls(){BALLS.m=new THREE.InstancedMesh(new THREE.SphereGeometry(PB.br,22,16),new THREE.MeshPhysicalMaterial({color:0xFFFFFF,metalness:.92,roughness:.07,envMapIntensity:1.35,clearcoat:1}),MAXB);
+function buildBalls(){BALLS.m=new THREE.InstancedMesh(new THREE.SphereGeometry(PB.br,22,16),new THREE.MeshPhysicalMaterial({color:0xFFFFFF,metalness:.95,roughness:.13,envMapIntensity:1.15}),MAXB);
  BALLS.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<MAXB;i++)BALLS.m.setColorAt(i,BWHITE);BALLS.m.count=0;scene.add(BALLS.m);
  const st=canvasTex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(10,0,10,.6)");r.addColorStop(1,"rgba(10,0,10,0)");g.fillStyle=r;g.fillRect(0,0,64,64)});
  BALLS.sh=new THREE.InstancedMesh(new THREE.PlaneGeometry(.62,.62),new THREE.MeshBasicMaterial({map:st,transparent:true,depthWrite:false}),MAXB);BALLS.sh.count=0;scene.add(BALLS.sh)}
@@ -154,8 +161,17 @@ const TRAY={m:null,n:48,init(){this.m=new THREE.InstancedMesh(new THREE.SphereGe
   scene.add(this.m);this.upd()},
  upd(){if(this.m)this.m.count=Math.round(this.n*Math.min(1,SAVE.balls/dailyCap()))}};
 
-/* ---------- 镜头：整台机器放进竖屏，上面留给顶栏 ---------- */
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+/* ---------- 镜头：机器往后仰 TILT，镜头在前面；按 8 个角点自动缩放进竖屏 ---------- */
+const ROOT=new THREE.Group();const TILT=.42;ROOT.rotation.x=-TILT;scene.add(ROOT);
+const CORN=[];for(const x of[-5.75,5.75])for(const y of[-2.75,18.9])for(const z of[-.3,1.15])CORN.push(new THREE.Vector3(x,y,z));
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ const TB=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tb"))||0;
+ const top=1-2*(92+TB)/h,bot=-1+2*40/h;ROOT.updateMatrixWorld(true);const W=CORN.map(c=>c.clone().applyMatrix4(ROOT.matrixWorld));
+ const dir=new THREE.Vector3(0,.2,1).normalize();let tgt=new THREE.Vector3(0,7,-2),d=30;
+ const span=()=>{camera.position.copy(tgt).addScaledVector(dir,d);camera.lookAt(tgt);camera.updateMatrixWorld(true);let y0=9,y1=-9,x1=0;for(const p of W){const v=p.clone().project(camera);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);x1=Math.max(x1,Math.abs(v.x))}return{y0,y1,x1}};
+ for(let it=0;it<30;it++){const s=span();const k=Math.max((s.y1-s.y0)/(top-bot),s.x1/.97);d*=Math.pow(k,.8);const s2=span();const mid=(s2.y0+s2.y1)/2,want=(top+bot)/2;tgt.y-=(want-mid)*d*Math.tan(camera.fov*Math.PI/360)*.9}
+ BASE.copy(camera.position);BASET.copy(tgt)}
+function resizeOld(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
  const TB=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tb"))||0;
  const top=(92+TB)/h,bot=40/h,vf=Math.tan(camera.fov*Math.PI/360),needW=5.95,needH=(18.9+1.9)/2;
  const frac=1-top-bot,d=Math.max(needH/(vf*frac),needW/(vf*camera.aspect));
@@ -217,7 +233,7 @@ function partyTick(dt){if(PARTY.t<=0)return;PARTY.t-=dt;PARTY.next-=dt;
 /* ---------- 发射：点上面放弹珠，按住连发；每 1.5 秒上一颗 ---------- */
 const COOL=1.5;let cool=0,holding=false,aimX=0;
 const ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,0,1),0),v2=new THREE.Vector2(),hitP=new THREE.Vector3();
-function boardX(cx,cy){v2.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(v2,camera);ray.ray.intersectPlane(pl,hitP);return hitP.x}
+function boardX(cx,cy){v2.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(v2,camera);const wp=new THREE.Plane(new THREE.Vector3(0,0,1),0).applyMatrix4(ROOT.matrixWorld);if(!ray.ray.intersectPlane(wp,hitP))return aimX;ROOT.worldToLocal(hitP);return hitP.x}
 function fire(){if(cool>0)return;if(SAVE.balls<=0){outOfBalls();return}
  SAVE.balls--;cool=COOL;PB.drop(aimX);SFX.drop();TRAY.upd();hud();saveSoon();
  if(!SAVE.tut){SAVE.tut=1;say("弹珠撞到钉子会乱弹，掉进中间的「奶蛙嘴」就是头奖！")}
@@ -231,7 +247,7 @@ addEventListener("pointerup",()=>holding=false);addEventListener("pointercancel"
 const fmt=n=>n>=1e8?(n/1e8).toFixed(2)+"亿":n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+"万":String(Math.floor(n));
 function hud(){$("#balls").textContent=SAVE.balls;$("#milk").textContent=fmt(SAVE.milk)}
 let sayT=0;function say(t,ms=3200){$("#andiT").textContent=t;$("#andi").hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>$("#andi").hidden=true,ms)}
-function floatText(s,x,y,cls){const v=new THREE.Vector3(x,y,.3).project(camera);const e=document.createElement("div");e.className="ft "+(cls||"");e.textContent=s;e.style.left=(v.x+1)/2*innerWidth+"px";e.style.top=(1-v.y)/2*innerHeight+"px";$("#fx").appendChild(e);setTimeout(()=>e.remove(),1000)}
+function floatText(s,x,y,cls){const v=ROOT.localToWorld(new THREE.Vector3(x,y,.3)).project(camera);const e=document.createElement("div");e.className="ft "+(cls||"");e.textContent=s;e.style.left=(v.x+1)/2*innerWidth+"px";e.style.top=(1-v.y)/2*innerHeight+"px";$("#fx").appendChild(e);setTimeout(()=>e.remove(),1000)}
 function flashFx(a){const f=$("#flash");f.style.transition="none";f.style.opacity=a;requestAnimationFrame(()=>{f.style.transition="opacity .6s";f.style.opacity=0})}
 function modal(t,h){$("#mT").textContent=t;$("#mB").innerHTML=h;$("#modal").hidden=false}
 $("#mX").onclick=()=>{SFX.ui();$("#modal").hidden=true};
@@ -239,19 +255,19 @@ $("#mute").onclick=()=>{audio();SAVE.mute=SAVE.mute?0:1;save();$("#mute").classL
 $("#mute").classList.toggle("off",!!SAVE.mute);
 function upgrades(){SFX.ui();modal("升级",UPS.map(u=>{const l=lv(u.k),mx=l>=u.max,c=u.cost(l);return`<div class="up"><div class="tx"><b>${u.n} <small style="display:inline">Lv.${l}</small></b><small>${u.d(l)}${mx?"":`<br>下一级：${u.d(l+1)}`}</small></div><button data-u="${u.k}" ${mx||SAVE.milk<c?"disabled":""}>${mx?"已满":fmt(c)}</button></div>`}).join("")+`<p class="note">升级只让奶滴更多，不会让每天的弹珠变多太多——每天玩 10 分钟左右刚刚好。</p>`);
  document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const u=UPS.find(x=>x.k===b.dataset.u),l=lv(u.k),c=u.cost(l);if(SAVE.milk<c||l>=u.max)return;SAVE.milk-=c;SAVE.up[u.k]=l+1;save();hud();SFX.pocket();
-  if(u.k==="mouth"){const q=PB.pockets.find(q=>q.k==="jack");q.w=MOUTH_W[Math.min(lv("mouth"),5)];const rims=PB.pegs.filter(p=>p.rim&&Math.abs(p.x-q.x)<1&&Math.abs(p.y-q.y)<.01);rims.sort((a,b)=>a.x-b.x);rims[0].x=q.x-q.w/2-PB.pr;rims[1].x=q.x+q.w/2+PB.pr;rebuildPegs()}
+  if(u.k==="mouth"){const q=PB.pockets.find(q=>q.k==="jack");q.w=MOUTH_W[Math.min(lv("mouth"),4)];const rims=PB.pegs.filter(p=>p.rim&&Math.abs(p.x-q.x)<1&&Math.abs(p.y-q.y)<.01);rims.sort((a,b)=>a.x-b.x);rims[0].x=q.x-q.w/2-PB.pr;rims[1].x=q.x+q.w/2+PB.pr;rebuildPegs()}
   if(u.k==="daily"){SAVE.balls+=20;TRAY.upd()}upgrades()})}
-function rebuildPegs(){const o=new THREE.Object3D();PB.pegs.forEach((p,i)=>{o.position.set(p.x,p.y,BACKZ+.31);o.rotation.set(Math.PI/2,0,0);o.updateMatrix();PEG.pin.setMatrixAt(i,o.matrix);o.position.set(p.x,p.y,BACKZ+.64);o.rotation.set(0,0,0);o.scale.set(1,1,.6);o.updateMatrix();PEG.cap.setMatrixAt(i,o.matrix);o.scale.set(1,1,1)});PEG.pin.instanceMatrix.needsUpdate=PEG.cap.instanceMatrix.needsUpdate=true}
+function rebuildPegs(){const o=new THREE.Object3D();PB.pegs.forEach((p,i)=>{o.position.set(p.x,p.y,BACKZ+.31);o.rotation.set(Math.PI/2,0,0);o.updateMatrix();PEG.pin.setMatrixAt(i,o.matrix);o.position.set(p.x,p.y,BACKZ+.62);o.rotation.set(0,0,0);o.scale.set(1,1,.7);o.updateMatrix();PEG.cap.setMatrixAt(i,o.matrix);o.scale.set(1,1,1);o.position.set(p.x-.05,p.y-.2,BACKZ+.012);o.rotation.set(0,0,-.2);o.updateMatrix();PEG.sh.setMatrixAt(i,o.matrix)});PEG.pin.instanceMatrix.needsUpdate=PEG.cap.instanceMatrix.needsUpdate=PEG.sh.instanceMatrix.needsUpdate=true}
 $("#upB").onclick=upgrades;$("#outUp").onclick=()=>{$("#out").hidden=true;upgrades()};
 $("#odB").onclick=()=>{SFX.ui();const m=milkMul();modal("概率说明",`<table class="od">
- <tr><td>奶蛙嘴（头奖 + 狂欢）</td><td>约 ${JACK_P[Math.min(lv("mouth"),5)]}%</td></tr>
- <tr><td>两边小口袋（+弹珠）</td><td>约 5.7%</td></tr>
- <tr><td>底部 10 奶滴槽（最两边）</td><td>约 9%</td></tr>
- <tr><td>底部 5 奶滴槽</td><td>约 18%</td></tr>
- <tr><td>底部 3 奶滴槽</td><td>约 22%</td></tr>
- <tr><td>底部 2 奶滴槽</td><td>约 25%</td></tr>
- <tr><td>底部 1 奶滴槽（正中间）</td><td>约 18%</td></tr></table>
- <p class="note">这些数字是让弹珠台自己跑了 2 万颗弹珠量出来的，每颗弹珠都按真实物理弹跳，没有暗中控制结果。当前奶滴加成 ×${m.toFixed(2)}。<br>弹珠只用游戏里的奶滴，不能用钱买。</p>`)};
+ <tr><td>奶蛙嘴（头奖 + 狂欢）</td><td>约 ${JACK_P[Math.min(lv("mouth"),4)]}%</td></tr>
+ <tr><td>两边小口袋（+弹珠）</td><td>约 4.9%</td></tr>
+ <tr><td>底部 10 奶滴槽（最两边）</td><td>约 9.7%</td></tr>
+ <tr><td>底部 5 奶滴槽</td><td>约 11%</td></tr>
+ <tr><td>底部 3 奶滴槽（正中间，奶蛙嘴下面）</td><td>约 7.8%</td></tr>
+ <tr><td>底部 2 奶滴槽</td><td>约 26%</td></tr>
+ <tr><td>底部 1 奶滴槽</td><td>约 39%</td></tr></table>
+ <p class="note">这些数字是让弹珠台自己跑了 8000 颗弹珠量出来的，每颗弹珠都按真实物理弹跳，没有暗中控制结果。当前奶滴加成 ×${m.toFixed(2)}。<br>弹珠只用游戏里的奶滴，不能用钱买。</p>`)};
 let cdT=0;
 function outOfBalls(){if(!$("#out").hidden)return;SFX.empty();const nx=new Date();nx.setHours(24,0,0,0);
  $("#outP").innerHTML=`今天赢了 <b style="color:#FFE3A0">${fmt(SAVE.dayMilk)}</b> 奶滴<br>明天 0 点安迪再给你装满 ${dailyCap()} 颗`;
@@ -280,6 +296,6 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.033,(now-las
 const GHOST={m:null};
 
 /* ---------- 开机 ---------- */
-Promise.all(["l9","andi"].map(loadImg)).then(()=>{buildMachine();buildField();buildBalls();resize();hud();requestAnimationFrame(frame);
+Promise.all(["l9","andi"].map(loadImg)).then(()=>{buildMachine();buildField();buildBalls();scene.children.filter(c=>c!==ROOT&&!c.isLight).forEach(c=>ROOT.add(c));resize();hud();requestAnimationFrame(frame);
  setTimeout(()=>say(fresh&&SAVE.jack?`新的一天！今天有 ${SAVE.balls} 颗弹珠`:SAVE.tut?"点上面放弹珠，按住会一颗接一颗地放":"欢迎来到奶蛙弹珠！点屏幕上面放一颗弹珠试试"),600)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});

@@ -2,20 +2,21 @@
    坐标：x 向右（-5..5），y 向上（0 在槽底，16 在顶）。面板往后斜，重力按斜面分量算。
    每帧拆成很多小步：弹珠撞钉、撞墙、撞分隔板、撞弹簧球、撞会动的安迪挡板，弹珠之间也互相撞。 */
 (function(root){
-const BW=10,TOP=16,BR=.2,PR=.09;
+const BW=10,TOP=16,BR=.2;let PR=.13;
 function makeBoard(o={}){
+ PR=o.pr??.13;
  const B={W:BW,top:TOP,br:BR,pr:PR,g:o.g||21,eP:o.eP??.3,eW:.35,eB:1.05,mu:.985,
   pegs:[],bumps:[],segs:[],balls:[],t:0,paddle:null,slots:9,slotTop:2.15,gate:[-1.35,1.35],gateY:15.0,
   onHit:null,onSlot:null,onBump:null,onPaddle:null,nid:1};
  // 钉阵：13 排错开；中间那排留给安迪挡板；两个弹簧球的位置不放钉
- const rows=13,y0=13.7,dy=.86,dx=1.05;
+ const rows=o.rows??10,y0=o.y0??13.6,dy=o.dy??1.12,dx=o.dx??1.5;
  B.pockets=(o.pockets||[{x:0,y:4.35,w:.44,k:'jack'},{x:-3.15,y:7.55,w:.44,k:'mid'},{x:3.15,y:7.55,w:.44,k:'mid'}]);
  B.bumps=(o.bumps||[{x:-2.65,y:9.35,r:.42},{x:2.65,y:9.35,r:.42}]);B.kick=o.kick??1.2;
  const PY=6.32;B.paddle={y:PY,len:1.7,x:0,vx:0,th:.13,amp:2.7,w:.85};
  for(let i=0;i<rows;i++){const y=y0-i*dy;if(Math.abs(y-PY)<.5)continue;const off=i%2?dx/2:0;
-  for(let x=-4.725+off;x<=4.73;x+=dx){if(Math.abs(x)>4.75)continue;
+  for(let k=-8;k<=8;k++){let x=k*dx+off;if(Math.abs(x)>4.8)continue;if(Math.abs(x)>4.3)x=Math.sign(x)*4.22;
    if(B.bumps.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+PR+BR*2.2))continue;
-   if(B.pockets.some(q=>Math.abs(q.x-x)<q.w/2+.3&&y<q.y+.5&&y>q.y-.6))continue;B.pegs.push({x,y,row:i,hit:0})}}
+   if(B.pockets.some(q=>Math.abs(q.x-x)<q.w/2+(q.k==='jack'?.3:.75)&&y<q.y+.6&&y>q.y-.6))continue;B.pegs.push({x,y,row:i,hit:0})}}
  // 口袋：两边各一颗圆头钉当杯沿，杯底是一块板；弹珠从上面掉进杯口就算进
  for(const q of B.pockets){B.pegs.push({x:q.x-q.w/2-PR,y:q.y,row:98,hit:0,rim:1},{x:q.x+q.w/2+PR,y:q.y,row:98,hit:0,rim:1});
   B.segs.push({x1:q.x-q.w/2-PR,y1:q.y-.42,x2:q.x+q.w/2+PR,y2:q.y-.42,k:'cup'});
@@ -24,6 +25,8 @@ function makeBoard(o={}){
  const seg=(x1,y1,x2,y2,k)=>B.segs.push({x1,y1,x2,y2,k:k||'wall'});
  seg(-5,0,-5,TOP);seg(5,0,5,TOP);
  seg(-5,TOP-.3,-1.6,14.6);seg(5,TOP-.3,1.6,14.6);
+ // 两边墙上的斜挡片：贴墙滑下来的弹珠会被推回中间
+ B.ledges=o.ledges||[12.1,8.6,5.2];for(const y of B.ledges){seg(-5,y,-4.35,y-.42,'ledge');seg(5,y,4.35,y-.42,'ledge')}
  const SWS=o.slotW||[.62,1.0,1.18,1.35,1.7,1.35,1.18,1.0,.62];const tot=SWS.reduce((a,b)=>a+b,0);B.divs=[];let acc=-5;for(let i=0;i<B.slots-1;i++){acc+=SWS[i]*BW/tot;const x=acc;seg(x,0,x,B.slotTop,'div');B.pegs.push({x,y:B.slotTop,row:99,hit:0,div:1});B.divs.push(x)}B.edges=[-5,...B.divs,5];
  seg(-5,0,5,0,'floor');
  // 钉子按格子分桶，查碰撞快
@@ -48,6 +51,7 @@ function collideSeg(B,b,s,e,vx0){const ex=s.x2-s.x1,ey=s.y2-s.y1,L2=ex*ex+ey*ey;
 function substep(B,h){B.t+=h;const P=B.paddle;if(P){const nx=Math.sin(B.t*P.w)*P.amp;P.vx=(nx-P.x)/h;P.x=nx}
  const Bs=B.balls;
  for(const b of Bs){b.age+=h;b.vy-=B.g*h;b.vx*=.9996;b.vy*=.9996;const sp=Math.hypot(b.vx,b.vy);if(sp>26){b.vx*=26/sp;b.vy*=26/sp}
+  if(b.vx*b.vx+b.vy*b.vy<.6){b.st=(b.st||0)+h;if(b.st>.6){b.st=0;b.vx+=(b.x>0?-1:1)*(1.2+Math.random());b.vy+=1.5}}else b.st=0;
   b.x+=b.vx*h;b.y+=b.vy*h;b.ang+=b.spin*h;b.spin*=.995;
   for(const p of B.near(b.x,b.y))if(collideCircle(B,b,p.x,p.y,B.pr,B.eP,'peg',p))p.hit=1;
   for(const u of B.bumps)collideCircle(B,b,u.x,u.y,u.r,B.eB,'bump',u);
