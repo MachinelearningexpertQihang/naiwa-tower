@@ -70,7 +70,7 @@ let nearK=0,beatT=0,lastN=0,vigV="";
   if(state==="play"&&!SAVE.mute&&music.on)music.bpm=dangerT>0?150:near?132:112;else if(music)music.bpm=112;
   if(near&&state==="play"){beatT-=dt;if(beatT<=0){beatT=dangerT>0?.45:.9;SX.beat()}}
   if(near)dline.material.opacity=Math.max(dline.material.opacity,.5+.5*pulse);
-  const c=$("#cdn");if(state==="play"&&dangerT>.15){const n=Math.max(1,Math.ceil(3-dangerT));if(n!==lastN){lastN=n;c.textContent=n;c.classList.remove("on");void c.offsetWidth;c.classList.add("on");SX.tick(n);vib(15)}}
+  const c=$("#cdn");if(state==="play"&&dangerT>.15){const n=Math.max(1,Math.ceil((DLIM-dangerT)/DLIM*3));if(n!==lastN){lastN=n;c.textContent=n;c.classList.remove("on");void c.offsetWidth;c.classList.add("on");SX.tick(n);vib(15)}}
   else if(lastN){lastN=0;c.classList.remove("on");c.textContent=""}}}
 
 /* ---------- 每日目标 ---------- */
@@ -135,6 +135,9 @@ LB.show=async function(){modal("🏆 全站排行榜",`<p class="rkTip">正在�
 
 /* ---------- 信箱 + 赞赏码 ---------- */
 const LETTERS=[
+ {id:"v121",t:"1.2.1：红线更严格、可以提前结束",p:[
+  "<b>红线更严格了</b>：奶蛙碰到红线 1.5 秒就结束（以前要 3 秒）；奶蛙身子都过线了更快，0.75 秒。屏幕中间会倒数 3、2、1，赶紧挤掉它！",
+  "<b>可以带着分数提前结束</b>：点右上角暂停 →「结束这局，记下分数」，分数照样进排行榜、算最高分。"]},
  {id:"v12",t:"1.2：娃娃机大翻新",p:[
   "<b>新爪子</b>：换成了真正的 UFO 娃娃机爪——圆盘机身、一圈会变色的灯、三根弯弯的镀铬爪，抓着奶蛙晃来晃去。",
   "<b>机器更好看了</b>：招牌一圈跑马灯泡，柜子里三束射灯，后墙挂了霓虹灯；摇杆会跟着爪子歪，投放时大按钮会按下去。",
@@ -201,4 +204,5 @@ function pause(){if(state!=="play"||TUT.on)return;state="pause";RUN.save();$("#p
 $("#pause").onclick=()=>{audio();pause()};
 $("#pGo").onclick=()=>{$("#pauseM").hidden=true;if(state==="pause")state="play"};
 $("#pSave").onclick=()=>{state="play";RUN.save();$("#pauseM").hidden=true;toTitle()};
+$("#pEnd").onclick=()=>{$("#pauseM").hidden=true;state="play";gameOver();$("#oT").textContent="收工啦！"};
 $("#pNew").onclick=()=>{$("#pauseM").hidden=true;state="play";restart()};
