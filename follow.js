@@ -6,7 +6,7 @@
    每局只弹一次。不在 B站 里（或 SDK 不可用）就不弹，照常结算。
    用法：FOLLOW_REV.offer({ok:复活函数, no:不复活函数, what:"复活"})  → 返回 true 表示弹了框（游戏先暂停等结果） */
 (function(){
- var MID=""; // 作者 UID；留空就按作者昵称搜索
+ var MID="411229659"; // 作者 UID；留空就按作者昵称搜索
  var box=null,busy=false,nick="",avatar="",cb=null,state="";
  function inToy(){try{return !!(window.toy&&typeof toy.getAuthorRelation==="function")}catch(e){return false}}
  function tmo(p,ms){return Promise.race([p,new Promise(function(_,j){setTimeout(function(){j(new Error("timeout"))},ms)})])}

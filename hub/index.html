@@ -5,7 +5,7 @@
 <title>奶蛙游戏厅</title>
 <script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <style>
-/* ===== 奶蛙游戏厅 2.2：首屏 3D 封面墙+倒影，列表带类型/版本和游戏色按钮 / 2.1.1 补回 B站 SDK / 2.1 =====
+/* ===== 奶蛙游戏厅 2.2.5：关注直接跳 UP 主主页 / 2.2：首屏 3D 封面墙+倒影，列表带类型/版本和游戏色按钮 / 2.1.1 补回 B站 SDK / 2.1 =====
    彩色的黑：底色是黑，背后透出当前游戏封面的颜色（像屏幕的环境光），换游戏时光跟着变。
    毛玻璃：按钮和卡片都是半透明磨砂玻璃，顶边一道高光，按钮偶尔扫过一道反光。 */
 :root{--ink:#F5F5F7;--ink2:rgba(235,235,245,.62);--ink3:rgba(235,235,245,.38);--bg:#050507;--line:rgba(255,255,255,.1);
@@ -260,7 +260,7 @@ const GAMES=[
  {k:"pusher",n:"奶蛙推币机",v:"1.5",toy:"naiwa_pusher",q:"奶蛙推币机",cat:["casual"],gn:"推币 · 休闲 · 收集",dt:"12-08",ds:"3D 推币机：14 种奶蛙币、老虎机大奖、限时挑战。推到停不下来。",up:""},
  {k:"zhua",n:"抓奶蛙",v:"12.07",toy:"zhua-nai-wa",q:"抓奶蛙",cat:["casual"],gn:"三消 · 3D · 收集",ds:"三个一样就消除：345 种奶蛙和朋友，帮奶蛙之神找回灵魂碎片。",up:""}];
 const CATS=[["all","全部"],["new","新游戏"],["card","卡牌"],["act","动作"],["casual","休闲"],["idle","放置经营"]];
-const UP_MID="";   // UP 主的 mid（数字）；留空就按 UP 主昵称搜索
+const UP_MID="411229659";   // UP 主的 mid（数字）；留空就按 UP 主昵称搜索
 const $=s=>document.querySelector(s),cover=g=>`cover/${g.k}.webp`,esc=t=>String(t).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
 const isNew=g=>g.nw==="新游戏"||g.nw==="新地图";
 /* 在 B站 App 里：顶上有一条 B站 自己的栏，整体往下让 */
