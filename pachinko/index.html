@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>奶蛙弹珠</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="app">
+ <canvas id="cv"></canvas>
+ <div id="hud">
+  <div class="chip bl"><i class="ball"></i><div><small>今日弹珠</small><b id="balls">300</b></div></div>
+  <div class="mid"><button id="upB" class="ib" aria-label="升级">⬆</button><button id="odB" class="ib" aria-label="概率说明">%</button><button id="mute" class="ib" aria-label="声音">♪</button></div>
+  <div class="chip mk"><i class="milk"></i><div><small>奶滴</small><b id="milk">0</b></div></div>
+ </div>
+ <div id="cool"><i id="coolF"></i></div>
+ <div id="hint">点上面放弹珠 · 按住连发</div>
+ <div id="andi" hidden><img src="img/andi.png" alt=""><span id="andiT"></span></div>
+ <div id="fx"></div>
+ <div id="party" hidden><b>奶蛙狂欢！</b><small id="partyS">天上掉下 20 颗金弹珠</small></div>
+ <div id="flash"></div>
+ <div id="out" hidden><div class="box"><img src="img/andi.png" alt=""><h2>今天的弹珠打完啦</h2><p id="outP"></p><p class="cd" id="outCd"></p>
+  <button id="buy10" class="btn">用奶滴换 10 颗</button><button id="outUp" class="sub">去升级</button></div></div>
+ <div id="modal" hidden><div class="box"><div class="mh"><b id="mT"></b><button id="mX" aria-label="关闭">✕</button></div><div id="mB"></div></div></div>
+</div>
+<script src="three.min.js"></script>
+<script src="follow.js"></script>
+<script src="vox.js"></script>
+<script src="phys.js"></script>
+<script src="game.js"></script>
+</body></html>
