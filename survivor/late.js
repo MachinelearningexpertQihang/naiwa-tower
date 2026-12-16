@@ -3,7 +3,7 @@
       疾速 / 坚硬 / 分裂 / 自爆 / 治疗 / 召唤。无尽 25 波起会带两个词条。
    2) 紧急任务「护送逃脱」：第 6 波起偶尔触发。一只迷路的奶蛙跟着你，要在倒计时内把它带到逃生点；
       路上会有追兵。成功给一大笔奶滴，失败（超时或它倒下）扣 20% 奶滴。
-   3) 后期更难：第 12 波起怪更多；无尽模式血量、伤害、数量涨得更快。
+   3) 后期更难：第 12 波起怪更多；无尽模式血量、伤害、数量涨得更快；后期首领波有时候两个首领一起来。
    4) 后期物价：紫色、橙色的东西从第 8 波起涨得更快，无尽模式每波再贵一点，奶滴不会再花不完。 */
 
 /* ---------- 1) 精英词条 ---------- */
@@ -28,7 +28,7 @@ function makeElite(e){const w=G.wave;
   try{if(RUN&&G&&WV&&!WV.done&&!e.E.boss&&!e.E.mini&&!e.E.elite&&!["chick","laser","bomb"].includes(k)&&!e.noEl
    &&Math.random()<eliteChance(G.wave)&&liveElites()<eliteCap(G.wave))makeElite(e)}catch(_){}
   return e}}
-const has=(e,k)=>e.af&&e.af.includes(k);
+const has=(e,k)=>!!(e&&e.af&&e.af.includes(k));
 {const _he=hitEnemy;hitEnemy=function(e,dmg){if(has(e,"tough"))arguments[1]=dmg*.6;return _he.apply(this,arguments)}}
 {const _k=kill;kill=function(e,w){const r=_k.apply(this,arguments);try{if(e.af&&RUN&&WV&&!WV.done){
   if(has(e,"split"))for(let i=0;i<3;i++){const a=i/3*TAU,m=enemyOf(e.k,e.x+Math.cos(a)*14,e.y+Math.sin(a)*14);m.noEl=1;if(m.af){delete m.af}m.hp=m.max=Math.max(1,m.max*.3);m.r=Math.max(6,Math.round(m.r*.75));m.sp=1;WV.en.push(m)}
@@ -97,6 +97,21 @@ function misDraw(){const M=WV.mis;if(!M)return;const x=M.ex,y=M.ey;
 {const _ds=drawSpecials;drawSpecials=function(){_ds.apply(this,arguments);try{eliteDraw()}catch(e){}try{misDraw()}catch(e){}}}
 {const _sw=startWave;startWave=function(){const r=_sw.apply(this,arguments);try{misHud()}catch(e){}return r}}
 
+/* ---------- 5) 双首领：后期首领波有时候两个大首领一起来 ----------
+   第 15 波 35%；无尽模式的首领波（25、30……）50% 起，越往后越常见；普通模式第 20 波（最终波）不会。
+   两个首领各 80% 血；都打倒才算这波结束。 */
+function twinChance(w){if(!isBossWave(w))return 0;if(w===20&&G.mode!=="endless")return 0;if(w>20)return Math.min(.85,.5+(w-25)*.02);if(w>=15)return .35;return 0}
+{const _sw=startWave;startWave=function(){const r=_sw.apply(this,arguments);try{
+  if(Math.random()<twinChance(G.wave)){const k1=WV.bossK;const pool=ALL_BIG.filter(k=>k!==k1&&ENEMIES[k]);const k2=pick(pool.length?pool:ALL_BIG);
+   WV.twin={k2,left:2};WV.warn.push({x:clamp(P.x+(P.x<WW/2?190:-190),40,WW-40),y:clamp(P.y-120,60,WH-40),t:4.2,T:4.2,k:k2,boss:1});
+   setTimeout(()=>{if(RUN&&WV&&WV.twin)UI.banner("双首领来袭！",`${ENEMIES[k1]?ENEMIES[k1].n:"首领"} 和 ${ENEMIES[k2].n} 一起来了`)},2600)}}catch(e){}return r}}
+{const _eo2=enemyOf;enemyOf=function(k){const e=_eo2.apply(this,arguments);try{if(WV&&WV.twin&&e.E.boss&&!e.E.mini){e.hp*=.8;e.max=e.hp}}catch(_){}return e}}
+/* 打倒一个首领时，原来会清空全场——双首领时把另一个首领留下 */
+{const _bd=bossDie;bossDie=function(e){const keep=WV&&WV.twin?WV.en.filter(o=>o!==e&&o.E.boss&&!o.E.mini&&o.hp>0):[];const r=_bd.apply(this,arguments);if(keep.length)for(const o of keep)if(!WV.en.includes(o))WV.en.push(o);return r}}
+{const _k2=kill;kill=function(e){const was=WV&&WV.twin&&e.E&&e.E.boss&&!e.E.mini;const r=_k2.apply(this,arguments);
+  try{if(was){WV.twin.left--;const other=WV.en.find(o=>o!==e&&o.E.boss&&!o.E.mini&&o.hp>0);
+   if(WV.twin.left>0||other){WV.bossDead=0;if(other){WV.boss=other;UI.bossBar(other)}setTimeout(()=>UI.banner("还剩一个首领！","撑住，马上就赢了"),600)}}}catch(_){}return r}}
+
 /* ---------- 4) 后期物价 ---------- */
 const LATE_K=[0,0,.01,.035,.06,0,0];
 function lateMul(t){const w=G.wave;let m=1+Math.max(0,w-8)*(LATE_K[t]||0);if(w>20)m*=Math.pow(1.06,w-20);return m}
@@ -107,4 +122,5 @@ if(typeof LETTERS!=="undefined")LETTERS.unshift({id:"v18",t:"1.8：后期更刺�
  "<b>精英小怪</b>：第 5 波起，普通小怪会变成精英，头上写着它的本事——<b>疾速、坚硬、分裂、自爆、治疗、召唤</b>。血厚伤害高，但打死掉一大堆奶滴。无尽 25 波以后，精英会带两个本事！",
  "<b>紧急任务·护送逃脱</b>：第 6 波起偶尔触发。一只迷路的奶蛙会跟着你，要在倒计时内把它带到<b>逃生点</b>（跟着黄色箭头走），路上有追兵。成功奖励一大笔奶滴，它还可能留下来帮你；失败（超时或它倒下）会<b>扣 20% 奶滴</b>。",
  "<b>后期更难</b>：第 12 波起怪更多；无尽模式里怪的血量、伤害、数量都涨得更快。",
+ "<b>双首领</b>：后期的首领波，有时候会<b>两个大首领一起来</b>（每个血少一点），两个都打倒才算赢。",
  "<b>后期物价</b>：紫色、橙色的东西从第 8 波起越来越贵，无尽模式每波再涨一点。奶滴要省着花啦！"]});
