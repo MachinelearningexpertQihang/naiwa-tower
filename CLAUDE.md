@@ -43,10 +43,10 @@
 | 卡牌铺 TCG | naiwa-unbox | 2.5.0 |
 | 幸存者 | naiwa-survivor（仓库 survivor/） | 2.0.2 |
 | 凑大钱 | naiwa-cash（仓库 coudaqian/） | 1.2 |
-| 挤挤乐 | naiwa-merge（仓库 merge/） | 1.2.1 |
+| 挤挤乐 | naiwa-merge（仓库 merge/） | 1.2.3（过红线 2.5 秒结束，用户定的） |
 | 奶蛙池 | naiwa-pool（仓库 pool/） | 0.6 |
 | 奶蛙弹珠 | naiwa-pachinko（仓库 pachinko/） | 0.2（未上线） |
-| 游戏厅 | hub/ | 2.2.4 |
+| 游戏厅 | hub/ | 2.2.6 |
 
 ## 待办
 - 奶蛙弹珠：外观（机台颜色/弹珠皮肤）、今日榜/总榜、关注、加进游戏厅。

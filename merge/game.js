@@ -264,8 +264,8 @@ function step(h){
  balls=balls.filter(b=>!b.dead||(scene.remove(b.o),scene.remove(b.sh),false))}
 
 /* ---------- 合成 ---------- */
-/* 碰到红线 1.5 秒就结束（奶蛙中心都过线了按 2 倍算，0.75 秒）；离开红线倒计时慢慢退回去 */
-const DLIM=1.5;
+/* 1.2.3：过红线 2.5 秒才结束（不再分整只过线加速）；离开红线倒计时慢慢退回去 */
+const DLIM=2.5;
 let warnCd=0,score=0,best=0,maxLv=0,combo=0,comboT=0,state="play",dangerT=0,shakes=1,drops=0,andiAt=20,camShake=0;
 let SAVE={best:0,games:0,followed:0,dex:[0],mute:0,v:5};try{const o=JSON.parse(localStorage.getItem("naiwa-merge")||"{}");if(o.v!==5){o.dex=[0];o.v=5}Object.assign(SAVE,o)}catch(e){}best=SAVE.best||0;   // v2：进化链换了，图鉴重新收集
 function save(){SAVE.best=best;try{localStorage.setItem("naiwa-merge",JSON.stringify(SAVE))}catch(e){}}
@@ -367,7 +367,7 @@ let last=performance.now();
 function frame(now){requestAnimationFrame(frame);if(window.BILI_BLOCK){renderer.render(scene,camera);return}const dt=Math.min(.033,(now-last)/1000);last=now;
  if(state==="play"||state==="title"){const n=8;for(let i=0;i<n;i++){if(held){held.x=clamp(aimX,L+held.r,R-held.r);held.y=DROPY;held.vx=held.vy=0}step(dt/n);doMerges()}
   if(cd>0)cd-=dt;if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
-  if(state==="play"){let over=0,near=false;for(const b of balls){if(b.held||b.age<=1)continue;if(b.y+b.r>DL)over=Math.max(over,b.y>DL?2:1);if(b.y+b.r>DL-1.6)near=true}dangerT=over?dangerT+dt*over:Math.max(0,dangerT-dt);if(dangerT>DLIM)gameOver();
+  if(state==="play"){let over=0,near=false;for(const b of balls){if(b.held||b.age<=1)continue;if(b.y+b.r>DL)over=1;if(b.y+b.r>DL-1.6)near=true}dangerT=over?dangerT+dt*over:Math.max(0,dangerT-dt);if(dangerT>DLIM)gameOver();
    if(near&&warnCd<=0){warnCd=12;say("要满啦！快合掉上面的团子！");voice("gaga",.5)}warnCd-=dt}
   else titleTick(dt)}
  else for(const b of balls){b.sqT+=dt}
