@@ -40,13 +40,13 @@
 | 数字门 | naiwa-gates | 1.6.1 |
 | 抓奶蛙 | zhua-nai-wa- | 12.07 |
 | 推币机 | pusher3d | 1.7.1 |
-| 卡牌铺 TCG | naiwa-unbox（仓库 unbox/） | 2.6.0（电脑/iPad 横屏外框 land.js） |
+| 卡牌铺 TCG | naiwa-unbox（仓库 unbox/） | 2.6.1（对战提速 + 2 倍速按钮；教程卡死修复） |
 | 幸存者 | naiwa-survivor（仓库 survivor/） | 2.0.2 |
 | 凑大钱 | naiwa-cash（仓库 coudaqian/） | 1.2 |
 | 挤挤乐 | naiwa-merge（仓库 merge/） | 1.2.3（过红线 2.5 秒结束，用户定的） |
 | 奶蛙池 | naiwa-pool（仓库 pool/） | 1.1（13 种特殊角色 + 角色图鉴；放大到 0.1 倍距离） |
 | 奶蛙弹珠 | naiwa-pachinko（仓库 pachinko/） | 0.2（未上线） |
-| 游戏厅 | hub/ | 2.3.1（首页「奶蛙池 · 实时」卡片；POOL.toy 待填奶蛙池 Toy id） |
+| 游戏厅 | hub/ | 2.3.2（首页「奶蛙池 · 实时」卡片；POOL.toy 待填奶蛙池 Toy id） |
 
 ## 待办
 - 奶蛙弹珠：外观（机台颜色/弹珠皮肤）、今日榜/总榜、关注、加进游戏厅。

@@ -69,7 +69,9 @@ function withSeed(seed,fn){const r=Math.random;Math.random=seedN(seed);try{retur
 const daySeed=()=>{const s=today();let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
 const DU={
  /* 对战里的延时动作只对当前这一局有效：换了一局（或这局结束）就作废 */
- later(fn,ms){const B=DU.B;setTimeout(()=>{if(DU.B===B&&!(B&&B.over))fn()},ms)},
+ /* 2.6.1：对战提速——所有等待乘速度系数：默认 0.65，开「2 倍速」0.35（S.duelX2 记住选择） */
+ spd(){return S.duelX2?.35:.65},
+ later(fn,ms){const B=DU.B;setTimeout(()=>{if(DU.B===B&&!(B&&B.over))fn()},ms*DU.spd())},
  lobby(){const A=arenaS();const old=document.getElementById("duel");if(old)old.remove();DU.B=null;const d=document.createElement("div");d.id="duel";d.className="lb";stage.appendChild(d);DU.el=d;
   let sel=DU.lastD&&arenaUnlocked(ARENA_D.find(x=>x.k===DU.lastD))?DU.lastD:"n";const boss=DU.nextBoss||(DU.nextBoss=pick(byRar("SSR","tower")));
   const draw=()=>{const D=ARENA_D.find(x=>x.k===sel);const top=Math.max(0,...Object.values(A.fl));
@@ -138,13 +140,22 @@ const DU={
   B.noAtk=(B.n===1);  // 先攻方第一回合不能攻击
   B.log=(side==="me"?(B.noAtk?"你的回合：先贴一个能量。先攻第一回合不能攻击":"你的回合：贴能量，然后出招"):`${s.nm} 的回合`)+(healMsg?"　"+healMsg:"");DU.draw();
   if(side==="op")return DU.later(()=>DU.ai(),1000);
-  DU.banner(side);if(B.tut)DU.later(()=>DU.tutStep(),350);else if(B.lesson&&DU.lessonTip)DU.later(()=>DU.lessonTip(),500)},
- banner(side){const d=DU.el;if(!d)return;const b=document.createElement('div');b.className='dBan '+side;b.innerHTML=`<b>${side==='me'?'你的回合':'对手回合'}</b>`;d.appendChild(b);setTimeout(()=>b.remove(),1300)},
+  DU.fastBtn();DU.banner(side);if(B.tut)DU.later(()=>DU.tutStep(),350);else if(B.lesson&&DU.lessonTip)DU.later(()=>DU.lessonTip(),500)},
+ fastBtn(){const d=DU.el;if(!d)return;d.style.setProperty("--ds",DU.spd());let b=document.getElementById("dFast");if(!b){b=document.createElement("button");b.id="dFast";stage.appendChild(b);
+   b.onclick=()=>{S.duelX2=S.duelX2?0:1;save();SFX.ui();DU.fastBtn()};setInterval(()=>{b.hidden=!DU.B||!!DU.B.over||!DU.el||!document.body.contains(DU.el)},400)}b.hidden=!DU.B||!!DU.B.over||!document.body.contains(d);b.textContent=S.duelX2?"▶▶ 2倍速":"▶ 正常速度";b.classList.toggle("on",!!S.duelX2)},
+ banner(side){const d=DU.el;if(!d)return;const b=document.createElement('div');b.className='dBan '+side;b.innerHTML=`<b>${side==='me'?'你的回合':'对手回合'}</b>`;d.appendChild(b);setTimeout(()=>b.remove(),1300*DU.spd())},
  /* 新手第一局：一步一步教 */
- tutStep(){const B=DU.B;if(!B||!B.tut||B.turn!=="me"||B.over||B.busy||B.pickKO)return;const s=B.me,f=DU.act(s);
+ tutGuard(){if(!UI._cw){UI._cw=1;const _c=UI.coach,_o=UI.coachOff;UI.coach=function(sel){const r=_c.apply(this,arguments);UI._coachSel=typeof sel==="string"?sel:null;return r};UI.coachOff=function(){UI._coachSel=null;return _o.apply(this,arguments)}}
+  clearInterval(DU._tg);DU._tg=setInterval(()=>{const B=DU.B;if(!B||!B.tut||B.over){clearInterval(DU._tg);DU._tg=0;return}const sel=UI._coachSel;const el=sel?document.querySelector(sel):null;
+   if(el&&el.disabled){DU._tgN=(DU._tgN||0)+1;if(DU._tgN>=4){DU._tgN=0;UI.coachOff();if(B.turn==="me"&&!B.busy)DU.tutStep()}}else DU._tgN=0},500)},
+ tutStep(){const B=DU.B;if(B&&B.tut&&!DU._tg)DU.tutGuard();if(!B||!B.tut||B.turn!=="me"||B.over||B.busy||B.pickKO)return;const s=B.me,f=DU.act(s);
   if(!s.attached)return UI.coach(".dMe .dAct","每回合可以给<b>一张卡</b>贴 1 个能量。<br>先点你<b>场上这张卡</b>，给它贴上能量",{at:"above",pad:4,force:1});
   if(B.noAtk)return UI.coach("#dPass","先攻的第一回合<b>不能攻击</b>（正统 TCG 规则）。<br>点<b>「结束回合」</b>",{at:"above",pad:4,force:1});
-  const k=f.I.moves.findIndex(m=>f.en>=m.cost.length);if(k>=0)return UI.coach(`#dMv${k}`,"能量够了！招式左边的圆点就是要的能量数。<br>点招式攻击，<b>用完招式回合就结束</b>",{at:"above",pad:4,force:1});
+  // 2.6.1：被麻痹/睡着时招式按钮是灰的，不能再让玩家去点招式（以前会卡死）
+  if(f.st){const why=f.st==="para"?"被<b>麻痹</b>了":f.st==="sleep"?"<b>睡着</b>了":"中了异常状态";if(f.st!=="poison")return UI.coach("#dPass",`你场上的卡${why}，这回合<b>不能攻击</b>。<br>点<b>「结束回合」</b>，下回合就好了`,{at:"above",pad:4,force:1})}
+  // 2.6.1：这回合已经出过招（比如在提示之前自己先放了大招式），就去结束回合，不再逼玩家点招式
+  if(B.atkd===B.n+"me")return UI.coach("#dPass","这回合已经出过招啦。<br>点<b>「结束回合」</b>，等对手出手",{at:"above",pad:4,force:1});
+  const k=f.I.moves.findIndex((m,i)=>f.en>=m.cost.length&&(()=>{const b=document.getElementById("dMv"+i);return b&&!b.disabled})());if(k>=0)return UI.coach(`#dMv${k}`,"能量够了！招式左边的圆点就是要的能量数。<br>点招式攻击，<b>用完招式回合就结束</b>",{at:"above",pad:4,force:1});
   UI.coach("#dPass","能量还不够用招式，先<b>结束回合</b>，下回合再贴一个",{at:"above",pad:4,force:1})},
  /* ---------- 回合结束：异常状态结算（中毒、睡眠、麻痹） ---------- */
  end(){const B=DU.B;if(!B||B.over||B.busy||B.ending)return;B.ending=1;UI.coachOff();const cur=B[B.turn];let msgs=[],kos=[];
@@ -259,10 +270,10 @@ const DU={
   const tg=bk!=null?DU.el.querySelector(`[data-side="${tgtSide}"][data-k="${bk}"]`):DU.el.querySelector(tgtSide==="me"?".dMe .dAct":".dOp .dAct");
   let dx=0,dy=side==="me"?-150:150;if(tg){const a=el.getBoundingClientRect(),c=tg.getBoundingClientRect(),k=a.width/el.offsetWidth||1;dx=(c.left+c.width/2-a.left-a.width/2)/k*.72;dy=(c.top+c.height/2-a.top-a.height/2)/k*.66}
   /* 冲刺这半秒里先不重画对战画面，不然卡会被重画打断、瞬间回原位 */
-  DU.lockDraw=Date.now()+760;const r=side==="me"?1:-1;el.style.position="relative";el.style.zIndex=30;
+  DU.lockDraw=Date.now()+760*DU.spd();const r=side==="me"?1:-1;el.style.position="relative";el.style.zIndex=30;
   try{S_("whoosh",.35,1.15,.12)}catch(e){}
   DU._lunge=el.animate([{transform:"none",offset:0},{transform:`translate(${-dx*.07}px,${-dy*.1}px) rotate(${-5*r}deg) scale(.95)`,offset:.32,easing:"cubic-bezier(.6,0,1,.6)"},
-   {transform:`translate(${dx}px,${dy}px) rotate(${4*r}deg) scale(1.14)`,offset:.54},{transform:`translate(${dx*.94}px,${dy*.94}px) rotate(${2*r}deg) scale(1.1)`,offset:.66,easing:"cubic-bezier(.2,.8,.3,1)"},{transform:"none",offset:1}],{duration:560})},
+   {transform:`translate(${dx}px,${dy}px) rotate(${4*r}deg) scale(1.14)`,offset:.54},{transform:`translate(${dx*.94}px,${dy*.94}px) rotate(${2*r}deg) scale(1.1)`,offset:.66,easing:"cubic-bezier(.2,.8,.3,1)"},{transform:"none",offset:1}],{duration:560*DU.spd()})},
  /* 命中时机跟着冲刺动画走：动画真正开始后第 300ms（冲到最前面）才结算伤害 */
  atPeak(fn){const B=DU.B,go=()=>{if(DU.B===B&&!(B&&B.over))fn()},a=DU._lunge;DU._lunge=null;if(a&&a.ready)a.ready.then(()=>setTimeout(go,300)).catch(()=>setTimeout(go,300));else setTimeout(go,300)},
  impact(side,bk,dmg,weak,col){if(!DU.el)return;const tg=bk!=null?DU.el.querySelector(`[data-side="${side}"][data-k="${bk}"]`):DU.el.querySelector(side==="me"?".dMe .dAct":".dOp .dAct");if(!tg)return;
@@ -288,7 +299,7 @@ const DU={
  buffs(s){const L=[];const w=roleN(s,"war"),t=roleN(s,"tank"),h=roleN(s,"sup"),a=roleN(s,"asn");if(w)L.push(`<i class="ro-war">战士 伤害+${w*10}</i>`);if(t)L.push(`<i class="ro-tank">坦克 受伤-${t*10}</i>`);if(h)L.push(`<i class="ro-sup">辅助 回血${h*10}</i>`);if(a)L.push(`<i class="ro-asn">刺客 追打${a*10}</i>`);
   (s.bonds||[]).forEach(b=>L.push(`<i class="bd">羁绊·${b.n}×${b.c}</i>`));if(s.sum){const S_=sumOf(s.sum);L.push(`<i class="sm"><img src="art/${S_.img}.webp">${S_.n}${s.ultUsed?"（大招已用）":""}</i>`)}
   return L.length?`<div class="dBuff ${s.side}">${L.join("")}</div>`:""},
- draw(){const B=DU.B,d=DU.el;if(!B||!d||B.over)return;if(DU.lockDraw&&Date.now()<DU.lockDraw){if(!DU.drawT)DU.drawT=setTimeout(()=>{DU.drawT=0;DU.draw()},DU.lockDraw-Date.now()+10);return}
+ draw(){const B=DU.B,d=DU.el;if(!B||!d||B.over)return;if(!document.getElementById("dFast"))DU.fastBtn();if(DU.lockDraw&&Date.now()<DU.lockDraw){if(!DU.drawT)DU.drawT=setTimeout(()=>{DU.drawT=0;DU.draw()},DU.lockDraw-Date.now()+10);return}
   const keepFx=[...d.querySelectorAll(':scope>.dHitFx')];setTimeout(()=>keepFx.forEach(f=>{if(!f.isConnected&&DU.el)DU.el.appendChild(f)}),0);if(B.field)d.dataset.field=B.field.k;else delete d.dataset.field;const me=B.me,f=DU.act(me),my=B.turn==="me"&&!B.busy&&!B.over&&!B.pickKO&&!B.ending;
   const t=DU.act(B.op);const mv=f.I.moves.map((m,i)=>{const ok=my&&!B.noAtk&&!f.st&&f.en>=m.cost.length;const w=t.I.weak===f.I.ty?"弱点！":t.I.resist===f.I.ty?"有抗性":"";
    return`<button class="dMv${ok?"":" off"}" id="dMv${i}" data-mv="${i}" style="--mc:${TYPES[f.I.ty].c1}" ${ok?"":"disabled"}><span class="c">${m.cost.map((_,k)=>`<i class="${k<f.en?"on":""}" style="--tc:${TYPES[f.I.ty].c1}"></i>`).join("")}</span><b>${m.n}${w?`<em class="${w==="弱点！"?"w":""}">${w}</em>`:""}</b><strong>${m.dmg}</strong>${m.fx?`<small>${m.fx}</small>`:""}</button>`}).join("");

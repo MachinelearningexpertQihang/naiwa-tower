@@ -1770,3 +1770,10 @@ button{font-family:inherit;cursor:pointer}
 @keyframes snowT{to{transform:translate3d(0,1260px,0)}}
 .induel #snow::before,.induel .room *,.induel .room::before,.induel .room::after,.induel .bpBody::after,.induel .nav *{animation-play-state:paused!important}
 .bp.th-legend .bpBody::after{animation:none!important}
+
+/* 2.6.1：对战提速 */
+#duel .dBan{animation-duration:calc(1.3s * var(--ds,1))}
+#duel .dPop{animation-duration:calc(1.2s * var(--ds,1))}
+#dFast{position:absolute;right:12px;top:142px;z-index:80;height:40px;padding:0 14px;border:0;border-radius:10px;font:900 18px "NW Black","PingFang SC";color:#F3EFE7;background:rgba(20,18,16,.72);box-shadow:inset 0 0 0 2px rgba(243,239,231,.25)}
+#dFast.on{background:#D9452B;box-shadow:0 3px 0 #8E2A18}
+#dFast[hidden]{display:none}
