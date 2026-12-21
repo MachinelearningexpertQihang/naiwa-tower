@@ -5,7 +5,8 @@ const SPECIAL_KIND={orbit:1,mine:1,aura:1,pet:1};
 function specialWeapon(w,D,dt){const dmg=wDmg(w),rng=wRng(w);w.cdT-=dt;
  if(D.kind==="orbit"){const n=D.n2[w.t]||2,R=rng*.9+8;w.orb=w.orb||0;w.orb+=dt*3.2*(1+ST().aspd/200);w.hitCd=w.hitCd||new Map();
   for(let k=0;k<n;k++){const a=w.orb+k*TAU/n,x=P.x+Math.cos(a)*R,y=P.y-8+Math.sin(a)*R*.75;w["ox"+k]=x;w["oy"+k]=y;
-   near(x,y+6,16,e=>{if(e.sp<1)return;const last=w.hitCd.get(e)||0;if(TIME-last<wCd(w))return;if(hyp(e.x-x,e.y-6-y)<e.r+6){w.hitCd.set(e,TIME);hitEnemy(e,dmg,w,(e.x-P.x)/40,(e.y-P.y)/40,8)}})}
+   near(x,y+6,16,e=>{if(e.sp<1)return;const last=w.hitCd.get(e)||0;if(TIME-last<wCd(w))return;if(hyp(e.x-x,e.y-6-y)<e.r+9){w.hitCd.set(e,TIME);hitEnemy(e,dmg,w,(e.x-P.x)/40,(e.y-P.y)/40,8)}});
+   /* 2.1.1：奶瓶环也能砸金蛋 */for(const g of WV.eggs.slice()){const last=w.hitCd.get(g)||0;if(TIME-last<wCd(w))continue;if(hyp(g.x-x,g.y-6-y)<14){w.hitCd.set(g,TIME);hitEgg(g,dmg)}}}
   if(w.hitCd.size>200)w.hitCd.clear();return}
  if(D.kind==="aura"){const R=rng+ST().range*.3;w.auraR=R;if(w.cdT<=0){w.cdT=wCd(w);near(P.x,P.y,R+14,e=>{if(e.sp<1)return;if(hyp(e.x-P.x,(e.y-P.y)*1.2)<R+e.r*.5){hitEnemy(e,dmg,w,0,0,0,1);if(D.slow&&!e.E.boss)e.slowT=.6}})}return}
  if(D.kind==="mine"){if(w.cdT<=0&&!WV.done){w.cdT=wCd(w)*1.6;WV.pmines=WV.pmines||[];if(WV.pmines.length<(D.chain?40:24)){WV.pmines.push({x:P.x+rnd(-6,6),y:P.y+rnd(-2,4),t:0,dmg,aoe:(D.aoe+ST().range*.1)*(1+(FX().aoe||0)/100),w});AU.sfx("mine")}}return}

@@ -411,3 +411,10 @@ html.land .shop .top{height:140px}
 .mis i{display:block;height:10px;background:#1D1A22}.mis s{display:block;height:100%;background:#FFD23E;transform-origin:0 50%;transition:transform .25s linear}
 .mis.hurry s{background:#E8473B}.mis.hurry b{color:#FF8A80;animation:urg 1s steps(2) infinite}
 .mis.ok s{background:#7BE0A0}.mis.ok b{color:#7BE0A0}.mis.no b{color:#E8473B}
+/* 2.1.1 角色完整介绍 */
+.chDet{margin:10px 0 4px;padding:14px 18px;text-align:left}
+.chDet b{display:block;font-size:30px;color:#FFD23E;margin-bottom:4px}
+.chDet p{margin:0;font-size:24px;line-height:1.4;color:#E8E0F0}
+.chDet .chSt{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+.chDet .chSt i{font-style:normal;font-size:22px}
+.chDet .chSt i.up{color:#7BE0A0}.chDet .chSt i.dn{color:#FF8A7A}

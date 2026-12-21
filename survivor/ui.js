@@ -101,6 +101,9 @@ const UI={busy:false,
    if(D0){s.querySelector(".daily .pt").append(sprEl(CHARS[D0.char].spr,3));s.querySelector("#dgo").onclick=()=>go(D0.weapon,D0.char,1,D0);return}
    const C=s.querySelector(".chars");for(const k in CHARS){const c=CHARS[k],un=charUnlocked(k);const e=h(`<button class="ch f-${k===ch?"t4":"t1"} ${un?"":"lock"}"><div class="pt"></div><b>${un?c.n:"？？？"}</b><small>${un?c.d:c.lock.d}</small></button>`);
     e.querySelector(".pt").append(sprEl(c.spr,3,un?"":"sil"));e.onclick=()=>{if(!un){if(c.lock.t==="coin"){if(META.coins>=c.lock.v){META.coins-=c.lock.v;META.chars[k]=1;saveMeta();AU.sfx("unlock");ch=k;draw()}else{AU.sfx("no");UI.banner("奶蛙币不够",`要 ${c.lock.v}，现在有 ${META.coins}`)}return}AU.sfx("no");UI.banner(c.n,c.lock.d);return}AU.sfx("ui");ch=k;fixW();draw()};C.append(e)}
+   /* 2.1.1：手机上角色介绍会被截断——下面单独放一块，写完整的介绍和属性 */
+   {const c=CHARS[ch],st=Object.entries(c.s||{}).map(([k,v])=>STATS[k]?`<i class="${v>0?"up":"dn"}">${STATS[k].n} ${v>0?"+":""}${v}${STATS[k].u||""}</i>`:"").join("");
+    const det=h(`<div class="chDet f-panel"><b>${c.n}</b><p>${c.d}</p>${st?`<div class="chSt">${st}</div>`:""}</div>`);C.after(det)}
    s.querySelector("#pgo").onclick=()=>go(wp,ch,dg);
    s.querySelectorAll(".dg").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>META.dmax){AU.sfx("no");UI.banner("还没解锁",`通关危险 ${i-1} 才能开`);return}AU.sfx("ui");dg=i;draw()});
    const W2=s.querySelector(".wgrid");START_WEAPONS.filter(id=>CHARS[ch].rule!=="melee"||WEAPONS[id].m==="melee").forEach((id,i)=>{const D=WEAPONS[id],C2=CLASSES[D.cls],un=META.unW.includes(id);

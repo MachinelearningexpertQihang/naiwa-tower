@@ -1,6 +1,6 @@
 /* ===================== 奶蛙幸存者 · 数据表 =====================
    内部画布宽 360 像素（高度随手机比例 640–800），显示时放大 2 倍。速度单位：像素/秒。 */
-const VER="2.1";
+const VER="2.1.1";
 /* 横屏版：电脑、iPad 横着拿（宽高比 ≥1.2 且短边 ≥600）→ 画布 400 高、宽度跟屏幕比例走（560–760）
    竖屏（手机）：画布宽 360，高度跟着手机屏幕比例变：最矮 640，最高 800，不留黑边 */
 const isLand=()=>{const w=innerWidth||360,h=innerHeight||640;return w/h>=1.2&&Math.min(w,h)>=600};
@@ -287,7 +287,7 @@ Object.assign(CHARS,{
 });
 CLASSES.magic={n:"魔法",c:"#B57BFF",b:[{},{dmg:5},{dmg:10,range:20},{dmg:18,range:40}]};
 Object.assign(WEAPONS,{
- orbit:{n:"奶瓶环",cls:"blunt",kind:"orbit",m:"melee",dmg:[0,7,10,15,22],sc:.8,cd:[0,.45,.42,.38,.34],rng:36,n2:[0,2,3,3,4],price:18,d:"几个奶瓶绕着你转，碰到就砸。"},
+ orbit:{n:"奶瓶环",cls:"blunt",kind:"orbit",m:"melee",dmg:[0,7,10,15,22],sc:.8,cd:[0,.45,.42,.38,.34],rng:42,n2:[0,2,3,3,4],price:18,d:"几个奶瓶绕着你转，碰到就砸，金蛋也能砸。"},
  mine:{n:"奶糖地雷",cls:"throw",kind:"mine",m:"ranged",dmg:[0,16,24,36,54],sc:1.2,cd:[0,1.6,1.45,1.3,1.1],rng:30,aoe:30,price:18,d:"在脚下埋雷，怪踩上去就炸。"},
  boomer:{n:"回旋镖",cls:"throw",kind:"boomer",m:"ranged",dmg:[0,9,13,20,30],sc:.9,cd:[0,1.3,1.2,1.1,.95],rng:140,spd:230,price:17,d:"飞出去再飞回来，来回都能打到。"},
  aura:{n:"奶香光环",cls:"magic",kind:"aura",m:"ranged",dmg:[0,4,6,9,14],sc:.5,cd:[0,.5,.5,.45,.4],rng:46,price:20,d:"身边一圈持续掉血，靠近你的怪都会疼。"},

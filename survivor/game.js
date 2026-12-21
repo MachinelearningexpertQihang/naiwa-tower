@@ -241,7 +241,7 @@ function hitEnemy(e,dmg,w,kx,ky,kb,dot){if(e.hp<=0||e.sp<1)return;const s=ST();
  if(w&&w.id){G.wdmg=G.wdmg||{};G.wdmg[w.id]=(G.wdmg[w.id]||0)+dmg}
  e.hp-=dmg;if(!(e.flCd>0)){e.fl=e.E.boss||e.E.mini?.05:.08;e.flCd=e.E.boss||e.E.mini?.18:.1}e.sq=.12;G.dmgDone+=dmg;
  if(kb&&!e.E.boss){e.kb=.12;e.kbx=kx*kb;e.kby=ky*kb}
- addTx(e.x+rnd(-4,4),e.y-ATLAS[e.E.spr][3]-2,fmtDmg(dmg)+(sc?"!!":crit?"!":""),sc?"#FF4A3A":crit?"#FFD23E":"#FFFFFF",crit,dmgSz(dmg,crit,sc));if(sc){shake(3);HS=Math.max(HS,.05);WV.fx.push({ring:1,x:e.x,y:e.y-8,r:26,t:.22,T:.22})}
+ addTx(e.x+rnd(-4,4),e.y-ATLAS[e.E.spr][3]-2,fmtDmg(dmg)+(sc?"!!":crit?"!":""),sc?"#FF4AE0":crit?"#FF4A3A":dot?"#BFC3CF":"#FFFFFF",crit,dmgSz(dmg,crit,sc));if(sc){shake(3);HS=Math.max(HS,.05);WV.fx.push({ring:1,x:e.x,y:e.y-8,r:26,t:.22,T:.22})}
  for(let i=0;i<(crit?6:3);i++){const a=Math.atan2(ky,kx)+rnd(-.8,.8),v=rnd(40,110);WV.fx.push({x:e.x,y:e.y-6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:rnd(.12,.25),c:crit?"#FFD23E":"#FFFFFF",sz:crit?2:1})}
  if(s.steal>0&&Math.random()*100<s.steal&&stealOk())heal(1);
  if(w&&WEAPONS[w.id].vamp&&Math.random()*100<WEAPONS[w.id].vamp&&stealOk())heal(1);
