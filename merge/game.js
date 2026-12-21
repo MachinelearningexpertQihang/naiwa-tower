@@ -265,7 +265,7 @@ function step(h){
 
 /* ---------- 合成 ---------- */
 /* 1.2.3：过红线 2.5 秒才结束（不再分整只过线加速）；离开红线倒计时慢慢退回去 */
-const DLIM=2.5;
+const DLIM=3;   /* 1.2.4：用户定的，过红线 3 秒才输 */
 let warnCd=0,score=0,best=0,maxLv=0,combo=0,comboT=0,state="play",dangerT=0,shakes=1,drops=0,andiAt=20,camShake=0;
 let SAVE={best:0,games:0,followed:0,dex:[0],mute:0,v:5};try{const o=JSON.parse(localStorage.getItem("naiwa-merge")||"{}");if(o.v!==5){o.dex=[0];o.v=5}Object.assign(SAVE,o)}catch(e){}best=SAVE.best||0;   // v2：进化链换了，图鉴重新收集
 function save(){SAVE.best=best;try{localStorage.setItem("naiwa-merge",JSON.stringify(SAVE))}catch(e){}}
@@ -367,7 +367,7 @@ let last=performance.now();
 function frame(now){requestAnimationFrame(frame);if(window.BILI_BLOCK){renderer.render(scene,camera);return}const dt=Math.min(.033,(now-last)/1000);last=now;
  if(state==="play"||state==="title"){const n=8;for(let i=0;i<n;i++){if(held){held.x=clamp(aimX,L+held.r,R-held.r);held.y=DROPY;held.vx=held.vy=0}step(dt/n);doMerges()}
   if(cd>0)cd-=dt;if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
-  if(state==="play"){let over=0,near=false;for(const b of balls){if(b.held||b.age<=1)continue;if(b.y+b.r>DL)over=1;if(b.y+b.r>DL-1.6)near=true}dangerT=over?dangerT+dt*over:Math.max(0,dangerT-dt);if(dangerT>DLIM)gameOver();
+  if(state==="play"){let over=0,near=false;for(const b of balls){if(b.held||b.age<=1)continue;if(b.blownT>performance.now()&&b.vy>-.5)continue;if(b.y+b.r>DL)over=1;if(b.y+b.r>DL-1.6)near=true}dangerT=over?dangerT+dt*over:Math.max(0,dangerT-dt);if(dangerT>DLIM)gameOver();
    if(near&&warnCd<=0){warnCd=12;say("要满啦！快合掉上面的团子！");voice("gaga",.5)}warnCd-=dt}
   else titleTick(dt)}
  else for(const b of balls){b.sqT+=dt}
@@ -446,7 +446,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&music.on&
 /* ===== 0.4 奶蛙挤挤乐 ===== */
 /* 合成冲击波：合体那一下把周围的奶蛙往外弹，越大的合成弹得越远 */
 function shock(x,y,r,lv){const R2=r*2.6+1.2,P=7+lv*1.6;for(const b of balls){if(b.dead||b.held)continue;const dx=b.x-x,dy=b.y-y,d=Math.hypot(dx,dy)||.01;if(d>R2)continue;const k=(1-d/R2)*P/Math.sqrt(b.m);
-  b.vx+=dx/d*k;b.vy+=Math.max(.3,dy/d+.6)*k;b.av+=(Math.random()-.5)*k*1.5;hit(b,-dx/d,-dy/d,k*1.2)}
+  b.vx+=dx/d*k;b.vy+=Math.max(.3,dy/d+.6)*k;if(k>1.5)b.blownT=performance.now()+1600;b.av+=(Math.random()-.5)*k*1.5;hit(b,-dx/d,-dy/d,k*1.2)}
  SFX.boom(lv);if(lv>=4)camShake=Math.max(camShake,.12+lv*.03)}
 /* 被重重撞到时冒一个小表情 */
 function emote(b){const p=toScreen(b.x,b.y+b.r*1.05),e=document.createElement("b");e.textContent=["！","♪","？！","嘿","哎呀"][Math.floor(Math.random()*5)];

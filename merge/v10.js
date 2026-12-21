@@ -135,6 +135,9 @@ LB.show=async function(){modal("🏆 全站排行榜",`<p class="rkTip">正在�
 
 /* ---------- 信箱 + 赞赏码 ---------- */
 const LETTERS=[
+ {id:"v124",t:"1.2.4：红线放宽到 3 秒，被炸飞的不算",p:[
+  "奶蛙过了红线，要停满 <b>3 秒</b>才会结束（以前是 2.5 秒）。屏幕中间照样倒数 3、2、1，还来得及挤掉它！",
+  "合成时的冲击波把旁边的奶蛙<b>炸飞</b>过红线，飞在空中的这一下不算，等它落下来还停在红线上面才开始倒数。"]},
  {id:"v123",t:"1.2.3：红线放宽到 2.5 秒",p:[
   "奶蛙过了红线，要停满 <b>2.5 秒</b>才会结束（1.2.1 是 1.5 秒）。屏幕中间照样倒数 3、2、1，还来得及挤掉它！"]},
  {id:"v121",t:"1.2.1：红线更严格、可以提前结束",p:[
@@ -208,3 +211,5 @@ $("#pGo").onclick=()=>{$("#pauseM").hidden=true;if(state==="pause")state="play"}
 $("#pSave").onclick=()=>{state="play";RUN.save();$("#pauseM").hidden=true;toTitle()};
 $("#pEnd").onclick=()=>{$("#pauseM").hidden=true;state="play";gameOver();$("#oT").textContent="收工啦！"};
 $("#pNew").onclick=()=>{$("#pauseM").hidden=true;state="play";restart()};
+/* 1.2.4：屏幕角落显示版本号 */
+try{const v=document.createElement("div");v.id="verTag";v.textContent="v1.2.4";v.style.cssText="position:fixed;right:6px;bottom:calc(4px + env(safe-area-inset-bottom));font:10px/1 sans-serif;color:rgba(255,255,255,.55);text-shadow:0 1px 1px rgba(0,0,0,.5);pointer-events:none;z-index:50";document.body.appendChild(v)}catch(e){}
