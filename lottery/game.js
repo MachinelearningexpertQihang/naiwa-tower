@@ -1,4 +1,4 @@
-/* 奶蛙彩票店 v0.2
+/* 奶蛙彩票店 v0.3（外观回到 0.1 的夜晚小店，功能保留 0.2 的 5 连刮、财富榜）
    · 每月一期，本期奖池 10 亿奶蛙币。特等/一等/二等/三等奖名额有限，刮完就没（全服共享）。
    · 全服共享靠 B站 排行榜：
      1 号榜（本月）= 头奖名额：特等记 2 分、一等记 1 分
@@ -9,7 +9,7 @@
    · 刮卡机会：新手 3 张、每天来店 1 张、连续 7 天再送 3 张、视频投币 1 个换 1 张、收藏换 2 张（每个视频只算一次）。
    · 存档：本地 + B站 云存档；领过的记录只往前走，每次刮完、领完立刻上云。 */
 "use strict";
-const VER="0.2";
+const VER="0.3";
 const POOL_TOTAL=1e9;
 const TIERS=[ // 名字、奖金、概率、名额(0=不限)、图案
  {n:"特等奖",s:"特等",a:66660000,p:.0002,q:8,img:"s0"},
@@ -21,7 +21,7 @@ const TIERS=[ // 名字、奖金、概率、名额(0=不限)、图案
  {n:"六等奖",s:"六等",a:66,p:.22,q:0,img:"s6"}];
 const NOWIN=7;
 const CHAR_N=["彩虹奶蛙","骑士奶蛙","功夫奶蛙","恶魔奶蛙","茶壶奶蛙","奶蛙","奶蛙蛋"];
-const VIDEOS=["BV1bcmUzXEeJ"];   // 投币、收藏能换机会的视频（等用户给更多 BV 号）
+const VIDEOS=["BV1bcmUzXEeJ"];   // 奶蛙工作室的视频：给其中任何一个投币/收藏都能换卡。SDK 只能查作者自己的视频，而且要逐个列 BV 号（一次最多 50 个，下面会分批查）
 const PITY=50;                   // 连续 50 张没中二等奖以上，下一张保底二等奖（名额没了就往下降）
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>Math.round(n).toLocaleString("zh-CN");
@@ -112,29 +112,19 @@ function draw1(){const i=roll();S.tk--;S.n++;S.pity=i<=2?0:S.pity+1;
 /* ---------- 店面 ---------- */
 const LINES=["欢迎光临！今天手气一定好～","刮的时候别太用力，奶蛙会痒的","特等奖是彩虹奶蛙，三个一样就是你的！","金边的卡至少三等奖，彩虹边至少一等奖","每天来一趟，连着 7 天我再送你 3 张","投个币、点个收藏，也能换卡～","5 连刮更爽哦","看看财富榜，谁是本店首富？"];
 function say(s,ms=4200){const b=$("#bub");b.textContent=s;b.style.animation="none";b.offsetWidth;b.style.animation="";clearTimeout(say.t);say.t=setTimeout(()=>{b.textContent=LINES[Math.floor(Math.random()*LINES.length)]},ms)}
-/* 奖池：翻牌式滚动数字 */
-let odoV=-1;function odo(v){const box=$("#odo");const s=fmt(v);if(box.children.length!==s.length){box.innerHTML=[...s].map(ch=>ch===","?`<span class="sep">,</span>`:`<span class="dg"><span class="rl">${[0,1,2,3,4,5,6,7,8,9].map(d=>`<span>${d}</span>`).join("")}</span></span>`).join("")}
- const rls=box.querySelectorAll(".rl");let k=0;[...s].forEach(ch=>{if(ch===",")return;rls[k].style.transitionDelay=(k*.06)+"s";rls[k].style.transform=`translateY(${-ch*38}px)`;k++});odoV=v}
-function drawFan(){const n=Math.min(5,S.tk),f=$("#fan");const C=[["#ff6b6b","#c4101c"],["#ffd54a","#e08a00"],["#7ad7ff","#2a7fd4"],["#9be37a","#2f9c3a"],["#c79bff","#7a3ad4"]];
- if(f.children.length!==n)f.innerHTML=Array.from({length:n},(_,k)=>`<i class="ft" style="--a:${C[k][0]};--b:${C[k][1]};transform:rotate(${(k-(n-1)/2)*16}deg) translateY(${Math.abs(k-(n-1)/2)*4}px)"></i>`).join("")}
-function drawHome(){const p=period();$("#issue").textContent=p.replace(/^(\d+)-0?(\d+)$/,"$1年$2月");$("#issueNo").textContent=p.replace("-","");
- $("#tixN").textContent=S.tk;$("#coins").textContent=yi(S.sum);
- $("#buy1").classList.toggle("no",S.tk<1);$("#buy5").classList.toggle("no",S.tk<5);
- $("#myLv").textContent=`刮过 ${S.n} 张 · 连来 ${S.day.streak||0} 天`;
- const pl=poolLeft();if(pl!==odoV)odo(pl);$("#liveTx").textContent=CNT.got?"实时":"离线";
- $("#gems").innerHTML=[0,1,2,3].map(i=>`<div class="gem${left(i)<=0?" out":""}"><img src="img/${TIERS[i].img}.webp" alt=""><div><b>${TIERS[i].s}</b><span>${left(i)}<small>/${TIERS[i].q}</small></span></div></div>`).join("");
+function drawHome(){const p=period();$("#issue").textContent=p.replace(/^(\d+)-0?(\d+)$/,"$1年$2月");
+ $("#tixN").textContent=S.tk;$("#buySub").textContent=S.tk>0?`还有 ${S.tk} 张`:"刮完了 · 去领机会";$("#buy").classList.toggle("empty",S.tk<=0);
+ $("#buy5Sub").textContent=S.tk>=5?"一次刮 5 张":`要 5 张（差 ${5-S.tk}）`;$("#buy5").classList.toggle("empty",S.tk<5);
+ $("#coins").textContent=yi(S.sum);
+ const pl=poolLeft();$("#pool").innerHTML=(Math.floor(pl/1e6)/100).toFixed(2)+"<small>亿</small>";$("#liveTx").textContent=CNT.got?"实时":"离线";
+ $("#slots").innerHTML=[0,1,2,3].map(i=>`<div class="slot${left(i)<=0?" out":""}"><b>${TIERS[i].n}</b><span>剩 ${left(i)}<small>/${TIERS[i].q}</small></span></div>`).join("");
  const all=[];[0,1,2,3].forEach(i=>CNT.lists[i].forEach(r=>all.push(`恭喜 ${r.nickname} 喜中${TIERS[i].n} ${yi(TIERS[i].a)}`)));
- const tx=(all.length?all.join("　　"):"本期大奖还没人开出，下一个就是你")+"　　每月一期 · 10 亿奖池 · 三个相同即中奖";
+ const tx=(all.length?all.join(" · "):"本期大奖还没人开出，下一个就是你")+" · 每月一期 · 10 亿奖池 · 三个相同即中奖 · 金边卡至少三等奖";
  if($("#ticker").textContent!==tx)$("#ticker").textContent=tx;
- drawFan();$("#getDot").hidden=!gettable()}
+ const tops=[0,1,2,3].map(i=>CNT.lists[i].length?{i,n:CNT.lists[i][CNT.lists[i].length-1].nickname}:null).filter(Boolean);
+ $("#post1").innerHTML=tops[0]?`本店喜中<br>${TIERS[tops[0].i].n}`:"本店<br>喜中大奖";$("#post2").innerHTML=tops[1]?`${esc(tops[1].n).slice(0,6)}<br>${TIERS[tops[1].i].n}`:`特等奖<br>${yi(TIERS[0].a)}`;
+ $("#getDot").hidden=!gettable()}
 let tt=0;function toast(s){const t=$("#toast");t.textContent=s;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)}
-/* 背景金粉 */
-(function(){const cv=$("#bgfx"),x=cv.getContext("2d");let W,H,P=[];const rs=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)};rs();addEventListener("resize",rs);
- for(let k=0;k<34;k++)P.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.8,v:.02+Math.random()*.05,ph:Math.random()*6});
- let last=0;const f=t=>{requestAnimationFrame(f);if(t-last<50||document.hidden)return;last=t;x.clearRect(0,0,W,H);
-  for(const p of P){p.y-=p.v*.01;if(p.y<-.02){p.y=1.02;p.x=Math.random()}const a=.35+.35*Math.sin(t/600+p.ph);x.globalAlpha=a;x.fillStyle="#ffe08a";x.beginPath();x.arc(p.x*W,p.y*H,p.r,0,6.3);x.fill();
-   if(p.r>2){x.globalAlpha=a*.6;x.fillRect(p.x*W-p.r*2.5,p.y*H-.4,p.r*5,.8);x.fillRect(p.x*W-.4,p.y*H-p.r*2.5,.8,p.r*5)}}x.globalAlpha=1};requestAnimationFrame(f)})();
-
 /* ---------- 每天来店 ---------- */
 function daily(){const d=today();let got=0,msg=[];
  if(!S.nb){S.nb=1;S.tk+=3;got+=3;msg.push("新手礼 3 张")}
@@ -148,7 +138,7 @@ async function buy(n){ac();if(BUSY||CUR)return;if(S.tk<n){if(n===5&&S.tk>0)toast
  BUSY=true;sfx("flip1");await refreshCounts(true);
  Q=[];for(let k=0;k<n;k++)Q.push(draw1());save(true);flushPend();drawHome();QI=0;BUSY=false;
  $("#play").hidden=false;$("#skipAll").hidden=n<2;openPlay()}
-$("#buy1").onclick=()=>buy(1);$("#buy5").onclick=()=>buy(5);
+$("#buy").onclick=()=>buy(1);$("#buy5").onclick=()=>buy(5);
 function openPlay(){CUR=Q[QI];$("#result").hidden=true;$("#pBtns").style.visibility="hidden";$("#pIdx").textContent=Q.length>1?`第 ${QI+1} / ${Q.length} 张`:"";
  $("#pTip").textContent="按住卡包，往右一拉就撕开";
  const pk=$("#pack");pk.className="pack "+hint(CUR.i);pk.style.display="";const card=$("#card");card.className="card";card.style.display="none";card.querySelectorAll(".verify").forEach(v=>v.remove());
@@ -160,8 +150,8 @@ function showCard(){$("#pack").style.display="none";const card=$("#card");card.s
  $("#pTip").textContent=hint(CUR.i)==="rainbow"?"彩虹边！至少一等奖……手别抖":hint(CUR.i)==="gold"?"金边！至少三等奖！":"用手指刮开银色涂层";$("#pBtns").style.visibility="visible";setTimeout(initScratch,80)}
 function initScratch(){const cv=$("#scr"),r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;cv.className="";const x=cv.getContext("2d");x.scale(dpr,dpr);
  const g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,"#b8bec9");g.addColorStop(.3,"#eef1f6");g.addColorStop(.55,"#9aa3b4");g.addColorStop(.8,"#e2e6ee");g.addColorStop(1,"#a5adbb");x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
- x.globalAlpha=.16;x.fillStyle="#5a6478";x.font="900 15px 'NW Brush',serif";x.textAlign="center";for(let yy=22,row=0;yy<r.height;yy+=34,row++)for(let xx=(row%2)*30+10;xx<r.width;xx+=60)x.fillText("蛙",xx,yy);
- x.globalAlpha=.6;x.fillStyle="#4a5265";x.font="900 26px 'NW Black',-apple-system,PingFang SC,sans-serif";x.fillText("刮 开 此 处",r.width/2,r.height/2+9);x.globalAlpha=1;
+ x.globalAlpha=.16;x.fillStyle="#5a6478";x.font="900 15px -apple-system,PingFang SC,sans-serif";x.textAlign="center";for(let yy=22,row=0;yy<r.height;yy+=34,row++)for(let xx=(row%2)*30+10;xx<r.width;xx+=60)x.fillText("蛙",xx,yy);
+ x.globalAlpha=.6;x.fillStyle="#4a5265";x.font="900 24px -apple-system,PingFang SC,sans-serif";x.fillText("刮 开 此 处",r.width/2,r.height/2+9);x.globalAlpha=1;
  x.globalCompositeOperation="destination-out";x.lineCap="round";x.lineJoin="round";x.lineWidth=34;
  let last=null,moved=0,chk=0;const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*r.width/b.width,(e.clientY-b.top)*r.height/b.height]};
  cv.onpointerdown=e=>{if(CUR.done)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}last=pos(e);x.beginPath();x.arc(last[0],last[1],17,0,6.3);x.fill();scrapeOn(true)};
@@ -173,34 +163,33 @@ function flake(cx,cy){const f=$("#fx"),e=document.createElement("i");e.className
 $("#autoS").onclick=()=>{if(CUR&&!CUR.done)reveal()};
 function reveal(){if(CUR.done)return;CUR.done=true;scrapeOn(false);$("#scr").className="gone";$("#pBtns").style.visibility="hidden";
  const cells=$$("#grid .cell");if(CUR.i<NOWIN)cells.forEach((c,k)=>{if(CUR.cells[k]===CUR.i)c.classList.add("hit")});else cells.forEach((c,k)=>{if(CUR.cells[k]<=1&&CUR.cells.filter(s=>s===CUR.cells[k]).length===2)c.classList.add("near")});
- setTimeout(()=>CUR.i<=3?bigReveal(CUR.i):result(),CUR.i<=3?900:500)}
+ setTimeout(result,CUR.i<=3?900:500)}
 const more=()=>QI<Q.length-1;
-function nextBtns(){return more()?`<button class="gBtn" id="rNext">下一张（${QI+2}/${Q.length}）</button>`:Q.length>1?`<button class="gBtn" id="rSum">看 5 连结果</button>`:`<button class="gBtn dim" id="rBack">回店里</button>${S.tk>0?`<button class="gBtn" id="rMore">再刮一张</button>`:""}`}
+function nextBtns(){return more()?`<button class="btn" id="rNext">下一张（${QI+2}/${Q.length}）</button>`:Q.length>1?`<button class="btn" id="rSum">看 5 连结果</button>`:`<button class="btn dim" id="rBack">回店里</button>${S.tk>0?`<button class="btn" id="rMore">再刮一张</button>`:""}`}
 function wireNext(){const n=$("#rNext"),s=$("#rSum"),b=$("#rBack"),m=$("#rMore");if(n)n.onclick=()=>{QI++;openPlay()};if(s)s.onclick=showMulti;if(b)b.onclick=closePlay;if(m)m.onclick=()=>{closePlay();setTimeout(()=>buy(1),250)}}
 function result(){const R=$("#result"),i=CUR.i;R.hidden=false;$("#pTip").textContent="";
  if(i===NOWIN){const near=CUR.cells.filter(s=>s<=1).length>=2;R.innerHTML=`<div class="rt">${near?"差一个！就差一个！":"这张没中"}</div><div class="ra no">谢谢惠顾</div><div class="rb">${nextBtns()}</div>`;
   sfx(near?"gaga":"flip1",.8);say(near?"哎呀！差一点点！":"下一张一定行！")}
- else{R.innerHTML=`<div class="rt">${TIERS[i].n} · 三个${CHAR_N[i]}</div><div class="ra">+${fmt(TIERS[i].a)}<small>奶蛙币</small></div><div class="rb">${nextBtns()}</div>`;fanfare(false);sfx("laugh1",.8);coins(TIERS[i].a)}
+ else if(i>=4){R.innerHTML=`<div class="rt">${TIERS[i].n} · 三个${CHAR_N[i]}</div><div class="ra">+${fmt(TIERS[i].a)}<small>奶蛙币</small></div><div class="rb">${nextBtns()}</div>`;fanfare(false);sfx("laugh1",.8);coins(TIERS[i].a)}
+ else{R.innerHTML=`<div class="rt">${TIERS[i].n}！三个${CHAR_N[i]}</div><div class="ra">${yi(TIERS[i].a)}<small>奶蛙币</small></div><div class="rb"><button class="btn red" id="rBig">去柜台兑大奖</button></div>`;bigWin(i);$("#rBig").onclick=()=>verify(i);return}
  wireNext()}
 function closePlay(){$("#play").hidden=true;CUR=null;Q=null;drawHome()}
 /* 小奖：金币飞到顶部的奶蛙币 */
-function coins(a){const f=$("#fx"),tb=$(".res.coin").getBoundingClientRect();const n=a>=1e5?18:a>=6666?14:a>=666?9:5;
- for(let k=0;k<n;k++){const e=document.createElement("i");e.className="coinF";e.innerHTML=`<svg style="width:24px;height:24px"><use href="#i-coin"/></svg>`;const sx=innerWidth/2+(Math.random()-.5)*140,sy=innerHeight*.5+(Math.random()-.5)*80;e.style.cssText=`left:${sx}px;top:${sy}px;transition:transform .75s cubic-bezier(.5,-.4,.6,1) ${k*45}ms,opacity .2s ${750+k*45}ms`;f.appendChild(e);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transform=`translate(${tb.left+14-sx}px,${tb.top+4-sy}px) scale(.7)`;e.style.opacity=0}));setTimeout(()=>{e.remove();sfx(["tin1","tin2","tin3"][k%3],.5,1+k*.03)},800+k*45)}
- $("#coins").animate([{transform:"scale(1)"},{transform:"scale(1.4)"},{transform:"scale(1)"}],{duration:400,delay:900})}
+function coins(a){const f=$("#fx"),tb=$(".coinBox").getBoundingClientRect();const n=a>=1e5?18:a>=6666?14:a>=666?9:5;
+ for(let k=0;k<n;k++){const e=document.createElement("i");e.className="coinF";const sx=innerWidth/2+(Math.random()-.5)*140,sy=innerHeight*.5+(Math.random()-.5)*80;e.style.cssText=`left:${sx}px;top:${sy}px;transition:transform .75s cubic-bezier(.5,-.4,.6,1) ${k*45}ms,opacity .2s ${750+k*45}ms`;f.appendChild(e);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transform=`translate(${tb.left+tb.width/2-11-sx}px,${tb.top+tb.height/2-11-sy}px) scale(.7)`;e.style.opacity=0}));setTimeout(()=>{e.remove();sfx(["tin1","tin2","tin3"][k%3],.5,1+k*.03)},800+k*45)}
+ $(".coinBox b").animate([{transform:"scale(1)"},{transform:"scale(1.4)"},{transform:"scale(1)"}],{duration:400,delay:900})}
 function confetti(n){const f=$("#fx"),C=["#ff5d5d","#ffd54a","#7ad7ff","#9be37a","#ff7eb3","#c79bff"];for(let k=0;k<n;k++){const e=document.createElement("i");e.className="cf";const x=Math.random()*innerWidth;e.style.cssText=`left:${x}px;top:-20px;background:${C[k%6]};transition:transform ${1.6+Math.random()*1.4}s cubic-bezier(.2,.6,.4,1) ${Math.random()*.5}s`;f.appendChild(e);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transform=`translate(${(Math.random()-.5)*160}px,${innerHeight+40}px) rotate(${Math.random()*900}deg)`}));setTimeout(()=>e.remove(),3600)}}
-/* 大奖：抽卡式全屏揭晓 → 去柜台验票盖章 */
-function bigReveal(i){const R=$("#reveal");R.hidden=false;const fl=R.querySelector(".rvFlash");fl.style.animation="none";fl.offsetWidth;fl.style.animation="";
- ["#rvChar","#rvTier","#rvAmt","#rvGo"].forEach(s=>{const e=$(s);e.style.animation="none";e.offsetWidth;e.style.animation=""});
- $("#rvChar").src=`img/${TIERS[i].img}.webp`;$("#rvTier").textContent=TIERS[i].n;$("#rvAmt").textContent=fmt(TIERS[i].a)+" 奶蛙币";
- rise();setTimeout(()=>{fanfare(true);sfx(i<=1?"laugh3":"laugh2",1)},800);if(i<=1)setTimeout(()=>sfx("andi",1),2000);setTimeout(()=>confetti(i<=1?160:90),600);
- $("#rvGo").onclick=()=>{R.hidden=true;verify(i)}}
+/* 大奖：金光 + 彩带 + 大字 + 奶蛙笑 */
+function bigWin(i){const f=$("#fx");const r=document.createElement("div");r.className="rays";f.appendChild(r);const t=document.createElement("div");t.className="big";t.textContent=TIERS[i].n+"！";f.appendChild(t);
+ rise();setTimeout(()=>{fanfare(true);sfx(i<=1?"laugh3":"laugh2",1)},700);if(i<=1)setTimeout(()=>sfx("andi",1),1900);confetti(i<=1?160:90);
+ setTimeout(()=>{r.remove();t.remove()},3400)}
 function verify(i){const card=$("#card"),R=$("#result");R.hidden=true;const v=document.createElement("div");v.className="verify";v.innerHTML=`<div class="mag"></div><div class="stamp"><small>奶蛙彩票店</small><b>已兑奖</b><small>${period().replace("-","")} 期</small></div>`;card.appendChild(v);
  $("#pTip").textContent="安迪正在验票……";const m=v.querySelector(".mag");const P=[[20,30],[200,40],[40,200],[210,210],[120,120]];
  m.animate(P.map(([a,b])=>({transform:`translate(${a}px,${b}px)`})),{duration:1800,easing:"ease-in-out",fill:"forwards"});[0,450,900,1350].forEach(d=>setTimeout(()=>beep(1400,.04,.03,"square"),d));
  setTimeout(()=>{m.remove();v.querySelector(".stamp").classList.add("on");sfx("match",1,.7);beep(120,.25,.12,"sine");card.animate([{transform:"translateY(0)"},{transform:"translateY(6px)"},{transform:"translateY(0)"}],{duration:200});
-  $("#pTip").textContent="验票通过！你的名字上了本期公示墙";setTimeout(()=>{R.hidden=false;R.innerHTML=`<div class="rt">${TIERS[i].n} 已到账</div><div class="ra">+${yi(TIERS[i].a)}<small>奶蛙币</small></div><div class="rb">${more()||Q.length>1?nextBtns():`<button class="gBtn dim" id="rWall">看公示墙</button><button class="gBtn" id="rBack">回店里</button>`}</div>`;
+  $("#pTip").textContent="验票通过！你的名字上了本期公示墙";setTimeout(()=>{R.hidden=false;R.innerHTML=`<div class="rt">${TIERS[i].n} 已到账</div><div class="ra">+${yi(TIERS[i].a)}<small>奶蛙币</small></div><div class="rb">${more()||Q.length>1?nextBtns():`<button class="btn dim" id="rWall">看公示墙</button><button class="btn" id="rBack">回店里</button>`}</div>`;
    coins(TIERS[i].a);const w=$("#rWall");if(w)w.onclick=()=>{closePlay();openWall()};wireNext();refreshCounts(true)},900)},2000)}
 /* 5 连：一张张翻开，最后总结 */
 $("#skipAll").onclick=()=>{if(!Q)return;Q.forEach(q=>q.done=true);scrapeOn(false);showMulti()};
@@ -220,25 +209,22 @@ async function flushPend(){const t=await waitToy(4000);if(!t||!t.submitScore)ret
 
 /* ---------- 弹层与导航 ---------- */
 function sheet(title,html){$("#shT").textContent=title;$("#shB").innerHTML=html;$("#sheet").hidden=false}
-function closeSheet(){$("#sheet").hidden=true;$$(".tb").forEach(b=>b.classList.toggle("on",b.dataset.go==="shop"));drawHome()}
+function closeSheet(){$("#sheet").hidden=true;drawHome()}
 $("#shX").onclick=closeSheet;$("#sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
-$("#resTk").onclick=()=>go("get");
-function go(k){ac();$$(".tb").forEach(b=>b.classList.toggle("on",b.dataset.go===k));sfx("flip1",.5);
- if(k==="shop")return closeSheet();if(k==="get")openGet();if(k==="wall")openWall();if(k==="rich")openRich();if(k==="book")openBook()}
-$$(".tb").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$("#tixBtn").onclick=()=>openGet();$("#bGet").onclick=()=>openGet();$("#bWall").onclick=()=>openWall();$("#bRich").onclick=()=>openRich();$("#bBook").onclick=()=>openBook();
 
 /* 领券 */
 const VA={};
-async function readActions(){const t=T();if(!t||!t.getVideoUserActions)return false;try{const r=await tmo(t.getVideoUserActions({videos:VIDEOS.map(bvid=>({bvid}))}),5000);(r&&r.items||[]).forEach(it=>{if(it.status==="ok")VA[it.bvid]={c:it.coinCount||0,f:it.favorited?1:0}});return true}catch(e){return false}}
+async function readActions(){const t=T();if(!t||!t.getVideoUserActions)return false;let ok=false;for(let k=0;k<VIDEOS.length;k+=50){try{const r=await tmo(t.getVideoUserActions({videos:VIDEOS.slice(k,k+50).map(bvid=>({bvid}))}),5000);(r&&r.items||[]).forEach(it=>{if(it.status==="ok")VA[it.bvid]={c:it.coinCount||0,f:it.favorited?1:0}});ok=true}catch(e){}}return ok}
 function gettable(){for(const b of VIDEOS){const a=VA[b],v=S.vid[b]||{c:0,f:0};if(a&&(a.c>v.c||a.f>v.f))return true}return false}
 async function openGet(){sheet("领刮卡券",`<div class="empty">正在查……</div>`);const ok=await readActions();renderGet(ok)}
 function renderGet(ok){const st=S.day.streak||0,s7=st%7;
- let h=`<div class="gRow"><div class="gi">新</div><div class="gt"><b>新手礼 · 3 张</b><small>第一次来店送的</small></div><button class="gBtn dim">已领</button></div>
- <div class="gRow"><div class="gi">日</div><div class="gt"><b>每天来店 · 1 张</b><small>今天的已经放进口袋了，明天再来</small></div><button class="gBtn dim">已领</button></div>
+ let h=`<div class="gRow"><div class="gi">新</div><div class="gt"><b>新手礼 · 3 张</b><small>第一次来店送的</small></div><button class="btn dim">已领</button></div>
+ <div class="gRow"><div class="gi">日</div><div class="gt"><b>每天来店 · 1 张</b><small>今天的已经放进口袋了，明天再来</small></div><button class="btn dim">已领</button></div>
  <div class="gRow"><div class="gi">七</div><div class="gt"><b>连续来店 7 天 · 再送 3 张</b><small>已经连续 ${st} 天</small><div class="dots">${[1,2,3,4,5,6,7].map(k=>`<i class="${k<=(s7||(st?7:0))?"on":""}"></i>`).join("")}</div></div></div>`;
  VIDEOS.forEach(b=>{const a=VA[b]||{c:0,f:0},v=S.vid[b]||{c:0,f:0},cn=Math.max(0,a.c-v.c),fn=a.f>v.f?2:0;
-  h+=`<div class="gRow"><div class="gi">币</div><div class="gt"><b>给视频投币 · 1 个币换 1 张</b><small>${ok?`你投了 ${a.c} 个币（最多 2 个）${v.c?`，已换 ${v.c} 张`:""}`:"在 B站 里打开才能查"}</small></div>${cn?`<button class="gBtn" data-cv="${b}">领 ${cn} 张</button>`:`<button class="gBtn dim" data-vd="${b}">去投币</button>`}</div>
-  <div class="gRow"><div class="gi">藏</div><div class="gt"><b>收藏视频 · 换 2 张</b><small>${ok?(a.f?(v.f?"已经换过了":"你已收藏，可以领"):"还没收藏"):"在 B站 里打开才能查"}</small></div>${fn?`<button class="gBtn" data-fv="${b}">领 2 张</button>`:v.f?`<button class="gBtn dim">已领</button>`:`<button class="gBtn dim" data-vd="${b}">去收藏</button>`}</div>`});
+  h+=`<div class="gRow"><div class="gi">币</div><div class="gt"><b>给视频投币 · 1 个币换 1 张</b><small>${ok?`你投了 ${a.c} 个币（最多 2 个）${v.c?`，已换 ${v.c} 张`:""}`:"在 B站 里打开才能查"}</small></div>${cn?`<button class="btn" data-cv="${b}">领 ${cn} 张</button>`:`<button class="btn dim" data-vd="${b}">去投币</button>`}</div>
+  <div class="gRow"><div class="gi">藏</div><div class="gt"><b>收藏视频 · 换 2 张</b><small>${ok?(a.f?(v.f?"已经换过了":"你已收藏，可以领"):"还没收藏"):"在 B站 里打开才能查"}</small></div>${fn?`<button class="btn" data-fv="${b}">领 2 张</button>`:v.f?`<button class="btn dim">已领</button>`:`<button class="btn dim" data-vd="${b}">去收藏</button>`}</div>`});
  h+=`<p class="note">投币、收藏的是奶蛙工作室的视频，领完回来就能刮。状态以 B站 为准。</p>`;$("#shB").innerHTML=h;
  $$("[data-cv]").forEach(x=>x.onclick=()=>{const b=x.dataset.cv,a=VA[b],v=S.vid[b]=S.vid[b]||{c:0,f:0};const n=Math.max(0,a.c-v.c);if(!n)return;v.c=a.c;S.tk+=n;save(true);sfx("tin2");toast(`领到 ${n} 张`);renderGet(true);drawHome()});
  $$("[data-fv]").forEach(x=>x.onclick=()=>{const b=x.dataset.fv,a=VA[b],v=S.vid[b]=S.vid[b]||{c:0,f:0};if(!a.f||v.f)return;v.f=1;S.tk+=2;save(true);sfx("tin2");toast("领到 2 张");renderGet(true);drawHome()});
@@ -257,7 +243,7 @@ async function renderWall(){const t=T();let L=[[],[],[],[]];
  $("#shB").innerHTML=h;$$(".tabs [data-p]").forEach(b=>b.onclick=()=>{wallP=b.dataset.p;renderWall()})}
 
 /* 财富榜：3 号榜，分数 = 累计奖金 ÷ 100 */
-let richP="all";const RP=[["all","总榜"],["month","本月"],["week","本周"],["day","今日"]];
+let richP="all",ME=null;const RP=[["all","总榜"],["month","本月"],["week","本周"],["day","今日"]];
 function openRich(){sheet("财富榜",`<div class="empty">正在读取……</div>`);renderRich()}
 async function renderRich(){const t=T();let L=[],me=null;
  if(t&&t.getRankList){try{L=await tmo(t.getRankList({board:3,period:richP,limit:100}),5000)||[]}catch(e){}try{me=await tmo(t.getMyRank({board:3,period:richP}),4000)}catch(e){}}
@@ -267,7 +253,7 @@ async function renderRich(){const t=T();let L=[],me=null;
  else if(!L.length)h+=`<div class="empty">还没人上榜，刮一张就是第一名</div>`;
  else{const p=[L[1],L[0],L[2]];h+=`<div class="pod">${p.map((r,k)=>{const c=["p2","p1","p3"][k];return r?`<div class="pd ${c}"><div class="pa">${av(r)}<i>${r.rank}</i></div><b>${esc(r.nickname)}</b><small>${money(r.score)}</small><div class="bl"></div></div>`:`<div class="pd ${c}"><div class="bl"></div></div>`}).join("")}</div>`;
   h+=L.slice(3).map(r=>`<div class="rk"><span class="n">${r.rank}</span>${av(r)}<b>${esc(r.nickname)}</b><span>${money(r.score)}</span></div>`).join("")}
- if(t){const ok=me&&me.ranked;h+=`<div class="rk me"><span class="n">${ok?me.rank:"—"}</span><img src="${esc($("#myAv").src)}" alt=""><b>我 · ${esc($("#myName").textContent)}</b><span>${ok?money(me.score):"未上榜"}</span></div>`}
+ if(t){const ok=me&&me.ranked;h+=`<div class="rk me"><span class="n">${ok?me.rank:"—"}</span><img src="${esc(ME&&ME.avatar||"img/andi.webp")}" alt=""><b>我${ME&&ME.nickname?" · "+esc(ME.nickname):""}</b><span>${ok?money(me.score):"未上榜"}</span></div>`}
  h+=`<p class="note">按刮到的奶蛙币累计排名（小奖大奖都算）。总榜是开店以来，本月/本周/今日只算这段时间里的最高记录。</p>`;
  $("#shB").innerHTML=h;$$(".tabs [data-r]").forEach(b=>b.onclick=()=>{richP=b.dataset.r;renderRich()})}
 
@@ -280,9 +266,9 @@ function openBook(){const lit=k=>(S.lit[k]||0)>0,nLit=[0,1,2,3,4,5,6].filter(lit
 
 /* ---------- 开店 ---------- */
 let li=0;setInterval(()=>{if(!CUR&&$("#sheet").hidden){li=(li+1)%LINES.length;say(LINES[li],99999)}},7000);
-$("#andi").onclick=()=>{ac();$("#andi").classList.remove("jump");void $("#andi").offsetWidth;$("#andi").classList.add("jump");sfx(["laugh1","laugh2","gaga","andi"][Math.floor(Math.random()*4)],.9);say(LINES[Math.floor(Math.random()*LINES.length)])};
+$("#andi").onclick=()=>{ac();sfx(["laugh1","laugh2","gaga","andi"][Math.floor(Math.random()*4)],.9);say(LINES[Math.floor(Math.random()*LINES.length)])};
 drawHome();
 (async()=>{await cloudLoad();daily();drawHome();
- const t=T();if(t&&t.getUserProfile){try{const u=await tmo(t.getUserProfile(),4000);if(u){if(u.avatar)$("#myAv").src=u.avatar;if(u.nickname)$("#myName").textContent=u.nickname}}catch(e){}}
+ const t=T();if(t&&t.getUserProfile){try{const u=await tmo(t.getUserProfile(),4000);if(u){ME=u}}catch(e){}}
  await refreshCounts(true);await readActions();drawHome();flushPend()})();
 setInterval(()=>refreshCounts(false),20000);

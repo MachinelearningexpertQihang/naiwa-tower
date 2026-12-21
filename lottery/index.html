@@ -3,87 +3,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>奶蛙彩票店</title>
-<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute">
- <defs>
-  <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".5" stop-color="#ffc83a"/><stop offset="1" stop-color="#d88a00"/></linearGradient>
-  <symbol id="i-ticket" viewBox="0 0 32 32"><path d="M3 9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v3a3 3 0 0 0 0 6v3a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-3a3 3 0 0 0 0-6z" fill="url(#gGold)" stroke="#7a3d00" stroke-width="1.6"/><path d="M12 7v18" stroke="#7a3d00" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M19 12.5l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#e8343c"/></symbol>
-  <symbol id="i-coin" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="url(#gGold)" stroke="#7a3d00" stroke-width="1.6"/><circle cx="16" cy="16" r="9" fill="none" stroke="#b86b00" stroke-width="1.4"/><text x="16" y="21" text-anchor="middle" font-size="12" font-weight="900" fill="#8a4a00">蛙</text></symbol>
-  <symbol id="i-shop" viewBox="0 0 32 32"><path d="M5 13l2-7h18l2 7" fill="#ff5d5d" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 13v13h20V13" fill="none" stroke="#fff" stroke-width="2"/><path d="M13 26v-7h6v7" fill="none" stroke="#fff" stroke-width="2"/></symbol>
-  <symbol id="i-gift" viewBox="0 0 32 32"><rect x="5" y="12" width="22" height="15" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 9h24v4H4z" fill="none" stroke="#fff" stroke-width="2"/><path d="M16 9v18M16 9c-3-5-9-4-6 0M16 9c3-5 9-4 6 0" fill="none" stroke="#fff" stroke-width="2"/></symbol>
-  <symbol id="i-wall" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="24" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M11 10h10M11 15h10M11 20h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-crown" viewBox="0 0 32 32"><path d="M4 11l6 6 6-9 6 9 6-6-3 15H7z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></symbol>
-  <symbol id="i-book" viewBox="0 0 32 32"><path d="M6 6h9a3 3 0 0 1 3 3v17a2 2 0 0 0-2-2H6zM26 6h-6a3 3 0 0 0-2 1" fill="none" stroke="#fff" stroke-width="2"/><path d="M26 6v18h-8" fill="none" stroke="#fff" stroke-width="2"/></symbol>
-  <symbol id="i-horn" viewBox="0 0 32 32"><path d="M5 13h5l11-7v20l-11-7H5z" fill="#ffd54a"/><path d="M24 11c2 2 2 8 0 10" stroke="#ffd54a" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
- </defs>
-</svg>
 <div id="app">
- <canvas id="bgfx"></canvas>
+ <!-- 街景 -->
+ <div class="sky"><i class="star s1"></i><i class="star s2"></i><i class="star s3"></i><i class="star s4"></i></div>
  <header class="hud">
-  <div class="me"><div class="av"><img id="myAv" src="img/andi.webp" alt=""></div><div class="meT"><b id="myName">客人</b><small id="myLv">常客 · 第 1 天</small></div></div>
-  <button class="res" id="resTk"><svg><use href="#i-ticket"/></svg><b id="tixN">0</b><i>+</i></button>
-  <div class="res coin"><svg><use href="#i-coin"/></svg><b id="coins">0</b></div>
+  <div class="issue"><small>本期</small><b id="issue">2026年12月</b></div>
+  <button class="tix" id="tixBtn"><span class="tixIc"></span><b id="tixN">0</b><small>张</small></button>
   <button class="mute" id="mute" aria-label="声音">♪</button>
  </header>
 
- <div class="logo"><span class="lg1">奶蛙彩票店</span><span class="lg2"><em id="issue">2026年12月</em> · 第 <em id="issueNo">202612</em> 期</span></div>
- <div class="horn"><svg><use href="#i-horn"/></svg><div class="hornIn"><span id="ticker">本店开张大吉！每月一期，10 亿奶蛙币奖池，三个相同即中奖</span></div></div>
-
- <section class="jack">
-  <div class="jFrame">
-   <div class="jLab"><span>本期奖池</span><span class="live"><i></i><em id="liveTx">实时</em></span></div>
-   <div class="odo" id="odo"></div>
-   <div class="jUnit">奶蛙币</div>
+ <section class="shop">
+  <div class="sign"><span class="neon">奶蛙彩票店</span><small>NAIWA LOTTERY · 刮刮乐</small></div>
+  <div class="board">
+   <div class="bTop"><span>本期奖池</span><span class="live"><i></i><em id="liveTx">实时</em></span></div>
+   <div class="led" id="pool">10.00<small>亿</small></div>
+   <div class="slots" id="slots"></div>
   </div>
-  <div class="gems" id="gems"></div>
+  <div class="window">
+   <div class="poster left"><b>喜报</b><span id="post1">本店喜中</span></div>
+   <div class="poster right"><b>喜报</b><span id="post2">二等奖</span></div>
+   <div class="andi" id="andi"><img src="img/andi.webp" alt="店长安迪"><div class="bub" id="bub">欢迎光临！今天手气一定好～</div></div>
+   <div class="counter">
+    <div class="glass">
+     <div class="roll r1"></div><div class="roll r2"></div><div class="roll r3"></div><div class="roll r4"></div><div class="roll r5"></div>
+    </div>
+    <div class="coinBox"><small>我的奶蛙币</small><b id="coins">0</b></div>
+   </div>
+  </div>
+  <div class="ticker"><div class="tkIn" id="ticker">奶蛙彩票店开张大吉 · 每月一期 · 10 亿奖池 · 三个相同即中奖</div></div>
  </section>
 
- <section class="stage">
-  <div class="spot"></div>
-  <div class="fan" id="fan"></div>
-  <div class="andi" id="andi"><img src="img/andi.webp" alt="店长安迪"></div>
-  <div class="bub" id="bub">欢迎光临！今天手气一定好～</div>
-  <div class="podium"></div>
- </section>
-
- <section class="draw">
-  <button class="dBtn one" id="buy1"><span class="dT">刮 1 张</span><span class="dC"><svg><use href="#i-ticket"/></svg>×1</span></button>
-  <button class="dBtn five" id="buy5"><em class="tag">5 连刮</em><span class="dT">刮 5 张</span><span class="dC"><svg><use href="#i-ticket"/></svg>×5</span></button>
- </section>
-
- <nav class="tabbar">
-  <button class="tb on" data-go="shop"><svg><use href="#i-shop"/></svg><span>店铺</span></button>
-  <button class="tb" data-go="get"><svg><use href="#i-gift"/></svg><span>领券</span><em id="getDot" hidden></em></button>
-  <button class="tb" data-go="wall"><svg><use href="#i-wall"/></svg><span>公示墙</span></button>
-  <button class="tb" data-go="rich"><svg><use href="#i-crown"/></svg><span>财富榜</span></button>
-  <button class="tb" data-go="book"><svg><use href="#i-book"/></svg><span>卡册</span></button>
+ <nav class="acts">
+  <div class="buys">
+   <button class="buy" id="buy"><span>刮一张</span><small id="buySub">还有 0 张</small></button>
+   <button class="buy five" id="buy5"><span>5 连刮</span><small id="buy5Sub">要 5 张</small></button>
+  </div>
+  <div class="row3">
+   <button class="sub" id="bGet"><i class="ic ic-get"></i>领机会<em id="getDot" hidden></em></button>
+   <button class="sub" id="bWall"><i class="ic ic-wall"></i>公示墙</button>
+   <button class="sub" id="bRich"><i class="ic ic-rich"></i>财富榜</button>
+   <button class="sub" id="bBook"><i class="ic ic-book"></i>卡册</button>
+  </div>
  </nav>
- <div class="ver">v0.2</div>
+ <div class="ver">v0.3 · 奶蛙工作室</div>
 </div>
 
 <!-- 刮卡 -->
 <div class="play" id="play" hidden>
- <div class="pRays"></div>
  <div class="pTop"><span id="pIdx"></span><button class="skip" id="skipAll" hidden>全部刮开</button></div>
- <div class="pack" id="pack"><div class="pk a"><span class="pkLogo">奶蛙刮刮乐</span><small>按住往右拉 撕开</small></div><div class="pk b"></div></div>
+ <div class="pack" id="pack"><div class="pk a"><b>奶蛙刮刮乐</b><small>撕开这里 →</small></div><div class="pk b"></div><div class="tear">向右撕开</div></div>
  <div class="card" id="card">
-  <div class="cBan"><span class="cLogo">奶蛙刮刮乐</span><span class="cIs">第 <em id="cIssue">202612</em> 期</span></div>
-  <div class="cRule"><b>玩法</b>刮开涂层，三个相同图案即中下方所示奖金</div>
+  <div class="cHead"><b>奶蛙刮刮乐</b><span>第 <em id="cIssue">202612</em> 期</span></div>
+  <div class="cRule">三个相同图案 · 即中该图案下的奖金</div>
   <div class="cArea" id="cArea"><div class="grid" id="grid"></div><canvas id="scr"></canvas></div>
   <div class="cFoot"><span id="cNo">No.0000000</span><i class="bar"></i><span>奶蛙工作室监制</span></div>
  </div>
- <div class="pTip" id="pTip"></div>
+ <div class="pTip" id="pTip">用手指刮开银色涂层</div>
  <div class="pBtns" id="pBtns"><button class="ghost" id="autoS">一键刮开</button></div>
  <div class="result" id="result" hidden></div>
 </div>
-<!-- 大奖揭晓（抽卡式） -->
-<div class="reveal" id="reveal" hidden><div class="rvRays"></div><div class="rvFlash"></div><img class="rvChar" id="rvChar" alt=""><div class="rvTier" id="rvTier"></div><div class="rvAmt" id="rvAmt"></div><button class="gBtn" id="rvGo">去柜台兑奖</button></div>
-<!-- 5 连刮总结 -->
-<div class="multi" id="multi" hidden><div class="mH">5 连刮 · 结果</div><div class="mGrid" id="mGrid"></div><div class="mSum" id="mSum"></div><button class="gBtn" id="mOk">收下</button></div>
 
+<!-- 5 连刮结果 -->
+<div class="multi" id="multi" hidden><div class="mH">5 连刮结果</div><div class="mGrid" id="mGrid"></div><div class="mSum" id="mSum"></div><button class="btn" id="mOk">收下</button></div>
+
+<!-- 通用弹层 -->
 <div class="sheet" id="sheet" hidden><div class="sh"><div class="shHead"><b id="shT"></b><button class="x" id="shX">×</button></div><div class="shB" id="shB"></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="fx" id="fx"></div>
