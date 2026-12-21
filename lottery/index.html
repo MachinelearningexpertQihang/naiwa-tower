@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>奶蛙彩票店</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+ <!-- 街景 -->
+ <div class="sky"><i class="star s1"></i><i class="star s2"></i><i class="star s3"></i><i class="star s4"></i></div>
+ <header class="hud">
+  <div class="issue"><small>本期</small><b id="issue">2026年12月</b></div>
+  <button class="tix" id="tixBtn"><span class="tixIc"></span><b id="tixN">0</b><small>张</small></button>
+  <button class="mute" id="mute" aria-label="声音">♪</button>
+ </header>
+
+ <section class="shop">
+  <div class="sign"><span class="neon">奶蛙彩票店</span><small>NAIWA LOTTERY · 刮刮乐</small></div>
+  <div class="board">
+   <div class="bTop"><span>本期奖池</span><span class="live"><i></i><em id="liveTx">实时</em></span></div>
+   <div class="led" id="pool">10.00<small>亿</small></div>
+   <div class="slots" id="slots"></div>
+  </div>
+  <div class="window">
+   <div class="poster left"><b>喜报</b><span id="post1">本店喜中</span></div>
+   <div class="poster right"><b>喜报</b><span id="post2">二等奖</span></div>
+   <div class="andi" id="andi"><img src="img/andi.webp" alt="店长安迪"><div class="bub" id="bub">欢迎光临！今天手气一定好～</div></div>
+   <div class="counter">
+    <div class="glass">
+     <div class="roll r1"></div><div class="roll r2"></div><div class="roll r3"></div><div class="roll r4"></div><div class="roll r5"></div>
+    </div>
+    <div class="coinBox"><small>我的奶蛙币</small><b id="coins">0</b></div>
+   </div>
+  </div>
+  <div class="ticker"><div class="tkIn" id="ticker">奶蛙彩票店开张大吉 · 每月一期 · 10 亿奖池 · 三个相同即中奖</div></div>
+ </section>
+
+ <nav class="acts">
+  <button class="buy" id="buy"><span>刮一张</span><small id="buySub">还有 0 张</small></button>
+  <div class="row3">
+   <button class="sub" id="bGet"><i class="ic ic-get"></i>领机会<em id="getDot" hidden></em></button>
+   <button class="sub" id="bWall"><i class="ic ic-wall"></i>公示墙</button>
+   <button class="sub" id="bBook"><i class="ic ic-book"></i>卡册</button>
+  </div>
+ </nav>
+ <div class="ver">v0.1 · 奶蛙工作室</div>
+</div>
+
+<!-- 刮卡 -->
+<div class="play" id="play" hidden>
+ <div class="pack" id="pack"><div class="pk a"><b>奶蛙刮刮乐</b><small>撕开这里 →</small></div><div class="pk b"></div><div class="tear">向右撕开</div></div>
+ <div class="card" id="card">
+  <div class="cHead"><b>奶蛙刮刮乐</b><span>第 <em id="cIssue">202612</em> 期</span></div>
+  <div class="cRule">三个相同图案 · 即中该图案下的奖金</div>
+  <div class="cArea" id="cArea"><div class="grid" id="grid"></div><canvas id="scr"></canvas></div>
+  <div class="cFoot"><span id="cNo">No.0000000</span><i class="bar"></i><span>奶蛙工作室监制</span></div>
+ </div>
+ <div class="pTip" id="pTip">用手指刮开银色涂层</div>
+ <div class="pBtns" id="pBtns"><button class="ghost" id="autoS">一键刮开</button></div>
+ <div class="result" id="result" hidden></div>
+</div>
+
+<!-- 通用弹层 -->
+<div class="sheet" id="sheet" hidden><div class="sh"><div class="shHead"><b id="shT"></b><button class="x" id="shX">×</button></div><div class="shB" id="shB"></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="fx" id="fx"></div>
+
+<script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+<script src="game.js"></script>
+</body></html>
