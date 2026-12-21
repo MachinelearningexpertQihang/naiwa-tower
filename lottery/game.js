@@ -9,7 +9,7 @@
    · 刮卡机会：新手 3 张、每天来店 1 张、连续 7 天再送 3 张、视频投币 1 个换 1 张、收藏换 2 张（每个视频只算一次）。
    · 存档：本地 + B站 云存档；领过的记录只往前走，每次刮完、领完立刻上云。 */
 "use strict";
-const VER="0.4.2";
+const VER="0.4.3";
 const POOL_TOTAL=1e9;
 const TIERS=[ // 名字、奖金、概率、名额(0=不限)、图案
  {n:"特等奖",s:"特等",a:66660000,p:.0002,q:8,img:"s0"},
@@ -55,19 +55,31 @@ let upT=0;function cloudUp(){const t=T();if(!t||!t.setCloudStorage)return;clearT
 async function cloudLoad(){const t=await waitToy(4000);if(!t||!t.getCloudStorage)return;try{const r=await tmo(t.getCloudStorage(["lt"]),4000);if(r&&r.lt)merge(JSON.parse(r.lt))}catch(e){}}
 
 /* ---------- 声音 ---------- */
-let AC=null,MUTE=false;try{MUTE=localStorage.getItem(KEY+"-mute")==="1"}catch(e){}
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
-const BUF={};function loadSfx(k){if(BUF[k]||!ac())return;BUF[k]="…";fetch("sfx/"+k+".mp3").then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a,b=>{BUF[k]=b},()=>{delete BUF[k]})).catch(()=>{delete BUF[k]})}
-function sfx(k,v=1,rate=1){const c=ac();if(!c||MUTE)return;const b=BUF[k];if(!b||b==="…"){loadSfx(k);return}const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(c.destination);s.start()}
+/* 声音：照数字门的做法（B站 里验证过能响）
+   1. iPhone 静音键会把网页声音当铃声静掉 → 告诉系统这是「播放」
+   2. 每次点屏幕都检查一遍声音还在不在，不在就 resume，resume 不动就整套重建
+   3. 音效放在 sx.js 里（base64），不用 fetch */
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+let AC=null,MUTE=false,AU_BAD=0,AU_SUS=0;try{MUTE=localStorage.getItem(KEY+"-mute")==="1"}catch(e){}
+const BUF={};
+function auBuild(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=new C;AC=c;SCR=null;
+ c.onstatechange=()=>{if(AC===c&&c.state!=="running"&&!document.hidden&&!AU_SUS)AU_BAD=1};
+ for(const k in BUF)delete BUF[k];const W=window.__LT_SX||{};for(const k in W){try{const bin=atob(W[k]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);c.decodeAudioData(a.buffer,b=>{BUF[k]=b},()=>{})}catch(e){}}
+ try{c.resume().catch(()=>{})}catch(e){}if(BGM.on){BGM.on=false;BGM.g=null;BGM.start()}return c}
+function ac(){if(!AC){try{auBuild()}catch(e){}return AC}if(document.hidden)return AC;
+ if(AU_BAD){AU_BAD=0;const o=AC;AC=null;try{o.close().catch(()=>{})}catch(e){}try{auBuild()}catch(e){}return AC}
+ if(AC.state!=="running"){AC.resume().catch(()=>{});clearTimeout(ac.t);ac.t=setTimeout(()=>{if(AC&&AC.state!=="running"&&!document.hidden)AU_BAD=1},400)}return AC}
+function loadSfx(){}
+function sfx(k,v=1,rate=1){const c=ac();if(!c||MUTE)return;const b=BUF[k];if(!b)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(c.destination);s.start()}
 function beep(f,d=.08,v=.05,type="sine",at=0){const c=ac();if(!c||MUTE)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
 function fanfare(big){const n=big?[523,659,784,1047,1319,1568]:[659,784,1047];n.forEach((f,i)=>{beep(f,.35,.06,"triangle",i*.09);beep(f*2,.2,.02,"sine",i*.09)})}
 function rise(){[392,440,494,523,587,659,698,784,880,988,1047].forEach((f,i)=>beep(f,.12,.04,"square",i*.07))}
-let SCR=null;function scrapeOn(on){const c=ac();if(!c)return;if(!SCR){const len=c.sampleRate*.5,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*.6;const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=3200;f.Q.value=.8;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(c.destination);s.start();SCR={g}}
+var SCR=null;function scrapeOn(on){const c=ac();if(!c)return;if(!SCR){const len=c.sampleRate*.5,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*.6;const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=3200;f.Q.value=.8;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(c.destination);s.start();SCR={g}}
  SCR.g.gain.setTargetAtTime(on&&!MUTE?.09:0,c.currentTime,.03)}
 /* 背景音乐：喜庆一点的小店爵士（Cmaj7 - Am7 - Dm7 - G7），WebAudio 合成 */
 const BGM={on:false,t:0,step:0,g:null,
- start(){const c=ac();if(!c||this.on)return;this.on=true;this.g=c.createGain();this.g.gain.value=MUTE?0:.5;this.g.connect(c.destination);this.t=c.currentTime+.1;this.step=0;this.tick()},
- tick(){const c=AC;if(!this.on)return;const sp=60/96/2;while(this.t<c.currentTime+.6){this.play(this.step,this.t);this.t+=sp;this.step++}setTimeout(()=>this.tick(),200)},
+ start(){const c=ac();if(!c||this.on)return;this.on=true;clearTimeout(this.timer);this.g=c.createGain();this.g.gain.value=MUTE?0:.5;this.g.connect(c.destination);this.t=c.currentTime+.1;this.step=0;this.gen=(this.gen||0)+1;this.tick(this.gen)},
+ tick(gen){const c=AC;if(!this.on||gen!==this.gen||!c||!this.g)return;const sp=60/96/2;if(this.t<c.currentTime-1)this.t=c.currentTime+.05;while(this.t<c.currentTime+.6){this.play(this.step,this.t);this.t+=sp;this.step++}this.timer=setTimeout(()=>this.tick(gen),200)},
  play(st,t){const C=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[293.7,349.2,440,523.3],[196,246.9,293.7,349.2]],ch=C[Math.floor(st/8)%4],c=AC;
   const note=(f,d,v,type)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(this.g);o.start(t);o.stop(t+d+.05)};
   if(st%8===0)ch.forEach(f=>note(f,1.6,.018,"triangle"));
@@ -75,8 +87,9 @@ const BGM={on:false,t:0,step:0,g:null,
   const mel=[0,2,1,3,2,1,0,2];if([1,3,6].includes(st%8))note(ch[mel[st%8]]*2,.3,.022,"sine");
   if(st%2===1){const b=c.createBuffer(1,c.sampleRate*.05,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type="highpass";f.frequency.value=6000;s.buffer=b;g.gain.value=.03;s.connect(f);f.connect(g);g.connect(this.g);s.start(t)}},
  vol(){if(this.g)this.g.gain.value=MUTE?0:.5}};
-document.addEventListener("pointerdown",()=>{ac();BGM.start();["laugh1","laugh2","laugh3","andi","gaga","tin1","tin2","tin3","flip1","flip2","match"].forEach(loadSfx)},{once:true});
-document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
+["pointerdown","touchend","click"].forEach(ev=>addEventListener(ev,()=>{ac();BGM.start()},true));
+document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden){AU_SUS=1;ac.hid=Date.now();try{AC.suspend().catch(()=>{})}catch(e){}}else{if(Date.now()-(ac.hid||0)>800)AU_BAD=1;try{AC.resume().then(()=>{AU_SUS=0}).catch(()=>{})}catch(e){}AU_SUS=0;ac()}});
+addEventListener("pageshow",e=>{if(e.persisted&&AC)AU_BAD=1});
 $("#mute").onclick=()=>{MUTE=!MUTE;try{localStorage.setItem(KEY+"-mute",MUTE?"1":"0")}catch(e){}$("#mute").classList.toggle("off",MUTE);BGM.vol()};$("#mute").classList.toggle("off",MUTE);
 
 /* ---------- 全服名额：读本月排行榜 ---------- */
