@@ -9,7 +9,7 @@
    · 刮卡机会：新手 3 张、每天来店 1 张、连续 7 天再送 3 张、视频投币 1 个换 1 张、收藏换 2 张（每个视频只算一次）。
    · 存档：本地 + B站 云存档；领过的记录只往前走，每次刮完、领完立刻上云。 */
 "use strict";
-const VER="0.4";
+const VER="0.4.1";
 const POOL_TOTAL=1e9;
 const TIERS=[ // 名字、奖金、概率、名额(0=不限)、图案
  {n:"特等奖",s:"特等",a:66660000,p:.0002,q:8,img:"s0"},
@@ -21,7 +21,7 @@ const TIERS=[ // 名字、奖金、概率、名额(0=不限)、图案
  {n:"六等奖",s:"六等",a:66,p:.22,q:0,img:"s6"}];
 const NOWIN=7;
 const CHAR_N=["彩虹奶蛙","骑士奶蛙","功夫奶蛙","恶魔奶蛙","茶壶奶蛙","奶蛙","奶蛙蛋"];
-const VIDEOS=["BV1bcmUzXEeJ"];   // 奶蛙工作室的视频：给其中任何一个投币/收藏都能换卡。SDK 只能查作者自己的视频，而且要逐个列 BV 号（一次最多 50 个，下面会分批查）
+const VIDEOS=["BV1vNSAzgEPR"];   // 奶蛙刮刮乐宣传片（用户定：只认这个视频的投币/收藏换刮卡；以后要加视频就往里加 BV 号，SDK 只能查作者自己的视频）
 const PITY=50;                   // 连续 50 张没中二等奖以上，下一张保底二等奖（名额没了就往下降）
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>Math.round(n).toLocaleString("zh-CN");
@@ -222,9 +222,9 @@ function renderGet(ok){const st=S.day.streak||0,s7=st%7;
  <div class="gRow"><div class="gi">日</div><div class="gt"><b>每天来店 · 1 张</b><small>今天的已经放进口袋了，明天再来</small></div><button class="btn dim">已领</button></div>
  <div class="gRow"><div class="gi">七</div><div class="gt"><b>连续来店 7 天 · 再送 3 张</b><small>已经连续 ${st} 天</small><div class="dots">${[1,2,3,4,5,6,7].map(k=>`<i class="${k<=(s7||(st?7:0))?"on":""}"></i>`).join("")}</div></div></div>`;
  VIDEOS.forEach(b=>{const a=VA[b]||{c:0,f:0},v=S.vid[b]||{c:0,f:0},cn=Math.max(0,a.c-v.c),fn=a.f>v.f?2:0;
-  h+=`<div class="gRow"><div class="gi">币</div><div class="gt"><b>给视频投币 · 1 个币换 1 张</b><small>${ok?`你投了 ${a.c} 个币（最多 2 个）${v.c?`，已换 ${v.c} 张`:""}`:"在 B站 里打开才能查"}</small></div>${cn?`<button class="btn" data-cv="${b}">领 ${cn} 张</button>`:`<button class="btn dim" data-vd="${b}">去投币</button>`}</div>
-  <div class="gRow"><div class="gi">藏</div><div class="gt"><b>收藏视频 · 换 2 张</b><small>${ok?(a.f?(v.f?"已经换过了":"你已收藏，可以领"):"还没收藏"):"在 B站 里打开才能查"}</small></div>${fn?`<button class="btn" data-fv="${b}">领 2 张</button>`:v.f?`<button class="btn dim">已领</button>`:`<button class="btn dim" data-vd="${b}">去收藏</button>`}</div>`});
- h+=`<p class="note">投币、收藏的是奶蛙工作室的视频，领完回来就能刮。状态以 B站 为准。</p>`;$("#shB").innerHTML=h;
+  h+=`<div class="gRow"><div class="gi">币</div><div class="gt"><b>给宣传视频投币 · 1 个币换 1 张</b><small>${ok?`你投了 ${a.c} 个币（最多 2 个）${v.c?`，已换 ${v.c} 张`:""}`:"在 B站 里打开才能查"}</small></div>${cn?`<button class="btn" data-cv="${b}">领 ${cn} 张</button>`:`<button class="btn dim" data-vd="${b}">去投币</button>`}</div>
+  <div class="gRow"><div class="gi">藏</div><div class="gt"><b>收藏宣传视频 · 换 2 张</b><small>${ok?(a.f?(v.f?"已经换过了":"你已收藏，可以领"):"还没收藏"):"在 B站 里打开才能查"}</small></div>${fn?`<button class="btn" data-fv="${b}">领 2 张</button>`:v.f?`<button class="btn dim">已领</button>`:`<button class="btn dim" data-vd="${b}">去收藏</button>`}</div>`});
+ h+=`<p class="note">投币、收藏的是《奶蛙刮刮乐》宣传视频，点「去投币」「去收藏」会跳过去，领完回来就能刮。状态以 B站 为准。</p>`;$("#shB").innerHTML=h;
  $$("[data-cv]").forEach(x=>x.onclick=()=>{const b=x.dataset.cv,a=VA[b],v=S.vid[b]=S.vid[b]||{c:0,f:0};const n=Math.max(0,a.c-v.c);if(!n)return;v.c=a.c;S.tk+=n;save(true);sfx("tin2");toast(`领到 ${n} 张`);renderGet(true);drawHome()});
  $$("[data-fv]").forEach(x=>x.onclick=()=>{const b=x.dataset.fv,a=VA[b],v=S.vid[b]=S.vid[b]||{c:0,f:0};if(!a.f||v.f)return;v.f=1;S.tk+=2;save(true);sfx("tin2");toast("领到 2 张");renderGet(true);drawHome()});
  $$("[data-vd]").forEach(x=>x.onclick=async()=>{const t=T();if(!t||!t.navigate)return toast("在 B站 里打开才能去视频");try{await t.navigate({type:"video",id:x.dataset.vd})}catch(e){toast("没跳过去")}})}
