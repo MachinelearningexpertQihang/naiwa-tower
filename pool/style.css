@@ -59,3 +59,20 @@ html.inbili #ver{top:calc(env(safe-area-inset-top,0px) + 104px)}
 #snap p{margin:10px 0}
 #snap button{font:inherit;font-size:16px;color:#fff;background:#FB7299;border:0;border-radius:12px;padding:9px 22px;box-shadow:0 4px 0 #C9456E}
 #snap[hidden]{display:none}
+
+/* ===== 1.1：角色图鉴 ===== */
+#tools button{height:34px}
+#dex{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(10,6,14,.66)}
+#dex[hidden]{display:none}
+#dex .dbox{width:min(88%,640px);max-height:88%;overflow:auto;background:#1E1626;border-radius:14px;box-shadow:0 0 0 3px #120C1A,0 12px 30px rgba(0,0,0,.6);padding:12px 14px;color:#F6F2EA}
+#dex .dh{display:flex;align-items:center}#dex .dh b{font-size:18px;color:#FFD23E}#dex .dh button{margin-left:auto;font:inherit;font-size:20px;color:#fff;background:none;border:0}
+#dex p{margin:4px 0 8px;font-size:13px;color:#CFC6DC}
+#dexG{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+#dexG .dx{background:rgba(255,255,255,.06);border-radius:10px;padding:6px;text-align:center}
+#dexG .dx i{display:block;width:64px;height:64px;margin:0 auto;background:url(img/chars.webp) no-repeat;background-size:400% 400%}
+#dexG .dx.no i{filter:brightness(0) opacity(.35)}
+#dexG .dx b{display:block;font-weight:normal;font-size:13px;margin-top:3px}
+#dexG .dx span{font-size:12px;color:#FFD23E}#dexG .dx.no span{color:#8A7F96}
+#dex small{display:block;margin-top:8px;font-size:12px;color:#8A7F96}
+
+#pops{z-index:8}

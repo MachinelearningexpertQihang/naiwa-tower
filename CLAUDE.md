@@ -44,7 +44,7 @@
 | 幸存者 | naiwa-survivor（仓库 survivor/） | 2.0.2 |
 | 凑大钱 | naiwa-cash（仓库 coudaqian/） | 1.2 |
 | 挤挤乐 | naiwa-merge（仓库 merge/） | 1.2.3（过红线 2.5 秒结束，用户定的） |
-| 奶蛙池 | naiwa-pool（仓库 pool/） | 1.0（缩放、点奶蛙报编号、摇一摇、撒奶茶、拍照、BGM、游戏厅木牌） |
+| 奶蛙池 | naiwa-pool（仓库 pool/） | 1.1（13 种特殊角色 + 角色图鉴；放大到 0.1 倍距离） |
 | 奶蛙弹珠 | naiwa-pachinko（仓库 pachinko/） | 0.2（未上线） |
 | 游戏厅 | hub/ | 2.3.1（首页「奶蛙池 · 实时」卡片；POOL.toy 待填奶蛙池 Toy id） |
 
