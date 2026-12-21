@@ -128,11 +128,15 @@ UI.bar=function(force){const now=performance.now();if(!force&&now-lastBar<250)re
  if(T.hand>=cap){bh.className="pbtn max";bh.innerHTML=`手牌满了<small>${T.hand}/${cap} 张</small>`}
  else{const c=costHand(T),ok=B.ge(G.money,c);bh.className="pbtn"+(ok?" ready":" no");bh.innerHTML=`加一张牌 · ${T.hand}→${T.hand+1}<small>${DROP}${F(c)}</small>`}
  const ba=B_.querySelector("[data-a=auto]"),mul=Math.pow(10,tableL(T));
- ba.className="pbtn b"+(B.ge(G.money,costAuto(T))?"":" no");ba.innerHTML=`牌桌加成 Lv.${T.auto}<small>现在 ×${mul<1e4?mul.toFixed(mul<10?2:0):fmt(Math.log10(mul))} · ${DROP}${F(bulkCost(costAuto(T),T.auto,Math.log10(CFG.autoG)))}</small>`;
+ {const P=bulkPlan(l=>costAuto(T,l),T.auto),LAt=l=>Math.log10(1+l*CFG.autoM)+MS(l),k=Math.max(1,P.k);ba.className="pbtn b"+(B.ge(G.money,costAuto(T))?"":" no");ba.innerHTML=`牌桌加成 Lv.${T.auto}${P.n>1&&P.k>1?` +${P.k}`:""}<small>×${mulTx(tableL(T))} → ×${mulTx(LAt(T.auto+k))} · ${DROP}${F(P.n>1&&P.k?P.sum:costAuto(T))}</small>`}
  UI.expLabel(T,B_.querySelector("[data-a=exp]"));
  const bd=B_.querySelector("[data-a=bdg]");bd.hidden=!cupLv("cbadge");bd.innerHTML=T.badge?`${BADGEI[T.badge].n}<small>点击更换</small>`:`挂徽章<small>${(G.badges||[]).length} 枚可用</small>`;
  UI.slotHeads()};
 function bulkBuy(cost,buy){const n=upLv("bulk")?(BULK==="max"?1e4:BULK):1;let k=0;while(k<n&&B.ge(G.money,cost())&&buy())k++;return k}
+/* 1.3：批量购买先算清楚——这次一共能升几级、升完倍率是多少、一共花多少 */
+function bulkPlan(costAt,lv){const n=upLv("bulk")?(BULK==="max"?1e4:BULK):1;let m=G.money,k=0,sum=Z;while(k<n){const c=costAt(lv+k);if(!B.ge(m,c))break;m=B.sub(m,c);sum=B.add(sum,c);k++}return{n,k,sum,next:costAt(lv+k)}}
+const mulTx=L=>{const v=Math.pow(10,L);return L<4?(v<10?v.toFixed(2):String(Math.round(v*10)/10)):fmt(L)};
+const bulkName=n=>n>=1e4?"最大":n+" 级";
 function bulkCost(cost,lv,step){const n=upLv("bulk")?(BULK==="max"?1:BULK):1;if(n===1)return cost;return cost+Math.log10((Math.pow(10,step*n)-1)/(Math.pow(10,step)-1))}
 UI.timers=function(){const on=true;for(const T of G.tables){const e=document.querySelector(`#sl${T.i} .sT`);if(!e)continue;e.style.visibility=on?"":"hidden";if(on)e.firstChild.style.transform=`scaleX(${Math.min(1,T.t/autoInt(T))})`}};
 
@@ -231,18 +235,18 @@ UI.tree=function(){const B_=$("#pB");if(!B_)return;B_.style.padding="0";B_.inner
  const tr=$("#tree"),ap=()=>P.style.transform=`translate(${TREE.x}px,${TREE.y}px)`;ap();
  let d=null;tr.onpointerdown=e=>{if(e.target.closest(".ndDet"))return;d={x:e.clientX,y:e.clientY,ox:TREE.x,oy:TREE.y,m:0};tr.setPointerCapture(e.pointerId)};
  tr.onpointermove=e=>{if(!d)return;const[dx,dy]=toStage(e.clientX-d.x,e.clientY-d.y);if(Math.abs(dx)+Math.abs(dy)>8)d.m=1;TREE.x=Math.max(Math.min(0,tr.clientWidth-W),Math.min(30,d.ox+dx));TREE.y=Math.max(Math.min(0,tr.clientHeight-Hh-90),Math.min(30,d.oy+dy));ap()};
- tr.onpointerup=e=>{const was=d&&d.m;d=null;if(was)return;const n=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains("nd"));if(n){TREE.sel=n.dataset.u;AU.sfx("ui");UI.tree()}};
+ tr.onpointerup=e=>{if(e.target.closest&&e.target.closest(".ndDet")){d=null;return}if(!d){return}const was=d.m;d=null;if(was||Date.now()<(TREE.lock||0))return;const n=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains("nd"));if(n){TREE.sel=n.dataset.u;AU.sfx("ui");UI.tree()}};
  if(!TREE.sel){const f=UPS.find(u=>reqOk(u,upLv)&&upLv(u.id)<u.max);TREE.sel=f?f.id:"tap"}
  const u=UPI[TREE.sel],lv=upLv(u.id),full=lv>=u.max,ok=reqOk(u,upLv),c=costUp(u,lv);
- const det=h(`<div class="ndDet"><img src="${PX(UPART[u.id]||"nw")}"><div class="tx"><b>${ok?u.n:"？？"}${u.max>1?` · ${lv}/${u.max}`:""}</b><p>${ok?u.d:"先买连着它的前一格"}</p></div><button class="pbtn ${full?"max":ok&&B.ge(G.money,c)?"":"no"}">${full?"满了":"买"}<small>${full?"":DROP+" "+F(c)}</small></button></div>`);
- tr.appendChild(det);det.querySelector(".pbtn").onclick=()=>{if(full||!ok)return AU.sfx("no");if(buyUp(u.id)){AU.sfx(u.max===1?"unlock":"buy");UI.log(`买了 <b>${u.n}</b>`);if(u.id==="tables"){SEL=G.tables.length-1;UI.say("又开一桌？")}if(["auto","tables","hand6","hand7"].includes(u.id))UI.layout();UI.tree();UI.coachCheck();UI.dots()}else AU.sfx("no")}};
+ const det=h(`<div class="ndDet"><img src="${PX(UPART[u.id]||"nw")}"><div class="tx"><b>${ok?u.n:"？？"}${u.max>1?` · ${lv}/${u.max}`:""}</b><p>${ok?u.d:"先买连着它的前一格"}</p></div><button class="pbtn ${full?"max":ok&&B.ge(G.money,c)?"":"no"}">${full?"满了":ok?"买「"+u.n+"」":"买"}<small>${full?"":DROP+" "+F(c)}</small></button></div>`);
+ tr.appendChild(det);det.addEventListener("pointerdown",e=>e.stopPropagation());det.querySelector(".pbtn").onclick=()=>{if(full||!ok)return AU.sfx("no");if(buyUp(u.id)){TREE.lock=Date.now()+400;AU.sfx(u.max===1?"unlock":"buy");UI.log(`买了 <b>${u.n}</b>`);if(u.id==="tables"){SEL=G.tables.length-1;UI.say("又开一桌？")}if(["auto","tables","hand6","hand7"].includes(u.id))UI.layout();UI.tree();UI.coachCheck();UI.dots()}else AU.sfx("no")}};
 UI.mast=function(){const B_=$("#pB");B_.style.padding="";
  if(!upLv("mast")){B_.innerHTML=`<p class="note">在升级树里买「牌型精通」后开放：每种打出过的牌型都能单独升级，越练越值钱。</p>`;return}
  const unseen=HANDS.length-Object.keys(G.seen).length;
  B_.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span class="note" style="margin:0">每级 +${Math.round(mastStep()*100)}%，每 25 级再翻倍${unseen?` · 还有 ${unseen} 种牌型没打出过`:""}</span>${UI.bulkH()}</div><div class="cols">`+HANDS.map((H,t)=>{if(!G.seen[t])return"";
-  const lv=mastLv(t),c=costMast(t),m=Math.pow(10,handL(t));return`<div class="row"><div class="ic">${t+1}</div><div class="tx"><b>${H.n} · Lv.${lv}</b><p>倍率 ×${m<1e4?Math.round(m*10)/10:fmt(Math.log10(m))}</p></div><button class="pbtn ${B.ge(G.money,c)?"":"no"}" data-m="${t}">升级<small>${DROP} ${F(bulkCost(c,lv,Math.log10(CFG.mastG)))}</small></button></div>`}).join("")+`</div>`;
+  const lv=mastLv(t),c=costMast(t),L0=handL(t),cAt=l=>SC(lg(CFG.mastBase)+t*lg(CFG.mastTF)+l*lg(CFG.mastG)),LAt=l=>Math.log10(HANDS[t].m)+Math.log10(1+l*mastStep())+MS(l),P=bulkPlan(cAt,lv);const many=P.n>1;return`<div class="row"><div class="ic">${t+1}</div><div class="tx"><b>${H.n} · Lv.${lv}</b><p>倍率 ×${mulTx(L0)}${many?(P.k?`<em class="bk">买 ${bulkName(P.n)}：能升 ${P.k} 级 → ×${mulTx(LAt(lv+P.k))}</em>`:`<em class="bk no">钱不够升 1 级</em>`):`<em class="bk">下一级 → ×${mulTx(LAt(lv+1))}</em>`}</p></div><button class="pbtn ${B.ge(G.money,c)?"":"no"}" data-m="${t}">${many&&P.k>1?`升 ${P.k} 级`:"升级"}<small>${DROP} ${F(many&&P.k?P.sum:c)}</small></button></div>`}).join("")+`</div>`;
  UI.bulkBind(UI.mast);$$("#pB [data-m]").forEach(b=>b.onclick=()=>{const t=+b.dataset.m;if(bulkBuy(()=>costMast(t),()=>buyMast(t))){AU.sfx("buy");UI.mast()}else AU.sfx("no")})};
-UI.bulkH=()=>upLv("bulk")?`<div class="bulk">${[1,10,100,"max"].map(n=>`<button data-n="${n}" class="${BULK==n?"on":""}">${n==="max"?"最大":"×"+n}</button>`).join("")}</div>`:"";
+UI.bulkH=()=>upLv("bulk")?`<div class="bulk"><span class="bkT">一次买</span>${[1,10,100,"max"].map(n=>`<button data-n="${n}" class="${BULK==n?"on":""}">${n==="max"?"最大":n+" 级"}</button>`).join("")}</div>`:"";
 UI.bulkBind=fn=>$$("#pB .bulk button").forEach(b=>b.onclick=()=>{BULK=b.dataset.n==="max"?"max":+b.dataset.n;AU.sfx("ui");fn()});
 UI.bshop=function(){const B_=$("#pB");B_.style.padding="";G.badges=G.badges||[];
  if(!G.bshop||!G.bshop.length)G.bshop=rollBadges();const cost=badgeCost(),rr=rerollCost();
