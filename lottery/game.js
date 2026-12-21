@@ -9,7 +9,7 @@
    · 刮卡机会：新手 3 张、每天来店 1 张、连续 7 天再送 3 张、视频投币 1 个换 1 张、收藏换 2 张（每个视频只算一次）。
    · 存档：本地 + B站 云存档；领过的记录只往前走，每次刮完、领完立刻上云。 */
 "use strict";
-const VER="0.3";
+const VER="0.4";
 const POOL_TOTAL=1e9;
 const TIERS=[ // 名字、奖金、概率、名额(0=不限)、图案
  {n:"特等奖",s:"特等",a:66660000,p:.0002,q:8,img:"s0"},
@@ -110,19 +110,14 @@ function draw1(){const i=roll();S.tk--;S.n++;S.pity=i<=2?0:S.pity+1;
  return{i,cells:grid(i),no,amt,done:false}}
 
 /* ---------- 店面 ---------- */
-const LINES=["欢迎光临！今天手气一定好～","刮的时候别太用力，奶蛙会痒的","特等奖是彩虹奶蛙，三个一样就是你的！","金边的卡至少三等奖，彩虹边至少一等奖","每天来一趟，连着 7 天我再送你 3 张","投个币、点个收藏，也能换卡～","5 连刮更爽哦","看看财富榜，谁是本店首富？"];
+const LINES=["点一下彩票就能刮！","欢迎光临！今天手气一定好～","刮的时候别太用力，奶蛙会痒的","特等奖是彩虹奶蛙，三个一样就是你的！","金边的卡至少三等奖，彩虹边至少一等奖","每天来一趟，连着 7 天我再送你 3 张","投个币、点个收藏，也能换卡～","5 连刮更爽哦","看看财富榜，谁是本店首富？"];
 function say(s,ms=4200){const b=$("#bub");b.textContent=s;b.style.animation="none";b.offsetWidth;b.style.animation="";clearTimeout(say.t);say.t=setTimeout(()=>{b.textContent=LINES[Math.floor(Math.random()*LINES.length)]},ms)}
-function drawHome(){const p=period();$("#issue").textContent=p.replace(/^(\d+)-0?(\d+)$/,"$1年$2月");
+function drawHome(){const p=period();$("#issue").textContent="第 "+p.replace("-","")+" 期";
  $("#tixN").textContent=S.tk;$("#buySub").textContent=S.tk>0?`还有 ${S.tk} 张`:"刮完了 · 去领机会";$("#buy").classList.toggle("empty",S.tk<=0);
  $("#buy5Sub").textContent=S.tk>=5?"一次刮 5 张":`要 5 张（差 ${5-S.tk}）`;$("#buy5").classList.toggle("empty",S.tk<5);
  $("#coins").textContent=yi(S.sum);
- const pl=poolLeft();$("#pool").innerHTML=(Math.floor(pl/1e6)/100).toFixed(2)+"<small>亿</small>";$("#liveTx").textContent=CNT.got?"实时":"离线";
- $("#slots").innerHTML=[0,1,2,3].map(i=>`<div class="slot${left(i)<=0?" out":""}"><b>${TIERS[i].n}</b><span>剩 ${left(i)}<small>/${TIERS[i].q}</small></span></div>`).join("");
- const all=[];[0,1,2,3].forEach(i=>CNT.lists[i].forEach(r=>all.push(`恭喜 ${r.nickname} 喜中${TIERS[i].n} ${yi(TIERS[i].a)}`)));
- const tx=(all.length?all.join(" · "):"本期大奖还没人开出，下一个就是你")+" · 每月一期 · 10 亿奖池 · 三个相同即中奖 · 金边卡至少三等奖";
- if($("#ticker").textContent!==tx)$("#ticker").textContent=tx;
- const tops=[0,1,2,3].map(i=>CNT.lists[i].length?{i,n:CNT.lists[i][CNT.lists[i].length-1].nickname}:null).filter(Boolean);
- $("#post1").innerHTML=tops[0]?`本店喜中<br>${TIERS[tops[0].i].n}`:"本店<br>喜中大奖";$("#post2").innerHTML=tops[1]?`${esc(tops[1].n).slice(0,6)}<br>${TIERS[tops[1].i].n}`:`特等奖<br>${yi(TIERS[0].a)}`;
+ const pl=poolLeft();$("#pool").innerHTML=fmt(pl)+"<small>奶蛙币</small>";$("#liveTx").textContent=CNT.got?"实时":"离线";
+ $("#slots").innerHTML=[0,1,2,3].map(i=>`<div class="slot${left(i)<=0?" out":""}"><img src="img/${TIERS[i].img}.webp" alt=""><b>${TIERS[i].s}</b><span>${left(i)}<small>/${TIERS[i].q}</small></span></div>`).join("");
  $("#getDot").hidden=!gettable()}
 let tt=0;function toast(s){const t=$("#toast");t.textContent=s;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)}
 /* ---------- 每天来店 ---------- */
@@ -138,31 +133,35 @@ async function buy(n){ac();if(BUSY||CUR)return;if(S.tk<n){if(n===5&&S.tk>0)toast
  BUSY=true;sfx("flip1");await refreshCounts(true);
  Q=[];for(let k=0;k<n;k++)Q.push(draw1());save(true);flushPend();drawHome();QI=0;BUSY=false;
  $("#play").hidden=false;$("#skipAll").hidden=n<2;openPlay()}
-$("#buy").onclick=()=>buy(1);$("#buy5").onclick=()=>buy(5);
+$("#buy").onclick=()=>buy(1);$("#hero .front").onclick=()=>buy(1);$("#buy5").onclick=()=>buy(5);
 function openPlay(){CUR=Q[QI];$("#result").hidden=true;$("#pBtns").style.visibility="hidden";$("#pIdx").textContent=Q.length>1?`第 ${QI+1} / ${Q.length} 张`:"";
  $("#pTip").textContent="按住卡包，往右一拉就撕开";
- const pk=$("#pack");pk.className="pack "+hint(CUR.i);pk.style.display="";const card=$("#card");card.className="card";card.style.display="none";card.querySelectorAll(".verify").forEach(v=>v.remove());
+ const pk=$("#pack");pk.className="pack "+hint(CUR.i);pk.style.display="";const card=$("#card");card.className="card";card.style.display="none";$("#pTip").textContent="";card.querySelectorAll(".verify").forEach(v=>v.remove());
  $("#cIssue").textContent=period().replace("-","");$("#cNo").textContent="No."+CUR.no;
  $("#grid").innerHTML=CUR.cells.map(s=>`<div class="cell"><img src="img/${TIERS[s].img}.webp" alt=""><small>${yi(TIERS[s].a)}</small></div>`).join("");
- let sx=null;const tear=()=>{if(pk.classList.contains("torn"))return;pk.classList.add("torn");sfx("flip2",1,.8);beep(900,.08,.03,"square");setTimeout(showCard,380)};
- pk.onpointerdown=e=>{sx=e.clientX;try{pk.setPointerCapture(e.pointerId)}catch(_){}};pk.onpointermove=e=>{if(sx!=null&&e.clientX-sx>50){sx=null;tear()}};pk.onpointerup=()=>{if(sx!=null){sx=null;pk.classList.add("shake");setTimeout(()=>pk.classList.remove("shake"),500);setTimeout(tear,350)}}}
-function showCard(){$("#pack").style.display="none";const card=$("#card");card.style.display="";requestAnimationFrame(()=>{card.classList.add("in");const h=hint(CUR.i);if(h)setTimeout(()=>{card.classList.add(h);beep(h==="rainbow"?1568:1175,.4,.05,"triangle")},450)});
+ const strip=pk.querySelector(".pk.b");strip.style.transform="";let sx=null,w=pk.getBoundingClientRect().width;
+ const tear=()=>{if(pk.classList.contains("torn"))return;pk.classList.add("torn");strip.style.transform="";sfx("flip2",1,.8);beep(900,.08,.03,"square");setTimeout(showCard,420)};
+ pk.onpointerdown=e=>{sx=e.clientX;try{pk.setPointerCapture(e.pointerId)}catch(_){}};
+ pk.onpointermove=e=>{if(sx==null)return;const dx=Math.max(0,e.clientX-sx),k=Math.min(1,dx/(w*.55));strip.style.transform=`rotate(${-k*18}deg) translate(${k*16}px,${-k*14}px)`;if(k>=1){sx=null;tear()}};
+ pk.onpointerup=()=>{if(sx!=null){sx=null;strip.style.transform="";pk.classList.add("shake");setTimeout(()=>pk.classList.remove("shake"),500);setTimeout(tear,350)}}}
+function showCard(){setTimeout(()=>{$("#pack").style.display="none"},500);const card=$("#card");card.style.display="";requestAnimationFrame(()=>{card.classList.add("in");const h=hint(CUR.i);if(h)setTimeout(()=>{card.classList.add(h);beep(h==="rainbow"?1568:1175,.4,.05,"triangle")},450)});
  $("#pTip").textContent=hint(CUR.i)==="rainbow"?"彩虹边！至少一等奖……手别抖":hint(CUR.i)==="gold"?"金边！至少三等奖！":"用手指刮开银色涂层";$("#pBtns").style.visibility="visible";setTimeout(initScratch,80)}
 function initScratch(){const cv=$("#scr"),r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;cv.className="";const x=cv.getContext("2d");x.scale(dpr,dpr);
- const g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,"#b8bec9");g.addColorStop(.3,"#eef1f6");g.addColorStop(.55,"#9aa3b4");g.addColorStop(.8,"#e2e6ee");g.addColorStop(1,"#a5adbb");x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
- x.globalAlpha=.16;x.fillStyle="#5a6478";x.font="900 15px -apple-system,PingFang SC,sans-serif";x.textAlign="center";for(let yy=22,row=0;yy<r.height;yy+=34,row++)for(let xx=(row%2)*30+10;xx<r.width;xx+=60)x.fillText("蛙",xx,yy);
- x.globalAlpha=.6;x.fillStyle="#4a5265";x.font="900 24px -apple-system,PingFang SC,sans-serif";x.fillText("刮 开 此 处",r.width/2,r.height/2+9);x.globalAlpha=1;
+ const g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,"#aeb5c2");g.addColorStop(.25,"#f3f5f9");g.addColorStop(.45,"#9aa2b2");g.addColorStop(.7,"#e8ebf1");g.addColorStop(1,"#a2aab8");x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
+ for(let yy=0;yy<r.height;yy+=2){x.fillStyle=`rgba(255,255,255,${Math.random()*.10})`;x.fillRect(0,yy,r.width,1)}
+ x.globalAlpha=.22;x.strokeStyle="#5a6478";x.lineWidth=1.2;for(let yy=26,row=0;yy<r.height;yy+=40,row++)for(let xx=(row%2)*34+18;xx<r.width;xx+=68){x.beginPath();x.arc(xx,yy,9,0,6.3);x.stroke();x.beginPath();x.arc(xx,yy,5,0,6.3);x.stroke()}
+ x.globalAlpha=.7;x.fillStyle="#4a5265";x.font="900 22px -apple-system,PingFang SC,sans-serif";x.textAlign="center";x.fillText("刮 开 有 奖",r.width/2,r.height/2+8);x.globalAlpha=1;
  x.globalCompositeOperation="destination-out";x.lineCap="round";x.lineJoin="round";x.lineWidth=34;
  let last=null,moved=0,chk=0;const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*r.width/b.width,(e.clientY-b.top)*r.height/b.height]};
  cv.onpointerdown=e=>{if(CUR.done)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}last=pos(e);x.beginPath();x.arc(last[0],last[1],17,0,6.3);x.fill();scrapeOn(true)};
  cv.onpointermove=e=>{if(!last||CUR.done)return;const p=pos(e);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();moved+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;
-  if(Math.random()<.35)flake(e.clientX,e.clientY);if(moved-chk>120){chk=moved;if(cleared(x,cv)>.6)reveal()}};
+  for(let q=0;q<2;q++)if(Math.random()<.6)flake(e.clientX,e.clientY);if(moved-chk>120){chk=moved;if(cleared(x,cv)>.6)reveal()}};
  const up=()=>{last=null;scrapeOn(false);if(!CUR.done&&cleared(x,cv)>.6)reveal()};cv.onpointerup=up;cv.onpointercancel=up}
 function cleared(x,cv){const W=cv.width,H=cv.height,d=x.getImageData(0,0,W,H).data;let n=0,c=0;for(let yy=4;yy<H;yy+=12)for(let xx=4;xx<W;xx+=12){n++;if(d[(yy*W+xx)*4+3]<40)c++}return c/n}
-function flake(cx,cy){const f=$("#fx"),e=document.createElement("i");e.className="cf";e.style.cssText=`left:${cx}px;top:${cy}px;width:4px;height:4px;background:#c8ced8;transition:transform .7s ease-in,opacity .7s`;f.appendChild(e);requestAnimationFrame(()=>{e.style.transform=`translate(${(Math.random()-.5)*40}px,${60+Math.random()*60}px) rotate(${Math.random()*360}deg)`;e.style.opacity=0});setTimeout(()=>e.remove(),750)}
+function flake(cx,cy){const f=$("#fx"),e=document.createElement("i");e.className="cf";e.style.cssText=`left:${cx}px;top:${cy}px;width:${3+Math.random()*4}px;height:${3+Math.random()*3}px;background:${Math.random()<.5?"#d7dce4":"#9aa2b2"};transition:transform .8s cubic-bezier(.3,0,.8,1),opacity .8s`;f.appendChild(e);requestAnimationFrame(()=>{e.style.transform=`translate(${(Math.random()-.5)*40}px,${60+Math.random()*60}px) rotate(${Math.random()*360}deg)`;e.style.opacity=0});setTimeout(()=>e.remove(),750)}
 $("#autoS").onclick=()=>{if(CUR&&!CUR.done)reveal()};
 function reveal(){if(CUR.done)return;CUR.done=true;scrapeOn(false);$("#scr").className="gone";$("#pBtns").style.visibility="hidden";
- const cells=$$("#grid .cell");if(CUR.i<NOWIN)cells.forEach((c,k)=>{if(CUR.cells[k]===CUR.i)c.classList.add("hit")});else cells.forEach((c,k)=>{if(CUR.cells[k]<=1&&CUR.cells.filter(s=>s===CUR.cells[k]).length===2)c.classList.add("near")});
+ if(CUR.i<NOWIN)$("#card").classList.add("win");const cells=$$("#grid .cell");if(CUR.i<NOWIN)cells.forEach((c,k)=>{if(CUR.cells[k]===CUR.i)c.classList.add("hit")});else cells.forEach((c,k)=>{if(CUR.cells[k]<=1&&CUR.cells.filter(s=>s===CUR.cells[k]).length===2)c.classList.add("near")});
  setTimeout(result,CUR.i<=3?900:500)}
 const more=()=>QI<Q.length-1;
 function nextBtns(){return more()?`<button class="btn" id="rNext">下一张（${QI+2}/${Q.length}）</button>`:Q.length>1?`<button class="btn" id="rSum">看 5 连结果</button>`:`<button class="btn dim" id="rBack">回店里</button>${S.tk>0?`<button class="btn" id="rMore">再刮一张</button>`:""}`}
