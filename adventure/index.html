@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>奶蛙冒险队</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0a14;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:-apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif}
+#cv{position:fixed;left:50%;top:0;height:100%;transform:translateX(-50%);touch-action:none;display:block}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,6,16,.72);color:#fff;z-index:5;text-align:center;padding:24px}
+.ov[hidden]{display:none}
+.ov h1{margin:0;font-size:40px;font-weight:900;letter-spacing:.06em;color:#ffe07a;text-shadow:0 3px 0 #6a3a00,0 0 24px rgba(255,200,80,.5)}
+.ov p{margin:0;color:#e8dff5;font-size:15px;line-height:1.6}
+.stars{font-size:46px;letter-spacing:8px;color:#5a4a70}.stars b{color:#ffd23e;text-shadow:0 0 16px rgba(255,210,60,.8)}
+.ob{height:54px;padding:0 34px;border:0;border-radius:999px;font:900 19px -apple-system,"PingFang SC",sans-serif;color:#5a2e00;background:linear-gradient(180deg,#ffe58a,#ffb21f);box-shadow:0 5px 0 #9a5a00,0 12px 24px rgba(0,0,0,.4)}
+.ob:active{transform:translateY(3px);box-shadow:0 2px 0 #9a5a00}
+.rw{display:flex;gap:10px;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff}
+.rw img{width:30px;height:30px;object-fit:contain}
+</style>
+</head><body>
+<canvas id="cv"></canvas>
+<div class="ov" id="start"><h1>奶蛙冒险队</h1><p>第 1 章 泥沼 · 第 5 关<br>战斗原型：拉弹弓打怪，守住奶蛙窝</p><button class="ob" id="go">开始</button><p style="font-size:11px;opacity:.5">原型 v0.0.1</p></div>
+<div class="ov" id="end" hidden><h1 id="endT">胜利！</h1><div class="stars" id="endS"></div><div class="rw" id="endR"></div><p id="endP"></p><button class="ob" id="again">再打一次</button></div>
+<script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+<script src="game.js"></script>
+</body></html>
