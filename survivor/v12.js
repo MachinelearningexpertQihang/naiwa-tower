@@ -90,7 +90,7 @@ UI.endTab=function(B){const ks=Object.keys(ENDINGS),got=ks.filter(k=>META.ends&&
 {const _tx=addTx;addTx=function(x,y,s,c,big){if(!big&&/^[\d.]+(万|亿)?!*$/.test(String(s))){if(SET.dmgNum===false)return;if(WV&&WV.en.length>50&&Math.random()<.65)return}return _tx.apply(this,arguments)}}
 
 /* ---------- 性能：粒子和奶滴太多时压一压 ---------- */
-{const _ud=updDrops;updDrops=function(dt){if(WV&&WV.drops.length>140){const L=WV.drops;for(let i=0;i<L.length;i++){const a=L[i];if(a.heal||a.mag||a.z<0)continue;for(let j=i+1;j<L.length;j++){const b=L[j];if(b.heal||b.mag||b.z<0)continue;if(Math.abs(a.x-b.x)<42&&Math.abs(a.y-b.y)<42){a.v+=b.v;a.pop=.15;L.splice(j,1);j--}}}}
+{let _bigT=0;const _ud=updDrops;updDrops=function(dt){_bigT-=dt;if(WV&&WV.drops.length>110&&_bigT<=0){_bigT=.3;const L=WV.drops;for(let i=0;i<L.length;i++){const a=L[i];if(a.heal||a.mag||a.z<0)continue;for(let j=i+1;j<L.length;j++){const b=L[j];if(b.heal||b.mag||b.z<0)continue;if(Math.abs(a.x-b.x)<42&&Math.abs(a.y-b.y)<42){a.v+=b.v;a.pop=.15;L.splice(j,1);j--}}}}
  if(WV&&WV.fx.length>380)WV.fx.splice(0,WV.fx.length-380);return _ud.apply(this,arguments)}}
 
 /* ---------- 第一次玩：大摇杆提示 ---------- */

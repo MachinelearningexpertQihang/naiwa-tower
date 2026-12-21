@@ -11,10 +11,10 @@ function eventTick(dt){const E=WV.ev;if(!E||WV.done)return;
 function formation(w,mul){
  const pool=SPAWN.filter(s=>w>=s[2]&&!ENEMIES[s[0]].elite&&!["laser","chick","bomb"].includes(s[0]));const kk=pick(pool)[0];
  if(Math.random()<.5){// 一圈
-  const n=Math.round((10+w*.6)*Math.min(2,mul)),R=190;let ok=0;for(let i=0;i<n;i++){const a=i/n*TAU,x=P.x+Math.cos(a)*R,y=P.y+Math.sin(a)*R*1.2;if(x<14||x>WW-14||y<14||y>WH-14||solidAt(x,y,10))continue;WV.warn.push({x,y,t:1.1,T:1.2,k:kk});ok++}
+  const n=Math.min(44,Math.round((10+w*.6)*Math.min(2,mul))),R=220,gap=rnd(0,TAU);let ok=0;for(let i=0;i<n;i++){const a=i/n*TAU;{let da=Math.abs(((a-gap)%TAU+TAU)%TAU);da=Math.min(da,TAU-da);if(da<.61)continue}const x=P.x+Math.cos(a)*R,y=P.y+Math.sin(a)*R*1.2;if(x<14||x>WW-14||y<14||y>WH-14||solidAt(x,y,10))continue;WV.warn.push({x,y,t:1.1,T:1.2,k:kk});ok++}
   if(ok>4){UI.banner("被包围了！","");AU.sfx("warn")}return ok>4}
  // 一排：从屏幕一边推过来
- const n=Math.round((8+w*.5)*Math.min(2,mul)),side=pick([0,1,2,3]);let ok=0;
+ const n=Math.min(40,Math.round((8+w*.5)*Math.min(2,mul))),side=pick([0,1,2,3]);let ok=0;
  for(let i=0;i<n;i++){const t=(i/(n-1)-.5)*300;let x,y;if(side<2){x=P.x+t;y=P.y+(side?260:-260)}else{x=P.x+(side===2?200:-200);y=P.y+t*1.3}
   if(x<14||x>WW-14||y<14||y>WH-14||solidAt(x,y,10))continue;WV.warn.push({x,y,t:1.1,T:1.2,k:kk});ok++}
  if(ok>4){UI.banner("怪群压过来了！","");AU.sfx("warn")}return ok>4}

@@ -26,7 +26,7 @@ let LGID=1;
 function legionGap(w){return Math.max(35,75-(w-18)*2.5)}
 function legionOn(){return G&&WV&&!WV.done&&!isBossWave(G.wave)&&G.wave>=18}
 function mkElite(k,x,y,af,lg){if(!ENEMIES[k])k="dog";const e=enemyOf(k,x,y);e.noEl=1;const s0=e.spd,h0=e.hp;makeElite(e);e.af=af;e.spd=s0*(af.includes("fast")?1.55:1);e.hp=e.max=h0*3.5*(af.includes("tough")?1.2:1);e.legion=lg;e.sp=1;WV.en.push(e);poof(x,y-6,12,AFX[af[0]].c);return e}
-function spawnLegion(){const id=LGID++;const a=rnd(0,TAU);const cx0=clamp(P.x+Math.cos(a)*200,60,WW-60),cy0=clamp(P.y+Math.sin(a)*240,60,WH-60);
+function spawnLegion(){const id=LGID++;const a=rnd(0,TAU),_at=WV._at;const cx0=_at?_at.x:clamp(P.x+Math.cos(a)*200,60,WW-60),cy0=_at?_at.y:clamp(P.y+Math.sin(a)*240,60,WH-60);
  const C=mkElite("cat",cx0,cy0,["tough","heal"],id);C.cmd=1;C.hp*=4;C.max=C.hp;C.r=Math.round(C.r*1.3);C.scale=1.5;C.spd*=.85;C.afT=99;  // 军团长不自己回血，靠奶妈
  const ring=[["cat",["tough"]],["cat",["tough"]],["dog",["heal"]],["dog",["heal"]],["dog",["fast"]],["purple",["summon"]]];
  ring.forEach(([k,af],i)=>{const t=i/ring.length*TAU,x=clamp(cx0+Math.cos(t)*42,14,WW-14),y=clamp(cy0+Math.sin(t)*34,14,WH-14);const e=mkElite(k,x,y,af,id);if(af[0]==="tough")e.guardCmd=C});

@@ -44,7 +44,7 @@ const SQUADS=[
 let SQID=1;
 function squadGap(w){return Math.max(11,30-(w-12)*1.2)}
 function spawnSquad(){const w=G.wave,pool=SQUADS.filter(s=>w>=s.w),S=pick(pool);const id=SQID++;
- const a=rnd(0,TAU),cx0=clamp(P.x+Math.cos(a)*190,40,WW-40),cy0=clamp(P.y+Math.sin(a)*230,40,WH-40);let n=0;
+ const a=rnd(0,TAU),_at=WV._at,cx0=_at?_at.x:clamp(P.x+Math.cos(a)*190,40,WW-40),cy0=_at?_at.y:clamp(P.y+Math.sin(a)*230,40,WH-40);let n=0;
  S.m.forEach(([k,af],i)=>{const x=clamp(cx0+(i-1)*26,14,WW-14),y=clamp(cy0+rnd(-12,12),14,WH-14);if(solidAt(x,y,10)||!ENEMIES[k])return;
   const e=enemyOf(k,x,y);e.noEl=1;const s0=e.spd,h0=e.hp;makeElite(e);e.af=[af];e.spd=s0*(af==="fast"?1.55:1);e.hp=e.max=h0*3.5*(af==="tough"?1.2:1);e.squad=id;e.sp=1;WV.en.push(e);poof(x,y-6,12,AFX[af].c);n++});
  if(n){WV.squads=WV.squads||{};WV.squads[id]={S,left:n};AU.sfx("elitedie");UI.banner("精英小队："+S.n+"！",S.d);shake(3)}}
