@@ -12,8 +12,11 @@ const CL={st:"off",onTxt:"已同步 B站 云存档，换手机也不会丢",sub:
   const album=Object.assign({},S.album);for(const id in c.album||{}){const a=album[id],b=c.album[id];album[id]=a?{n:Math.max(a.n||1,b.n||1),sh:(a.sh||b.sh)?1:0,rb:(a.rb||b.rb)?1:0,bw:(a.bw||b.bw)?1:0}:b}
   const stats=Object.assign({},S.stats);for(const k in c.stats||{})if(typeof c.stats[k]==="number"&&typeof stats[k]==="number")stats[k]=Math.max(stats[k],c.stats[k]);
   const rewards=Object.assign({},c.rewards||{},S.rewards);
+  /* 2.6.2：签到只往前走——本机今天已经签过（或日期更新），合并后保留本机的签到记录，不让云端旧档把「没签」带回来 */
+  const lg0={lastDate:S.lastDate,streak:S.streak,login:S.login&&Object.assign({},S.login)};const dn=d=>{if(!d)return 0;const[a,b,e]=String(d).split("-").map(Number);return a*10000+b*100+e};
   if((c.t||0)>(S.t||0))S=Object.assign(defSave(),c,{up:Object.assign(defSave().up,c.up||{}),pity:Object.assign({ssr:0,sh:0},c.pity||{})});
-  Object.assign(S,{album,stats,rewards});if(stats.bestV===S.stats.bestV&&c.stats&&c.stats.bestV===stats.bestV&&c.stats.bestId){S.stats.bestId=c.stats.bestId;S.stats.bestT=c.stats.bestT}
+  Object.assign(S,{album,stats,rewards});
+  if(dn(lg0.lastDate)>dn(S.lastDate)||(lg0.lastDate===S.lastDate&&lg0.login&&lg0.login.claimed&&!(S.login&&S.login.claimed))){S.lastDate=lg0.lastDate;S.streak=lg0.streak;S.login=lg0.login}if(stats.bestV===S.stats.bestV&&c.stats&&c.stats.bestV===stats.bestV&&c.stats.bestId){S.stats.bestId=c.stats.bestId;S.stats.bestT=c.stats.bestT}
   if(JSON.stringify(S)===before)return false;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}return true},
  async init(){if(this.st!=="off")return;this.st="wait";if(!await this.wait()||!this.has()){this.st="none";return}
   let got=false;
