@@ -9,7 +9,7 @@
    · 刮卡机会：新手 3 张、每天来店 1 张、连续 7 天再送 3 张、视频投币 1 个换 1 张、收藏换 2 张（每个视频只算一次）。
    · 存档：本地 + B站 云存档；领过的记录只往前走，每次刮完、领完立刻上云。 */
 "use strict";
-const VER="0.4.1";
+const VER="0.4.2";
 const POOL_TOTAL=1e9;
 const TIERS=[ // 名字、奖金、概率、名额(0=不限)、图案
  {n:"特等奖",s:"特等",a:66660000,p:.0002,q:8,img:"s0"},
@@ -39,7 +39,7 @@ const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(
 
 /* ---------- 存档 ---------- */
 const KEY="naiwa-lottery";
-function blank(){return{v:2,t:0,tk:0,n:0,sum:0,lit:{},hist:[],won:{},day:{last:"",streak:0},nb:0,vid:{},pity:0,pend:[],rich:0}}
+function blank(){return{v:2,t:0,tk:0,n:0,sum:0,lit:{},hist:[],won:{},day:{last:"",streak:0},nb:0,vid:{},pity:0,pend:[],rich:0,fol:0}}
 let S=blank();
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.v)S=Object.assign(blank(),j)}catch(e){}
 function save(up){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(up)cloudUp()}
@@ -50,7 +50,7 @@ function merge(c){if(!c||!c.v)return;const L=S,N=(c.t||0)>(L.t||0)?Object.assign
  N.vid={};for(const src of[L.vid||{},c.vid||{}])for(const[k,v]of Object.entries(src)){const a=N.vid[k]||{c:0,f:0};N.vid[k]={c:Math.max(a.c||0,v.c||0),f:Math.max(a.f||0,v.f||0)}}
  N.won={};for(const src of[c.won||{},L.won||{}])for(const[p,w]of Object.entries(src))N.won[p]=Object.assign({},N.won[p]||{},w);
  N.lit={};for(const src of[c.lit||{},L.lit||{}])for(const[k,v]of Object.entries(src))N.lit[k]=Math.max(N.lit[k]||0,v);
- N.n=Math.max(L.n||0,c.n||0);N.sum=Math.max(L.sum||0,c.sum||0);N.rich=Math.max(L.rich||0,c.rich||0);S=N;save(false)}
+ N.fol=Math.max(L.fol||0,c.fol||0);N.n=Math.max(L.n||0,c.n||0);N.sum=Math.max(L.sum||0,c.sum||0);N.rich=Math.max(L.rich||0,c.rich||0);S=N;save(false)}
 let upT=0;function cloudUp(){const t=T();if(!t||!t.setCloudStorage)return;clearTimeout(upT);upT=setTimeout(()=>{try{t.setCloudStorage({lt:JSON.stringify(S)}).catch(()=>{})}catch(e){}},50)}
 async function cloudLoad(){const t=await waitToy(4000);if(!t||!t.getCloudStorage)return;try{const r=await tmo(t.getCloudStorage(["lt"]),4000);if(r&&r.lt)merge(JSON.parse(r.lt))}catch(e){}}
 
@@ -213,10 +213,11 @@ $("#shX").onclick=closeSheet;$("#sheet").onclick=e=>{if(e.target.id==="sheet")cl
 $("#tixBtn").onclick=()=>openGet();$("#bGet").onclick=()=>openGet();$("#bWall").onclick=()=>openWall();$("#bRich").onclick=()=>openRich();$("#bBook").onclick=()=>openBook();
 
 /* 领券 */
-const VA={};
-async function readActions(){const t=T();if(!t||!t.getVideoUserActions)return false;let ok=false;for(let k=0;k<VIDEOS.length;k+=50){try{const r=await tmo(t.getVideoUserActions({videos:VIDEOS.slice(k,k+50).map(bvid=>({bvid}))}),5000);(r&&r.items||[]).forEach(it=>{if(it.status==="ok")VA[it.bvid]={c:it.coinCount||0,f:it.favorited?1:0}});ok=true}catch(e){}}return ok}
-function gettable(){for(const b of VIDEOS){const a=VA[b],v=S.vid[b]||{c:0,f:0};if(a&&(a.c>v.c||a.f>v.f))return true}return false}
-async function openGet(){sheet("领刮卡券",`<div class="empty">正在查……</div>`);const ok=await readActions();renderGet(ok)}
+const VA={};let REL=false;const MID="411229659",FOLLOW_TK=3;   // 关注奶蛙工作室送 3 张（每人一次）
+async function readRel(){const t=T();if(!t||!t.getAuthorRelation)return;try{const r=await tmo(t.getAuthorRelation(),5000);if(r&&r.status==="ok"&&r.data)REL=!!(r.data.isFollowing||r.data.isAuthor)}catch(e){}}
+async function readActions(){const t=T();readRel();if(!t||!t.getVideoUserActions)return false;let ok=false;for(let k=0;k<VIDEOS.length;k+=50){try{const r=await tmo(t.getVideoUserActions({videos:VIDEOS.slice(k,k+50).map(bvid=>({bvid}))}),5000);(r&&r.items||[]).forEach(it=>{if(it.status==="ok")VA[it.bvid]={c:it.coinCount||0,f:it.favorited?1:0}});ok=true}catch(e){}}return ok}
+function gettable(){if(REL&&!S.fol)return true;for(const b of VIDEOS){const a=VA[b],v=S.vid[b]||{c:0,f:0};if(a&&(a.c>v.c||a.f>v.f))return true}return false}
+async function openGet(){sheet("领刮卡券",`<div class="empty">正在查……</div>`);const ok=await readActions();await readRel();renderGet(ok)}
 function renderGet(ok){const st=S.day.streak||0,s7=st%7;
  let h=`<div class="gRow"><div class="gi">新</div><div class="gt"><b>新手礼 · 3 张</b><small>第一次来店送的</small></div><button class="btn dim">已领</button></div>
  <div class="gRow"><div class="gi">日</div><div class="gt"><b>每天来店 · 1 张</b><small>今天的已经放进口袋了，明天再来</small></div><button class="btn dim">已领</button></div>
@@ -224,9 +225,12 @@ function renderGet(ok){const st=S.day.streak||0,s7=st%7;
  VIDEOS.forEach(b=>{const a=VA[b]||{c:0,f:0},v=S.vid[b]||{c:0,f:0},cn=Math.max(0,a.c-v.c),fn=a.f>v.f?2:0;
   h+=`<div class="gRow"><div class="gi">币</div><div class="gt"><b>给宣传视频投币 · 1 个币换 1 张</b><small>${ok?`你投了 ${a.c} 个币（最多 2 个）${v.c?`，已换 ${v.c} 张`:""}`:"在 B站 里打开才能查"}</small></div>${cn?`<button class="btn" data-cv="${b}">领 ${cn} 张</button>`:`<button class="btn dim" data-vd="${b}">去投币</button>`}</div>
   <div class="gRow"><div class="gi">藏</div><div class="gt"><b>收藏宣传视频 · 换 2 张</b><small>${ok?(a.f?(v.f?"已经换过了":"你已收藏，可以领"):"还没收藏"):"在 B站 里打开才能查"}</small></div>${fn?`<button class="btn" data-fv="${b}">领 2 张</button>`:v.f?`<button class="btn dim">已领</button>`:`<button class="btn dim" data-vd="${b}">去收藏</button>`}</div>`});
+ h+=`<div class="gRow"><div class="gi">关</div><div class="gt"><b>关注奶蛙工作室 · 送 ${FOLLOW_TK} 张</b><small>${S.fol?"已经领过了，谢谢关注":REL?"你已关注，可以领":"关注后回来点「领」（每人一次）"}</small></div>${S.fol?`<button class="btn dim">已领</button>`:REL?`<button class="btn" id="folGet">领 ${FOLLOW_TK} 张</button>`:`<button class="btn dim" id="folGo">去关注</button>`}</div>`;
  h+=`<p class="note">投币、收藏的是《奶蛙刮刮乐》宣传视频，点「去投币」「去收藏」会跳过去，领完回来就能刮。状态以 B站 为准。</p>`;$("#shB").innerHTML=h;
  $$("[data-cv]").forEach(x=>x.onclick=()=>{const b=x.dataset.cv,a=VA[b],v=S.vid[b]=S.vid[b]||{c:0,f:0};const n=Math.max(0,a.c-v.c);if(!n)return;v.c=a.c;S.tk+=n;save(true);sfx("tin2");toast(`领到 ${n} 张`);renderGet(true);drawHome()});
  $$("[data-fv]").forEach(x=>x.onclick=()=>{const b=x.dataset.fv,a=VA[b],v=S.vid[b]=S.vid[b]||{c:0,f:0};if(!a.f||v.f)return;v.f=1;S.tk+=2;save(true);sfx("tin2");toast("领到 2 张");renderGet(true);drawHome()});
+ const fg=$("#folGet"),fo=$("#folGo");if(fg)fg.onclick=async()=>{await readRel();if(!REL||S.fol)return renderGet(true);S.fol=1;S.tk+=FOLLOW_TK;save(true);sfx("tin2");sfx("laugh1",.8);toast(`谢谢关注！领到 ${FOLLOW_TK} 张`);renderGet(true);drawHome()};
+ if(fo)fo.onclick=async()=>{const t=T();if(!t||!t.navigate)return toast("在 B站 里打开才能去关注");try{await t.navigate({type:"space",id:MID})}catch(e){toast("没跳过去，请到奶蛙工作室主页点关注")}};
  $$("[data-vd]").forEach(x=>x.onclick=async()=>{const t=T();if(!t||!t.navigate)return toast("在 B站 里打开才能去视频");try{await t.navigate({type:"video",id:x.dataset.vd})}catch(e){toast("没跳过去")}})}
 document.addEventListener("visibilitychange",async()=>{if(document.hidden)return;daily();drawHome();if(!$("#sheet").hidden&&$("#shT").textContent==="领刮卡券"){const ok=await readActions();renderGet(ok)}else{await readActions();drawHome()}});
 
