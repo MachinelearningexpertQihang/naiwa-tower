@@ -45,7 +45,7 @@ const DK=d=>DIFF[d].k,starOf=(i,d=D)=>SV[DK(d)][i]||0;
 /* 困难要普通打过同一章末首领；噩梦同理看困难 */
 const open_=(i,d=D)=>!!SV.all||(i%10===0||starOf(i-1,d)>0)&&(i<10||starOf(Math.floor(i/10)*10-1,d)>0)&&(d===0||starOf(Math.floor(i/10)*10+9,d-1)>0),cleared=()=>!!SV.all||SV.star[99]>0;
 const stars=()=>sumS(SV.star)+sumS(SV.hard)*2+sumS(SV.hell)*3;
-const OVS=["map","card","end","pause","panel","pick","pin","gacha"];
+const OVS=["home","map","card","end","pause","panel","pick","pin","gacha"];
 const show=id=>{for(const o of OVS)$("#"+o).hidden=o!==id&&!(o==="map"&&["card","panel"].includes(id))};
 const click=()=>{AU.init();AU.k("click",.5);if(!S&&!BGM.on){BGM.start()}};
 let tT=0;function toast(s){const t=$("#toast");t.textContent=s;t.classList.toggle("hi",!$("#pin").hidden);t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),2200)}
@@ -70,6 +70,10 @@ function drawMap(){const C=CH[mc],m=$("#map");m.style.backgroundImage=`linear-gr
  $("#endB").classList.toggle("off",!cleared());
  const minC=Math.min(...SV.slot.map(COST));dot("teamB",minC<=SV.cd);dot("gachaB",SV.en>=PULL);dot("pinB",SV.mb>=30);dot("campB",CAMP.some(c=>(SV.camp[c.k]||0)<c.max&&campCost(c,SV.camp[c.k]||0)<=SV.co));dot("achB",ACH.some(a=>!SV.ach[a.id]&&a.v()>=a.g)||[1,2,3,4,5].some(i=>i<=titleI()&&!SV.seen["t"+i]));dot("dayB",SV.day<DAY());dot("weekB",weekLeft()>0&&cnt(SV.star)>=10)}
 const dot=(id,on)=>$("#"+id).classList.toggle("dot",!!on);
+/* 主页（1.0.1）：打开先到这里，点开始进地图 */
+function goHome(){PAUSE=false;S=null;x.clearRect(0,0,W,H);BGM.set("map");BGM.start();let i=0;while(i<99&&SV.star[i])i++;const c=Math.floor(i/10),L=makeLevel(c,i%10),n=cnt(SV.star);
+ $("#home").style.backgroundImage=`linear-gradient(180deg,rgba(8,6,18,.55),rgba(8,6,18,0) 34%,rgba(8,6,18,.12) 58%,rgba(8,6,18,.88)),url(bg/${CH[c].bg}.jpg)`;
+ $("#hGo").innerHTML=`<b>${n?"继续冒险":"开始冒险"}</b><small>第 ${c+1} 章 ${CH[c].n}　${L.no} ${L.name}</small>`;$("#hT").textContent=n?`${TITLE[titleI()][1]}　★ ${Object.values(SV.star).reduce((a,b)=>a+b,0)} / 300`:"弹弓塔防，守住奶蛙窝";mc=c;show("home")}
 function goMap(c){if(c!==undefined)mc=c;PAUSE=false;S=null;x.clearRect(0,0,W,H);BGM.set("map");BGM.start();show("map");drawMap()}
 $("#prev").onclick=()=>{click();mc=Math.max(0,mc-1);fixD();drawMap()};$("#next").onclick=()=>{click();mc=Math.min(9,mc+1);fixD();drawMap()};
 function fixD(){while(D&&!open_(mc*10,D))D--}
@@ -217,7 +221,9 @@ function vol(){AU.vol(SV.nos?0:.9,SV.nom?0:.38)}
 function drawSet(){openPanel("设置",`<div class="up"><div><b>音乐</b></div><button class="tg${SV.nom?"":" on"}" data-k="nom">${SV.nom?"关":"开"}</button></div><div class="up"><div><b>音效</b></div><button class="tg${SV.nos?"":" on"}" data-k="nos">${SV.nos?"关":"开"}</button></div><div class="up"><div><b>云存档</b><p id="clT">${cloudTxt()}</p></div><button class="ub" id="cSync">同步</button></div>${TEST?`<div class="up"><div><b>试玩：全部解锁</b><p>关卡、难度、伙伴全开，战力按关卡推荐来</p></div><button class="tg${SV.all?" on":""}" data-k="all">${SV.all?"开":"关"}</button></div><div class="up"><div><b>试玩：送一堆东西</b><p>弹珠 500、糖果 2000、金币 2000、能量 600</p></div><button class="ub" id="give">领取</button></div>`:""}<div class="up"><div><b>震动</b><p>安卓手机打中怪会震一下</p></div><button class="tg${SV.nov?"":" on"}" data-k="nov">${SV.nov?"关":"开"}</button></div><p class="cnt" id="pk">奶蛙冒险队 v${VER}　奶蛙工作室</p>`);
  let pk=0;$("#pk").onclick=()=>{AU.init();AU.play(pk%2?"gaga":"laugh1",.8);if(++pk===10){SV.st.poke=1;save();achScan()}};
  on(".tg",b=>{SV[b.dataset.k]=SV[b.dataset.k]?0:1;if(b.dataset.k==="all"&&!SV.all){SV.team=SV.team.map((k,i)=>SV.own[k]?k:blankSV().team[i]);fixD()}save();vol();click();drawSet()});$("#cSync").onclick=async()=>{click();if(CLOUD==="off")return toast("在 B站 里打开才有云存档");if(CLOUD==="wait")return cloudLoad();await upload();toast(cloudTxt())};if(TEST)$("#give").onclick=()=>{click();gain({mb:500,cd:2000,co:2000,en:600});toast("都给你了")}}
-$("#setB").onclick=()=>{click();drawSet()};
+$("#setB").onclick=()=>{click();drawSet()};$("#homeB").onclick=()=>{click();goHome()};$("#hGo").onclick=()=>{click();AU.play("laugh1",.8);goMap(mc)};
+for(const[a,b]of[["hA","achB"],["hW","weekB"],["hE","endB"],["hB","bookB"],["hS","setB"]])$("#"+a).onclick=()=>{goMap(mc);$("#"+b).click()};
 
-vol();$(".ver").textContent="v"+VER;
-ready.then(()=>{window.__built=1;const bt=$("#boot");if(bt)bt.remove();for(let i=0;i<99;i++)if(SV.star[i])mc=Math.floor((i+1)/10);buildBase();goMap(mc);requestAnimationFrame(loop)});cloudLoad();
+vol();document.querySelectorAll(".ver").forEach(e=>e.textContent="v"+VER);
+/* 等全部脚本读完再画主页：主页要用 feats.js、mail.js 里的东西 */
+Promise.all([ready,new Promise(r=>document.readyState==="loading"?document.addEventListener("DOMContentLoaded",r):r())]).then(()=>{window.__built=1;const bt=$("#boot");if(bt)bt.remove();for(let i=0;i<99;i++)if(SV.star[i])mc=Math.floor((i+1)/10);buildBase();goHome();requestAnimationFrame(loop)});cloudLoad();

@@ -63,18 +63,19 @@ const CH=[
 for(const c of CH){FOES_CHECK(c)}function FOES_CHECK(c){for(const k of c.pool)if(!FOES[k])console.error("缺怪",k)}
 const TRAIT={split:{n:"分裂",c:"#9be37a"},fast:{n:"疾速",c:"#ffd23e"},shield:{n:"护盾",c:"#7fd8ff"},call:{n:"召唤",c:"#ff8ad0"}};
 /* 数值：j=难度序号（普通第 i 关=i，困难 +42，噩梦 +84）。PWR 是这一关需要的战力，怪血、咬窝都跟着它走。改数值先跑 tools/sim.cjs */
-const CFG={g:1.055,dj:42,k:1,c0:110,cg:1.068,am:1.02,an:.62,kk:.42,ck:9};
+/* 1.0.1 整体加难（用户 12-22：「再难一些，不用担心玩家过不了」）：k 血量、kr 从第几关爬满、ak 咬窝、sp 走路速度、nx 每波多几只 */
+const CFG={g:1.055,dj:42,k:2.6,kr:14,ak:1.35,sp:1.1,nx:2,c0:110,cg:1.068,am:1.02,an:.70,kk:.42,ck:9};
 const DIFF=[{n:"普通",k:"star",c:"#ffd23e"},{n:"困难",k:"hard",c:"#ff8a5a"},{n:"噩梦",k:"hell",c:"#d07aff"}];
-const PWR=j=>Math.pow(CFG.g,j),HPK=j=>PWR(j)*(1+1.25*(1-Math.exp(-j/14)))*CFG.k*(1+CFG.kk*Math.min(1,j/80)),ATKK=j=>Math.pow(PWR(j),CFG.an);
+const PWR=j=>Math.pow(CFG.g,j),HPK=j=>PWR(j)*(1+1.25*(1-Math.exp(-j/14)))*(1.15+(CFG.k-1.15)*Math.min(1,j/CFG.kr))*(1-.26*Math.min(1,Math.max(0,j-55)/30))*(1+CFG.kk*Math.min(1,j/80)),ATKK=j=>Math.pow(PWR(j),CFG.an)*(j?CFG.ak:1);
 const DMGK=lv=>Math.pow(1.075,lv-1),COST=lv=>Math.round(CFG.c0*Math.pow(CFG.cg,lv-1)),NESTK=lv=>Math.round(100*Math.pow(1.05,lv-1));
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* 关卡：同一关每次都一样（按关号当种子）。c、l 从 0 起；第 5 关小首领，第 10 关章末首领，其余关夹精英 */
 function makeLevel(c,l,d=0){const C=CH[c],i=c*10+l,j=i+d*CFG.dj,R=rng(i*7919+13+d*101),boss=l===4?C.mini:l===9?C.boss:null;
  const open=Math.min(C.pool.length,(c?3:2)+Math.floor(l*.62)),nW=boss?3:l<2&&!c?3:4,waves=[];
- for(let w=0;w<nW;w++){const list=[],n=5+w*2+Math.floor(l*.35)+Math.floor(c*.3),lo=Math.max(0,Math.floor(open*(w/nW)*.6)-1);
+ for(let w=0;w<nW;w++){const list=[],n=5+w*2+Math.floor(l*.35)+Math.floor(c*.3)+(i>1?CFG.nx:0),lo=Math.max(0,Math.floor(open*(w/nW)*.6)-1);
   for(let q=0;q<n;q++){const k=C.pool[lo+Math.floor(R()*(open-lo))];list.push({k,lane:Math.floor(R()*3),t:q*(1.55-w*.1-c*.03)+R()*.5})}
   if(w&&R()<.7){const lane=Math.floor(R()*3),k=C.pool[c?0:1];for(let q=0;q<4;q++)list.push({k,lane,t:n*.8+q*.38})}
-  if(!boss&&(i>1)&&w===nW-1){const ks=Object.keys(TRAIT).slice(0,c+d?8:4),m=1+(l>6)+(c>4&&l>2)+d;for(let q=0;q<m;q++)list.push({k:C.pool[Math.max(0,open-1-Math.floor(R()*2))],lane:Math.floor(R()*3),t:n*.5+q*3,elite:ks[Math.floor(R()*ks.length)]})}
+  if(!boss&&(i>1)&&w===nW-1){const ks=Object.keys(TRAIT).slice(0,c+d?8:4),m=1+(l>4)+(c>0&&l>2)+(c>4)+d;for(let q=0;q<m;q++)list.push({k:C.pool[Math.max(0,open-1-Math.floor(R()*2))],lane:Math.floor(R()*3),t:n*.5+q*3,elite:ks[Math.floor(R()*ks.length)]})}
   waves.push(list.sort((a,b)=>a.t-b.t))}
  if(boss){const list=[{k:boss,lane:1,t:1.2}];if(BOSS[boss].twin)list.push({k:BOSS[boss].twin,lane:2,t:2});for(let q=0;q<5+Math.floor(c/2);q++)list.push({k:C.pool[Math.floor(R()*Math.min(3,open))],lane:Math.floor(R()*3),t:7+q*3.6});waves.push(list)}
  /* 怪池里厚皮怪多的关会突然难很多，按总血量往平均值拉一拉 */

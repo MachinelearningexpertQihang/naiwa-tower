@@ -2,12 +2,12 @@
    三条路的怪往下走，路尽头是奶蛙窝。每条路一只守卫自动打；玩家拉弹弓把弹手弹出去：骑士=穿透，功夫=反弹连击，茶壶=爆炸。
    0.1：10 章 100 关 + 无尽；29 个首领各有招牌本事（AB 是主动招，data.js 的 BOSS 里写被动）；精英怪四种词条。 */
 "use strict";
-const VER="1.0.0";
+const VER="1.0.1";
 const cv=document.getElementById("cv"),x=cv.getContext("2d");
 let W=405,H=720,DPR=1,LX=[],LINE=0,GY=0,SY=0,TOP=86;
-/* 安全区：SAT 顶部让出多少、SAB 底部让出多少。B站 包都是 0；百度包由 baidu.js 给 window.SAFE */
+/* 安全区：SAT 顶部让出多少、SAB 底部让出多少。B站 包由 bili.js、百度包由 safe.js 给 window.SAFE */
 let SAT=0,SAB=0;
-function resize(){const sf=window.SAFE?SAFE():0;SAT=sf?sf.t:0;SAB=sf?sf.b:0;TOP=86+SAT;W=Math.min(innerWidth,480);H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";x.setTransform(DPR,0,0,DPR,0,0);
+function resize(){const sf=window.SAFE?SAFE():0;SAT=sf?sf.t:0;SAB=sf?sf.b:0;TOP=(SAT?74:86)+SAT;W=Math.min(innerWidth,480);H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";x.setTransform(DPR,0,0,DPR,0,0);
  LX=[W*.2,W*.5,W*.8];LINE=H-240-SAB;GY=H-200-SAB;SY=H-82-SAB;if(window.__built)buildBase()}
 resize();addEventListener("resize",resize);
 const $=s=>document.querySelector(s);
@@ -151,7 +151,7 @@ function update(dt){if(S.pick)return;S.kx*=Math.pow(.0004,dt);S.ky*=Math.pow(.00
   f.sqv+=(-160*f.sq-14*f.sqv)*dt;f.sq+=f.sqv*dt;f.hrv+=(-120*f.hr-10*f.hrv)*dt;f.hr+=f.hrv*dt;
   if(f.kb>0){f.y-=f.kb*dt*14;f.kb=Math.max(0,f.kb-dt*60)}
   const stop=S.L.week&&f.boss?TOP+120*FS:LINE-f.r*.35;
-  if(f.y<stop){const sp=f.stun>0?0:f.spd*FS*S.m.foeSpd*(f.slw>0?.55:1)*(!f.boss&&f.elite!=="rally"&&S.foes.some(q=>q.elite==="rally"&&!q.dead&&q.lane===f.lane)?1.45:1)*(f.rush>0?9:1)*(f.cast&&f.cast.brk?.2:1)*(f.enr?1.7:1)*(f.rage?1+(1-f.hp/f.max)*1.1:1)*(f.heads?.4+f.hd*.3:1)*(1+(f.gw||0)*2)*(1+(f.hr2||0))*(f.ab&&f.ab.includes("holy")&&!f.holy?1.5:1)*(S.lim&&f.y>S.lim?0:1);f.y+=sp*dt*(f.kb>0?.3:1);f.ph+=dt*f.spd*.2*(f.step/8);if(f.ph>f.nextDust){f.nextDust=f.ph+Math.PI;if(!f.slither&&Math.random()<.5)S.parts.push({k:"dust",x:f.x+rnd(-f.r*.4,f.r*.4),y:f.y+f.r*.85,vx:rnd(-20,20),vy:-10,life:.45,max:.45,c:"#a89070",sz:rnd(5,9)})}}
+  if(f.y<stop){const sp=f.stun>0?0:f.spd*CFG.sp*FS*S.m.foeSpd*(f.slw>0?.55:1)*(!f.boss&&f.elite!=="rally"&&S.foes.some(q=>q.elite==="rally"&&!q.dead&&q.lane===f.lane)?1.45:1)*(f.rush>0?9:1)*(f.cast&&f.cast.brk?.2:1)*(f.enr?1.7:1)*(f.rage?1+(1-f.hp/f.max)*1.1:1)*(f.heads?.4+f.hd*.3:1)*(1+(f.gw||0)*2)*(1+(f.hr2||0))*(f.ab&&f.ab.includes("holy")&&!f.holy?1.5:1)*(S.lim&&f.y>S.lim?0:1);f.y+=sp*dt*(f.kb>0?.3:1);f.ph+=dt*f.spd*.2*(f.step/8);if(f.ph>f.nextDust){f.nextDust=f.ph+Math.PI;if(!f.slither&&Math.random()<.5)S.parts.push({k:"dust",x:f.x+rnd(-f.r*.4,f.r*.4),y:f.y+f.r*.85,vx:rnd(-20,20),vy:-10,life:.45,max:.45,c:"#a89070",sz:rnd(5,9)})}}
   else if(f.elite==="bomb"&&!f.boss){f.dead=true;nestHurt(f.atk*2.2,f.x);shake(16);S.flash=.2;AU.k("boomx",.9);impact(f.x,LINE,"火",2.4);poof(f)}
   else if(S.L.week&&f.boss)f.y=stop;
   else{f.y=stop;if(f.stun>0)continue;f.bite-=dt;f.lunge=Math.max(0,f.lunge-dt*5);if(f.bite<=0){f.bite=1.1;f.lunge=1;nestHurt(f.atk,f.x);if(S.m.thorn&&!f.dead){hurt(f,f.max*S.m.thorn*(f.boss?.12:1),f.el,{quiet:1});if(f.dead)continue}AU.play("k_claw",.45,rnd(.9,1.1),(f.x/W-.5)*.8);AU.k("knock",.35,.8);shake(f.boss?10:3);

@@ -12,7 +12,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));SRC="/home/claude/naiwa-adventur
 shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT+"/img");os.makedirs(OUT+"/sfx")
 rd=lambda p:open(p,encoding="utf8").read()
 def wr(n,s):open(OUT+"/"+n,"w",encoding="utf8").write(s)
-F={n:rd(SRC+"/"+n) for n in["index.html","style.css","audio.js","lore.js","data.js","data2.js","game.js","meta.js","pinball.js","guide.js","feats.js"]}
+F={n:rd(SRC+"/"+n) for n in["index.html","style.css","audio.js","lore.js","data.js","data2.js","game.js","meta.js","pinball.js","guide.js","feats.js","mail.js"]}
 def sub(n,a,b,c=1):
     assert F[n].count(a)==c,(n,a[:70],F[n].count(a));F[n]=F[n].replace(a,b)
 def cut(n,a,z,b):
@@ -42,9 +42,12 @@ window.addEventListener("load",function(){for(var i=0;i<6;i++)next()})})();
 """%json.dumps(names))
 # ---- 页面 ----
 sub("index.html",'<script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>\n',"")
-sub("index.html",'<script src="follow.js"></script><script src="sx.js"></script>','<script src="sound.js"></script>')
+sub("index.html",'<script src="bili.js"></script><script src="follow.js"></script><script src="sx.js"></script>','<script src="sound.js"></script>')
+sub("index.html",'<script src="zan.js"></script>',"");sub("index.html",'<button id="hZ" hidden>赞赏</button>',"");sub("index.html",'<button id="hR">排行榜</button>',"")
+i=F["mail.js"].index("/* 排行榜：");j=F["mail.js"].index("/* 从主页打开的面板");F["mail.js"]=F["mail.js"][:i]+F["mail.js"][j:]
+sub("mail.js",'$("#hR").onclick=()=>{click();drawRank()};',"");F["mail.js"]=F["mail.js"].replace("信箱和排行榜也都放在主页","信箱也放在主页").replace(" + 排行榜（1.0.1）","")
 sub("index.html",'<link rel="stylesheet" href="style.css">','<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="safe.css">\n<script src="safe.js"></script>')
-sub("index.html","全服讨伐","每周讨伐")
+sub("index.html","全服讨伐","每周讨伐",2)
 wr("safe.js","""/* 全面屏安全区：顶部让出状态栏/灵动岛和右上角返回键那一行，底部 86px 内不放按钮和要看的字；背景照样铺满 */
 (function(){var touch=false;try{touch=matchMedia("(pointer:coarse)").matches||("ontouchstart" in window)}catch(e){}
 function inset(){try{var p=document.createElement("div");p.style.cssText="position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden";document.documentElement.appendChild(p);var h=p.getBoundingClientRect().height||0;p.remove();return h}catch(e){return 0}}
@@ -85,6 +88,8 @@ F["game.js"]=re.sub(r"/\* 安全区：.*?\*/","/* 安全区：顶部、底部让
 cut("meta.js",'<div class="up"><div><b>震动</b>','<p class="cnt" id="pk">',"")
 sub("game.js","try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}","")
 sub("data2.js","次全服讨伐","次每周讨伐")
+i=F["style.css"].index("/* 只能在 B站 里玩 */");j=F["style.css"].index("text-decoration:none}\n",i)+len("text-decoration:none}\n");F["style.css"]=F["style.css"][:i]+F["style.css"][j:]
+F["mail.js"]=F["mail.js"].replace('if(CLOUD==="wait")return toast("云存档还在读，等几秒再领");',"").replace("；合并只往前走，换手机不会重复领","")
 for n in F:wr(n,F[n])
 for n in list(F)+["sound.js","safe.js"]:
     if n.endswith(".js"):subprocess.run(["node","--check",OUT+"/"+n],check=True)
