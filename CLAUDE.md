@@ -61,12 +61,12 @@
 | 奶蛙冒险队 | naiwa-adventure（仓库 adventure/） | 1.0.0（已上线：bilibili.com/toy/naiwaadventure；1.0：guide.js 前 3 关新手教学、打击感、feats.js 成就 75 个 + 称号；0.2.2 关掉试玩按钮、修弹珠台被下注按钮压住、加载画面；百度包 naiwa-adventure-baidu-v1.0.0.zip，用 tools/baidu/build_adventure.py 打；关注门：1-1 免费，1-2 起、讨伐、无尽都要关注；100 关 × 普通/困难/噩梦、61 个伙伴 + 扭蛋、弹珠台、营地、塔况 + 奇遇、全服讨伐、45 成就、图鉴、14 首音乐、云存档；meta.js 的 TEST 必须是 0；调数值用 adventure/tools/sim.cjs；设计文档 docs/奶蛙冒险队.md） |
 | 奶蛙单词包 | naiwa-words（仓库 words/） | 0.1.0（**用户否掉、暂停中**，复工前先读设计文档末尾；拆卡包学英语，240 词 × 12 主题，荷叶地图闯关；每天新词 50，三连后 100；设计文档 docs/奶蛙单词包.md；词库改 tools/words*.txt，发音 tools/tts.py，打包 tools/build_toy.py；测试 tools/look.cjs、rules.cjs） |
 | 奶蛙网球 | naiwa-tennis（仓库 tennis/） | 0.1.0（单机，未上线；竖屏 3D 双打，照 Switch 运动的网球；7 队对手、连拍挑战、捏脸、大招；第一场免费后要关注；模型 tools/frog.py 按用户给的参考图捏；测试 tools/look.cjs、real.cjs、sim.cjs，打包 tools/build_toy.py；设计文档 docs/奶蛙网球.md） |
-| 奶蛙大乱斗 | naiwa-brawl（仓库 brawl/） | 0.2.0（单机，未上线；**二维重做**：原版奶蛙图 + 手绘背景 + 9 张场地；9 只奶蛙；抽象动作和炸裂音效；闯关 9 场、单挑/混战、练习；第一场免费后要关注；sim.js 战斗核心没变，联机可用；场地图 tools/stage.py，动作检查 tools/poses.cjs，真触摸 tools/real.cjs，平衡 bal.cjs；设计文档 docs/奶蛙大乱斗.md） |
+| 奶蛙大乱斗 | naiwa-brawl（仓库 brawl/） | 0.3.0（未上线；**影子对决** duel.js：录 60 秒 → 影子塞进分享链接 → 朋友跟影子打，不用服务器；真联机在首页锁着写「之后上线」；按键重画；**二维重做**：原版奶蛙图 + 手绘背景 + 9 张场地；9 只奶蛙；抽象动作和炸裂音效；闯关 9 场、单挑/混战、练习；第一场免费后要关注；sim.js 战斗核心没变，联机可用；场地图 tools/stage.py，动作检查 tools/poses.cjs，真触摸 tools/real.cjs，平衡 bal.cjs；设计文档 docs/奶蛙大乱斗.md） |
 | 游戏厅 | hub/ | 3.3（冒险队 1.0 说明；3.2：加了冒险队，toy=naiwaadventure；去掉封面慢放大、常驻扫光，拖动每帧一次，奶蛙池只在看着时查。3.1：去掉毛玻璃 backdrop-filter、90px 模糊光晕、满屏颗粒层，变卡的元凶；加了彩票店（toy 未填，先走搜索）、推币机 1.7.1；Switch 式横屏：B站 里 setContainerMode 横屏+沉浸，竖着就整块转 90°；左大封面+启动游戏，右「选择游戏」列表，第一个是奶蛙池·实时；POOL.toy 待填） |
 
 ## 待办
 - 奶蛙网球：用户说「还可以，但初始奶蛙建模还是有点奇怪，先这样」；以后修正面观感；联机等服务器。
-- 奶蛙大乱斗：0.2.0 等用户真机反馈；用户说 UI 审美不错。没做：新手教学、联机（买服务器/备案指引网页在 server-guide/，用户办好后发来域名、地域、权限状态，再给安装命令；见 docs/奶蛙网球_大乱斗.md）。
+- 奶蛙大乱斗：0.3.0 等用户真机反馈；用户说 UI 审美不错。没做：新手教学、真联机（首页已锁，代码还没写；买服务器/备案指引网页在 server-guide/，用户办好后发来域名、地域、权限状态，再给安装命令；见 docs/奶蛙网球_大乱斗.md）。
 - 奶蛙单词包：暂停，等用户说继续；上线后把自己的宣传片 BV 号加进 core.js 的 TRI_VIDEOS 第一个；之后加新主题、进游戏厅。
 - 奶蛙冒险队：1.0 和百度包等用户真机反馈；难度不用调（用户说不在乎玩家卡在哪）；每日小任务没做。
 - 冒险队宣传片 30 秒：成片在 `naiwa 6-10/`，工程在 promo/adventure/。用户定的：直接说清楚「超震撼的塔防」+ 讲玩法，不要「弹回去」「拉满松手」这类怪词；主角用用户给的高清黄色奶蛙（promo/adventure/nw.png）；结尾「B站 搜 奶蛙游戏厅」。
