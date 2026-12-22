@@ -35,7 +35,7 @@ async function render(log){const C=new OfflineAudioContext(2,SR*30,SR),B={};cons
  const RT=[38,34,41,36];
  impact(8,1.25);drums(8,17,1);ost(8,17,RT,0,1);
  mel([[0,2.9,74],[3,1,77],[4,1.9,81],[6,1,79],[7,1,77],[8,1.9,76],[10,1,77],[11,1,79],[12,2.9,81],[15,1,79],[16,2,82]],8,0,.95);
- for(const t of[10,11,12,12.5,13,16])impact(t,.5);riser(13.5,1,.35);impact(14.5,.85);fx("k_levelup",14.55,.6);fx("laugh2",14.75,.75);fx("laugh3",13.05,.8);
+ for(const t of[10,11.5,13,16])impact(t,.55);riser(13.5,1,.35);impact(14.5,.85);fx("k_levelup",14.55,.6);fx("laugh2",14.75,.75);fx("laugh3",13.05,.8);
  // —— 17~18 静 ——
  heart(17.05,.8);heart(17.55,.95);nt("cello",38,17,1,.5,STR,.2);nt("string_ensemble_1",86,17.1,.85,.09,STR,.5);riser(17.45,.53,.35);fx("k_boss",17.45,.5,.55);
  // —— 18~20 集结 ——
