@@ -10,7 +10,7 @@ const AU={ctx:null,master:null,sfx:null,mus:null,buf:{},gate:{},on:true,bad:0,su
  build(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=new C;this.ctx=c;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(c.destination);
   this.master=c.createGain();this.master.connect(comp);this.sfx=c.createGain();this.sfx.gain.value=this.vS;this.sfx.connect(this.master);this.mus=c.createGain();this.mus.gain.value=this.vM;this.mus.connect(this.master);
   c.onstatechange=()=>{if(this.ctx===c&&c.state!=="running"&&!document.hidden&&!this.sus)this.bad=1};
-  this.buf={};const W=window.__AV_SX||{};for(const k in W){try{const bin=atob(W[k]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);c.decodeAudioData(a.buffer,b=>{this.buf[k]=b},()=>{})}catch(e){}}
+  this.buf={};if(window.AV_FILES)AV_FILES(c,this.buf);const W=window.__AV_SX||{};for(const k in W){try{const bin=atob(W[k]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);c.decodeAudioData(a.buffer,b=>{this.buf[k]=b},()=>{})}catch(e){}}
   try{c.resume().catch(()=>{})}catch(e){}if(typeof BGM!=="undefined"&&BGM.on){BGM.on=false;BGM.start()}return c},
  /* 每次点屏幕都调：没建就建，停了就 resume，resume 不动就重建（数字门的做法） */
  init(){if(!this.ctx){try{this.build()}catch(e){}return this.ctx}if(document.hidden)return this.ctx;

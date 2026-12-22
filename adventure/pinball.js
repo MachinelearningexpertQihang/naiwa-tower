@@ -24,7 +24,7 @@ function pStep(dt){const G=P0;G.t+=dt;G.cool-=dt;if(G.fever>0)G.fever-=dt;G.mx=1
  G.balls=G.balls.filter(b=>!b.dead);for(const p of G.parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt}G.parts=G.parts.filter(p=>p.t>0);for(const t of G.txt){t.t-=dt;t.y-=26*dt}G.txt=G.txt.filter(t=>t.t>0)}
 /* ---------- 画 ---------- */
 let pBase=null;
-function pinSize(){const b=pc.parentElement.getBoundingClientRect(),s=Math.min(b.width/PB.W,b.height/PB.H),d=Math.min(2,devicePixelRatio||1);pScale=s*d;pc.width=PB.W*pScale;pc.height=PB.H*pScale;pc.style.width=PB.W*s+"px";pc.style.height=PB.H*s+"px";
+function pinSize(){const b=pc.parentElement.getBoundingClientRect(),s=Math.min((b.width-16)/PB.W,(b.height-18)/PB.H),d=Math.min(2,devicePixelRatio||1);pScale=s*d;pc.width=PB.W*pScale;pc.height=PB.H*pScale;pc.style.width=PB.W*s+"px";pc.style.height=PB.H*s+"px";
  pBase=document.createElement("canvas");pBase.width=pc.width;pBase.height=pc.height;const g=pBase.getContext("2d");g.scale(pScale,pScale);const bg=IMG["bg_low3"];g.fillStyle="#2a1a3a";g.fillRect(0,0,360,560);if(bg){const k=Math.max(360/bg.width,560/bg.height);g.globalAlpha=.55;g.drawImage(bg,(360-bg.width*k)/2,0,bg.width*k,bg.height*k);g.globalAlpha=1}
  let q=g.createLinearGradient(0,0,0,560);q.addColorStop(0,"rgba(30,14,50,.55)");q.addColorStop(.5,"rgba(30,14,50,.25)");q.addColorStop(1,"rgba(16,6,30,.85)");g.fillStyle=q;g.fillRect(0,0,360,560);
  g.fillStyle="rgba(0,0,0,.35)";g.beginPath();g.roundRect(66,MY-4,228,34,17);g.fill();
@@ -50,5 +50,5 @@ pc.addEventListener("pointerdown",e=>{AU.init();if(!P0)return;P0.aim=pinPt(e);tr
 pc.addEventListener("pointerup",()=>{const v=pinVec();if(P0)P0.aim=null;if(v)launch(v)});pc.addEventListener("pointercancel",()=>{if(P0)P0.aim=null});
 let pLast=0,pUI=0;function pinLoop(t){if(!P0||$("#pin").hidden){P0=null;return}requestAnimationFrame(pinLoop);const dt=Math.min(.034,(t-pLast)/1000);pLast=t;pStep(dt);pinDraw();if(t-pUI>120){pUI=t;$("#pCur").innerHTML=cur4()}if(P0.dirty&&!P0.balls.length){P0.dirty=0;save()}}
 function drawBet(){$("#bets").innerHTML=[1,5,20,100].map(b=>`<button class="${b===bet?"on":""}" data-b="${b}">${b} 颗</button>`).join("");on("#bets button",b=>{click();bet=+b.dataset.b;drawBet()})}
-$("#pinB").onclick=async()=>{click();await need(["bg_low3","nw"]);show("pin");BGM.set("pin");pinNew();pinSize();drawBet();$("#pCur").innerHTML=cur4();pLast=performance.now();requestAnimationFrame(pinLoop);if(!SV.seen.pin){SV.seen.pin=1;save();toast("按住往下拖：方向是角度，拖得越远越用力")}};
+$("#pinB").onclick=async()=>{click();await need(["bg_low3","nw"]);show("pin");BGM.set("pin");pinNew();drawBet();$("#pCur").innerHTML=cur4();pinSize();pLast=performance.now();requestAnimationFrame(pinLoop);if(!SV.seen.pin){SV.seen.pin=1;save();toast("按住往下拖：方向是角度，拖得越远越用力")}};
 $("#pinX").onclick=()=>{click();if(P0&&P0.dirty)save();P0=null;goMap()};addEventListener("resize",()=>{if(P0)pinSize()});

@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:50% 50%;overflow:hidden;border-radius:0}
 /* 环境光 */
-.amb{position:absolute;inset:-12%;pointer-events:none;transition:opacity 1.2s var(--ease)}
+.amb{position:absolute;inset:-12%;pointer-events:none;transition:opacity .6s linear;contain:strict}
 .amb::before,.amb::after{content:"";position:absolute;border-radius:50%}
 .amb::before{left:-8%;top:-10%;width:70%;height:80%;background:radial-gradient(closest-side,rgba(var(--a1),.55),transparent)}
 .amb::after{right:-10%;bottom:-20%;width:60%;height:80%;background:radial-gradient(closest-side,rgba(var(--a2),.45),transparent)}
@@ -36,8 +36,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .pillS img{width:26px;height:26px;border-radius:6px}
 /* 左：大封面 */
 .hero{position:absolute;left:36px;top:96px;width:868px;height:592px;border-radius:30px;overflow:hidden;background:#111;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08)}
-.hero .im{position:absolute;inset:0 0 0 22%;background-size:cover;background-position:center;transform:scale(1.04);transition:transform 6s linear;will-change:transform}
-.hero.on .im{transform:scale(1.1)}
+.hero .im{position:absolute;inset:0 0 0 22%;background-size:cover;background-position:center}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,7,10,.96) 0%,rgba(6,7,10,.9) 42%,rgba(6,7,10,.35) 66%,transparent 85%),linear-gradient(0deg,rgba(6,7,10,.7),transparent 45%);pointer-events:none}
 .hero .bd{position:absolute;left:52px;bottom:48px;width:520px;z-index:2}
 .hero .tg{display:flex;gap:10px;align-items:center;margin-bottom:14px;font-size:17px;color:var(--ink2);font-weight:600}
@@ -50,12 +49,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .hero .acts{display:flex;gap:14px;align-items:center}
 .go{position:relative;height:68px;padding:0 40px 0 34px;border-radius:999px;background:linear-gradient(180deg,#FFF3B0,#FFD54A);color:#2a1d00;font-size:24px;font-weight:900;letter-spacing:.08em;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(255,200,60,.35),inset 0 2px 0 rgba(255,255,255,.7);overflow:hidden}
 .go i{width:0;height:0;border-left:18px solid #2a1d00;border-top:11px solid transparent;border-bottom:11px solid transparent}
-.go::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:sheen 3.6s 1s infinite}
+.go::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:sheen 3.6s .6s 1}
 @keyframes sheen{0%,70%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(1400%) skewX(-20deg)}}
 .go.ing{filter:saturate(.6)}
 .go2{height:56px;padding:0 24px;border-radius:999px;font-size:18px;font-weight:700;background:var(--glass);box-shadow:var(--edge);background-color:rgba(28,30,40,.86)}
 .hero .live{display:inline-flex;align-items:center;gap:8px;color:#ff8a9a;font-weight:800}
-.hero .live i{width:10px;height:10px;border-radius:50%;background:#ff4d6a;animation:ping 1.6s infinite} @keyframes ping{50%{opacity:.3}}
+.hero .live i{width:10px;height:10px;border-radius:50%;background:#ff4d6a;animation:ping 1.6s steps(2) infinite} @keyframes ping{50%{opacity:.3}}
 .pnum{font-size:84px;font-weight:900;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .pnum small{font-size:24px;font-weight:700;color:var(--ink2);margin-left:10px}
 .plus{position:absolute;font-size:30px;font-weight:900;color:var(--gold);animation:up 1.2s var(--ease) forwards;pointer-events:none}
@@ -68,14 +67,14 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .side h2 span{font-size:15px;color:var(--ink3);font-weight:600;letter-spacing:0}
 .lst{position:relative;flex:1;overflow:hidden;border-radius:18px;touch-action:none}
 .lsIn{position:absolute;left:0;right:0;top:0;padding:8px 6px 8px;will-change:transform}
-.it{display:flex;align-items:center;gap:14px;width:100%;height:104px;margin-bottom:12px;padding:8px;border-radius:20px;text-align:left;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:transform .25s var(--ease),background .25s}
+.it{display:flex;align-items:center;gap:14px;width:100%;height:104px;margin-bottom:12px;padding:8px;border-radius:20px;text-align:left;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);contain:layout paint}
 .it .th{width:132px;height:88px;flex:none;border-radius:14px;background-size:cover;background-position:center;position:relative}
 .it .th em{position:absolute;left:6px;top:6px;font-style:normal;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(var(--c1),.95);color:#fff}
 .it .th em.xmas{background:linear-gradient(90deg,#14713f,#c8102e)}
 .it .th em.live{background:#ff4d6a}
 .it b{display:block;font-size:18px;font-weight:800;line-height:1.25}
 .it small{display:block;margin-top:4px;font-size:14px;color:var(--ink3)}
-.it.on{background:rgba(255,255,255,.14);box-shadow:0 0 0 4px var(--gold),0 10px 30px rgba(0,0,0,.4);transform:scale(1.02)}
+.it.on{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 4px var(--gold)}
 .it.soon{opacity:.6}
 .arr{display:flex;justify-content:center;gap:16px;margin-top:10px}
 .arr button{width:64px;height:44px;border-radius:999px;background:var(--glass);box-shadow:var(--edge);font-size:22px;font-weight:900;color:var(--ink2)}
@@ -101,7 +100,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .rotTip{position:absolute;right:20px;bottom:14px;font-size:13px;color:var(--ink3)}
 .ver{position:absolute;left:40px;bottom:8px;font-size:12px;color:var(--ink3)}
-@media (prefers-reduced-motion:reduce){.go::after,.hero .live i{animation:none}.hero .im{transition:none}}
+@media (prefers-reduced-motion:reduce){.go::after,.hero .live i{animation:none}}
 </style></head>
 <body>
 <div id="stage">
@@ -118,12 +117,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
  <section class="log" id="log" hidden><div class="logIn" id="logIn"></div></section>
  <div class="zbox" id="zbox" hidden><div class="card"><img src="zanshang.jpg" alt="微信赞赏码"><h3>请作者喝杯奶茶</h3><p>在微信里打开：长按二维码识别<br>在别的地方：截图后用微信扫一扫，从相册选图</p><button class="go2" id="zX">好的</button></div></div>
  <div class="toast" id="toast"></div>
- <div class="ver">v3.1</div>
+ <div class="ver">v3.2</div>
 </div>
 <script src="vox.js"></script>
 <script>
 /* ===== 游戏列表（和 2.x 同一份数据：v 版本、nw 角标、gn 类型、dt 更新日期、up 更新内容） ===== */
 const GAMES=[
+ {k:"adventure",n:"奶蛙冒险队",v:"0.2.2",nw:"新游戏",hot:1,toy:"naiwaadventure",q:"奶蛙冒险队",cat:["new","act"],gn:"弹弓 · 塔防 · 扭蛋",dt:"12-22",
+  hl:"三条路的怪一起冲过来，拉开弹弓把奶蛙弹出去，守住奶蛙窝！100 关、29 个首领，扭蛋抽 61 个伙伴组队。",
+  ds:"弹弓塔防：守卫自动打，你拉弹弓弹飞奶蛙。100 关、61 个伙伴、三种难度。",
+  up:"0.2.2：正式版——关卡一关一关解锁，打开时有加载画面。0.2：100 关分普通、困难、噩梦三种难度；61 个伙伴和扭蛋机；弹珠台、营地、45 个成就、每周全服讨伐、14 首音乐。"},
  {k:"lottery",n:"奶蛙彩票店",v:"0.4.3",nw:"新游戏",hot:1,toy:"",q:"奶蛙彩票店",cat:["new","casual"],gn:"刮刮乐 · 全服奖池 · 财富榜",dt:"12-22",
   hl:"每月一期，全服共享 10 亿奶蛙币奖池：撕开卡包、刮开银箔，三个一样就中奖。特等奖 6666 万，名额刮完就没！",
   ds:"刮刮乐：每月一期 10 亿奖池，三个一样就中奖，名字上中奖墙和财富榜。",
@@ -132,10 +135,10 @@ const GAMES=[
   hl:"一台粉色 3D 娃娃机：爪子把奶蛙丢下去，两只一样的挤在一起就变成更大的，从奶蛙蛋一路挤到奶蛙大魔王！每只奶蛙都是一块亚克力立牌。",
   ds:"娃娃机合成：两只一样的奶蛙挤在一起就变大，一路挤到奶蛙大魔王。",
   up:"1.2.4：过红线 3 秒才输，被炸飞过红线的不算。1.2.3：过红线 2.5 秒才结束。1.2.1：更严格的红线，暂停里可以「结束这局，记下分数」。1.2：娃娃机大翻新——UFO 新爪子、跑马灯招牌、射灯和霓虹、全屏主页、机器放大。1.1：奶蛙变成亚克力立牌，有厚度、有反光。1.0：合成更爽（顿帧、闪光、震动）、快满倒计时、每日目标、晒成绩卡、全站排行榜、暂停存档。"},
- {k:"survivor",n:"奶蛙幸存者",v:"2.1.1",nw:"更新",hot:1,toy:"suivivor",q:"奶蛙幸存者",cat:["new","act"],gn:"割草 · 肉鸽 · 像素",dt:"12-21",
+ {k:"survivor",n:"奶蛙幸存者",v:"2.2.0",nw:"更新",hot:1,toy:"suivivor",q:"奶蛙幸存者",cat:["new","act"],gn:"割草 · 肉鸽 · 像素",dt:"12-22",
   hl:"怪一波一波冲过来，你只管走位，武器自己会打。新版本：电脑、iPad 横屏能玩了，前几波商店开业特价！",
   ds:"割草肉鸽：打完一波去安迪的小店买装备，凑进化、凑组合，打到停不下来。",
-  up:"2.1.1：暴击统一红色、持续伤害灰色；奶瓶环能砸金蛋；选角色时能看完整介绍。2.1：冰、火、雷、毒四种元素武器和装备，两两组合出 6 种元素反应；首领宝箱至少 2 件、优先开出缺的进化装备，小店也更容易刷到；后期精英不再贴脸刷、毒液不被爆炸挡住、特效限量不卡、闪避上限 50%；波末奶滴一下全飞过来不再闪。2.0：精英军团——第 18 波起军团长带 6 只精英，护盾、护卫、奶妈、补位互相配合，打倒军团长全军心大乱；同一项防御装备叠太多效果递减。1.9.1：后期更硬核——第 10 波起怪更肉（20 波约 1.7 倍血）、第 12 波起更痛（20 波约 1.4 倍伤害）、吸血每秒有上限、15 级后升级更慢。1.9：中后期精英更多、而且会配合——坚硬护卫同伴、治疗优先奶精英、疾速给周围加速、召唤和分裂继承同伴词条、自爆让同伴狂暴；第 12 波起精英小队（铁壁/冲锋/兵团/不死），死一只剩下的狂暴；奶滴控量；安迪的高级抽奖；结算页看奶滴来源；奶滴不再闪、更流畅；B站 里顶部不再被挡。1.8.1：后期首领波有时候两个大首领一起来。1.8：精英小怪带词条（疾速/坚硬/分裂/自爆/治疗/召唤），紧急任务「护送逃脱」，后期和无尽更难，后期物价上涨。1.6.1：神话（红色）品级——两把橙色武器、三个一样的装备都能往上合成，到神话吸附范围 +40%；地上的奶滴合得更快。1.6：电脑、iPad 横屏版（战场更宽）；电脑方向键修好了；商店前几波开业特价，第 1 波 5 折。1.5：从第 3 波起能救出笼子里的幸存者，最多带 4 个一起打，活着的越多奖励越多；奶滴变大、带金光，更好捡。1.4：新地图「深海」——深渊海沟、沉船湾、珊瑚礁、阳光浅海；主角换成了初始奶蛙。1.3：奶蛙之塔的 21 位首领、5 种新小怪、6 件新装备、每波小目标和图鉴。"},
+  up:"2.2.0：修好魔王锁血；精英小队、军团和首领更强，各有主动招式；奶滴收紧。2.1.1：暴击统一红色、持续伤害灰色；奶瓶环能砸金蛋；选角色时能看完整介绍。2.1：冰、火、雷、毒四种元素武器和装备，两两组合出 6 种元素反应；首领宝箱至少 2 件、优先开出缺的进化装备，小店也更容易刷到；后期精英不再贴脸刷、毒液不被爆炸挡住、特效限量不卡、闪避上限 50%；波末奶滴一下全飞过来不再闪。2.0：精英军团——第 18 波起军团长带 6 只精英，护盾、护卫、奶妈、补位互相配合，打倒军团长全军心大乱；同一项防御装备叠太多效果递减。1.9.1：后期更硬核——第 10 波起怪更肉（20 波约 1.7 倍血）、第 12 波起更痛（20 波约 1.4 倍伤害）、吸血每秒有上限、15 级后升级更慢。1.9：中后期精英更多、而且会配合——坚硬护卫同伴、治疗优先奶精英、疾速给周围加速、召唤和分裂继承同伴词条、自爆让同伴狂暴；第 12 波起精英小队（铁壁/冲锋/兵团/不死），死一只剩下的狂暴；奶滴控量；安迪的高级抽奖；结算页看奶滴来源；奶滴不再闪、更流畅；B站 里顶部不再被挡。1.8.1：后期首领波有时候两个大首领一起来。1.8：精英小怪带词条（疾速/坚硬/分裂/自爆/治疗/召唤），紧急任务「护送逃脱」，后期和无尽更难，后期物价上涨。1.6.1：神话（红色）品级——两把橙色武器、三个一样的装备都能往上合成，到神话吸附范围 +40%；地上的奶滴合得更快。1.6：电脑、iPad 横屏版（战场更宽）；电脑方向键修好了；商店前几波开业特价，第 1 波 5 折。1.5：从第 3 波起能救出笼子里的幸存者，最多带 4 个一起打，活着的越多奖励越多；奶滴变大、带金光，更好捡。1.4：新地图「深海」——深渊海沟、沉船湾、珊瑚礁、阳光浅海；主角换成了初始奶蛙。1.3：奶蛙之塔的 21 位首领、5 种新小怪、6 件新装备、每波小目标和图鉴。"},
  {k:"cash",n:"奶蛙牌：凑大钱",v:"1.2.2",nw:"新游戏",hot:1,toy:"naiwapai2",q:"奶蛙牌凑大钱",cat:["new","card","idle"],gn:"放置 · 增量 · 卡牌",dt:"12-15",
   hl:"欠了安迪一大笔奶滴，翻牌凑牌型来还债。牌桌每 2 秒自己翻一次，数字从「万」一路滚到「无量大数」。",
   ds:"翻牌凑牌型赚奶滴，开牌桌、请帮手、转生戴王冠，看数字越滚越大。",
@@ -185,7 +188,7 @@ function coverCol(g){return new Promise(res=>{if(COL[g.k])return res(COL[g.k]);c
   const a=top[0]||[120,90,255];let b2=top.find(p=>Math.abs(h(p)-h(a))>50&&Math.abs(h(p)-h(a))<310)||top[Math.min(top.length-1,3)]||[255,110,170];
   const boost=p=>{const m=Math.max(p[0],p[1],p[2])||1,k=230/m;return[p[0]*k|0,p[1]*k|0,p[2]*k|0]};COL[g.k]=[boost(a),boost(b2)];res(COL[g.k])}catch(e){res([[120,90,255],[255,110,170]])}};im.onerror=()=>res([[120,90,255],[255,110,170]]);im.src=cover(g)})}
 let ambFlip=0;
-async function ambient(g){const[a,b]=await coverCol(g);const R=document.documentElement.style;R.setProperty("--c1",a.join(","));R.setProperty("--c2",b.join(","));
+async function ambient(g){const[a,b]=await coverCol(g);const R=$("#hero").style;R.setProperty("--c1",a.join(","));R.setProperty("--c2",b.join(","));
  ambFlip^=1;const on=ambFlip?$("#ambB"):$("#ambA"),off=ambFlip?$("#ambA"):$("#ambB");on.style.setProperty("--a1",a.join(","));on.style.setProperty("--a2",b.join(","));on.style.opacity=1;off.style.opacity=0}
 
 /* ===== 版本说明拆条 ===== */
@@ -203,8 +206,8 @@ const SC={y:0,max:0,v:0};
 function scMax(){const L=$("#lst"),I=$("#lsIn");SC.max=Math.max(0,I.offsetHeight-L.clientHeight);SC.y=Math.max(0,Math.min(SC.max,SC.y));I.style.transform=`translateY(${-SC.y}px)`}
 function scTo(y,smooth){SC.y=Math.max(0,Math.min(SC.max,y));const I=$("#lsIn");I.style.transition=smooth?"transform .35s cubic-bezier(.22,1,.36,1)":"none";I.style.transform=`translateY(${-SC.y}px)`}
 function stageScale(){const r=$("#stage").getBoundingClientRect();return (ROT?r.height:r.width)/1280}
-function dragScroll(el,get,set){let d=null;el.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,y0:get(),m:0,t:performance.now(),k:stageScale()};el.setPointerCapture(e.pointerId)});
- el.addEventListener("pointermove",e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,k=d.k;const ly=ROT?dx:dy;if(Math.abs(ly)>8)d.m=1;if(d.m)set(d.y0-ly/k)});
+function dragScroll(el,get,set){let d=null,ny=0,raf=0;const put=y=>{ny=y;if(!raf)raf=requestAnimationFrame(()=>{raf=0;set(ny)})};el.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,y0:get(),m:0,t:performance.now(),k:stageScale()};el.setPointerCapture(e.pointerId)});
+ el.addEventListener("pointermove",e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,k=d.k;const ly=ROT?dx:dy;if(Math.abs(ly)>8)d.m=1;if(d.m)put(d.y0-ly/k)});
  el.addEventListener("pointerup",e=>{const was=d&&d.m;d=null;if(was){el.__drag=performance.now()}});el.addEventListener("pointercancel",()=>{d=null});
  el.addEventListener("wheel",e=>{e.preventDefault();set(get()+e.deltaY)},{passive:false})}
 dragScroll($("#lst"),()=>SC.y,y=>scTo(y,false));
@@ -241,7 +244,7 @@ const fmtN=n=>Math.round(n).toLocaleString("zh-CN");
 function poolShow(n){const el=$("#pN");if(!el){POOL.shown=n;return}const from=POOL.shown,t0=performance.now(),T=from?900:1400;cancelAnimationFrame(POOL.raf);
  const f=t=>{const k=Math.min(1,(t-t0)/T),e=1-Math.pow(1-k,3);POOL.shown=from+(n-from)*e;const q=$("#pN");if(q)q.firstChild.nodeValue=fmtN(POOL.shown);if(k<1)POOL.raf=requestAnimationFrame(f)};POOL.raf=requestAnimationFrame(f)}
 function poolBump(d){const el=$("#pN");if(el){const b=document.createElement("span");b.className="plus";b.textContent="+"+fmtN(d);b.style.left=(el.offsetLeft+el.offsetWidth+10)+"px";b.style.top=(el.offsetTop)+"px";$("#hBd").appendChild(b);setTimeout(()=>b.remove(),1300)}if(d>0&&LIST[sel].pool)voice(d>=5?"laugh1":"gaga")}
-async function poolPoll(){const t=window.toy||await waitToy(6000);
+async function poolPoll(){if(POOL.n!==null&&(document.hidden||!LIST[sel].pool)){setTimeout(poolPoll,3000);return}const t=window.toy||await waitToy(6000);
  if(t&&typeof t.getAuthorVideos==="function"){try{const r=await t.getAuthorVideos({videos:[{bvid:POOL.bv}]});const it=r&&r.items&&r.items[0];
    if(it&&it.status==="ok"&&it.data){const st=it.data.stat,n=st.view+(st.coin||0)*5;POOL.txt=`播放 ${fmtN(st.view)} · 硬币 ${fmtN(st.coin||0)} ×5。视频每被播放一次多一只奶蛙。`;const s=$("#pS");if(s&&LIST[sel].pool)s.textContent=POOL.txt;
     if(POOL.n!==null&&n>POOL.n)poolBump(n-POOL.n);POOL.n=n;poolShow(n)}}catch(e){}}

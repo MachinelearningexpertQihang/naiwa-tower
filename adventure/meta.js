@@ -1,6 +1,6 @@
 /* 奶蛙冒险队 · 战斗外：存档与云同步、地图、关卡卡片、结算、队伍、扭蛋、营地、图鉴、成就、每日礼物、全服讨伐、无尽、设置 */
 "use strict";
-const TEST=1; /* 试玩包：设置里有「全部解锁」。正式上线前改成 0 */
+const TEST=0; /* 改成 1 就是试玩包：设置里有「全部解锁」。上线的包必须是 0（0.2.1 忘了改，线上带着试玩按钮） */
 const KEY="naiwa-adventure",CK="av";
 const START={c3:{s:0,n:0},xcf:{s:0,n:0},c2:{s:0,n:0},kn:{s:0,n:0},n1:{s:0,n:0},pot:{s:0,n:0}};
 /* mb 弹珠 cd 糖果 co 金币 en 扭蛋能量；slot 六个位置加窝的等级；st 累计数字 */
@@ -9,7 +9,9 @@ const blankSV=()=>({v:2,rev:0,mb:10,cd:0,co:0,en:50,star:{},hard:{},hell:{},slot
 const pk=o=>{let s="";for(let i=0;i<100;i++)s+=o[i]||0;return s.replace(/0+$/,"")},unpk=s=>{if(typeof s!=="string")return s||{};const o={};for(let i=0;i<s.length;i++)if(+s[i])o[i]=+s[i];return o};
 const pack=()=>JSON.stringify({...SV,star:pk(SV.star),hard:pk(SV.hard),hell:pk(SV.hell)});
 function unpack(j){if(!j||!j.v)return null;if(j.v===1){const n=blankSV(),L=j.lv||{};n.rev=1;n.mb=(j.mb||0)+10;n.star=j.star||{};n.book=j.book||{};n.best=j.best||0;n.nom=n.nos=j.mute?1:0;["g0","g1","g2","knight","kungfu","pot","nest"].forEach((k,i)=>n.slot[i]=L[k]||1);return n}
- const n=Object.assign(blankSV(),j);for(const k of["star","hard","hell"])n[k]=unpk(j[k]);n.own=Object.assign(JSON.parse(JSON.stringify(START)),j.own);n.team=(j.team||[]).length===6&&j.team.every(k=>PAL[k])?j.team:blankSV().team;return n}
+ const n=Object.assign(blankSV(),j);for(const k of["star","hard","hell"])n[k]=unpk(j[k]);n.own=Object.assign(JSON.parse(JSON.stringify(START)),j.own);n.team=(j.team||[]).length===6&&j.team.every(k=>PAL[k])?j.team:blankSV().team;
+ /* 0.2.1 的试玩开关开着的存档：关掉，没抽到的伙伴下场 */
+ if(!TEST&&n.all){n.all=0;n.team=n.team.map((k,i)=>n.own[k]?k:blankSV().team[i])}return n}
 let SV=blankSV();try{SV=unpack(JSON.parse(localStorage.getItem(KEY)||"null"))||SV}catch(e){}
 /* 云存档：先读完云端才允许上传，不然新手机上的空存档会把云端盖掉。CLOUD: wait 还没读到 / ok / off 不在 B站 / err */
 let CLOUD="wait",cloudAt=0,upT=0;
@@ -211,4 +213,4 @@ function drawSet(){openPanel("设置",`<div class="up"><div><b>音乐</b></div><
 $("#setB").onclick=()=>{click();drawSet()};
 
 vol();$(".ver").textContent="v"+VER;
-ready.then(()=>{window.__built=1;for(let i=0;i<99;i++)if(SV.star[i])mc=Math.floor((i+1)/10);buildBase();goMap(mc);requestAnimationFrame(loop)});cloudLoad();
+ready.then(()=>{window.__built=1;const bt=$("#boot");if(bt)bt.remove();for(let i=0;i<99;i++)if(SV.star[i])mc=Math.floor((i+1)/10);buildBase();goMap(mc);requestAnimationFrame(loop)});cloudLoad();
