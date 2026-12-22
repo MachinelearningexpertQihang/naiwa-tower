@@ -1,6 +1,6 @@
 /* ===================== 奶蛙讲历史 0.3 ===================== */
 "use strict";
-const VER="1.0.3",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],el=(t,a={})=>Object.assign(document.createElement(t),a),NS="http://www.w3.org/2000/svg";
+const VER="1.1.1",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],el=(t,a={})=>Object.assign(document.createElement(t),a),NS="http://www.w3.org/2000/svg";
 const CN=[["cn","中国"],["jp","日本"],["fr","法国"],["de","德国"],["us","美国"],["tr","奥斯曼"],["in","印度"]],NM=Object.fromEntries(CN);
 /* 等级：分数线、名字、颜色（浅底用、深底用）；图 img/l0~l9 */
 const LV=[[-999,"人间地狱","#8a1410","#ff6a5a"],[-84,"十室九空","#9c1f16","#ff7a62"],[-66,"九死一生","#a83a1c","#ff9168"],[-48,"兵荒马乱","#a4521e","#f7a66a"],[-26,"提心吊胆","#8f6420","#e8bd78"],[0,"凑合能过","#77692c","#d9cc92"],[20,"日子不错","#5c7430","#c0d890"],[45,"安居乐业","#3f7d3c","#a4e09a"],[65,"太平盛世","#b07a10","#ffd76a"],[85,"人间天堂","#c06a10","#ffe08a"]];
@@ -11,7 +11,7 @@ const colOf=v=>{if(v==null)return"#a9a49a";let i=0;while(i<RAMP.length-2&&v>RAMP
 const TOTAL=Object.values(HIS).reduce((s,t)=>s+t.reduce((a,y)=>a+y.e.length,0),0);
 /* ---------- 存档 ---------- */
 const KEY="naiwa-history2";let S={v:1,rev:0,seen:{},yr:{},ml:{},best:0,vs:.9,vm:.45,at:["cn",742]};
-const merge=(a,b)=>{const n=Object.assign({},S,(b.rev||0)>(a.rev||0)?b:a);for(const k of["seen","yr","ml"])n[k]={...a[k],...b[k]};n.best=Math.max(a.best||0,b.best||0);n.rev=Math.max(a.rev||0,b.rev||0);return n};
+const merge=(a,b)=>{const n=Object.assign({},S,(b.rev||0)>(a.rev||0)?b:a);for(const k of["seen","yr","ml","ch"])n[k]={...a[k],...b[k]};n.best=Math.max(a.best||0,b.best||0);n.rev=Math.max(a.rev||0,b.rev||0);return n};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)S=merge(S,o)}catch(e){}
 let CLD="wait",upT=0;const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(1),ms))]),waitToy=ms=>new Promise(r=>{const t0=Date.now(),f=()=>window.toy?r(toy):Date.now()-t0>ms?r(null):setTimeout(f,120);f()});
 function save(){S.rev++;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(upT);upT=setTimeout(up,2500)}
@@ -33,10 +33,13 @@ let swT=0;function swap(all){const a=all?[$("#tt"),$(".tx")]:[$(".tx")];a.forEac
 function place(c,y,r,only){const[a,m]=y.m[r],k=Object.keys(MAP[c].r)[r],b=a.replace(/（.*/,"");if(only)return a;if(c!=="cn")return b===m?a:a.includes("（")?`${a}，今${m}`:`${a}（今${m}）`;const p=m===k||m.startsWith(k)?m:k+m;return b===m?(m===k?m:`${m}（${k}）`):a.includes("（")?`${a}，今${p}`:`${a}（今${p}）`}
 function text(){const y=curY(),e=ent(),s=e[2],i=s==null?-1:lvOf(s);$("#tt h1").textContent=`假如你在${y.n}去${y.p}`;$("#tt p").textContent=`${y.f}　${y.t}`;const mn=R===e[0][0];$(".hd h2").textContent=place(C,y,R);
  const L=$(".lv");L.textContent=s==null?"看不清":`${LV[i][1]}　${sg(s)}`;L.style.color=s==null?"var(--sub)":LV[i][document.body.classList.contains("dk")?3:2];const f=$(".fr");f.classList.toggle("cd",!!e[7]);f.firstChild.src=`img/${i<0?"fj":"l"+i}.webp`;
- $(".tx").innerHTML=`${mn?"":`<p class="nr">这一带的大事，看${place(C,y,e[0][0],1)}：</p>`}<p class="m">${e[3]}</p>${e[4]?`<p><b>风险</b>${e[4]}</p>`:""}${e[5]?`<p><b>${e[7]?"记住":"活路"}</b>${e[5]}</p>`:""}${e[6]?`<p><b>${e[7]?"去看看":"看点"}</b>${e[6]}</p>`:""}<p class="nt">地图用今天的地区界线示意，不代表当时疆域。分数是按治安、战事、饥荒、疫病，照普通老百姓的日子估的：古代再太平，也缺医少药、靠天吃饭，所以都不高。</p>`;$(".tx").scrollTop=0}
+ const k=C+y.y,st=STORY[k],lg=LONG[k+e[1]],row=(b,t)=>t?`<p><b>${b}</b>${t}</p>`:"",bg=st?`<div class="sy">${E===0?"":`<small>同一年的大背景</small>`}${["历史背景","百姓的生活","生存条件"].map((h,i)=>`<h3>${h}</h3><p>${st[i]}</p>`).join("")}</div>`:"";
+ $(".tx").innerHTML=`${mn?"":`<p class="nr">这一带的大事，看${place(C,y,e[0][0],1)}：</p>`}<p class="m">${e[3]}</p>${lg?`<p>${lg}</p>`:""}${E===0?bg:""}${row("风险",e[4])}${row(e[7]?"记住":"活路",e[5])}${row(e[7]?"去看看":"看点",e[6])}<div class="wh">${row("谁说了算",y.x[0])}${row("百姓的日子",y.x[1])}</div>${E===0?"":bg}<p class="nt">死伤和人口数字，史书与学者常有不同说法，文中写的是常见的估计。地图用今天的地区界线示意，不代表当时疆域。分数按治安、战事、饥荒、疫病，照普通老百姓的日子估：古代再太平，也缺医少药、靠天吃饭，所以都不高。</p>`;$(".tx").scrollTop=0}
+/* 展开读：地图收起来，字占满 */
+function read(on){document.body.classList.toggle("rd",on);$("#rdB").textContent=on?"看地图":"展开读";setTimeout(pinTo,20)}
 /* 整体气氛：底色四层、深浅字、音乐 */
 function mood(){const e=ent(),s=e[2]==null?5:e[2],b=[s>=8?1:0,1,s<-26?1:0,s<-48?1:0];$$("#bg i").forEach((q,i)=>q.style.opacity=b[i]);if(s>=8)$$("#bg i")[1].style.opacity=0;document.body.classList.toggle("dk",s<-26);
- BGM.set(e[7]?"sol":s<-48?"m0":s<-26?"m1":s<0?"m2":s<8?"m3":s<50?"m4":"m5");$$("#lvs button").forEach((q,i)=>q.classList.toggle("on",e[2]!=null&&lvOf(s)===i));const n=$("#pin img");n.style.opacity=e[7]?0:1}
+ BGM.set(C+"_"+(e[7]?"sol":s<-48?"m0":s<-26?"m1":s<0?"m2":s<8?"m3":s<50?"m4":"m5"));$$("#lvs button").forEach((q,i)=>q.classList.toggle("on",e[2]!=null&&lvOf(s)===i));const n=$("#pin img");n.style.opacity=e[7]?0:1}
 function ding(){const e=ent(),s=e[2];if(!AU.ctx)return;if(e[7]){AU.note("tubular_bells",60,0,1.2,AU.sfx);return}if(s==null)AU.k("flip",.4);else if(s<-59)AU.play("k_boomx1",.55,.6);else if(s<-19)AU.play("k_sub0",.6,.8);else if(s>=85){[72,76,79,84].forEach((m,i)=>AU.note("celesta",m,i*.06+.001,1,AU.sfx));AU.play("laugh2",.55)}else AU.note("marimba",s>44?72:67,0,1,AU.sfx)}
 let marks=0;function mark(){const k=C+curY().y+"_"+E;if(!S.seen[k]){S.seen[k]=1;save();const n=Object.keys(S.seen).length;clearTimeout(marks);marks=setTimeout(()=>submit(2,n),4000);if(n===TOTAL)toast("全部看完了，你就是史官！")}}
 /* 选一个地区 */
@@ -50,11 +53,13 @@ function country(c,i){const old=C,a=CN.findIndex(q=>q[0]===old),b=CN.findIndex(q
 /* 第一个年份免费，后面要三连（门自己记着做没做过） */
 const free=k=>S.yr[k]||Object.keys(S.yr).length<1;const gate=f=>{if(!window.FOLLOW_GATE)return f();stop();FOLLOW_GATE({title:"关注主播，继续穿越",desc:"第一个年份免费看～<br>关注 {who}，<br>所有国家和年份都能随便逛！",noTxt:"先不看了",ok(){f()},no(){}})};
 /* ---------- 听奶蛙讲：自动一处一处走 ---------- */
-let plT=0;const stop=()=>{clearTimeout(plT);plT=0;const b=$("#pl");b.className="";b.textContent="听奶蛙讲"};
-function next(){const y=curY(),e=ent(),ms=Math.max(4200,(e[3].length+e[4].length+e[5].length)*105);plT=setTimeout(()=>{const n=E+1;if(n<y.e.length){pick(curY().e[n][0][0]);next()}else if(Y+1<HIS[C].length&&free(C+HIS[C][Y+1].y)){year(Y+1);next()}else stop()},ms)}
+let plT=0;const stop=()=>{clearTimeout(plT);plT=0;clearInterval(next.iv);const b=$("#pl");b.className="";b.textContent="听奶蛙讲"};
+function next(){const y=curY(),x=$(".tx");clearInterval(next.iv);plT=setTimeout(()=>{const n=x.innerText.length-90,ms=Math.max(4500,Math.min(70000,n*(E===0?92:70)));let t0=Date.now();clearInterval(next.iv);
+ /* 跟着念的速度往下滚；自己动手滑了就不抢 */next.iv=setInterval(()=>{if(!plT)return clearInterval(next.iv);if(Date.now()-(x.__hand||0)<4000)return;const u=(Date.now()-t0)/ms;if(u>.12)x.scrollTop=(x.scrollHeight-x.clientHeight)*Math.min(1,(u-.12)/.8)},60);
+ plT=setTimeout(()=>{clearInterval(next.iv);const n=E+1;if(n<y.e.length){pick(curY().e[n][0][0]);next()}else if(Y+1<HIS[C].length&&free(C+HIS[C][Y+1].y)){year(Y+1);next()}else stop()},ms)},260)}
 /* ---------- 面板 ---------- */
 let bk=null;const panel=(t,h,b)=>{bk=b||null;$("#pT").textContent=t;$("#pB").innerHTML=h;$("#pB").scrollTop=0;$("#pan").hidden=false};$("#pX").onclick=()=>{click();if(bk)return bk();$("#pan").hidden=true;home()};
-const MAILS=[{id:"e",t:"1.0.1：不会再被误拦了",d:"12 月 22 日",b:["修好一个问题：有人在电脑上的 B站 打开，却提示「请到 B站 里玩」。现在电脑网页版也能正常看了。"]},{id:"c",t:"0.3 更新：把最惨的年头也写出来",d:"0.3 版",b:["每个朝代都分成<b>初期、中期、晚期、末期</b>，同一个河南，贞观年间和黄巢之后完全是两个世界。","补上了长平之战、黄巢之后、丁戊奇荒、1942 年河南大饥荒、关东大地震、凡尔登、孟加拉大饥荒这些最难的年头。","盛世的分数又往下压了一截。古代最好的日子，也只是「凑合能过」。","年份底下有一条颜色：越暗越红，那一年越惨。","死亡数字常有争议，我们写“估计”或“史书说”。发现写错了，一定留言告诉我们。1.0 把每个朝代前、中、晚、末期的大事和治安又过了一遍。"]},{id:"b",t:"0.2 更新：更细，也更严了",d:"0.2 版",b:["加了<b>奥斯曼</b>和<b>印度</b>，中国补上西汉、南北朝、隋、元、明初。","每个年份点标题旁边的<b>朝代</b>，能看到当时谁说了算、老百姓怎么过、资料从哪来，还有整张朝代表。","每个地方都写当时的城名，后面注今天是哪里。","分数重新打过：古代再太平也是缺医少药、靠天吃饭，不可能上九十分。"]},{id:"a",t:"欢迎来听奶蛙讲历史",d:"0.1 版",b:["你好呀！我们是<b>龙井茉莉</b>和<b>乔乔</b>。","选一个国家、一个年份，点地图上的地方（写的都是当时的城名），就能看到那一年那里的人过得怎么样。日子越好，音乐越欢快；仗打得越惨，四周越黑。","最底下那一排奶蛙是等级，从“人间地狱”到“人间天堂”。分数是我们按战事、饥荒、疫病估的，不是标准答案。","史料我们尽量核对过，难免有错。发现哪里不对，一定留言告诉我们，我们马上改。","想看哪个国家、哪一年，也留言说！"]}];
+const MAILS=[{id:"g",t:"1.1：讲得更细了，音乐也重做了",d:"12 月 23 日",b:["94 个年份都补上了<b>历史背景、百姓的生活、生存条件</b>三大段。","德国每个地方都从一句话变成了一整段，中国接着加。","点「展开读」，字能铺满整个屏幕。","音乐重新做了：太平年头明亮，乱世阴沉，每个国家的调子都不一样。"]},{id:"e",t:"1.0.1：不会再被误拦了",d:"12 月 22 日",b:["修好一个问题：有人在电脑上的 B站 打开，却提示「请到 B站 里玩」。现在电脑网页版也能正常看了。"]},{id:"c",t:"0.3 更新：把最惨的年头也写出来",d:"0.3 版",b:["每个朝代都分成<b>初期、中期、晚期、末期</b>，同一个河南，贞观年间和黄巢之后完全是两个世界。","补上了长平之战、黄巢之后、丁戊奇荒、1942 年河南大饥荒、关东大地震、凡尔登、孟加拉大饥荒这些最难的年头。","盛世的分数又往下压了一截。古代最好的日子，也只是「凑合能过」。","年份底下有一条颜色：越暗越红，那一年越惨。","死亡数字常有争议，我们写“估计”或“史书说”。发现写错了，一定留言告诉我们。1.0 把每个朝代前、中、晚、末期的大事和治安又过了一遍。"]},{id:"b",t:"0.2 更新：更细，也更严了",d:"0.2 版",b:["加了<b>奥斯曼</b>和<b>印度</b>，中国补上西汉、南北朝、隋、元、明初。","每个年份点标题旁边的<b>朝代</b>，能看到当时谁说了算、老百姓怎么过、资料从哪来，还有整张朝代表。","每个地方都写当时的城名，后面注今天是哪里。","分数重新打过：古代再太平也是缺医少药、靠天吃饭，不可能上九十分。"]},{id:"a",t:"欢迎来听奶蛙讲历史",d:"0.1 版",b:["你好呀！我们是<b>龙井茉莉</b>和<b>乔乔</b>。","选一个国家、一个年份，点地图上的地方（写的都是当时的城名），就能看到那一年那里的人过得怎么样。日子越好，音乐越欢快；仗打得越惨，四周越黑。","最底下那一排奶蛙是等级，从“人间地狱”到“人间天堂”。分数是我们按战事、饥荒、疫病估的，不是标准答案。","史料我们尽量核对过，难免有错。发现哪里不对，一定留言告诉我们，我们马上改。","想看哪个国家、哪一年，也留言说！"]}];
 function mail(i){if(i==null)return panel("信箱",MAILS.map((m,q)=>`<button class="ml${S.ml[m.id]?"":" dot"}" data-i="${q}"><b>${m.t}</b><small>${m.d}</small></button>`).join("")),$$(".ml").forEach(e=>e.onclick=()=>{click();mail(+e.dataset.i)});const m=MAILS[i];S.ml[m.id]=1;save();panel(m.t,m.b.map(p=>`<p>${p}</p>`).join("")+"<p>奶蛙工作室</p>",()=>mail())}
 const es=s=>String(s==null?"":s).replace(/[<>&"]/g,"");
 async function rank(t=0){const D=[["猜对连胜",1,"连胜"],["看过的地方",2,"处"]][t];panel("排行榜",`<div class="tb"><button>猜对连胜</button><button>看过的地方</button></div><p id="my"></p><div id="rl"><p>正在读取……</p></div>`);$$(".tb button").forEach((b,i)=>{b.className=i===t?"on":"";b.onclick=()=>{click();rank(i)}});const L=$("#rl"),T=await waitToy(2500);if(!T||!T.getRankList){L.innerHTML="<p>在 B站 里打开才能看排行榜</p>";return}
@@ -83,3 +88,5 @@ $("#pl").onclick=()=>{click();if(plT)return stop();const b=$("#pl");b.className=
 addEventListener("keydown",e=>{if($("#app").hidden||!$("#pan").hidden)return;if(e.key==="ArrowLeft")year(Y-1);if(e.key==="ArrowRight")year(Y+1)});
 const rs=()=>{if(window.SAFE)SAFE();if(!$("#app").hidden&&SV[C])pinTo()};addEventListener("resize",rs);rs();AU.vS=S.vs;AU.vM=S.vm;$("#ver").textContent="v"+VER;home();toHome();document.addEventListener("visibilitychange",()=>{if(document.hidden){BGM.stop();stop();up()}else BGM.start()});
 /* 等级图先读好，切换时不闪 */for(const k of[..."0123456789"].map(i=>"l"+i).concat("fj"))new Image().src=`img/${k}.webp`;
+$("#rdB").onclick=()=>{click();read(!document.body.classList.contains("rd"))};{const x=$(".tx");for(const k of["pointerdown","wheel","touchmove"])x.addEventListener(k,()=>x.__hand=Date.now(),{passive:true});let y0=0;x.addEventListener("pointerdown",e=>y0=e.clientY);x.addEventListener("click",e=>{if(Math.abs(e.clientY-y0)<8&&!document.body.classList.contains("rd")&&!e.target.closest("button"))read(1)})}
+addEventListener("pointerup",()=>{AU.init();BGM.start()},true);

@@ -146,7 +146,7 @@ TX={}
 def slam(f,key,t,t0,t1,cx,cy,sz,c=YE,st=22,rot=-4,sk=.12):
     if not t0<=t<t1:return
     if key not in TX:TX[key]=text(key,sz,c,st,sk=sk)
-    u=t-t0;o=cl((t1-t)/.1);j=(1-cl((u-.1)/.25))*10 if u>.1 else 0;w=TX[key][0].shape[1];s=min(1,1040/w)*(2.3-1.3*eo(u/.12))*(1+.03*u)*(1+.4*(1-o));put(f,TX[key],cx+j*math.sin(t*95),cy+j*math.cos(t*77),s,cl(u/.05)*o,rot)
+    u=t-t0;o=cl((t1-t)/.1);j=(1-cl((u-.1)/.25))*10 if u>.1 else 0;w=TX[key][0].shape[1];s=min(1,1000/w)*(1.7-.7*eo(u/.12))*(1+.03*u)*(1+.4*(1-o));put(f,TX[key],cx+j*math.sin(t*95),cy+j*math.cos(t*77),s,cl(u/.05)*o,rot)
 def bgblur(sc,t):
     q=cv2.resize(sc,(68,121));q=cv2.GaussianBlur(q,(0,0),7);return cv2.convertScaleAbs(cv2.resize(q,(W,H),interpolation=cv2.INTER_CUBIC),alpha=.62)
 # —— 封面墙 ——

@@ -6,9 +6,9 @@
 "use strict";
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
 const AU={ctx:null,master:null,sfx:null,mus:null,buf:{},gate:{},on:true,bad:0,sus:0,vS:.9,vM:.38,
- vol(s,m){this.vS=s;this.vM=m;if(this.ctx){this.sfx.gain.value=s;this.mus.gain.value=m}},
+ vol(s,m){this.vS=s;this.vM=m;if(this.ctx){this.sfx.gain.value=s;this.mus.gain.value=m*2.8}},
  build(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=new C;this.ctx=c;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(c.destination);
-  this.master=c.createGain();this.master.connect(comp);this.sfx=c.createGain();this.sfx.gain.value=this.vS;this.sfx.connect(this.master);this.mus=c.createGain();this.mus.gain.value=this.vM;this.fade=c.createGain();this.mus.connect(this.fade);this.fade.connect(this.master);
+  this.master=c.createGain();this.master.connect(comp);this.sfx=c.createGain();this.sfx.gain.value=this.vS;this.sfx.connect(this.master);this.mus=c.createGain();this.mus.gain.value=this.vM*2.8;this.fade=c.createGain();this.mus.connect(this.fade);this.fade.connect(this.master);
   c.onstatechange=()=>{if(this.ctx===c&&c.state!=="running"&&!document.hidden&&!this.sus)this.bad=1};
   this.buf={};if(window.AV_FILES)AV_FILES(c,this.buf);const W=window.__AV_SX||{};for(const k in W){try{const bin=atob(W[k]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);c.decodeAudioData(a.buffer,b=>{this.buf[k]=b},()=>{})}catch(e){}}
   try{c.resume().catch(()=>{})}catch(e){}if(typeof BGM!=="undefined"&&BGM.on){BGM.on=false;BGM.start()}return c},
@@ -51,8 +51,12 @@ const TR={
  m3:{k:64,s:"M",b:80,a:[1,3,4,1,6,3,4,5],bb:[4,5,3,6,2,5,1,1],c:[6,3,4,1,2,3,4,5],lead:"flute",l2:"celesta",arp:"orchestral_harp",g:0,v:3.4},
  m2:{k:57,s:"m",b:78,a:[1,6,4,5,1,6,4,5],bb:[6,3,7,1,6,3,4,5],c:[4,1,4,1,6,3,5,5],lead:"cello",l2:"tubular_bells",arp:"orchestral_harp",g:0,v:3.1},
  m1:{k:50,s:"m",b:104,a:[1,1,6,6,4,4,5,5],bb:[6,7,1,3,6,7,5,5],c:[1,6,4,5,1,6,4,5],lead:"french_horn",l2:"cello",arp:"cello",g:5,v:1.5},
- /* 阴森：不走曲式，见 dread()；sol 是庄重的，没有怪声 */
- m0:{b:50,dread:1,v:1},sol:{b:44,dread:2,v:1}};
+ /* 1.1：以前阴森和庄重只有低音嗡鸣，手机喇叭放不出来，等于没声。现在上面加了听得见的悲伤旋律，低音垫在底下 */
+ m0:{k:57,s:"m",b:63,a:[1,6,4,5,1,3,4,5],bb:[6,4,1,5,6,3,4,5],c:[4,1,6,5,4,1,5,5],lead:"cello",l2:"flute",arp:"orchestral_harp",g:0,v:3.4,dread:1},
+ sol:{k:59,s:"m",b:54,a:[1,4,1,5,6,3,4,5],bb:[6,3,4,1,6,4,5,5],c:[4,1,4,1,6,4,5,5],lead:"flute",l2:"cello",arp:"orchestral_harp",g:0,v:3.2,dread:2}};
+/* 每个国家一套味道：主奏、调高、五声 */
+const LAND={cn:{k:0,p:1,l:["flute","orchestral_harp"]},jp:{k:2,p:1,l:["pizzicato_strings","flute"]},fr:{k:5,l:["harpsichord","flute"]},de:{k:-2,l:["cello","harpsichord"]},us:{k:3,l:["kalimba","marimba"]},tr:{k:-3,l:["orchestral_harp","flute"]},in:{k:1,p:1,l:["kalimba","cello"]}};
+for(const c in LAND)for(const m of["m5","m4","m3","m2","m1","m0","sol"]){const L=LAND[c],T=TR[m],q=L.l,low=m==="m0"||m==="m1";TR[c+"_"+m]={...T,k:T.k+L.k,pent:L.p,lead:m==="m0"?(q[0]==="cello"?"cello":q.includes("flute")?"flute":"cello"):m==="sol"?"flute":m==="m1"?T.lead:q[0],l2:low?T.l2:q[1],v:m==="m1"?2.4:T.v}}
 /* 动机节奏：两小节 16 个八分音符，数字是每个音占几格，负数是休止 */
 const RY={0:[[4,2,2,6,-2],[3,1,4,4,4],[6,2,4,-4],[4,4,2,2,4]],1:[[3,1,2,2,4,2,2],[2,2,2,2,6,-2],[3,3,2,4,4],[2,1,1,4,4,4]],2:[[2,1,1,2,2,3,1,4],[3,3,2,3,3,2],[1,1,2,2,2,4,2,2],[2,2,1,1,2,6,-2]]};
 const FORM=[["i",4],["a",8],["a2",8],["b",8],["a",8],["c",8],["r",4],["b",8],["b2",8],["o",8]],BARS=72;
@@ -67,27 +71,29 @@ const BGM={on:false,key:"m4",want:"m4",sw:0,step:0,t:0,timer:0,mute:0,mel:{},
  get boss(){return this._b},set boss(v){this._b=v},
  /* 换心情：旧的淡出 → 换曲 → 淡入，切年份再快也不会断一下 */
  set(k){if(k===this.want)return;this.want=k;const c=AU.ctx;clearTimeout(this.sw);if(!c||!this.on){this.key=k;this.step=0;return}
-  const g=AU.fade.gain,t=c.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(.0001,t,.16);this.sw=setTimeout(()=>{this.key=this.want;this.step=0;this.t=c.currentTime+.06;const q=c.currentTime;g.cancelScheduledValues(q);g.setTargetAtTime(1,q,this.key==="m0"||this.key==="sol"?.9:.3)},520)},
+  const g=AU.fade.gain,t=c.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(.0001,t,.16);this.sw=setTimeout(()=>{this.key=this.want;this.step=0;this.t=c.currentTime+.06;const q=c.currentTime;g.cancelScheduledValues(q);g.setTargetAtTime(1,q,/m0|sol/.test(this.key)?.9:.3)},520)},
  /* ---------- 阴森：低音嗡鸣 + 贴着半音的弦 + 风 + 远钟 + 心跳 ---------- */
- osc(f,at,d,v,type,cut,det=0){const c=AU.ctx,t=c.currentTime+Math.max(0,at),o=c.createOscillator(),q=c.createBiquadFilter(),g=c.createGain();o.type=type;o.frequency.value=f;o.detune.value=det;q.type="lowpass";q.frequency.setValueAtTime(cut*.5,t);q.frequency.linearRampToValueAtTime(cut,t+d*.5);q.frequency.linearRampToValueAtTime(cut*.5,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*.36,t+d*.35);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(q);q.connect(g);g.connect(AU.mus);o.start(t);o.stop(t+d+.05)},
+ osc(f,at,d,v,type,cut,det=0){const c=AU.ctx,t=c.currentTime+Math.max(0,at),o=c.createOscillator(),q=c.createBiquadFilter(),g=c.createGain();o.type=type;o.frequency.value=f;o.detune.value=det;q.type="lowpass";q.frequency.setValueAtTime(cut*.5,t);q.frequency.linearRampToValueAtTime(cut,t+d*.5);q.frequency.linearRampToValueAtTime(cut*.5,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*.12,t+d*.35);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(q);q.connect(g);g.connect(AU.mus);o.start(t);o.stop(t+d+.05)},
  wind(at,d,v){const c=AU.ctx;this.hat(0,.0001);const s=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime+Math.max(0,at);s.buffer=this.nz;s.loop=true;s.playbackRate.value=.6;q.type="bandpass";q.Q.value=4;q.frequency.setValueAtTime(220,t);q.frequency.linearRampToValueAtTime(620,t+d*.45);q.frequency.linearRampToValueAtTime(180,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.45);g.gain.linearRampToValueAtTime(.0001,t+d);s.connect(q);q.connect(g);g.connect(AU.mus);s.start(t);s.stop(t+d+.05)},
- dread(s,at,sol){const bar=s>>4,b=s&15,W=60/TR[this.key].b/4,B=W*16,ro=sol?[36,34,32,31][(bar>>1)%4]:[33,33,34,32][(bar>>1)%4],hz=m=>440*Math.pow(2,(m-69)/12),n=(i,m,v,a=0)=>AU.note(i,m,at+a,v*.5);
+ dread(s,at,sol){const bar=s>>4,b=s&15,W=60/TR[this.key].b/4,B=W*16,Q=.3,ro=sol?[36,34,32,31][(bar>>1)%4]:[33,33,34,32][(bar>>1)%4],hz=m=>440*Math.pow(2,(m-69)/12),n=(i,m,v,a=0)=>AU.note(i,m,at+a,v*.5*Q);
   if(b===0&&bar%2===0){this.osc(hz(ro),at,B*2.2,.34,"sawtooth",sol?340:440,-7);this.osc(hz(ro),at,B*2.2,.34,"sawtooth",sol?340:440,8);this.osc(hz(ro-12),at,B*2.2,.5,"sine",200)}
-  if(sol){if(b===0&&bar%4===0)n("tubular_bells",60,1.1);if(b===0){n("cello",[48,46,44,43][(bar>>1)%4],1.2);n("cello",[60,58,56,59][(bar>>1)%4],.7,.3)}if(b===8&&bar%2)n("cello",[63,62,60,62][(bar>>1)%4],.6);if(b===0&&bar%4===2)this.wind(at,B*3,.05);return}
-  if(b===0&&bar%4===1)this.wind(at,B*3.2,.16);if(b===0&&bar%8===3)n("tubular_bells",55,1.2);if(b===0&&bar%8===7)n("tubular_bells",56,.9);
+  if(sol){if(b===0&&bar%4===0)n("tubular_bells",60,1.1);if(b===0){n("cello",[48,46,44,43][(bar>>1)%4],1.2);n("cello",[60,58,56,59][(bar>>1)%4],.7,.3)}if(b===8&&bar%2)n("cello",[63,62,60,62][(bar>>1)%4],.6);if(b===0&&bar%4===2)this.wind(at,B*3,.02);return}
+  if(b===0&&bar%4===1)this.wind(at,B*3.2,.05);if(b===0&&bar%8===3)n("tubular_bells",55,1.2);if(b===0&&bar%8===7)n("tubular_bells",56,.9);
   if(b===0||b===3)this.osc(b?46:52,at,.34,b?.5:.8,"sine",240);
   if(bar%4===2&&b%2===0&&b<12){n("cello",ro+12+(b%4?1:0),.5+b*.05)}if(bar%8===5&&b===6){n("celesta",85,.35);n("celesta",84,.3,.18)}if(bar%8===1&&b===10)n("flute",71+(bar%16>8?1:0),.35);
-  if(bar%16===12&&b===4)AU.play("laugh1",.5,.42,-.6,AU.mus,Math.max(.01,at));if(bar%16===6&&b===8)AU.play("gaga",.4,.38,.6,AU.mus,Math.max(.01,at))},
+  if(bar%16===12&&b===4)AU.play("laugh1",.16,.42,-.6,AU.mus,Math.max(.01,at));if(bar%16===6&&b===8)AU.play("gaga",.13,.38,.6,AU.mus,Math.max(.01,at))},
  start(){if(!AU.ctx||this.on)return;this.on=true;this.t=AU.ctx.currentTime+.12;this.step=0;this.gen=(this.gen||0)+1;clearTimeout(this.timer);this.tick(this.gen)},
  stop(){this.on=false;clearTimeout(this.timer)},
  tick(gen){if(!this.on||gen!==this.gen||!AU.ctx)return;const c=AU.ctx;if(this.t<c.currentTime-1)this.t=c.currentTime+.05;
   while(this.t<c.currentTime+.35){const T=TR[this.key];if(!this.mute)this.play(T,this.step,this.t-c.currentTime);this.t+=60/T.b/4;this.step=(this.step+1)%(BARS*16)}this.timer=setTimeout(()=>this.tick(gen),90)},
  /* d：从 0 起的音阶级数；小调的 5 级和弦用升高的 7 音，收束才有力 */
  deg(T,d,r){const S7=SC[T.s],oc=Math.floor(d/7),i=((d%7)+7)%7;return T.k+S7[i]+12*oc+(T.s==="m"&&r===5&&i===6?1:0)},
+/* 中国、日本、印度用五声音阶：大调避开 4 和 7，小调避开 2 和 6 */
+ pen(T,n){if(!T.pent)return n;const i=((n%7)+7)%7;return T.s==="m"?(i===1||i===5?n-1:n):(i===3||i===6?n-1:n)},
  /* 沙锤、镲：用噪声现合成 */
  hat(at,v,f=7000,d=.05){const c=AU.ctx;if(!c||!AU.on)return;if(!this.nz||this.nc!==c){this.nc=c;const b=this.nz=c.createBuffer(1,c.sampleRate*.4|0,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
   const s=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime+Math.max(0,at);s.buffer=this.nz;q.type="highpass";q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(q);q.connect(g);g.connect(AU.mus);s.start(t,Math.random()*.2,d+.02)},
- play(T,s,at){if(T.dread)return this.dread(s,at,T.dread===2);let bar=s>>4,b=s&15,sec,len;for(const[q,n]of FORM){if(bar<n){sec=q;len=n;break}bar-=n}const V=sec[0],two=sec[1]==="2",M=this.mel[this.key+T.k]||(this.mel[this.key+T.k]=compose(T,this.key));
+ play(T,s,at){if(T.dread)this.dread(s,at,T.dread===2);let bar=s>>4,b=s&15,sec,len;for(const[q,n]of FORM){if(bar<n){sec=q;len=n;break}bar-=n}const V=sec[0],two=sec[1]==="2",M=this.mel[this.key+T.k]||(this.mel[this.key+T.k]=compose(T,this.key));
   const ch=V==="b"?T.bb:V==="c"?T.c:T.a,r=V==="r"?[4,4,5,5][bar]:V==="i"?T.a[bar]:ch[bar%8],G=T.g,soft=G===0,big=G>=5,full=V==="b"||two,thin=V==="i"||V==="c"||V==="o"&&bar>3,W=60/T.b/4;
   const n=(i,m,v,a=0)=>AU.note(i,m,at+a+(v<.3?Math.random()*.006:0),v*T.v);
   let ro=this.deg(T,r-1,r);while(ro>47)ro-=12;while(ro<33)ro+=12;const fi=this.deg(T,r+3,r)-this.deg(T,r-1,r),ct=(i,o=0)=>this.deg(T,r-1+[0,2,4,7,9,11][i]+o*7,r);
@@ -104,7 +110,7 @@ const BGM={on:false,key:"m4",want:"m4",sw:0,step:0,t:0,timer:0,mute:0,mel:{},
    if(!thin&&at>=0){if(b%4===2)this.hat(at,.05*(big?1.4:1));else if(b%2===0)this.hat(at,.026);else if(full&&G>2)this.hat(at,.014);if(full&&bar===0&&b===0)this.hat(at,.09,4500,.38)}}
   else if(V==="c"&&G&&b%4===0)n("woodblock",b?79:72,.08);
   if(V==="r"){if(bar>1&&G&&b%2===0)n("taiko_drum",48,.14+(bar*16+b)*.006);if(b%4===0)n(T.l2,ct([0,1,2,3][b>>2],0),.22)}
-  /* 旋律 */const L=V==="a"?M.a:V==="b"?M.b:V==="c"?M.c:V==="o"?(bar<4?M.a:null):null;if(L){const st=(bar%8)*16+b;for(const q of L){if(q.s!==st)continue;const ins=V==="c"?T.l2:V==="b"&&!two?T.l2:T.lead,lo=ins==="french_horn"||ins==="cello",up=ins==="celesta"||ins==="kalimba"?12:0;let m=this.deg(T,q.n,r);if(T.k<56&&!lo)m+=12;if(lo&&m>74)m-=12;m+=up&&T.k<63?12:0;
+  /* 旋律 */const L=V==="a"?M.a:V==="b"?M.b:V==="c"?M.c:V==="o"?(bar<4?M.a:null):null;if(L){const st=(bar%8)*16+b;for(const q of L){if(q.s!==st)continue;const ins=V==="c"?T.l2:V==="b"&&!two?T.l2:T.lead,lo=ins==="french_horn"||ins==="cello",up=ins==="celesta"||ins==="kalimba"?12:0;let m=this.deg(T,this.pen(T,q.n),r);if(T.k<56&&!lo)m+=12;if(lo&&m>74)m-=12;m+=up&&T.k<63?12:0;
     n(ins,m,(lo?.36:.31)*(q.s%8===0?1.08:.95));if(two&&V==="a"&&q.d>=2)n(T.l2,m-(m>76?12:0)-0,.10);if(two&&V==="b"){n(T.l2,m,.17);if(q.d>=2)n("orchestral_harp",this.deg(T,q.n-2,r)+(T.k<56?12:0),.10)}if(V==="o"&&q.d>=3)n("celesta",m+12,.07)}}
   if(V==="o"&&bar===7&&b===0)[0,1,2,3].forEach(i=>n("orchestral_harp",ct(i),.2,i*.07))}};
 ["pointerdown","touchend","click"].forEach(ev=>addEventListener(ev,()=>AU.init(),true));
