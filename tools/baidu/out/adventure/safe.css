@@ -1,0 +1,6 @@
+#panel{padding-bottom:86px}#pin,#gacha{padding-bottom:86px}
+.ov.dimbg:not(#panel),.end{padding-top:var(--sat);padding-bottom:86px}
+.ver{bottom:auto;top:calc(var(--sat) - 20px);right:auto;left:16px}
+#toast{bottom:190px}
+#nodes{margin-top:16px}
+@media (max-height:760px){.card .bossc{padding:6px 12px}.card .bossc img{height:66px;width:auto}#cRec{display:none}.big .pt{width:62px;height:62px}.nd.big em{position:absolute;left:100%;top:22px;margin-left:6px}.card{padding:14px 16px}.card .ke{display:none}.card h3{margin-top:8px}.card{height:100%;padding-bottom:70px}.card #go{position:fixed;left:50%;bottom:96px;margin:0 0 0 -70px;width:140px;padding:0;min-height:46px}}

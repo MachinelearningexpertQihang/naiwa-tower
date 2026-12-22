@@ -1,7 +1,7 @@
 """python3 tools/build_toy.py 版本号"""
 import os,re,sys,shutil,zipfile
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));V=sys.argv[1];assert f'VER="{V}"' in open('game.js',encoding='utf8').read()
-T=['index.html','style.css','core.js','court.js','game.js','ui.js','frog.js','follow.js','bili.js','shadow.js'];need={ord(c) for f in T for c in open(f,encoding='utf8').read()}|set(range(32,127))
+T=['index.html','style.css','core.js','court.js','game.js','ui.js','frog.js','follow.js','bili.js','shadow.js','cup.js','boot.js'];need={ord(c) for f in T for c in open(f,encoding='utf8').read()}|set(range(32,127))
 css=open('fonts.css',encoding='utf8').read();keep=[];fs=set()
 for m in re.finditer(r'@font-face\{([^}]*)\}',css):
     b=m.group(1);u=re.search(r'unicode-range:([^;}]+)',b);f=re.search(r'url\(fonts/([^)]+)\)',b)

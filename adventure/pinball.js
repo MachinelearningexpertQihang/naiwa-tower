@@ -1,6 +1,7 @@
 /* 奶蛙冒险队 · 弹珠台：角度和力度自己选（不做长按自动发）。上半场和下半场都是钉子，中间一只奶蛙抱着桶走来走去，弹进桶里是大奖。
    坐标固定 360×560，画的时候整体缩放；pStep 和画分开，tools/pin.cjs 用它量平均产出 */
 "use strict";
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.max(0,Math.min(+r||0,Math.abs(w)/2,Math.abs(h)/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 const pc=$("#pcv"),px=pc.getContext("2d"),PB={W:360,H:560};
 let P0=null,bet=1,pScale=1;
 const PSL=[{k:"cd",n:4},{k:"co",n:3},{k:"cd",n:2},{k:"en",n:1},{k:"cd",n:2},{k:"co",n:3},{k:"cd",n:4}],PC={cd:"#ff8ac8",co:"#ffc53a",en:"#8fd0ff"},PN={cd:"糖果",co:"金币",en:"能量"};
