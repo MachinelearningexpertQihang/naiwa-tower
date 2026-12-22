@@ -87,7 +87,13 @@ const CH={
   sb:{n:"斗篷突刺",t:50,an:"slash",mv:dash(.38,16,26),h:[[16,27,1.1,1.1,1.0,14,40,38,.88]]},
   ub:{n:"恶魔之翼",t:46,an:"su",hl:1,mv:rise(.48,.13,7,28),h:[[8,24,0,1.6,1.2,2.4,85,28,.06,{rh:5}],[26,29,0,2,1.2,6,78,46,.8]]},
   db:{n:"地狱火柱",t:54,an:"slam",on:{20:(F,S)=>pj(S,F,{k2:"fire",x:F.x+F.d*3.2,y:F.y+1.6,d:14,r:1.15,b:38,k:.85,a:86,life:20,pc:1,h2:2.2})}},
-  fin:"meteor",fn:"魔王降临"}};
+  fin:"meteor",fn:"魔王降临"},
+ ar:{n:"神射手奶蛙",tag:"狙击",w:96,run:.176,air:.128,g:.0165,fall:.265,jv:.4,dj:.385,sz:1,pw:1.0,hp:1.06,
+  nb:{n:"满弓箭",t:38,an:"palm",hold:50,on:{14:(F,S)=>{const c=F.chg/50;pj(S,F,{k2:"arw",vx:F.d*(.36+c*.22),vy:.03,g:.0016,d:5+c*13,r:.32,b:16+c*26,k:.35+c*.55,life:60})}}},
+  sb:{n:"后跳三箭",t:42,an:"throw",inv:[4,12],mv:(F,f)=>{if(f===4){F.vx=-F.d*.24;F.vy=.17;F.gr=0}},on:{12:(F,S)=>{for(const a of[-.10,-.02,.06])pj(S,F,{k2:"arw",vx:F.d*.36,vy:a,g:.002,d:4.2,r:.28,b:16,k:.3,life:42})}}},
+  ub:{n:"爆炸箭升空",t:44,an:"su",hl:1,mv:rise(.5,.13,8,26),h:[[8,16,0,.3,1.25,9,70,44,.62]],on:{8:(F,S)=>pj(S,F,{k2:"arw",x:F.x,vx:0,vy:-.4,d:6,r:.4,b:30,k:.4,a:60,life:14})}},
+  db:{n:"天降箭雨",t:50,an:"up",on:{16:(F,S)=>{for(let i=0;i<5;i++)pj(S,F,{k2:"arw",x:F.x+F.d*(2.2+i*.85),y:F.y+7+i*.9,vx:F.d*.03,vy:-.34,d:4.4,r:.34,b:24,k:.36,a:78,life:44})}}},
+  fin:"rain",fn:"万箭齐发"}};
 const ITEMS=["milk","bomb","bat","gold"];
 function mk(i,k,o){const c=CH[k];return{i,k,c,tm:o.tm==null?i:o.tm,cpu:o.cpu||0,boss:o.boss||0,x:0,y:0,vx:0,vy:0,d:1,dmg:0,st:o.st,s:"spawn",f:0,gr:0,jp:2,sh:50,inv:0,hl:0,hs:0,mvk:null,m:null,chg:0,hit:{},inx:0,iny:0,pi:{},edge:{},buf:{},ad:1,ubu:0,lg:0,lgc:0,it:null,fin:0,by:-1,slow:0,fx:[],ko:0,cc:0,fall:0,dg:0,gb:-1,hb:null,lastJ:0,tb:0,combo:0,stale:[],ai:{t:0},rk:0}}
 function create(o){const S={o,stage:STAGES[o.stage],sk:o.stage,f:0,uid:1,seed:o.seed||12345,F:[],pr:[],it:[],ev:[],over:0,ovf:0,tm:o.time||0,frz:0,finA:null,go:o.go==null?150:o.go};
@@ -196,6 +202,7 @@ function airc(F,sl){const c=F.c,t=F.inx*c.air*sl;if(M.abs(F.inx)>.15)F.vx+=clamp
 function die(S,F){const b=S.stage.bl,sd=F.x<b.l?"l":F.x>b.r?"r":F.y<b.b?"b":"t";if(!F.inf)F.st--;F.fall++;if(F.by>=0&&F.by!==F.i)S.F[F.by].ko++;ev(S,"ko",{i:F.i,by:F.by,x:clamp(F.x,b.l,b.r),y:clamp(F.y,b.b,b.t),sd,last:F.st<=0});if(F.gb>=0&&S.F[F.gb]&&S.F[F.gb].s==="held")set(S.F[F.gb],"air");F.gb=-1;F.by=-1;F.dmg=0;F.hs=0;F.it=null;F.vx=F.vy=0;set(F,"dead");F.rk=S.F.filter(q=>q.st>0).length+1}
 /* 大招：每帧推进，A 是使用者 */
 const FIN={
+ rain(S,A,f){if(f>24&&f<140&&f%4===0)pj(S,A,{k2:"arw",x:-10+S.rnd()*20,y:13,vx:(S.rnd()-.5)*.14,vy:-.5,d:6.5,r:.6,b:26,k:.52,a:70,life:50,fin:1});if(f===148)for(const T of foes(S,A))if(M.abs(T.x-A.x)<14&&M.abs(T.y-A.y)<7)fh(S,A,T,14,[50,52,.78]);return f>162},
  beam(S,A,f){if(f<38)return;if(f<110&&f%6===0)for(const T of foes(S,A))if((T.x-A.x)*A.d>-.5&&M.abs(T.y+1-(A.y+1.3))<2.1)fh(S,A,T,4.2,f>=102?[40,70,.72]:[20,12,.02]);return f>126},
  rush(S,A,f){if(f===24){let b=null;for(const T of foes(S,A))if((T.x-A.x)*A.d>-1&&M.abs(T.x-A.x)<9&&M.abs(T.y-A.y)<3.5&&(!b||M.abs(T.x-A.x)<M.abs(b.x-A.x)))b=T;S.finA.T=b?b.i:-1;if(b){A.x=b.x-A.d*1.4;A.y=b.y;S.lim(A)}}const T=S.F[S.finA.T];if(!T)return f>50;if(f>28&&f<110){T.vx=T.vy=0;T.x=A.x+A.d*1.4;T.y=A.y;if(f%5===0)fh(S,A,T,2.2,[60,2,0])}if(f===116)fh(S,A,T,16,[42,60,.86]);return f>136},
  giant(S,A,f){if(f===20)A.y=12;if(f>40&&f<56)A.y=lerpN(12,0,(f-40)/16);if(f===56){A.y=0;A.x=clamp(A.x,S.stage.main[0]+1,S.stage.main[1]-1);A.gr=1;ev(S,"quake",{x:A.x});for(const T of foes(S,A))if(T.y<4.5)fh(S,A,T,M.abs(T.x-A.x)<4?36:22,[70,46,.78])}return f>92},
@@ -210,7 +217,7 @@ function input(F,I){const p=F.pi,o=F.inx,oy=F.iny;F.inx=M.abs(I.x)<.18?0:I.x;F.i
 const NOI={x:0,y:0};
 function tick(S,inp){S.ev=[];S.f++;if(S.go>0){S.go--;if(S.go===0)ev(S,"go",{});for(const F of S.F){F.f++;F.pi={}}return}
  for(const F of S.F)input(F,S.over?NOI:inp[F.i]||NOI);
- if(S.finA){const a=S.finA,A=S.F[a.i];a.f++;if(a.f<34&&["beam","slash","meteor","army","bliz"].includes(a.k)||a.f<20){proj(S,1);return finT(S,A,a)}for(const T of S.F)if(T!==A)run(S,T);proj(S);finT(S,A,a);hits(S);items(S);return end(S)}
+ if(S.finA){const a=S.finA,A=S.F[a.i];a.f++;if(a.f<34&&["beam","slash","meteor","army","bliz","rain"].includes(a.k)||a.f<20){proj(S,1);return finT(S,A,a)}for(const T of S.F)if(T!==A)run(S,T);proj(S);finT(S,A,a);hits(S);items(S);return end(S)}
  if(S.frz>0){S.frz--;return}
  for(const p of S.pl)if(p.mv){const o=p.dx;p.dx=M.sin(S.f*.012)*3.6;p.vx=p.dx-o}
  for(const F of S.F)run(S,F);push(S);hits(S);proj(S);items(S);end(S)}

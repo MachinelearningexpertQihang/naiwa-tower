@@ -1,6 +1,6 @@
 /* ===================== 奶蛙大乱斗 · 存档、云存档、声音 ===================== */
-const VER="1.0.1",SKEY="nwbrawl1",KS=Object.keys(SIM.CH);
-const defSave=()=>({v:1,rev:0,open:KS.filter(k=>k!=="king"),clr:{},best:0,wins:0,tut:0,me:"naiwa",vs:{n:2,lv:4,st:3,it:1,sg:"sky"},op:{shake:1}});
+const VER="1.0.2",SKEY="nwbrawl1",KS=Object.keys(SIM.CH);
+const defSave=()=>({v:1,rev:0,open:[...KS],clr:{},best:0,wins:0,tut:0,me:"naiwa",vs:{n:2,lv:4,st:3,it:1,sg:"sky"},op:{shake:1}});
 let S=defSave();try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.v===1){S=Object.assign(defSave(),o);S.open=[...new Set([...defSave().open,...S.open])];if(!SIM.STAGES[S.vs.sg])S.vs.sg="sky"}}catch(e){}
 function save(){S.rev++;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}CL.dirty=1}
 const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
