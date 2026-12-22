@@ -1,5 +1,5 @@
 /* ===================== 奶蛙网球 · 比赛（物理、跑位、对手、动作、镜头） ===================== */
-const VER="1.0.1";
+const VER="1.0.2";
 const lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,k,d)=>lerp(a,b,1-Math.exp(-k*d)),sgn=x=>x<0?-1:1,hyp=Math.hypot;
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s=new V3(),_p=new V3(),_e=new THREE.Euler();
 /* ---------- 球、拖尾、落点、特效 ---------- */

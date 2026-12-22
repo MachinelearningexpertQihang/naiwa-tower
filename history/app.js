@@ -1,6 +1,6 @@
 /* ===================== 奶蛙讲历史 0.3 ===================== */
 "use strict";
-const VER="1.0.2",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],el=(t,a={})=>Object.assign(document.createElement(t),a),NS="http://www.w3.org/2000/svg";
+const VER="1.0.3",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],el=(t,a={})=>Object.assign(document.createElement(t),a),NS="http://www.w3.org/2000/svg";
 const CN=[["cn","中国"],["jp","日本"],["fr","法国"],["de","德国"],["us","美国"],["tr","奥斯曼"],["in","印度"]],NM=Object.fromEntries(CN);
 /* 等级：分数线、名字、颜色（浅底用、深底用）；图 img/l0~l9 */
 const LV=[[-999,"人间地狱","#8a1410","#ff6a5a"],[-84,"十室九空","#9c1f16","#ff7a62"],[-66,"九死一生","#a83a1c","#ff9168"],[-48,"兵荒马乱","#a4521e","#f7a66a"],[-26,"提心吊胆","#8f6420","#e8bd78"],[0,"凑合能过","#77692c","#d9cc92"],[20,"日子不错","#5c7430","#c0d890"],[45,"安居乐业","#3f7d3c","#a4e09a"],[65,"太平盛世","#b07a10","#ffd76a"],[85,"人间天堂","#c06a10","#ffe08a"]];
@@ -47,8 +47,8 @@ function year(i,r){const t=HIS[C];if(i<0||i>=t.length)return;const k=C+t[i].y;if
 const avg=y=>{let a=0,n=0;y.e.forEach(e=>{if(e[2]!=null){a+=e[2]*e[0].length;n+=e[0].length}});return n?a/n:0},eraOf=(c,v)=>{const A=ERA[c],f=HIS[c].find(y=>y.y===v).f,g=A.findIndex(q=>v>=q[1]&&v<=q[2]&&q[0].split("·").some(n=>f.startsWith(n)));if(g>=0)return g;const k=A.findIndex(q=>v>=q[1]&&v<q[2]);return k<0?A.findIndex(q=>v===q[2]):k};
 function bar(){const b=$("#yr"),t=HIS[C];if(b.dataset.c!==C){b.dataset.c=C;b.innerHTML="";let g=-1;t.forEach((y,i)=>{const k=eraOf(C,y.y);if(k!==g){g=k;b.appendChild(el("i",{textContent:ERA[C][k][0]}))}const q=el("button",{textContent:y.n});q.style.setProperty("--c",colOf(Math.max(-100,avg(y)*1.35)));q.onclick=()=>{click();stop();year(i)};b.appendChild(q)})}const L=[...b.querySelectorAll("button")];L.forEach((q,i)=>q.classList.toggle("on",i===Y));const q=L[Y];b.scrollLeft=q.offsetLeft-b.clientWidth/2+q.offsetWidth/2-b.offsetLeft;$("#pv").disabled=Y===0;$("#nx").disabled=Y===t.length-1}
 function country(c,i){const old=C,a=CN.findIndex(q=>q[0]===old),b=CN.findIndex(q=>q[0]===c);const go=()=>{const o=SV[old],v=svg(c);C=c;R=0;if(o&&o!==v){v.s.style.transition="none";v.s.setAttribute("class","off "+(b>a?"r":"l"));void v.s.getBoundingClientRect();v.s.style.transition="";o.s.setAttribute("class","off "+(b>a?"l":"r"))}v.s.setAttribute("class","");$$("#ct button").forEach((q,n)=>q.classList.toggle("on",n===b));{const n=$("#ct"),q=n.children[b];n.scrollLeft=q.offsetLeft-n.offsetLeft-n.clientWidth/2+q.offsetWidth/2}year(i)};free(c+HIS[c][i].y)?go():gate(go)}
-/* 前两个年份免费，后面要关注 */
-const free=k=>S.yr[k]||Object.keys(S.yr).length<2||S.fol;const gate=f=>{if(!window.FOLLOW_GATE){S.fol=1;return f()}stop();FOLLOW_GATE({title:"关注主播，继续穿越",desc:"前两个年份免费看～<br>关注 {who}，<br>所有国家和年份都能随便逛！",noTxt:"先不看了",ok(){S.fol=1;save();f()},no(){}})};
+/* 第一个年份免费，后面要三连（门自己记着做没做过） */
+const free=k=>S.yr[k]||Object.keys(S.yr).length<1;const gate=f=>{if(!window.FOLLOW_GATE)return f();stop();FOLLOW_GATE({title:"关注主播，继续穿越",desc:"第一个年份免费看～<br>关注 {who}，<br>所有国家和年份都能随便逛！",noTxt:"先不看了",ok(){f()},no(){}})};
 /* ---------- 听奶蛙讲：自动一处一处走 ---------- */
 let plT=0;const stop=()=>{clearTimeout(plT);plT=0;const b=$("#pl");b.className="";b.textContent="听奶蛙讲"};
 function next(){const y=curY(),e=ent(),ms=Math.max(4200,(e[3].length+e[4].length+e[5].length)*105);plT=setTimeout(()=>{const n=E+1;if(n<y.e.length){pick(curY().e[n][0][0]);next()}else if(Y+1<HIS[C].length&&free(C+HIS[C][Y+1].y)){year(Y+1);next()}else stop()},ms)}
