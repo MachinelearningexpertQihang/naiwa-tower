@@ -396,8 +396,8 @@ function drawSling(v){const cx=W/2,jy=SY+10,ty=SY-30,L=[cx-34,ty],R=[cx+34,ty];
  // 篮子里排队的弹手
  for(let i=2;i>=1;i--){const am=AMMO[(S.ammoIdx+i)%3];const tx=62+(i===1?-16:20),ty=SY+20+(i===1?2:-2);img(am.img,tx,ty,i===1?40:34)}
  // 当前弹手的名字和本事
- const tip=`${cur.n} · ${cur.tip}`;x.font="800 12px -apple-system,PingFang SC,sans-serif";const tw=x.measureText(tip).width+30;x.fillStyle="rgba(0,0,0,.55)";rr(cx-tw/2,SY+66,tw,20,10);x.fill();
- x.fillStyle=EL[cur.el];x.beginPath();x.arc(cx-tw/2+11,SY+76,4.5,0,6.3);x.fill();x.fillStyle="#fff";x.textAlign="center";x.fillText(tip,cx+6,SY+80)}
+ const tip=`${cur.n} · ${cur.tip}`;x.font="800 12px -apple-system,PingFang SC,sans-serif";const tw=x.measureText(tip).width+30;x.fillStyle="rgba(0,0,0,.55)";rr(cx-tw/2,SY+56,tw,20,10);x.fill();
+ x.fillStyle=EL[cur.el];x.beginPath();x.arc(cx-tw/2+11,SY+66,4.5,0,6.3);x.fill();x.fillStyle="#fff";x.textAlign="center";x.fillText(tip,cx+6,SY+70)}
 function drawUlt(){const ux=ULT.x(),uy=ULT.y(),r=ULT.r,full=S.energy>=100,e=S.energy/100;
  x.save();x.beginPath();x.arc(ux,uy,r,0,6.3);x.clip();x.fillStyle="#1a1428";x.fillRect(ux-r,uy-r,r*2,r*2);
  const gg=x.createLinearGradient(0,uy+r,0,uy-r);["#ff6a6a","#ffb347","#ffe14a","#7cf07c","#6ad4ff","#c08bff"].forEach((c,i)=>gg.addColorStop(i/5,c));x.globalAlpha=.75;x.fillStyle=gg;
