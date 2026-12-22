@@ -1,6 +1,6 @@
 /* ===================== 奶蛙讲历史 0.3 ===================== */
 "use strict";
-const VER="1.0.1",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],el=(t,a={})=>Object.assign(document.createElement(t),a),NS="http://www.w3.org/2000/svg";
+const VER="1.0.2",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],el=(t,a={})=>Object.assign(document.createElement(t),a),NS="http://www.w3.org/2000/svg";
 const CN=[["cn","中国"],["jp","日本"],["fr","法国"],["de","德国"],["us","美国"],["tr","奥斯曼"],["in","印度"]],NM=Object.fromEntries(CN);
 /* 等级：分数线、名字、颜色（浅底用、深底用）；图 img/l0~l9 */
 const LV=[[-999,"人间地狱","#8a1410","#ff6a5a"],[-84,"十室九空","#9c1f16","#ff7a62"],[-66,"九死一生","#a83a1c","#ff9168"],[-48,"兵荒马乱","#a4521e","#f7a66a"],[-26,"提心吊胆","#8f6420","#e8bd78"],[0,"凑合能过","#77692c","#d9cc92"],[20,"日子不错","#5c7430","#c0d890"],[45,"安居乐业","#3f7d3c","#a4e09a"],[65,"太平盛世","#b07a10","#ffd76a"],[85,"人间天堂","#c06a10","#ffe08a"]];

@@ -1,5 +1,5 @@
 /* ===================== 奶蛙数字门 2 · 一大群真 3D 奶蛙 =====================
-   模型 = 网球那只减面（lod.js，近 900 面 / 中 300 面），颜色和眼睛按原模型的位置逐像素画，所以离近看还是那只。
+   模型 = 网球那只减面（lod.js，贴脸 2200 面 / 近 900 面 / 中 300 面），颜色和眼睛按原模型的位置逐像素画，所以离近看还是那只。
    动作先算好存进贴图（每帧每个点的位置 + 法线），画的时候一次画几百只。远处的用同一个模型拍出来的小图。 */
 const HERD=(()=>{const M=window.FROGLOD,dec=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)},FN=12;
 /* ---- 动作：0 跑 1 跑着回头看 2 举手冲 3 飞出去 4 大块头走 5 站着 ---- */
@@ -17,9 +17,9 @@ function pose(B,k,f){const s=Math.sin(f),c=Math.cos(f),S=(n,x,y,z)=>B[n]&&B[n].r
 function extra(){const L=[];const A=(g,code)=>{g=g.index?g.toNonIndexed():g;L.push([g.attributes.position.array,code])};for(const q of[1,-1])for(let i=0;i<3;i++){const g=new THREE.CylinderGeometry([.05,.036,.0][i],[.062,.05,.036][i],.13,6);g.rotateZ([-1.0,-.35,.35][i]*q);g.translate([.17,.245,.25][i]*q,[1.98,2.06,2.17][i],.02);A(g,1)}
  const c=new THREE.CylinderGeometry(.21,.17,.16,10,1,true),p=c.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>0)p.setY(i,i%2?.13:.02);c.translate(0,2.06,.02);A(c,2);const h=new THREE.TorusGeometry(.2,.026,5,14);h.rotateX(1.45);h.translate(0,2.2,0);A(h,3);return L}
 const inv=(()=>{bones[0].updateMatrixWorld(true);return bones.map(b=>new THREE.Matrix4().copy(b.matrixWorld).invert())})();
-function build(l,det){const P=dec(l.p,Int16Array),C=dec(l.c,Uint8Array),J=dec(l.j,Uint8Array),W=dec(l.w,Uint8Array),I=dec(l.i,Uint16Array),ex=extra();let n=l.n;const N=n+ex.reduce((a,e)=>a+e[0].length/3,0),rest=new Float32Array(N*3),mk=new Float32Array(N*3),jj=new Uint8Array(N*4),ww=new Float32Array(N*4),idx=[...I];
- for(let i=0;i<l.n;i++){for(let k=0;k<3;k++)rest[i*3+k]=P[i*3+k]/1e4;mk[i*3]=C[i*2]/255;mk[i*3+1]=C[i*2+1]/255;for(let k=0;k<4;k++){jj[i*4+k]=J[i*4+k];ww[i*4+k]=W[i*4+k]/255}}
- for(const[a,code]of ex)for(let i=0;i<a.length/3;i++){rest.set([a[i*3],a[i*3+1],a[i*3+2]],n*3);mk[n*3+2]=code;jj[n*4]=2;ww[n*4]=1;idx.push(n++)}
+function build(l,det){const P=dec(l.p,Int16Array),C=dec(l.c,Uint8Array),J=dec(l.j,Uint8Array),W=dec(l.w,Uint8Array),I=dec(l.i,Uint16Array),ex=extra();let n=l.n;const N=n+ex.reduce((a,e)=>a+e[0].length/3,0),rest=new Float32Array(N*3),mk=new Float32Array(N*4).fill(1),AO=dec(l.a,Uint8Array),jj=new Uint8Array(N*4),ww=new Float32Array(N*4),idx=[...I];
+ for(let i=0;i<l.n;i++){for(let k=0;k<3;k++)rest[i*3+k]=P[i*3+k]/1e4;mk[i*4]=C[i*2]/255;mk[i*4+1]=C[i*2+1]/255;mk[i*4+2]=0;mk[i*4+3]=AO[i]/255;for(let k=0;k<4;k++){jj[i*4+k]=J[i*4+k];ww[i*4+k]=W[i*4+k]/255}}
+ for(const[a,code]of ex)for(let i=0;i<a.length/3;i++){rest.set([a[i*3],a[i*3+1],a[i*3+2]],n*3);mk[n*4]=mk[n*4+1]=0;mk[n*4+2]=code;jj[n*4]=2;ww[n*4]=1;idx.push(n++)}
  const F=6*FN,TX=new Float32Array(N*F*4),v=new V3(),t=new V3(),a=new V3(),b=new V3(),c=new V3(),m=bones.map(()=>new THREE.Matrix4()),pos=new Float32Array(N*3),nr=new Float32Array(N*3);
  for(let k=0;k<6;k++)for(let f=0;f<FN;f++){const y=pose(B,k,f/FN*TAU);bones[0].updateMatrixWorld(true);bones.forEach((q,i)=>m[i].multiplyMatrices(q.matrixWorld,inv[i]));nr.fill(0);
   for(let i=0;i<N;i++){v.set(0,0,0);let s=0;for(let q=0;q<4;q++){const w=ww[i*4+q];if(!w)continue;s+=w;t.fromArray(rest,i*3).applyMatrix4(m[jj[i*4+q]]);v.addScaledVector(t,w)}v.multiplyScalar(1/(s||1));v.y+=y;v.toArray(pos,i*3)}
@@ -30,13 +30,13 @@ function build(l,det){const P=dec(l.p,Int16Array),C=dec(l.c,Uint8Array),J=dec(l.
 const SKN=[[0xf6d060,0xeebb58,0xe0bf8b,0x5f5130,0x7fae72],[0x8fe0c0,0x5cc3a0,0xeafff4,0x2f7a66,0x5aa884],[0xff9db4,0xf2708f,0xffe6ec,0xa83e58,0xe07a94],[0xa8dcff,0x6fb4ee,0xf2fbff,0x3a6fae,0x5fc4ee],[0xa9673f,0x7c4527,0xe9c39a,0x4a2a18,0x7fae72],[0xf6d060,0xeebb58,0xe0bf8b,0x5f5130,0x7fae72,0xf4efe4],[0x5a5474,0x3a344e,0x8a82a8,0x1c1828,0xff5a6a,0x2a2538],[0xffcf2e,0xf0a010,0xfff2b0,0xb06a08,0xffffff,0,2],[0xffffff,0xe6ebf2,0xffffff,0xc9d2de,0xa8c8e0,0,3],[0xee3a30,0xc01c1c,0xffa088,0x5a0c10,0xffd84a],[0xff8a2a,0xe05a10,0xffdcae,0x6a2408,0xfff08a],[0x9a1e48,0x6a0e30,0xe07a92,0x2a0614,0xff9a2a,0,1],[0x6a5a68,0x463848,0xb09cac,0x1c141c,0xff4a4a,0x4a5868,1]];
 const PALT=(()=>{const a=new Uint8Array(8*13*4);SKN.forEach((s,r)=>{for(let i=0;i<6;i++){const c=s[i]||0,o=(r*8+i)*4;a[o]=c>>16&255;a[o+1]=c>>8&255;a[o+2]=c&255;a[o+3]=i===0?(s[6]||0)*40:i===5?(s[5]?255:0):r>8?255:0}});const t=new THREE.DataTexture(a,8,13,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 const GL={sun:{value:new V3(.45,.84,.3).normalize()},sc:{value:new THREE.Color(1,1,1)},fc:{value:new THREE.Color()},ice:{value:0},tP:{value:PALT}};
-const VS=`attribute vec3 aR,aM;attribute vec4 iA,iB,iC;attribute float vi;uniform sampler2D tV,tP;uniform vec2 sz;varying vec3 vR,vN,vV;varying vec3 vM;varying vec4 vK;
+const VS=`attribute vec3 aR;attribute vec4 aM;attribute vec4 iA,iB,iC;attribute float vi;uniform sampler2D tV,tP;uniform vec2 sz;varying vec3 vR,vN,vV;varying vec4 vM;varying vec4 vK;
 vec3 un(float w){return normalize(vec3(floor(w/4096.),floor(mod(w,4096.)/64.),mod(w,64.))/31.5-1.);}
 void main(){float fr=floor(iB.z),u=(vi+.5)/sz.x;float cl=floor(fr/12.),nx=cl*12.+mod(fr+1.,12.);vec4 a=texture2D(tV,vec2(u,(fr+.5)/sz.y)),b=texture2D(tV,vec2(u,(nx+.5)/sz.y));vec3 p=mix(a.xyz,b.xyz,iB.z-fr),n=un(a.w);
  vec4 q0=texture2D(tP,vec2(.5/8.,(iB.w+.5)/13.));if(aM.z>.5&&abs(aM.z-floor(q0.a*255./40.+.5))>.5)p=vec3(0.,1.6,0.);
  float s=iC.y;p.y*=s;p.xz*=1./sqrt(s);float c=cos(iB.y),d=sin(iB.y);p.y-=.95;p.yz=mat2(c,d,-d,c)*p.yz;n.yz=mat2(c,d,-d,c)*n.yz;float e=cos(iC.z),g=sin(iC.z);p.xy=mat2(e,g,-g,e)*p.xy;n.xy=mat2(e,g,-g,e)*n.xy;p.y+=.95;c=cos(iB.x);d=sin(iB.x);p.xz=mat2(c,-d,d,c)*p.xz;n.xz=mat2(c,-d,d,c)*n.xz;
- vec4 w=vec4(p*iA.w+iA.xyz,1.),v=viewMatrix*w;gl_Position=projectionMatrix*v;vR=aR;vM=aM;vN=n;vV=normalize(cameraPosition-w.xyz);vK=vec4(iB.w,iC.x,clamp((-v.z-58.)/92.,0.,1.),0.);}`;
-const FS=`varying vec3 vR,vN,vV;varying vec3 vM;varying vec4 vK;uniform sampler2D tP;uniform vec3 sun,sc,fc;uniform float ice;
+ vec4 w=vec4(p*iA.w+iA.xyz,1.),v=viewMatrix*w;gl_Position=projectionMatrix*v;vR=aR;vM=aM;vN=n;vV=normalize(cameraPosition-w.xyz);vK=vec4(iB.w,iC.x,clamp((-v.z-58.)/92.,0.,1.),iC.w);}`;
+const FS=`varying vec3 vR,vN,vV;varying vec4 vM;varying vec4 vK;uniform sampler2D tP;uniform vec3 sun,sc,fc;uniform float ice;
 vec4 pl(float i){return texture2D(tP,vec2((i+.5)/8.,(vK.x+.5)/13.));}
 void main(){vec3 A=pl(0.).rgb,L=pl(1.).rgb,Bv=pl(2.).rgb,T=pl(3.).rgb;vec4 E=pl(4.),C=pl(5.);float ax=abs(vR.x),gl=0.;vec3 c;
  if(vM.z>.5){c=vM.z<1.5?vec3(.17,.06,.09):vM.z<2.5?vec3(1.,.78,.2):vec3(1.,.9,.5);if(vM.z>2.5)gl=.5;}
@@ -49,15 +49,15 @@ void main(){vec3 A=pl(0.).rgb,L=pl(1.).rgb,Bv=pl(2.).rgb,T=pl(3.).rgb;vec4 E=pl(
   if(E.a>.5&&r<.09&&h.y>.012+(ax-.128)*.55)c=A*.62;
   float my=1.782+(E.a>.5?-.10*ax*ax*20.:0.)+.0;if(ax<.105&&vR.z>.18)c=mix(c,vec3(.17,.09,.04),smoothstep(.011+w*.6,.004,abs(vR.y-my)));}
  }
- vec3 N=normalize(vN);float d=dot(N,sun),k=smoothstep(-.35,.75,d);vec3 dk=c*(.40+.46*c/max(max(c.r,c.g),max(c.b,.05)));vec3 o=mix(dk,c*1.07,k)*mix(vec3(1.),sc,.35);o+=c*(.10*max(N.y,0.));o+=pow(1.-max(dot(N,normalize(vV)),0.),2.6)*vec3(.16,.15,.13)*(.4+.6*max(N.y,0.));o=mix(o,c,gl);
+ if(vK.w>.5){float e_=(vK.w-1.)*2.1;vec3 g_=vec3(.42,.44,.49)*(.55+dot(c,vec3(.32)));c=mix(g_,c,smoothstep(e_+.03,e_-.03,vR.y));c+=vec3(1.,.75,.2)*(1.-smoothstep(0.,.06,abs(vR.y-e_)));}c*=mix(vec3(.46,.33,.26),vec3(1.),smoothstep(.1,.95,vM.w));vec3 N=normalize(vN);float d=dot(N,sun),k=smoothstep(-.35,.75,d);vec3 dk=c*(.34+.46*c/max(max(c.r,c.g),max(c.b,.05)));vec3 o=mix(dk,c*1.10,k)*mix(vec3(1.),sc,.35);o+=c*(.05*max(N.y,0.));o+=pow(1.-max(dot(N,normalize(vV)),0.),2.6)*vec3(.12,.11,.09)*(.4+.6*max(N.y,0.));o=mix(o,c,gl);
  o=mix(o,vec3(1.),clamp(vK.y,0.,1.)*.8);o=mix(o,vec3(.55,.82,1.)*(.5+dot(o,vec3(.38))),ice);gl_FragColor=vec4(mix(o,fc,vK.z*.75),1.);}`;
-function set(lod,cap,U={}){const g=new THREE.InstancedBufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(lod.rest,3));g.setAttribute("aR",new THREE.BufferAttribute(lod.rest,3));g.setAttribute("aM",new THREE.BufferAttribute(lod.mk,3));const vi=new Float32Array(lod.N);for(let i=0;i<lod.N;i++)vi[i]=i;g.setAttribute("vi",new THREE.BufferAttribute(vi,1));g.setIndex(lod.idx);const A=["iA","iB","iC"].map(n=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);return a});g.instanceCount=0;
+function set(lod,cap,U={}){const g=new THREE.InstancedBufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(lod.rest,3));g.setAttribute("aR",new THREE.BufferAttribute(lod.rest,3));g.setAttribute("aM",new THREE.BufferAttribute(lod.mk,4));const vi=new Float32Array(lod.N);for(let i=0;i<lod.N;i++)vi[i]=i;g.setAttribute("vi",new THREE.BufferAttribute(vi,1));g.setIndex(lod.idx);const A=["iA","iB","iC"].map(n=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);return a});g.instanceCount=0;
  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{...GL,...U,tV:{value:lod.tx},sz:{value:new THREE.Vector2(lod.N,lod.F)}},vertexShader:VS,fragmentShader:FS,extensions:{derivatives:true},side:THREE.DoubleSide}));m.frustumCulled=false;m.renderOrder=2;let n=0;
- return{m,cap,get n(){return n},begin(){n=0},add(x,y,z,s,yaw,pit,fr,ty,fl=0,sq=1,rol=0){if(n>=cap)return false;const k=n++*4,a=A[0].array,b=A[1].array,c=A[2].array;a[k]=x;a[k+1]=y;a[k+2]=z;a[k+3]=s;b[k]=yaw;b[k+1]=pit;b[k+2]=fr;b[k+3]=ty;c[k]=fl;c[k+1]=sq;c[k+2]=rol;return true},end(){g.instanceCount=n;for(const a of A){a.updateRange.count=n*4;a.needsUpdate=true}}}}
-const L0=build(M.l[0]),L1=build(M.l[1]);
+ return{m,cap,get n(){return n},begin(){n=0},add(x,y,z,s,yaw,pit,fr,ty,fl=0,sq=1,rol=0,st=0){if(n>=cap)return false;const k=n++*4,a=A[0].array,b=A[1].array,c=A[2].array;a[k]=x;a[k+1]=y;a[k+2]=z;a[k+3]=s;b[k]=yaw;b[k+1]=pit;b[k+2]=fr;b[k+3]=ty;c[k]=fl;c[k+1]=sq;c[k+2]=rol;c[k+3]=st;return true},end(){g.instanceCount=n;for(const a of A){a.updateRange.count=n*4;a.needsUpdate=true}}}}
+const LH=build(M.l[0]),L0=build(M.l[1]),L1=build(M.l[2]);
 /* ---- 远处的小图：开机时用近景模型现拍 ---- */
 const CLIPOF=r=>r<9?0:r<11?2:4;
 function atlas(){const CW=96,CH=128,rt=new(THREE.WebGLMultisampleRenderTarget&&R.capabilities.isWebGL2?THREE.WebGLMultisampleRenderTarget:THREE.WebGLRenderTarget)(CW*8,CH*13,{minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:true});const sc=new THREE.Scene(),one=set(L0,104,{ice:{value:0}});sc.add(one.m);one.begin();const sx=1.18,sy=1.573;/* 正交相机一次拍完：每格一只 */
  const cam=new THREE.OrthographicCamera(0,8*2*sx*.86,0,-13*2*sy*.86,-20,40),cw=2*sx*.86,ch=2*sy*.86,el=.42;for(let r=0;r<13;r++)for(let f=0;f<8;f++)one.add((f+.5)*cw,-(r+1)*ch+.34,0,.86,r<9?Math.PI:0,0,CLIPOF(r)*12+f*1.5,r);one.end();one.m.material.vertexShader=VS.replace("vec4 w=vec4(p*iA.w+iA.xyz,1.)",`p.yz=mat2(${Math.cos(el).toFixed(4)},${Math.sin(el).toFixed(4)},${(-Math.sin(el)).toFixed(4)},${Math.cos(el).toFixed(4)})*p.yz;vec4 w=vec4(p*iA.w+iA.xyz,1.)`);
  const old=R.getClearColor(new THREE.Color()).clone(),oa=R.getClearAlpha();R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(sc,cam);R.setRenderTarget(null);R.setClearColor(old,oa);const gl_=R.getContext(),tx=R.properties.get(rt.texture).__webglTexture;R.state.bindTexture(gl_.TEXTURE_2D,tx);gl_.generateMipmap(gl_.TEXTURE_2D);R.state.unbindTexture&&R.state.unbindTexture();return rt.texture}
-return{pose,set,L0,L1,atlas,GL,FN,SKN,CLIPOF}})();
+return{pose,set,LH,L0,L1,atlas,GL,FN,SKN,CLIPOF}})();

@@ -1,3 +1,5 @@
 /* 渲染器和小工具 */
 const cv=document.getElementById("cv"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
 const V3=THREE.Vector3,TAU=Math.PI*2,rnd=(a=1,b)=>b==null?Math.random()*a:a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,k,d)=>lerp(a,b,1-Math.exp(-k*d));
+/* 环境反光：现搭一个小影棚拍一张，金属和漆面才有高光 */
+const ENV=(()=>{const s=new THREE.Scene(),bx=(w,h,d,x,y,z,c,k)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);s.add(m)};s.background=new THREE.Color(0x3a3d46);bx(40,.1,40,0,-8,0,0x6a4a38,.55);bx(9,.1,9,0,12,0,0xfff4e0,5);bx(.1,7,12,-14,5,0,0xffd9a8,2.4);bx(.1,6,9,14,4,-3,0xbfd8ff,2);bx(12,3,.1,0,6,14,0xffffff,1.5);const p=new THREE.PMREMGenerator(R),t=p.fromScene(s,.03).texture;p.dispose();return t})();
