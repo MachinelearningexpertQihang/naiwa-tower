@@ -20,7 +20,7 @@ function eliteChance(w){if(w<5)return 0;let p=.03+(w-5)*.011;if(w>20)p+=(w-20)*.
 function eliteCap(w){return Math.min(16,3+Math.floor(w/3)+(w>20?Math.floor((w-20)/4):0))}
 function liveElites(){return WV?WV.en.reduce((a,e)=>a+(e.af?1:0),0):0}
 function makeElite(e){const w=G.wave;
- e.E=Object.assign({},e.E,{elite:1,drop:Math.max(2,(e.E.drop||1)*2)});   // 1.8.2：精英掉落 ×4 → ×2（精英变多了）
+ e.E=Object.assign({},e.E,{elite:1,drop:Math.max(2,Math.round((e.E.drop||1)*(w>=12?1.5:2)))});   // 1.8.2：精英掉落 ×4 → ×2（精英变多了）
    // 自己一份类型：原来的精英描边、血条、掉落、音效都能用
  e.hp*=3.5;e.max=e.hp;e.dmg=Math.round(e.dmg*1.4);e.r=Math.round(e.r*1.15);
  const n=w>=25&&G.mode==="endless"?2:1,ks=[...AFX_K].sort(()=>Math.random()-.5).slice(0,n);e.af=ks;e.afT=rnd(0,1);
@@ -51,7 +51,7 @@ function misStart(){const have=new Set((G.esc||[]).map(f=>f.k));const pool=MIS_P
  WV.mis={k,ex,ey,T,t:0,vip:{x:P.x+18,y:P.y,hp:mx,max:mx,hurt:0,face:1},chaseT:3,state:"run"};
  AU.sfx("unlock");buzz&&buzz([30,40,30]);UI.banner("紧急任务：护送逃脱！",`${T} 秒内带 ${CHARS[k].n} 到逃生点，失败扣奶滴`);andiSay&&andiSay("chest",1)}
 function misEnd(win,why){const M=WV.mis;if(!M||M.state!=="run")return;M.state=win?"win":"fail";M.endT=0;
- if(win){const tot=30+G.wave*8;AU.sfx("jackpot");buzz([40,30,60]);UI.banner("逃脱成功！",`奶滴 +${tot}`);
+ if(win){const tot=Math.round((30+G.wave*8)*goldCut());AU.sfx("jackpot");buzz([40,30,60]);UI.banner("逃脱成功！",`奶滴 +${tot}`);
   for(let i=0;i<Math.min(26,tot);i++){const a=rnd(0,TAU),s=rnd(40,120);WV.drops.push({src:"mis",x:M.ex,y:M.ey-6,v:Math.ceil(tot/Math.min(26,tot)),t:0,vx:Math.cos(a)*s,vy:-rnd(80,160),z:-1,pop:.2})}
   heal(Math.max(2,Math.round(ST().hp*.15)));
   G.esc=G.esc||[];if(G.esc.length<ESC.max&&!G.esc.some(f=>f.k===M.k)){const mx=escHp();G.esc.push({k:M.k,hp:mx,max:mx,x:M.vip.x,y:M.vip.y,cd:.5,face:1,hurt:0});setTimeout(()=>addTx(P.x,P.y-40,`${CHARS[M.k].n}决定留下来帮你！`,"#7BE0A0",1),900)}}

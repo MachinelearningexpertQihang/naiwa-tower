@@ -26,8 +26,8 @@ eliteTick=function(dt){rageTick(dt);const now=TIME;
    if(has(e,"fast"))near(e.x,e.y,95,o=>{if(o!==e&&o.hp>0)o.hasteT=.5});
    if(has(e,"tough")&&!e.lite){let best=null,bd=170;for(const o of WV.en){if(o===e||!isElite(o)||has(o,"tough"))continue;const d=hyp(o.x-e.x,o.y-e.y);if(d<bd){bd=d;best=o}}e.link=best;if(best)best.guardUntil=now+.45}}
   if(e.afT>0)continue;
-  if(has(e,"heal")){e.afT=2;let n=0;const L=[];near(e.x,e.y,100,o=>{if(o!==e&&o.hp>0&&o.hp<o.max)L.push(o)});L.sort((a,b)=>(isElite(b)?1:0)-(isElite(a)?1:0));
-   for(const o of L){if(n>=6)break;o.hp=Math.min(o.max,o.hp+o.max*(isElite(o)?.2:.12));n++;WV.fx.push({x:o.x,y:o.y-10,vx:0,vy:-30,t:.4,c:"#9AE38A",sz:2})}if(n)WV.fx.push({ring:1,x:e.x,y:e.y-6,r:100,t:.35,T:.35})}
+  if(has(e,"heal")){e.afT=2;let n=0;const L=[];near(e.x,e.y,100,o=>{if(o!==e&&o.hp>0&&o.hp<o.max&&canHeal(o))L.push(o)});L.sort((a,b)=>(isElite(b)?1:0)-(isElite(a)?1:0));
+   for(const o of L){if(n>=6)break;o.healAt=now+1.8;o.hp=Math.min(o.max,o.hp+o.max*(o.cmd?.03:isElite(o)?.15:.12));n++;WV.fx.push({x:o.x,y:o.y-10,vx:0,vy:-30,t:.4,c:"#9AE38A",sz:2})}if(n)WV.fx.push({ring:1,x:e.x,y:e.y-6,r:100,t:.35,T:.35})}
   else if(has(e,"summon")){e.afT=4.5;if(WV.en.length+WV.warn.length<170){let buddy=null;near(e.x,e.y,150,o=>{if(!buddy&&o!==e&&isElite(o)&&!o.lite){const k=o.af.find(k=>k!=="summon"&&k!=="split");if(k)buddy=k}});
     for(let i=0;i<2;i++){const a=rnd(0,TAU),x=clamp(e.x+Math.cos(a)*30,14,WW-14),y=clamp(e.y+Math.sin(a)*30,14,WH-14);if(solidAt(x,y,8))continue;
      if(buddy){const m=enemyOf("dog",x,y);m.noEl=1;delete m.af;liteAffix(m,buddy);m.sp=1;WV.en.push(m);poof(x,y-4,6,AFX[buddy].c)}else WV.warn.push({x,y,t:.7,T:.9,k:"dog"})}}}
@@ -37,16 +37,18 @@ eliteTick=function(dt){rageTick(dt);const now=TIME;
 
 /* ---------- 2) 精英小队 ---------- */
 const SQUADS=[
- {k:"wall",n:"铁壁组",d:"坚硬护着治疗——先打坚硬的！",m:[["cat","tough"],["dog","heal"]],w:12},
- {k:"rush",n:"冲锋组",d:"加速冲过来自爆，拉开距离！",m:[["dog","fast"],["purple","bomb"],["dog","bomb"]],w:12},
- {k:"army",n:"兵团组",d:"召唤一堆加速小怪——先打召唤的！",m:[["cat","summon"],["dog","heal"],["dog","fast"]],w:15},
- {k:"undead",n:"不死组",d:"越打越多——先打治疗的！",m:[["cat","split"],["dog","heal"]],w:15}];
+ {k:"wall",n:"铁壁组",d:"坚硬护着治疗——先打坚硬的！",m:[["cat","tough"],["cat","tough"],["dog","heal"]],w:10},
+ {k:"rush",n:"冲锋组",d:"加速冲过来自爆，拉开距离！",m:[["dog","fast"],["dog","fast"],["purple","bomb"],["dog","bomb"]],w:10},
+ {k:"army",n:"兵团组",d:"召唤一堆加速小怪——先打召唤的！",m:[["cat","summon"],["cat","tough"],["dog","heal"],["dog","fast"]],w:13},
+ {k:"undead",n:"不死组",d:"越打越多——先打治疗的！",m:[["cat","split"],["cat","split"],["dog","heal"]],w:13},
+ {k:"gun",n:"炮手组",d:"轮流朝你开火，别站着不动！",m:[["cat","tough"],["purple","summon"],["purple","split"],["dog","bomb"]],w:15}];
 let SQID=1;
-function squadGap(w){return Math.max(11,30-(w-12)*1.2)}
+function squadGap(w){return Math.max(9,25-(w-10)*1.1)}
 function spawnSquad(){const w=G.wave,pool=SQUADS.filter(s=>w>=s.w),S=pick(pool);const id=SQID++;
  const a=rnd(0,TAU),_at=WV._at,cx0=_at?_at.x:clamp(P.x+Math.cos(a)*190,40,WW-40),cy0=_at?_at.y:clamp(P.y+Math.sin(a)*230,40,WH-40);let n=0;
- S.m.forEach(([k,af],i)=>{const x=clamp(cx0+(i-1)*26,14,WW-14),y=clamp(cy0+rnd(-12,12),14,WH-14);if(solidAt(x,y,10)||!ENEMIES[k])return;
-  const e=enemyOf(k,x,y);e.noEl=1;const s0=e.spd,h0=e.hp;makeElite(e);e.af=[af];e.spd=s0*(af==="fast"?1.55:1);e.hp=e.max=h0*3.5*(af==="tough"?1.2:1);e.squad=id;e.sp=1;WV.en.push(e);poof(x,y-6,12,AFX[af].c);n++});
+ const M=[...S.m];if(w>=17)M.push(["cat","tough"]);if(w>=23)M.push(["dog","fast"]);
+ M.forEach(([k,af],i)=>{const x=clamp(cx0+(i-1)*26,14,WW-14),y=clamp(cy0+rnd(-12,12),14,WH-14);if(solidAt(x,y,10)||!ENEMIES[k])return;
+  const e=enemyOf(k,x,y);e.noEl=1;const s0=e.spd,h0=e.hp;makeElite(e);e.af=[af];e.spd=s0*(af==="fast"?1.55:1);e.hp=e.max=h0*3.5*(af==="tough"?1.2:1)*sqPow(w);e.dmg=Math.ceil(e.dmg*1.25);e.sk=rnd(1.4,3.4);e.squad=id;e.sp=1;WV.en.push(e);poof(x,y-6,12,AFX[af].c);n++});
  if(n){WV.squads=WV.squads||{};WV.squads[id]={S,left:n};AU.sfx("elitedie");UI.banner("精英小队："+S.n+"！",S.d);shake(3)}}
 {const _k=kill;kill=function(e,w){const r=_k.apply(this,arguments);try{if(RUN&&WV&&!WV.done){
   // 殉爆：自爆精英炸到的同伴狂暴
@@ -54,14 +56,14 @@ function spawnSquad(){const w=G.wave,pool=SQUADS.filter(s=>w>=s.w),S=pick(pool);
   // 小队：死一只剩下的狂暴；全灭给奖励
   if(e.squad&&WV.squads&&WV.squads[e.squad]){const q=WV.squads[e.squad];q.left--;
    if(q.left>0){for(const o of WV.en)if(o.squad===e.squad&&o.hp>0)rage(o,6)}
-   else{delete WV.squads[e.squad];const tot=12+G.wave*2;UI.banner("小队全灭！",`奶滴 +${tot}`);AU.sfx("jackpot");
+   else{delete WV.squads[e.squad];const tot=Math.round((12+G.wave*2)*goldCut());UI.banner("小队全灭！",`奶滴 +${tot}`);AU.sfx("jackpot");
     for(let i=0;i<6;i++){const a=rnd(0,TAU),s=rnd(40,100);WV.drops.push({x:e.x,y:e.y-6,v:Math.ceil(tot/6),t:0,vx:Math.cos(a)*s,vy:-rnd(80,140),z:-1,pop:.2,src:"elite"})}}}
   // 传承：分裂出的小怪带上附近精英的词条
   if(has(e,"split")&&!e.lite){let k=null;near(e.x,e.y,160,o=>{if(!k&&o!==e&&isElite(o)&&!o.lite){k=o.af.find(a=>a!=="split"&&a!=="summon")||null}});
    if(k){let c=0;for(const m of WV.en){if(c>=3)break;if(m.k===e.k&&!m.af&&m.noEl&&hyp(m.x-e.x,m.y-e.y)<22){liteAffix(m,k);c++}}}}
  }}catch(_){}return r}}
-{const _ud=updDrops;updDrops=function(dt){if(RUN&&!PAUSE&&G&&WV&&!WV.done&&G.wave>=12&&!isBossWave(G.wave)){WV.sqT=(WV.sqT==null?rnd(8,14):WV.sqT)-dt;
-  if(WV.sqT<=0){WV.sqT=squadGap(G.wave)*rnd(.85,1.15);if(liveElites()<eliteCap(G.wave)+2)try{spawnSquad()}catch(e){}}}return _ud.apply(this,arguments)}}
+{const _ud=updDrops;updDrops=function(dt){if(RUN&&!PAUSE&&G&&WV&&!WV.done&&G.wave>=10&&!isBossWave(G.wave)){WV.sqT=(WV.sqT==null?rnd(8,14):WV.sqT)-dt;
+  if(WV.sqT<=0){WV.sqT=squadGap(G.wave)*rnd(.85,1.15);if(liveElites()<eliteCap(G.wave)+5)try{spawnSquad()}catch(e){}}}return _ud.apply(this,arguments)}}
 
 /* 画：护卫光线、鼓舞风圈、狂暴红光、词条字 */
 eliteDraw=function(){

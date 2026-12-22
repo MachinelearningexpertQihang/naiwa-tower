@@ -23,14 +23,14 @@ function itemSums(){const S={};for(const id in G.items){const it=ITEMS[id];if(!i
 
 /* ---------- 2) 精英军团 ---------- */
 let LGID=1;
-function legionGap(w){return Math.max(35,75-(w-18)*2.5)}
-function legionOn(){return G&&WV&&!WV.done&&!isBossWave(G.wave)&&G.wave>=18}
-function mkElite(k,x,y,af,lg){if(!ENEMIES[k])k="dog";const e=enemyOf(k,x,y);e.noEl=1;const s0=e.spd,h0=e.hp;makeElite(e);e.af=af;e.spd=s0*(af.includes("fast")?1.55:1);e.hp=e.max=h0*3.5*(af.includes("tough")?1.2:1);e.legion=lg;e.sp=1;WV.en.push(e);poof(x,y-6,12,AFX[af[0]].c);return e}
+function legionGap(w){return Math.max(28,62-(w-16)*2.2)}
+function legionOn(){return G&&WV&&!WV.done&&!isBossWave(G.wave)&&G.wave>=16}
+function mkElite(k,x,y,af,lg){if(!ENEMIES[k])k="dog";const e=enemyOf(k,x,y);e.noEl=1;const s0=e.spd,h0=e.hp;makeElite(e);e.af=af;e.spd=s0*(af.includes("fast")?1.55:1);e.hp=e.max=h0*3.5*(af.includes("tough")?1.2:1)*sqPow(G.wave);e.dmg=Math.ceil(e.dmg*1.25);e.sk=rnd(2,5);e.legion=lg;e.sp=1;WV.en.push(e);poof(x,y-6,12,AFX[af[0]].c);return e}
 function spawnLegion(){const id=LGID++;const a=rnd(0,TAU),_at=WV._at;const cx0=_at?_at.x:clamp(P.x+Math.cos(a)*200,60,WW-60),cy0=_at?_at.y:clamp(P.y+Math.sin(a)*240,60,WH-60);
- const C=mkElite("cat",cx0,cy0,["tough","heal"],id);C.cmd=1;C.hp*=4;C.max=C.hp;C.r=Math.round(C.r*1.3);C.scale=1.5;C.spd*=.85;C.afT=99;  // 军团长不自己回血，靠奶妈
- const ring=[["cat",["tough"]],["cat",["tough"]],["dog",["heal"]],["dog",["heal"]],["dog",["fast"]],["purple",["summon"]]];
+ const C=mkElite("cat",cx0,cy0,["tough","heal"],id);C.cmd=1;C.hp*=5.5;C.max=C.hp;C.r=Math.round(C.r*1.3);C.scale=1.5;C.spd*=.85;C.afT=99;  // 军团长不自己回血，靠奶妈
+ const ring=[["cat",["tough"]],["cat",["tough"]],["dog",["heal"]],["dog",["heal"]],["dog",["fast"]],["purple",["summon"]]];if(G.wave>=20)ring.push(["purple",["bomb"]]);if(G.wave>=25)ring.push(["dog",["fast"]],["cat",["split"]]);
  ring.forEach(([k,af],i)=>{const t=i/ring.length*TAU,x=clamp(cx0+Math.cos(t)*42,14,WW-14),y=clamp(cy0+Math.sin(t)*34,14,WH-14);const e=mkElite(k,x,y,af,id);if(af[0]==="tough")e.guardCmd=C});
- WV.legions=WV.legions||{};WV.legions[id]={C,refill:3,pend:[],shT:2};
+ WV.legions=WV.legions||{};WV.legions[id]={C,refill:3+(G.wave>=22?2:0),pend:[],shT:2};
  AU.sfx("boss");shake(8);HS=Math.max(HS||0,.3);UI.banner("精英军团来袭！","先打护卫和奶妈，再打军团长");}
 function legionTick(dt){if(!WV.legions)return;
  for(const id in WV.legions){const L=WV.legions[id],C=L.C,mem=WV.en.filter(e=>e.legion==+id&&e.hp>0);
@@ -45,7 +45,7 @@ function legionTick(dt){if(!WV.legions)return;
    for(let i=L.pend.length-1;i>=0;i--){L.pend[i]-=dt;if(L.pend[i]<=0){L.pend.splice(i,1);const af=pick([["tough"],["heal"],["fast"],["bomb"]]);const t=rnd(0,TAU);const e=mkElite(pick(["dog","cat"]),clamp(C.x+Math.cos(t)*40,14,WW-14),clamp(C.y+Math.sin(t)*34,14,WH-14),af,+id);if(af[0]==="tough")e.guardCmd=C;addTx(C.x,C.y-40,"补位！","#FFD23E",1)}}}}}
 // 奶妈优先军团长：在 1.9 的治疗之后再给军团长补一口
 {const _et=eliteTick;eliteTick=function(dt){_et.apply(this,arguments);try{if(!WV.legions)return;for(const e of WV.en){if(!e.legion||!has(e,"heal")||e.cmd||e.hp<=0)continue;e.lgH=(e.lgH||0)-dt;if(e.lgH>0)continue;e.lgH=2;
-   const L=WV.legions[e.legion];if(!L||L.C.hp<=0||L.C.hp>=L.C.max)continue;if(hyp(L.C.x-e.x,L.C.y-e.y)<180){L.C.hp=Math.min(L.C.max,L.C.hp+L.C.max*.05);WV.fx.push({x:L.C.x,y:L.C.y-14,vx:0,vy:-30,t:.5,c:"#9AE38A",sz:3})}}
+   const L=WV.legions[e.legion];if(!L||L.C.hp<=0||L.C.hp>=L.C.max)continue;if(hyp(L.C.x-e.x,L.C.y-e.y)<180){L.C.hp=Math.min(L.C.max,L.C.hp+L.C.max*.015);WV.fx.push({x:L.C.x,y:L.C.y-14,vx:0,vy:-30,t:.5,c:"#9AE38A",sz:3})}}
   legionTick(dt)}catch(err){}}}
 // 护盾先挡伤害
 {const _he=hitEnemy;hitEnemy=function(e,dmg){if(e&&e.shield>0){const a=Math.min(e.shield,dmg);e.shield-=a;arguments[1]=dmg-a;if(e.shield<=0)WV.fx.push({ring:1,x:e.x,y:e.y-8,r:e.r+8,t:.2,T:.2});if(arguments[1]<=0){e.fl=.05;return}}return _he.apply(this,arguments)}}
@@ -55,7 +55,7 @@ function legionTick(dt){if(!WV.legions)return;
    L.over=1}
   else if(L.C.hp>0&&L.refill>0){L.refill--;L.pend.push(4)}
   const left=WV.en.filter(o=>o.legion===e.legion&&o.hp>0).length;
-  if(!left||L.over){delete WV.legions[e.legion];const tot=40+G.wave*5;UI.banner(L.over?"军团溃散！":"军团全灭！",`奶滴 +${tot}`);AU.sfx("jackpot");
+  if(!left||L.over){delete WV.legions[e.legion];const tot=Math.round((40+G.wave*5)*goldCut());UI.banner(L.over?"军团溃散！":"军团全灭！",`奶滴 +${tot}`);AU.sfx("jackpot");
    for(let i=0;i<10;i++){const a=rnd(0,TAU),s=rnd(50,130);WV.drops.push({x:e.x,y:e.y-6,v:Math.ceil(tot/10),t:0,vx:Math.cos(a)*s,vy:-rnd(80,160),z:-1,pop:.2,src:"elite"})}}}}catch(err){}return r}}
 {const _ud=updDrops;updDrops=function(dt){if(RUN&&!PAUSE&&legionOn()){WV.lgT=(WV.lgT==null?rnd(14,22):WV.lgT)-dt;
   if(WV.lgT<=0){WV.lgT=legionGap(G.wave)*rnd(.9,1.1);if(!WV.legions||!Object.keys(WV.legions).length)try{spawnLegion()}catch(e){}}}

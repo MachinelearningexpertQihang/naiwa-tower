@@ -125,7 +125,7 @@ const GOALS=[{k:"nohit",n:()=>"这一波不受伤"},{k:"kills",n:g=>`这一波�
 function goalEl(){let e=ui.querySelector(".goal");if(!e&&WV&&WV.goal){e=h(`<div class="goal f-panel"><small>本波目标</small><b></b><i><s></s></i></div>`);ui.append(e)}return e}
 function goalDraw(){const g=WV&&WV.goal,e=goalEl();if(!e||!g)return;e.querySelector("b").textContent=g.n;e.className="goal f-panel"+(g.done?" ok":g.fail?" no":"");
  let k=0;if(g.k==="kills")k=g.cnt/g.need;else if(g.k==="elite")k=g.done?1:Math.max(0,1-(WV.t-g.t0)/30);else k=g.done?1:Math.min(1,WV.t/Math.max(1,WV.len));e.querySelector("s").style.transform=`scaleX(${Math.min(1,k)})`}
-function goalWin(){const g=WV.goal;if(!g||g.done||g.fail)return;g.done=1;const tot=12+G.wave*4;AU.sfx("jackpot");buzz([40,30,60]);UI.banner("目标完成！",`奶滴 +${tot}`);
+function goalWin(){const g=WV.goal;if(!g||g.done||g.fail)return;g.done=1;const tot=Math.round((12+G.wave*4)*goldCut());AU.sfx("jackpot");buzz([40,30,60]);UI.banner("目标完成！",`奶滴 +${tot}`);
  for(let i=0;i<Math.min(24,tot);i++){const a=rnd(0,TAU),s=rnd(40,120);WV.drops.push({x:P.x,y:P.y-6,v:Math.ceil(tot/Math.min(24,tot)),t:0,vx:Math.cos(a)*s,vy:-rnd(80,160),z:-1,pop:.2})}goalDraw()}
 function goalFail(why){const g=WV.goal;if(!g||g.done||g.fail)return;g.fail=1;addTx(P.x,P.y-30,why,"#C9C3D6");goalDraw()}
 {const _sw=startWave;startWave=function(){_sw.apply(this,arguments);if(!G||G.wave<2||isBossWave(G.wave)||G.mode==="daily"||G.mode==="weekly")return;

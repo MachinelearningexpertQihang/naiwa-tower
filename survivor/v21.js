@@ -83,7 +83,7 @@ openChest=function(c){AU.sfx("chest");const big=!!c.big;let evo=null;
  while(prizes.length<n+(evo?1:0)){const t=big?(Math.random()<.35+G.danger*.05+(tri?.15:0)?4:3):(Math.random()<.4?3:2);
   let ids=[];for(let tt=t;tt>=1&&!ids.length;tt--)ids=Object.keys(ITEMS).filter(k=>ITEMS[k].r===tt&&okI(k));give(pick(ids.length?ids:Object.keys(ITEMS)))}
  calcStats();try{checkCombos()}catch(e){}
- const m=Math.round((big?20+G.wave*2:6+G.wave)*(tri?2:1)*(big?1.5:1));G.money+=m;addXp(m);saveMeta();
+ const m=Math.round((big?20+G.wave*2:6+G.wave)*(tri?2:1)*(big?1.5:1)*goldCut());G.money+=m;addXp(m);saveMeta();
  for(let k=0;k<(tri?40:big?24:14);k++){const a=rnd(0,TAU),s=rnd(40,140);WV.fx.push({x:c.x,y:c.y-8,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,g:1,t:rnd(.4,.9),c:pick(["#FFD23E","#FFF6C8","#FF8FB1"]),sz:2})}
  CHESTQ.q.push({prizes,money:m,big,tri,evo:!!evo});chestPump()};
 

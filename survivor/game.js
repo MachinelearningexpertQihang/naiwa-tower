@@ -250,7 +250,7 @@ function hitEnemy(e,dmg,w,kx,ky,kb,dot){if(e.hp<=0||e.sp<1)return;const s=ST();
  if(crit){AU.sfx("crit");if(HS<=0)HS=.03}else if(!dot)AU.sfx(e.E.boss?"bosshit":"hit");
  if(e.hp<=0){overkill(e,-e.hp,w,dot);kill(e,w)}}
 /* 1.8.2：中后期奶滴控量——第 7 波起每颗怪掉的奶滴按波数递减（第 12 波约 70%，第 22 波约 47%，第 30 波约 37%） */
-function dropMul(){const w=G.wave||1;return w<=6?1:1/(1+.07*(w-6))}
+function dropMul(){const w=G.wave||1;return w<=5?1:1/(1+.12*(w-5))}   // 2.2：又收紧一轮，原来是 .07*(w-6)；经验在 v22.js 里补回来
 function dropScale(n){const x=n*dropMul();return Math.floor(x)+(Math.random()<x%1?1:0)}
 function kill(e,w){const i=WV.en.indexOf(e);if(i>=0)WV.en.splice(i,1);G.kills++;streakKill();
  WV.dead.push({spr:e.E.spr,x:e.x,y:e.y,face:e.face,t:.14});poof(e.x,e.y-6,e.E.boss?30:9,e.E.col);splat(e.x,e.y,e.E.col);
