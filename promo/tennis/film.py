@@ -26,7 +26,7 @@ def seq(a,b,L):
     for n,d in L:o.append((x,x+d*k,n));x+=d*k
     return o
 SH=[(0,t0[1]-.08,'hero'),(t0[1]-.08,t0[2]-.08,'blender'),(t0[2]-.08,t0[3]-.08,'face')]+seq(t0[3]-.08,t0[4]-.08,[('rally',2.17),('drive',1.1),('slice',.95),('smash',1.87)])+seq(t0[4]-.08,t0[5]-.08,[('fire',1.5),('clone',1.4),('ice',1.3),('meteor',1.6)])+seq(t0[5]-.08,t0[6]-.08,[('c0',.5),('c1',.5),('c2',.5),('c3',.5),('c4',.7),('U:lad',1.15),('U:champ',1.05),('U:endless',.95)])+seq(t0[6]-.08,t0[7]-.08,[('shadow',2.9),('U:inv',1.45),('vs',1.3),('U:inv2',2.6)])+[(t0[7]-.08,END,'end')]
-SUB=[["这个网球游戏","是我用最新的 Claude Opus 5.6 做的"],["奶蛙是拿 Blender","一点点捏出来的","你看这肚子"],["脸也能自己捏","颜色 眼睛 帽子","想多离谱就多离谱"],["但重点是 它真的很好玩","划一下就挥拍","抽球 切球","跳起来 扣杀！"],["能量攒满放大招","球会分身 会结冰","还能变成陨石砸下去"],["从村口的荷塘杯","一路打进世界锦标赛","四档难度 还有无尽擂台"],["还能跟朋友联机","把自己的影子发过去","不用同时在线 他就能跟你打","输了不服？再发回来"],["奶蛙网球","就问你接不接得住","B站搜 奶蛙游戏厅"]]
+SUB=[["这个网球游戏","是我用最新的模型做的"],["奶蛙是拿 Blender","一点点捏出来的","你看这肚子"],["脸也能自己捏","颜色 眼睛 帽子","想多离谱就多离谱"],["但重点是 它真的很好玩","划一下就挥拍","抽球 切球","跳起来 扣杀！"],["能量攒满放大招","球会分身 会结冰","还能变成陨石砸下去"],["从村口的荷塘杯","一路打进世界锦标赛","四档难度 还有无尽擂台"],["还能跟朋友联机","把自己的影子发过去","不用同时在线 他就能跟你打","输了不服？再发回来"],["奶蛙网球","就问你接不接得住","B站搜 奶蛙游戏厅"]]
 S=[]
 for (a,b),q in zip(T,SUB):
     n=[len(x.replace(' ',''))+1 for x in q];x=a
@@ -44,7 +44,9 @@ def frame(t):
             y=eo((u-.25)/.75);A=lad[0];B=lad[1];full=np.vstack([A[:1700],B[700:]]) if False else None;im=cv2.addWeighted(A,1-cl((y-.45)/.1),B,cl((y-.45)/.1),0);im2=(cv2.resize(im,(820,int(im.shape[0]*820/im.shape[1])),interpolation=cv2.INTER_AREA));mm=np.zeros(im2.shape[:2],np.uint8);cv2.rectangle(mm,(0,0),(im2.shape[1],im2.shape[0]),255,-1);put(f,(im2,mm),W/2,840-30*y,.6+.4*e)
         else:put(f,UI[n],W/2,840,.6+.4*e+.02*u,1,(1-e)*8*(1 if n!='inv2' else -1))
     else:
-        c=clip(k);f=c.at(u*(c.n/30)/d if k not in('end',) else u)
+        c=clip(k);tt=u*(c.n/30)/d if k!='end' else u
+        if k=='blender' and tt>3.5:tt=7.0-tt
+        f=c.at(tt)
         z=1+.07*max(0,1-u/.2);f=f if z<1.002 else cv2.warpAffine(f,np.float32([[z,0,W/2*(1-z)],[0,z,H/2*(1-z)]]),(W,H))
     if u<.1 and a>0:f=cv2.addWeighted(f,1,np.full_like(f,255),.55*(1-u/.1),0)
     if k in BT and u>.05:put(f,BT[k],W/2,360,.5+.5*eb((u-.05)/.2),1,-4)
@@ -64,6 +66,7 @@ if __name__=='__main__':
     if sys.argv[1]=='p':
         q=[1,3.2,5.6,7.2,8.7,10,11.5,13,15,16.6,17.6,18.9,20.5,21.8,23.2,24.6,26,28.2,29.3,30.2,31,32.6,34.9,36.3,38.5,40.6,43.6,45];o=[cv2.resize(frame(t),(180,320),interpolation=cv2.INTER_AREA) for t in q if t<END];o+=[np.zeros_like(o[0])]*(28-len(o));cv2.imwrite('/tmp/tv/p.jpg',np.vstack([np.hstack(o[:14]),np.hstack(o[14:])]));print(END,SH)
     else:
-        p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-crf','18','-preset','veryfast','-pix_fmt','yuv420p','/tmp/tv/x_v.mp4'],stdin=subprocess.PIPE)
-        for i in range(int(END*30)):p.stdin.write(frame(i/30).tobytes())
+        p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-crf','18','-preset','veryfast','-pix_fmt','yuv420p',f'/tmp/tv/x_{sys.argv[2]}.mp4'],stdin=subprocess.PIPE)
+        n=int(END*30);h=n//2
+        for i in (range(h) if sys.argv[2]=='a' else range(h,n)):p.stdin.write(frame(i/30).tobytes())
         p.stdin.close();assert p.wait()==0

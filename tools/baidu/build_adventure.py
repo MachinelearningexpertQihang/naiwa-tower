@@ -18,6 +18,7 @@ def sub(n,a,b,c=1):
 def cut(n,a,z,b):
     s=F[n];i=s.index(a);j=s.index(z,i);F[n]=s[:i]+b+s[j:]
 VER=re.search(r'VER="([\d.]+)"',F["game.js"])[1]
+sub("mail.js",'"<b>在 B站 里也被拦住</b>：明明在 B站 打开，还提示「请到 B站 里玩」，已经修好。",',"");sub("mail.js","急着修了两个问题","急着修了一个问题")
 assert "const TEST=0" in F["meta.js"]
 # ---- 图 ----
 for f in glob.glob(SRC+"/img/*.webp"):
