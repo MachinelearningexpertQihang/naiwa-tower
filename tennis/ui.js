@@ -1,18 +1,22 @@
 /* ===================== 奶蛙网球 · 界面 ===================== */
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],hex=c=>"#"+c.toString(16).padStart(6,"0"),app=$("#app");
-function fit(){const vv=window.visualViewport,W=Math.min(innerWidth,vv?vv.width*(vv.scale||1):9e9),H=Math.min(innerHeight,vv?vv.height*(vv.scale||1):9e9);VH=Math.round(H);VW=Math.round(Math.min(W,H*.64));app.style.width=VW+"px";app.style.height=VH+"px";app.style.fontSize=Math.min(VW/390,VH/760)*10+"px";size()}
+function fit(){window.SAFE&&SAFE();const vv=window.visualViewport,W=Math.min(innerWidth,vv?vv.width*(vv.scale||1):9e9),H=Math.min(innerHeight,vv?vv.height*(vv.scale||1):9e9);VH=Math.round(H);VW=Math.round(Math.min(W,H*.64));app.style.width=VW+"px";app.style.height=VH+"px";app.style.fontSize=Math.min(VW/390,VH/760)*10+"px";size()}
 addEventListener("resize",fit);window.visualViewport&&visualViewport.addEventListener("resize",fit);fit();[200,900,2500].forEach(t=>setTimeout(fit,t));
 let tT;const toast=t=>{const e=$("#toast");e.textContent=t;e.className="on";clearTimeout(tT);tT=setTimeout(()=>e.className="",2200)};
 const starS=n=>[1,2,3].map(i=>`<i class="${i<=n?"y":""}">★</i>`).join("");
+/* 信箱：每次更新写一封，读过就不再亮红点 */
+const LET=[{id:"v020",t:"球场翻新啦",d:"12 月 22 日",b:["大家好！网球换了一座大球场：","<b>奶蛙重做</b>　眼睛更大，肚子更圆，颜色更暖，还戴上了护腕。","<b>五种场地</b>　硬地、草地、红土、冰原、夜场，地面都不一样，跑起来会扬灰。","<b>真看台</b>　两层弧形看台坐满奶蛙，打出好球全场举手。","<b>更像在现场</b>　阳光影子、会下垂的球网、裁判椅、球童、大屏幕。","打着哪里不顺，留言告诉我们！"]}];
 /* 首页的展示台：一只（捏脸时）或两只奶蛙 */
 let SHOW=[],spinA=0,zoom=0;
 function showOff(){SHOW.forEach(p=>{SC.remove(p.f.root);SC.remove(p.sh)});SHOW=[]}
 function show(ks){showOff();clearP();G.on=0;SHOW=ks.map((k,i)=>{const p=mkP(k,0,0);p.p.set(ks.length>1?(i?1.35:-.75):0,0,3+(i?-.8:0));p.yaw=i?-.35:.18;p.f.root.scale.multiplyScalar(ks.length>1&&!i?1.02:1);return p});G.P=SHOW}
 G.cb.homeCam=d=>{const z=zoom;cP.set(0,lerp(2.5,1.9,z),lerp(11.6,11.2,z));cT.set(0,lerp(1.0,-.1,z),3);CAM.fov=damp(CAM.fov,lerp(41,40,z),6,d);camP.lerp(cP,1-Math.exp(-6*d));camT.lerp(cT,1-Math.exp(-6*d));SHOW.forEach((p,i)=>{if(z>.5)p.yaw=damp(p.yaw,spinA,10,d);if(Math.random()<.002&&!p.sw)swing(p,Math.random()<.4?1:0)})};
 const UI={scr:"",
- home(){G.on=0;this.scr="home";stadium(FOES[Math.min(this.next(),6)].th);zoom=0;$("#hud").innerHTML="";$("#pop").className="";show([S.me,S.pal]);AU.bgmMode&&AU.bgmMode("isle");const i=this.next(),all=i>=FOES.length,f=FOES[all?6:i];
-  $("#ui").className="home";$("#ui").innerHTML=`<header><h1>奶蛙网球</h1><button id="gear" aria-label="设置">设置</button></header><div class="hb"><button class="go" id="bGo"><b>${all?"卫冕战":"第 "+(i+1)+" 场"}</b><span>对手：${f.n}</span></button><div class="row2"><button id="bRal"><b>连拍挑战</b><span>${S.best?"最高 "+S.best+" 拍":"能打多少拍？"}</span></button><button id="bLad"><b>赛程</b><span>${S.st.reduce((a,b)=>a+(b||0),0)} / 21 星</span></button></div><nav><button id="nFace">捏脸</button><button id="nTeam">队伍</button><button id="nRank">排行</button></nav></div><small id="ver">v${VER}</small>`;
-  const on=(q,f)=>$(q).onclick=()=>{SFX.ui();f()};on("#bGo",()=>this.play(all?6:i));on("#bRal",()=>this.rally());on("#bLad",()=>this.ladder());on("#nFace",()=>this.face());on("#nTeam",()=>this.team());on("#nRank",()=>this.rank());on("#gear",()=>this.set())},
+ home(){G.on=0;this.scr="home";stadium(FOES[Math.min(this.next(),6)].th);screen({blank:1});zoom=0;$("#hud").innerHTML="";$("#pop").className="";show([S.me,S.pal]);AU.bgmMode&&AU.bgmMode("isle");const i=this.next(),all=i>=FOES.length,f=FOES[all?6:i];
+  $("#ui").className="home";$("#ui").innerHTML=`<header><h1>奶蛙网球</h1><button id="gear" aria-label="设置">设置</button></header><div class="sd"><button id="nMail">信箱${(S.ml||[]).includes(LET[0].id)?"":"<i></i>"}</button><button id="nZan">赞赏</button><button id="nUp">主页</button></div><div class="hb"><button class="go" id="bGo"><b>${all?"卫冕战":"第 "+(i+1)+" 场"}</b><span>对手：${f.n}</span></button><div class="row2"><button id="bRal"><b>连拍挑战</b><span>${S.best?"最高 "+S.best+" 拍":"能打多少拍？"}</span></button><button id="bLad"><b>赛程</b><span>${S.st.reduce((a,b)=>a+(b||0),0)} / 21 星</span></button></div><nav><button id="nFace">捏脸</button><button id="nTeam">队伍</button><button id="nRank">排行</button></nav></div><small id="ver">v${VER}</small>`;
+  const on=(q,f)=>$(q).onclick=()=>{SFX.ui();f()};on("#bGo",()=>this.play(all?6:i));on("#bRal",()=>this.rally());on("#bLad",()=>this.ladder());on("#nFace",()=>this.face());on("#nTeam",()=>this.team());on("#nRank",()=>this.rank());on("#gear",()=>this.set());on("#nMail",()=>this.mail());on("#nZan",()=>this.zan());on("#nUp",()=>{if(window.toy&&toy.navigate)Promise.resolve(toy.navigate({type:"space",id:"411229659"})).catch(()=>toast("没跳过去，去 B站 搜「奶蛙工作室」"));else toast("去 B站 搜「奶蛙工作室」")})},
+ mail(){S.ml=[...new Set([...(S.ml||[]),...LET.map(l=>l.id)])];save();CL.up();this.page("信箱",LET.map(l=>`<div class="lt"><h4>${l.t}</h4><small>${l.d}</small>${l.b.map(p=>`<p>${p}</p>`).join("")}</div>`).join(""))},
+ zan(){this.pop(`<h2>请作者喝杯奶茶</h2><img class="zi" src="img/zanshang.jpg" alt="微信赞赏码"><p>不赞赏也完全不影响玩。<br>截图后用微信「扫一扫」，从相册里选这张图。</p><button class="go" id="a">好的</button>`);$("#a").onclick=()=>{SFX.ui();$("#pop").className=""}},
  next(){let i=0;while(i<FOES.length&&S.st[i]>0)i++;return i},
  gate(free,f){if(free||!window.FOLLOW_GATE)return f();FOLLOW_GATE({title:"关注主播，接着打",desc:"第一场是免费试玩～<br>关注 {who}，<br>后面的对手和连拍挑战都能打！",noTxt:"先不打了",ok:f,no(){}})},
  play(i){this.gate(i===0&&!S.st[0],()=>{const f=FOES[i];this.fi=i;const lv=S.st[i]>0?.04:0,ai={...f.ai,spd:f.ai.spd+lv,err:Math.max(.03,f.ai.err-lv)};this.begin({mode:"cup",th:f.th,op:f.op,ai,need:2,name:f.n});this.vs(f)})},
@@ -21,7 +25,7 @@ const UI={scr:"",
  vs(f){const e=$("#pop");e.className="vs";e.innerHTML=`<div class="vsB"><em>对手</em><b>${f.n}</b><span>「${f.say}」</span></div>`;setTimeout(()=>{if(e.className==="vs")e.className=""},1900);AU.clip&&AU.clip("andi",.9,1,.4)},
  hud(){const r=G.mode==="rally";$("#hud").innerHTML=`<div class="sb">${r?`<div class="rl"><b id="rN">0</b><span>拍　最高 ${S.best}</span></div>`:`<div class="r"><span class="nm">${this.o.name}</span><i id="g1"></i><b id="p1">0</b></div><div class="r me"><span class="nm">我们</span><i id="g0"></i><b id="p0">0</b></div>`}</div><button id="pz" aria-label="暂停">Ⅱ</button><div id="call"></div><div id="rc"></div><div id="tip"></div><button id="sup"><u></u><b>大招</b></button>`;
   $("#pz").onclick=()=>this.pause();$("#sup").onpointerdown=e=>{e.stopPropagation();e.preventDefault();if(G.en[0]<100)return toast("能量还没满，多打几拍");G.arm=G.arm?0:1;SFX.gift();this.en();if(G.arm)this.call(["下一拍放「"+SUP[PW[S.me].sup][0]+"」","c"])};this.sc();this.en()},
- sc(){if(G.mode==="rally"||!$("#p0"))return;for(const k of[0,1]){$("#p"+k).textContent=PT[Math.min(3,G.score[k])];$("#g"+k).innerHTML=[...Array(G.need)].map((_,i)=>`<s class="${i<G.gm[k]?"y":""}"></s>`).join("")}},
+ sc(){if(G.mode==="rally")return screen({t:G.rally||0,s:"连拍",big:1});if(!$("#p0"))return;screen({blank:1});for(const k of[0,1]){$("#p"+k).textContent=PT[Math.min(3,G.score[k])];$("#g"+k).innerHTML=[...Array(G.need)].map((_,i)=>`<s class="${i<G.gm[k]?"y":""}"></s>`).join("")}},
  en(){const e=$("#sup");if(!e)return;e.style.setProperty("--p",G.en[0]+"%");e.className=(G.en[0]>=100?"full":"")+(G.arm?" arm":"")},
  call(a){const e=$("#call");if(!e)return;e.className="";e.textContent=a[0];void e.offsetWidth;e.className="on "+a[1]},
  tip(t){const e=$("#tip");if(e){e.innerHTML=t||"";e.className=t?"on":""}},
@@ -51,7 +55,7 @@ const UI={scr:"",
    const s=$("#spin");let x=null;s.onpointerdown=e=>{x=e.clientX;s.setPointerCapture(e.pointerId)};s.onpointermove=e=>{if(x!=null){spinA+=(e.clientX-x)*.012;x=e.clientX}};s.onpointerup=()=>x=null};dr()}};
 Object.assign(G.cb,{score(a){UI.sc();const t=G.score;const s=a.gw>=0?(a.gw?"对手拿下这局":"这局是我们的！"):t[0]===3&&t[1]===3?"平分，一球定胜负":`${PT[Math.min(3,t[0])]} - ${PT[Math.min(3,t[1])]}`;UI.call([a.why+(a.tm?"":"！"),a.tm?"b":"p"]);const r=$("#rc");r.textContent="";r.className="";UI.tip("");setTimeout(()=>{UI.sc();UI.call([s,a.gw===0?"p":"g"])},800)},
  end(w){UI.sc();UI.end(w)},rallyEnd:n=>UI.rallyEnd(n),energy(){UI.en()},call:a=>UI.call(a),point(){UI.sc()},
- rally(n){if(G.mode==="rally"){const e=$("#rN");if(e)e.textContent=n;if(n%10===0)UI.call([n+" 拍！","p"])}else{const r=$("#rc");if(n>=4){r.textContent=n+" 拍";r.className="on"}}if(S.tut<2&&n>=2){S.tut=2;save();UI.tip("")}},
+ rally(n){if(G.mode==="rally"){const e=$("#rN");if(e)e.textContent=n;UI.sc();if(n%10===0)UI.call([n+" 拍！","p"])}else{const r=$("#rc");if(n>=4){r.textContent=n+" 拍";r.className="on"}}if(S.tut<2&&n>=2){S.tut=2;save();UI.tip("")}},
  serve(t){UI.tip(t?"":S.tut<2?"<b>点一下</b>把球抛起来":"点一下抛球")},hint(){UI.tip(S.tut<2?"圈合上的时候，<b>往上划</b>！":"")},
  cut(a){const p=$("#pop");p.className="cut"+(a.t?" foe":"");p.innerHTML=`<div class="cb" style="--c:${hex(FG.SK[a.k].base)}"><b>${a.n}</b><span>${FG.SK[a.k].n}</span></div>`;setTimeout(()=>{if(p.className.startsWith("cut"))p.className=""},1000)}});
 /* ---------- 手指 / 键盘 ---------- */

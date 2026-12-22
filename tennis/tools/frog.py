@@ -12,13 +12,14 @@ def sm(a,b,k):
 from scipy.interpolate import PchipInterpolator as PC
 PY=np.array([.572,.61,.67,.75,.85,.97,1.1,1.25,1.4,1.5,1.63,1.72,1.8,1.85,1.9,1.95,1.985,2.0]);PR=np.array([.02,.18,.30,.395,.452,.478,.462,.41,.335,.283,.226,.203,.198,.193,.176,.135,.075,.012])
 CY=[.5,.9,1.1,1.4,1.63,1.75,1.85,2.0];CZ=[.02,.035,.015,-.02,-.005,.045,.08,.07];fr=PC(PY,PR,extrapolate=False);fc=PC(CY,CZ)
+HW_=lambda y:1+.13*np.clip((y-1.5)/.22,0,1)**2*(3-2*np.clip((y-1.5)/.22,0,1))
 def body(P):
-    y=P[...,1];r=np.nan_to_num(fr(y),nan=.01);c=fc(np.clip(y,.5,2));q=np.sqrt(P[...,0]**2+((P[...,2]-c)*1.0)**2)
+    y=P[...,1];r=np.nan_to_num(fr(y),nan=.01)*HW_(y);c=fc(np.clip(y,.5,2));q=np.sqrt(P[...,0]**2+((P[...,2]-c)*1.0)**2)
     d=(q-r)*.8;return np.maximum(d,np.maximum(.572-y,y-2.0))
 J={'hip':(0,.80,0),'chest':(0,1.14,0),'head':(0,1.6,.0),'shl':(.29,1.36,-.01),'ell':(.585,1.11,.02),'hal':(.79,.92,.07),'thl':(.2,.66,0),'knl':(.208,.42,.0),'fol':(.216,.15,-.02)}
 for a in('sh','el','ha','th','kn','fo'):x,y,z=J[a+'l'];J[a+'r']=(-x,y,z)
 def sdf(P):
-    d=body(P);d=sm(d,ell(P,(0,1.806,.245),(.098,.047,.105)),.075)
+    d=body(P);d=sm(d,ell(P,(0,1.80,.262),(.135,.05,.112)),.085)
     for s in(1,-1):
         m=lambda q:(q[0]*s,q[1],q[2])
         L=cap(P,m((.185,.70,.0)),m((.208,.42,.0)),.176,.09);L=sm(L,cap(P,m((.208,.42,.0)),m((.216,.15,-.02)),.09,.044),.06)
@@ -27,20 +28,20 @@ def sdf(P):
         L=sm(L,F,.045);d=sm(d,L,.035)
         A=sm(cap(P,m((.27,1.38,-.01)),m(J['ell']),.158,.118),cap(P,m(J['ell']),m(J['hal']),.118,.062),.05)
         H=ell(P,m((.835,.868,.085)),(.068,.07,.05))
-        for u,v in(((.862,.862,.125),(.945,.80,.178)),((.862,.838,.09),(.945,.742,.112)),((.838,.815,.055),(.885,.718,.045)),((.82,.90,.12),(.82,.872,.212))):H=sm(H,cap(P,m(u),m(v),.034,.029),.006)
+        for u,v in(((.862,.862,.12),(.922,.808,.155)),((.862,.84,.09),(.924,.768,.105)),((.845,.825,.055),(.888,.752,.055)),((.82,.90,.12),(.822,.88,.192))):H=sm(H,cap(P,m(u),m(v),.041,.037),.012)
         A=sm(A,H,.03);d=sm(d,A,.06)
     return d
 h=.0135;lo=np.array([-1.05,-.03,-.56]);hi=np.array([1.05,2.04,.65]);n=((hi-lo)/h).astype(int)
 g=np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*h for i in range(3)],indexing='ij'),-1).astype(np.float32)
 D=np.concatenate([sdf(x) for x in np.array_split(g,24)]);D=np.maximum(D,-(g[...,1]-.0))
 V,F,_,_=marching_cubes(D,0,spacing=(h,)*3);V=V+lo
-V,F=fast_simplification.simplify(V.astype(np.float32),F.astype(np.int32),target_count=8600,agg=3)
+V,F=fast_simplification.simplify(V.astype(np.float32),F.astype(np.int32),target_count=11500,agg=3)
 e=.006;N=np.stack([sdf(V+np.eye(3)[i]*e)-sdf(V-np.eye(3)[i]*e) for i in range(3)],-1);N[V[:,1]<.002]=(0,-1,0);N/=np.linalg.norm(N,axis=1,keepdims=True)
 fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);
 if (fn*N[F[:,0]]).sum()<0:F=F[:,::-1]
 sst=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 x,y,z=V.T;ax=abs(x)
-belly=0*x;arm=sst(.66,.80,ax)*(y>.6);leg=1-sst(.06,.40,y);tip=np.maximum(arm,leg*.999)
+belly=0*x;arm=sst(.725,.80,ax)*(y>.6);leg=1-sst(.06,.40,y);tip=np.maximum(arm,leg*.999)
 ao=np.ones(len(V))
 for s,w in((.06,.5),(.14,.5)):ao-=w*np.clip((s-sdf(V+N*s))/s,0,1)
 nb=[set() for _ in V]

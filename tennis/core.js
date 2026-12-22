@@ -8,7 +8,7 @@ const dark=(c,k)=>((c>>16&255)*k|0)<<16|((c>>8&255)*k|0)<<8|((c&255)*k|0);
 function applyFace(){const f=S.face;FG.SK.me={n:"我的奶蛙",...f,low:dark(f.base,.9),s:1,blush:f.blush}}applyFace();
 /* 对手：err 失误率 st 被调动后的失误倍数 spd 跑动 aim 刁钻 pow 球速 vol 截击 weak 回软球 sup 用大招概率 */
 const FOES=[
- {n:"薄荷兄弟",op:["mint","mint"],th:"grass",ai:{err:0.13,st:0.9,spd:0.76,aim:0.3,pow:0.86,vol:0.25,weak:0.2,drop:0.02,srv:0.15,sup:0},gift:"berry",say:"第一次打球，请多关照呱"},
+ {n:"薄荷兄弟",op:["mint","mint"],th:"hard",ai:{err:0.13,st:0.9,spd:0.76,aim:0.3,pow:0.86,vol:0.25,weak:0.2,drop:0.02,srv:0.15,sup:0},gift:"berry",say:"第一次打球，请多关照呱"},
  {n:"草莓甜甜队",op:["berry","mint"],th:"grass",ai:{err:0.095,st:0.85,spd:0.84,aim:0.45,pow:0.93,vol:0.32,weak:0.17,drop:0.05,srv:0.25,sup:0.35},gift:"coco",say:"我们的旋风球会拐弯哦"},
  {n:"巨无霸搬运工",op:["coco","coco"],th:"clay",ai:{err:0.07,st:0.85,spd:0.88,aim:0.5,pow:1.03,vol:0.3,weak:0.14,drop:0.03,srv:0.45,sup:0.5},gift:"kungfu",say:"一拍把你拍扁"},
  {n:"功夫师徒",op:["kungfu","naiwa"],th:"clay",ai:{err:0.05,st:0.75,spd:0.94,aim:0.65,pow:1.06,vol:0.42,weak:0.11,drop:0.08,srv:0.55,sup:0.6},gift:"ice",say:"以柔克刚，请"},
@@ -18,7 +18,7 @@ const FOES=[
 /* ---------- 云存档：先读再写，只往前合并 ---------- */
 const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
 const CL={st:"off",dirty:0,last:"",async init(){for(let i=0;i<60&&!window.toy;i++)await new Promise(r=>setTimeout(r,300));if(!window.toy||!toy.getCloudStorage){this.st="none";return}
-  for(let t=0;t<4;t++){try{const r=await TO(toy.getCloudStorage(["tn_s"]),8000);let c=null;try{c=JSON.parse(r&&r.tn_s)}catch(e){}if(c&&c.v===1){const m=S,newer=(c.rev||0)>(m.rev||0),st=[];for(let i=0;i<FOES.length;i++)st[i]=Math.max(m.st[i]||0,c.st[i]||0);const o=Object.assign({},m,newer?c:{},{st,open:[...new Set([...m.open,...c.open])],best:Math.max(m.best,c.best||0),wins:Math.max(m.wins,c.wins||0),tut:Math.max(m.tut,c.tut||0),rev:Math.max(m.rev,c.rev||0)});S=o;applyFace();save();if(!G.on)UI.home()}this.st="on";break}catch(e){await new Promise(r=>setTimeout(r,[2000,6000,15000,1][t]))}}
+  for(let t=0;t<4;t++){try{const r=await TO(toy.getCloudStorage(["tn_s"]),8000);let c=null;try{c=JSON.parse(r&&r.tn_s)}catch(e){}if(c&&c.v===1){const m=S,newer=(c.rev||0)>(m.rev||0),st=[];for(let i=0;i<FOES.length;i++)st[i]=Math.max(m.st[i]||0,c.st[i]||0);const o=Object.assign({},m,newer?c:{},{st,open:[...new Set([...m.open,...c.open])],best:Math.max(m.best,c.best||0),wins:Math.max(m.wins,c.wins||0),tut:Math.max(m.tut,c.tut||0),ml:[...new Set([...(m.ml||[]),...(c.ml||[])])],rev:Math.max(m.rev,c.rev||0)});S=o;applyFace();save();if(!G.on)UI.home()}this.st="on";break}catch(e){await new Promise(r=>setTimeout(r,[2000,6000,15000,1][t]))}}
   if(this.st!=="on"){this.st="none";return}this.dirty=1;this.up();setInterval(()=>this.up(),15000);addEventListener("pagehide",()=>this.up());document.addEventListener("visibilitychange",()=>document.hidden&&this.up())},
  async up(){if(this.st!=="on"||!this.dirty)return;const s=JSON.stringify(S);if(s===this.last)return;this.dirty=0;try{await TO(toy.setCloudStorage({tn_s:s}),8000);this.last=s;for(const[b,v]of[[1,S.best],[2,S.wins]])if(v>0&&this["b"+b]!==v){await TO(toy.submitScore({board:b,score:v}),6000);this["b"+b]=v}}catch(e){this.dirty=1}}};
 /* ---------- 声音（数字门做法） ---------- */
