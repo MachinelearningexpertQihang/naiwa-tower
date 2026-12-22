@@ -3,7 +3,7 @@ import cv2,numpy as np,json,subprocess,sys,math,glob
 from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1);W,H=1080,1920;ROOT='/home/claude/naiwa-tower/';T=json.load(open('/tmp/v/g2.json'));END=round(T[-1][1]+1.25,2);FB='/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc'
 cl=lambda x,a=0,b=1:max(a,min(b,x));eo=lambda x:1-(1-cl(x))**3;eb=lambda x:1+2.70158*(cl(x)-1)**3+1.70158*(cl(x)-1)**2
-YE=(255,218,60);WH=(255,255,255)
+NOSUB=len(sys.argv)>1 and sys.argv[1]=='n';YE=(255,218,60);WH=(255,255,255)
 def text(t,sz,fill,st=0,sc=(26,16,20),pad=24):
     f=ImageFont.truetype(FB,sz,index=2);b=f.getbbox(t,stroke_width=st);im=Image.new('RGBA',(b[2]-b[0]+pad*2,b[3]-b[1]+pad*2),(0,0,0,0));ImageDraw.Draw(im).text((pad-b[0],pad-b[1]),t,font=f,fill=fill,stroke_width=st,stroke_fill=sc);a=np.array(im);return a[...,2::-1].copy(),a[...,3].copy()
 def put(f,q,cx,cy,s=1,al=1,rot=0):
@@ -80,7 +80,7 @@ def frame(x):
                 y=int(H-430*eo(u2/.22));cv2.rectangle(f,(0,y),(W,H),(48,30,24),-1);h=74;cy=y+250;x0,x1=110,970
                 for xx in(x0+h,x1-h):cv2.circle(f,(xx,cy),h,WH,-1,cv2.LINE_AA)
                 cv2.rectangle(f,(x0+h,cy-h),(x1-h,cy+h),WH,-1);put(f,q0,W/2,y+100);cv2.circle(f,(x0+88,cy-7),24,(208,127,31),9,cv2.LINE_AA);cv2.line(f,(x0+105,cy+10),(x0+125,cy+30),(208,127,31),10,cv2.LINE_AA);m=q1[1].copy();m[:,int(m.shape[1]*cl((u2-.15)/.7)):]=0;put(f,(q1[0],m),W/2+40,cy)
-    if x<S[-2][0]:
+    if x<S[-2][0] and not NOSUB:
         for x0,x1,q in S:
             if x0<=x<x1:put(f,q,W/2,1640,.82+.18*eb((x-x0)/.12))
     return f
@@ -88,6 +88,6 @@ if __name__=='__main__':
     if sys.argv[1]=='p':
         q=[.4,1.9,2.6,4,5,5.6,6.4,7,7.45,7.7,8.6,10,10.8,11.5,12.2,12.6,13.2,14.2,15,16.2,17,18.4,19,20.5,21.9,22.5,23.1,23.7,24.4,25.2,25.7,26.3,28,29.8];o=[cv2.resize(frame(v),(190,338),interpolation=cv2.INTER_AREA) for v in q if v<END];o+=[np.zeros_like(o[0])]*(36-len(o));cv2.imwrite('/tmp/gv/p.jpg',np.vstack([np.hstack(o[i:i+12]) for i in(0,12,24)]));print(END,[(round(a,2),round(b,2),k) for a,b,k in SH])
     else:
-        n=int(END*30);h=n//2;r=range(h) if sys.argv[2]=='a' else range(h,n);p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-crf','19','-preset','veryfast','-pix_fmt','yuv420p',f'/tmp/gv/x_{sys.argv[2]}.mp4'],stdin=subprocess.PIPE)
+        n=int(END*30);h=n//2;r=range(int(7.55*30),int(22.2*30)) if NOSUB else range(h) if sys.argv[2]=='a' else range(h,n);p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-crf','19','-preset','veryfast','-pix_fmt','yuv420p','/tmp/gv/ns.mp4' if NOSUB else f'/tmp/gv/x_{sys.argv[2]}.mp4'],stdin=subprocess.PIPE)
         for i in r:p.stdin.write(frame(i/30).tobytes())
         p.stdin.close();assert p.wait()==0
