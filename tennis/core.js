@@ -1,11 +1,11 @@
 /* ===================== 奶蛙网球 · 存档、云存档、声音、对手表 ===================== */
-const SKEY="nwtennis1",FACE0={base:0xf2c853,belly:0xd6b47c,tip:0x66562e,eye:0x7fae72,eyeS:1,eyeX:0,eyeY:0,mouth:0,blush:-1,fat:1,tall:1,headS:1,hat:0,hatC:0xe8473b,rack:0xe8473b};
+const SKEY="nwtennis1",FACE0={base:0xf6d060,belly:0xe0bf8b,tip:0x5f5130,eye:0x7fae72,eyeS:1,eyeX:0,eyeY:0,mouth:0,blush:-1,fat:1,tall:1,headS:1,hat:0,hatC:0xe8473b,rack:0xe8473b};
 const defSave=()=>({v:1,rev:0,st:[],open:["me","naiwa","mint"],me:"me",pal:"mint",best:0,wins:0,tut:0,face:{...FACE0},fr:0,op:{ring:1}});
 let S=defSave();try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.v===1)S=Object.assign(defSave(),o)}catch(e){}
 function save(){S.rev++;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}CL.dirty=1}
 /* 自己捏的脸 → 皮肤 */
 const dark=(c,k)=>((c>>16&255)*k|0)<<16|((c>>8&255)*k|0)<<8|((c&255)*k|0);
-function applyFace(){const f=S.face;FG.SK.me={n:"我的奶蛙",...f,low:dark(f.base,.9),s:1,blush:f.blush}}applyFace();
+function applyFace(){const f=S.face;if(f.base===0xf2c853)f.base=0xf6d060;if(f.belly===0xd6b47c)f.belly=0xe0bf8b;if(f.tip===0x66562e)f.tip=0x5f5130;FG.SK.me={n:"我的奶蛙",...f,low:f.base===0xf6d060?0xeebb58:dark(f.base,.9),s:1,blush:f.blush}}applyFace();
 /* 对手：err 失误率 st 被调动后的失误倍数 spd 跑动 aim 刁钻 pow 球速 vol 截击 weak 回软球 sup 用大招概率 */
 const FOES=[
  {n:"薄荷兄弟",op:["mint","mint"],th:"hard",ai:{err:0.13,st:0.9,spd:0.76,aim:0.3,pow:0.86,vol:0.25,weak:0.2,drop:0.02,srv:0.15,sup:0},gift:"berry",say:"第一次打球，请多关照呱"},
@@ -18,7 +18,7 @@ const FOES=[
 /* ---------- 云存档：先读再写，只往前合并 ---------- */
 const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
 const CL={st:"off",dirty:0,last:"",async init(){for(let i=0;i<60&&!window.toy;i++)await new Promise(r=>setTimeout(r,300));if(!window.toy||!toy.getCloudStorage){this.st="none";return}
-  for(let t=0;t<4;t++){try{const r=await TO(toy.getCloudStorage(["tn_s"]),8000);let c=null;try{c=JSON.parse(r&&r.tn_s)}catch(e){}if(c&&c.v===1){const m=S,newer=(c.rev||0)>(m.rev||0),st=[];for(let i=0;i<FOES.length;i++)st[i]=Math.max(m.st[i]||0,c.st[i]||0);const o=Object.assign({},m,newer?c:{},{st,open:[...new Set([...m.open,...c.open])],best:Math.max(m.best,c.best||0),wins:Math.max(m.wins,c.wins||0),tut:Math.max(m.tut,c.tut||0),ml:[...new Set([...(m.ml||[]),...(c.ml||[])])],rev:Math.max(m.rev,c.rev||0)});S=o;applyFace();save();if(!G.on)UI.home()}this.st="on";break}catch(e){await new Promise(r=>setTimeout(r,[2000,6000,15000,1][t]))}}
+  for(let t=0;t<4;t++){try{const r=await TO(toy.getCloudStorage(["tn_s"]),8000);let c=null;try{c=JSON.parse(r&&r.tn_s)}catch(e){}if(c&&c.v===1){const m=S,newer=(c.rev||0)>(m.rev||0),st=[];for(let i=0;i<FOES.length;i++)st[i]=Math.max(m.st[i]||0,c.st[i]||0);const o=Object.assign({},m,newer?c:{},{st,open:[...new Set([...m.open,...c.open])],best:Math.max(m.best,c.best||0),wins:Math.max(m.wins,c.wins||0),tut:Math.max(m.tut,c.tut||0),sdn:Math.max(m.sdn||0,c.sdn||0),ml:[...new Set([...(m.ml||[]),...(c.ml||[])])],rev:Math.max(m.rev,c.rev||0)});S=o;applyFace();save();if(!G.on)UI.home()}this.st="on";break}catch(e){await new Promise(r=>setTimeout(r,[2000,6000,15000,1][t]))}}
   if(this.st!=="on"){this.st="none";return}this.dirty=1;this.up();setInterval(()=>this.up(),15000);addEventListener("pagehide",()=>this.up());document.addEventListener("visibilitychange",()=>document.hidden&&this.up())},
  async up(){if(this.st!=="on"||!this.dirty)return;const s=JSON.stringify(S);if(s===this.last)return;this.dirty=0;try{await TO(toy.setCloudStorage({tn_s:s}),8000);this.last=s;for(const[b,v]of[[1,S.best],[2,S.wins]])if(v>0&&this["b"+b]!==v){await TO(toy.submitScore({board:b,score:v}),6000);this["b"+b]=v}}catch(e){this.dirty=1}}};
 /* ---------- 声音（数字门做法） ---------- */
