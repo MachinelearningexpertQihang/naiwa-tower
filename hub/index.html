@@ -5,7 +5,7 @@
 <title>奶蛙游戏厅</title>
 <script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <style>
-/* ===== 奶蛙游戏厅 4.2：一屏只放一个游戏，左右滑一张换一张 =====
+/* ===== 奶蛙游戏厅 4.3：一屏只放一个游戏，左右滑一张换一张 =====
    画布高约 400（手机横屏就这么高，几乎 1:1），宽度跟着屏幕走、铺满不留黑边。竖着拿就整块转 90°。
    上：分区 + 三个按钮；中：一排大方块；下：名字、一句话、启动。背景是选中游戏的封面。圣诞装饰 1 月 7 日自动收。 */
 :root{--ink:#F5F5F7;--ink2:rgba(235,235,245,.66);--ink3:rgba(235,235,245,.4);--bg:#06070a;--c1:120,90,255;--c2:255,110,170;--ease:cubic-bezier(.22,1,.36,1);
@@ -87,12 +87,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
  <section class="log" id="log" hidden><div class="logIn" id="logIn"></div></section>
  <div class="zbox" id="zbox" hidden><div class="card"><img src="zanshang.jpg" alt="微信赞赏码"><h3>请作者喝杯奶茶</h3><p>在微信里打开：长按二维码识别<br>在别的地方：截图后用微信扫一扫，从相册选图</p><button class="go2" id="zX">好的</button></div></div>
  <div class="toast" id="toast"></div>
- <div class="ver">v4.2</div>
+ <div class="ver">v4.3</div>
 </div>
 <script src="vox.js"></script>
 <script>
 /* ===== 游戏列表（和 2.x 同一份数据：v 版本、nw 角标、gn 类型、dt 更新日期、up 更新内容） ===== */
 const GAMES=[
+ {k:"tennis",n:"奶蛙网球",v:"1.0.0",nw:"新游戏",hot:1,toy:"",q:"奶蛙网球",cat:["new","act"],gn:"3D 网球 · 捏脸 · 影子对战",dt:"12-22",
+  hl:"自己捏一只奶蛙上场，手指一划就是一拍！从荷塘杯一路打进世界锦标赛，还能把你的影子发给朋友隔空打一场。",
+  ds:"3D 双打网球：自由捏脸，5 站 20 场打进世界锦标赛。",
+  up:"1.0：世界巡回赛 5 站 20 场，简单、普通、困难、地狱四档；无尽擂台和连拍挑战；自由捏脸；把影子发给朋友隔空对战；信箱送冠军金拍。"},
  {k:"brawl",n:"奶蛙大乱斗",v:"1.1.1",nw:"新游戏",hot:1,toy:"",q:"奶蛙大乱斗",cat:["new","act"],gn:"格斗 · 混战 · 影子对决",dt:"12-22",
   hl:"没有血条！打得越惨飞得越远，把对手轰出屏幕就赢。15 只奶蛙、9 张场地，还能把你的影子发给朋友隔空打一架。",
   ds:"横屏格斗：15 只奶蛙、9 张场地，单挑或四蛙混战，把对手轰出屏幕。",

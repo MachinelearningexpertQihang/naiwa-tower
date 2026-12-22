@@ -44,6 +44,7 @@ def card(k,w,rot,bg,frame=(255,214,110),lab=None,suit=None):
 def fin(c,k,dark=.62):
     x=np.linspace(0,1,W,dtype=np.float32)[None,:,None];y=np.linspace(0,1,HH,dtype=np.float32)[:,None,None];a=np.array(c.convert('RGB')).astype(np.float32);m=1-dark*np.clip(1-x/.62,0,1)**.8;m=m*(1-.5*np.clip((y-.62)/.38,0,1)**1.5);a*=m;Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(OUT+f'h_{k}.webp',quality=84,method=6)
 G=H+'naiwa-gates/img/bg/'
+def tennis():fin(Image.open(H+'naiwa-tower/site/img/h_tennis.jpg'),'tennis',.45)
 def brawl():
     c=bgi(G+'throne.jpg',2,.85,fy=.6);glow(c,1080,380,520,(120,70,200),.55);put(c,ch('ninja',470,0,dim=.8),800,640,1);put(c,ch('king',690),1370,728,1,(255,60,60));put(c,ch('kungfu',560),1010,722,1,(255,220,120));fin(c,'brawl')
 def adventure():
