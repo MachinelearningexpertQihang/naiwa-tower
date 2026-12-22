@@ -5,7 +5,7 @@
 <title>奶蛙游戏厅</title>
 <script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <style>
-/* ===== 奶蛙游戏厅 4.6：一屏只放一个游戏，左右滑一张换一张 =====
+/* ===== 奶蛙游戏厅 4.7：一屏只放一个游戏，左右滑一张换一张 =====
    画布高约 400（手机横屏就这么高，几乎 1:1），宽度跟着屏幕走、铺满不留黑边。竖着拿就整块转 90°。
    上：分区 + 三个按钮；中：一排大方块；下：名字、一句话、启动。背景是选中游戏的封面。圣诞装饰 1 月 7 日自动收。 */
 :root{--ink:#F5F5F7;--ink2:rgba(235,235,245,.66);--ink3:rgba(235,235,245,.4);--bg:#06070a;--c1:120,90,255;--c2:255,110,170;--ease:cubic-bezier(.22,1,.36,1);
@@ -25,6 +25,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .brand{position:relative;flex:none;width:44px;height:44px;margin-right:4px}.brand>img{width:44px;height:44px;border-radius:12px;display:block}
 .zones{display:flex;gap:2px;flex:1;min-width:0}
 .zones button{height:42px;padding:0 13px;border-radius:999px;font-size:17px;font-weight:800;color:rgba(255,255,255,.78);white-space:nowrap;position:relative}
+.tight .zones button{padding:0 6px;font-size:16px}.tight .zones button.on{padding:0 11px}.tight .brand{margin-right:0}.tight #fo u{display:none}.tight #fo{padding:0 10px}.tight .top{gap:3px}
 .zones button.on{background:#fff;color:#14201b}
 .zones button em{position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#ff4b5e}
 .ic{position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:rgba(12,22,26,.8);display:flex;align-items:center;justify-content:center}
@@ -87,13 +88,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
  <section class="log" id="log" hidden><div class="logIn" id="logIn"></div></section>
  <div class="zbox" id="zbox" hidden><div class="card"><img src="zanshang.jpg" alt="微信赞赏码"><h3>请作者喝杯奶茶</h3><p>在微信里打开：长按二维码识别<br>在别的地方：截图后用微信扫一扫，从相册选图</p><button class="go2" id="zX">好的</button></div></div>
  <div class="toast" id="toast"></div>
- <div class="ver">v4.6</div>
+ <div class="ver">v4.7</div>
 </div>
 <script src="vox.js"></script>
 <script>
 /* ===== 游戏列表（和 2.x 同一份数据：v 版本、nw 角标、gn 类型、dt 更新日期、up 更新内容） ===== */
 const GAMES=[
- {k:"gates2",n:"奶蛙数字门 2",v:"1.1.0",nw:"新游戏",hot:1,toy:"",q:"奶蛙数字门2",cat:["new","act"],gn:"大炮 · 过门翻倍 · 挡大军",dt:"12-22",
+ /* 奶蛙跳动：顶上单独一个标签，不混在「全部」里；toy 过审拿到链接后填 */
+ {k:"jump",n:"奶蛙跳动",v:"0.2.0",nw:"新",hot:1,toy:"",q:"奶蛙跳动",cat:["jump"],go:"开始刷",gn:"上下滑 · 120 款奶蛙游戏",dt:"12-23",
+  ds:"上下滑着刷游戏，滑到就能玩。B站 上的奶蛙游戏，收了 120 款。",up:"0.2.0：120 款奶蛙游戏，滑到哪个玩哪个；双击喜欢，中间那只奶蛙随便挑一款"},
+ {k:"gates2",n:"奶蛙数字门 2",v:"1.2.1",nw:"新游戏",hot:1,toy:"",q:"奶蛙数字门2",cat:["new","act"],gn:"大炮 · 过门翻倍 · 挡大军",dt:"12-22",
   hl:"推着大炮挡红蛙大军！左边把道具打下来，单管炮变黄金巨炮；右边让奶蛙穿过门，一只变九十九只。",
   ds:"大炮发射奶蛙：左边打道具，右边过门翻倍，挡住红蛙大军。",
   up:"1.0：地板、城墙、大炮、奶蛙全部重新建模；五个世界 40 关，每 8 关一个首领；无尽模式 40 秒一波；五种大炮、九只奶蛙随便换；八首新曲子。"},
@@ -113,7 +117,7 @@ const GAMES=[
   hl:"三条路的怪一起冲过来，拉开弹弓把奶蛙弹出去，守住奶蛙窝！100 关、29 个首领，扭蛋抽 61 个伙伴组队。",
   ds:"弹弓塔防：守卫自动打，你拉弹弓弹飞奶蛙。100 关、61 个伙伴、三种难度。",
   up:"1.0.2：修好弹珠台一片空白、在 B站 里也被拦住。1.0.1：有主页、信箱和排行榜了；14 首音乐重写；难度提高；血条不再被灵动岛挡住。"},
- {k:"lottery",n:"奶蛙彩票店",v:"0.4.3",nw:"新游戏",hot:1,toy:"",q:"奶蛙彩票店",cat:["new","casual"],gn:"刮刮乐 · 全服奖池 · 财富榜",dt:"12-22",
+ {k:"lottery",n:"奶蛙彩票店",v:"0.4.3",nw:"新游戏",hot:1,toy:"caipiao",q:"奶蛙彩票店",cat:["new","casual"],gn:"刮刮乐 · 全服奖池 · 财富榜",dt:"12-22",
   hl:"每月一期，全服共享 10 亿奶蛙币奖池：撕开卡包、刮开银箔，三个一样就中奖。特等奖 6666 万，名额刮完就没！",
   ds:"刮刮乐：每月一期 10 亿奖池，三个一样就中奖，名字上中奖墙和财富榜。",
   up:"0.4.3：修好有的手机没有音乐和音效。0.4.2：关注奶蛙工作室送 3 张刮卡。0.4.1：给宣传视频投币、收藏换刮卡。0.4：首页只留剩余奖池和刮刮卡，卡包撕口、刮层、中奖扫光重做；5 连刮；财富榜。"},
@@ -155,7 +159,7 @@ const envSA=()=>{const p=document.createElement("div");p.style.cssText="position
 function fit(){const vw=innerWidth,vh=innerHeight,st=$("#stage"),e=envSA(),m=k=>Math.max(e[k],SA[k]||0),phone=/iphone|android|mobile/i.test(navigator.userAgent);ROT=vh>vw*1.05;const W=ROT?vh:vw,H=ROT?vw:vh;
  K=Math.min(H/400,W/740);VW=W/K;const VH=H/K,L=ROT?(m("top")||(phone?30:0))+(phone?50:0):m("left"),R=ROT?m("bottom"):m("right"),t=Math.max(212,Math.min(340,VH-188));
  const S=st.style;S.width=VW+"px";S.height=VH+"px";S.setProperty("--t",t+"px");S.setProperty("--pl",Math.max(22,L/K+8)+"px");S.setProperty("--pr",Math.max(22,R/K+8)+"px");S.setProperty("--cap",!ROT&&phone?"104px":"0px");
- S.transform=`translate(-50%,-50%) ${ROT?"rotate(90deg) ":""}scale(${K})`;if(window.__ready){scMax();inView(sel,1)}}
+ S.transform=`translate(-50%,-50%) ${ROT?"rotate(90deg) ":""}scale(${K})`;st.classList.remove("tight");const zn=$("#zones");if(zn.scrollWidth>zn.clientWidth+1)st.classList.add("tight");if(window.__ready){scMax();inView(sel,1)}}
 addEventListener("resize",fit);setTimeout(fit,300);setTimeout(fit,1200);
 function wantLand(){const t=window.toy;if(!t||typeof t.setContainerMode!=="function")return;try{t.setContainerMode({orientation:"landscape",immersive:true}).catch(()=>{})}catch(e){}}
 function backPortrait(){const t=window.toy;if(!t||typeof t.setContainerMode!=="function")return Promise.resolve();try{return t.setContainerMode({orientation:"portrait",immersive:false}).catch(()=>{})}catch(e){return Promise.resolve()}}
@@ -179,9 +183,9 @@ const nwCls=n=>n==="圣诞"?"nw xmas":"nw";
 const RK="naiwa-hub-recent";function recent(){try{return JSON.parse(localStorage.getItem(RK)||"[]")}catch(e){return[]}}
 let sel=1;try{const last=localStorage.getItem("naiwa-hub-sel");const i=LIST.findIndex(g=>g.k===last);if(i>=0)sel=i}catch(e){}
 /* 分区：学习专区里目前是奶蛙讲历史，以后学习类的都放 cat:["learn"] */
-const ZONES=[["all","全部"],["learn","学习专区"],["act","动作"],["card","卡牌"],["casual","休闲"]];
-let zone="all",VIS=[];const inZone=(g,z)=>z==="all"||(g.cat||[]).includes(z);
-$("#zones").innerHTML=ZONES.map(([k,t])=>`<button data-z="${k}">${t}${k==="learn"?"<em></em>":""}</button>`).join("");
+const ZONES=[["all","全部"],["jump","奶蛙跳动"],["learn","学习"],["act","动作"],["card","卡牌"],["casual","休闲"]];
+let zone="all",VIS=[];const inZone=(g,z)=>(z==="all"&&g.k!=="jump")||(g.cat||[]).includes(z);
+$("#zones").innerHTML=ZONES.map(([k,t])=>`<button data-z="${k}">${t}${k==="jump"?"<em></em>":""}</button>`).join("");
 function setZone(z,keep){zone=z;VIS=LIST.map((g,i)=>i).filter(i=>inZone(LIST[i],z));document.querySelectorAll("#zones button").forEach(b=>b.classList.toggle("on",b.dataset.z===z));
  $("#lsIn").innerHTML=VIS.map(i=>`<div class="it" data-i="${i}"><div class="art"></div></div>`).join("");$("#dots").innerHTML=VIS.map(()=>"<i></i>").join("");
  scMax();const k=VIS.includes(sel)?sel:VIS[0];SC.y=VIS.indexOf(k)*VW;pick(k,!keep,1)}
@@ -213,19 +217,19 @@ function pick(i,quiet,now){sel=i;const g=LIST[i],B=$("#hBd");inView(i,now);if(!q
   $("#pGo").onclick=goPool;$("#pVid").onclick=goVid;POOL.shown=POOL.n||0;return}
  const H=`<div class="tx">${tag}<h1 class="${g.n.length>6?"l":""}">${esc(g.n)}</h1><p>${esc(g.ds)}</p></div>`;
  if(g.soon){B.innerHTML=H+'<div class="acts"><button class="go2" id="fo2">关注，上线告诉你</button></div>';$("#fo2").onclick=()=>$("#fo").click();return}
- B.innerHTML=H+`<div class="acts"><button class="go" id="goB"><i></i><span>开始玩</span></button><u>${esc(g.v)}</u></div>`;$("#goB").onclick=launch}
+ B.innerHTML=H+`<div class="acts"><button class="go" id="goB"><i></i><span>${g.go||"开始玩"}</span></button><u>${esc(g.v)}</u></div>`;$("#goB").onclick=launch}
 
 /* ===== 启动游戏 ===== */
 async function launch(){const g=LIST[sel];if(!g||g.soon)return;if(g.pool)return goPool();const b=$("#goB");if(b&&b.classList.contains("ing"))return;chime();
  try{const R=recent().filter(k=>k!==g.k);R.unshift(g.k);localStorage.setItem(RK,JSON.stringify(R.slice(0,8)))}catch(e){}
  if(b){b.classList.add("ing");b.querySelector("span").textContent="正在打开"}
- const t=window.toy||await waitToy(3000);const reset=()=>{if(b){b.classList.remove("ing");b.querySelector("span").textContent="开始玩"}};
+ const t=window.toy||await waitToy(3000);const reset=()=>{if(b){b.classList.remove("ing");b.querySelector("span").textContent=g.go||"开始玩"}};
  if(!t||typeof t.navigate!=="function"){reset();toast("在 B站 App 里打开，就能直接进游戏");return}
  await backPortrait();await new Promise(r=>setTimeout(r,250));
  try{if(g.toy){try{await t.navigate({type:"toy",id:String(g.toy)});setTimeout(reset,1200);return}catch(e){}}await t.navigate({type:"search",id:g.q});setTimeout(reset,1200)}catch(e){reset();wantLand();toast(`没跳过去，可以在 B站 搜索「${g.q}」`)}}
 
 /* ===== 奶蛙池 · 实时 ===== */
-const POOL={bv:"BV1bcmUzXEeJ",toy:"",n:null,shown:0,raf:0,txt:""};   // toy：奶蛙池的 Toy id（拿到链接后填）
+const POOL={bv:"BV1bcmUzXEeJ",toy:"naiwapool",n:null,shown:0,raf:0,txt:""};   // toy：奶蛙池的 Toy id
 const fmtN=n=>Math.round(n).toLocaleString("zh-CN");
 function poolShow(n){const el=$("#pN");if(!el){POOL.shown=n;return}const from=POOL.shown,t0=performance.now(),T=from?900:1400;cancelAnimationFrame(POOL.raf);
  const f=t=>{const k=Math.min(1,(t-t0)/T),e=1-Math.pow(1-k,3);POOL.shown=from+(n-from)*e;const q=$("#pN");if(q)q.firstChild.nodeValue=fmtN(POOL.shown);if(k<1)POOL.raf=requestAnimationFrame(f)};POOL.raf=requestAnimationFrame(f)}
@@ -248,7 +252,7 @@ const LOGL=GAMES.map((g,i)=>[g,i]).filter(([g])=>g.up&&g.dt).sort((a,b)=>a[0].dt
  $("#logIn").innerHTML=h;const newest=LOGL.length?LOGL[0][0].dt:"";let seen="";try{seen=localStorage.getItem("naiwa-hub-logseen")||""}catch(e){}if(newest&&seen!==newest)$("#logN").hidden=false;window.__logNewest=newest}
 const LG={y:0};function lgTo(y){const I=$("#logIn"),max=Math.max(0,I.offsetHeight-$("#log").clientHeight);LG.y=Math.max(0,Math.min(max,y));I.style.transform=`translateY(${-LG.y}px)`}
 dragScroll($("#log"),()=>LG.y,lgTo);
-$("#log").addEventListener("click",e=>{if(performance.now()-($("#log").__drag||0)<250)return;const b=e.target.closest("[data-k]");if(!b)return;const i=LIST.findIndex(g=>g.k===b.dataset.k);tab("games");setZone("all",1);pick(i);setTimeout(launch,200)});
+$("#log").addEventListener("click",e=>{if(performance.now()-($("#log").__drag||0)<250)return;const b=e.target.closest("[data-k]");if(!b)return;const i=LIST.findIndex(g=>g.k===b.dataset.k);tab("games");setZone(LIST[i].k==="jump"?"jump":"all",1);pick(i);setTimeout(launch,200)});
 function tab(t,quiet,focusK){const log=t==="log";$("#log").hidden=!log;for(const q of["#hBd","#dots","#aL","#aR"])$(q).style.visibility=log?"hidden":"";$("#zl").classList.toggle("on",log);
  if(log){$("#logN").hidden=true;try{localStorage.setItem("naiwa-hub-logseen",window.__logNewest)}catch(e){}lgTo(0);if(focusK){const ev=$("#ev-"+focusK);if(ev)lgTo(ev.offsetTop-20)}}if(!quiet)tick()}
 $("#zl").onclick=()=>tab($("#log").hidden?"log":"games");
