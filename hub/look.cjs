@@ -1,0 +1,11 @@
+// 游戏厅检查：python3 -m http.server 8941 后 node look.cjs
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),er=[];const op=async(w,h,t)=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:t,isMobile:t,deviceScaleFactor:2}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));p.on('response',r=>r.status()>=400&&er.push(r.url()));await p.route('**/toy-sdk.js',r=>r.fulfill({body:'',contentType:'text/javascript'}));await p.addInitScript(()=>{localStorage.setItem('naiwa-hub-sel','brawl')});await p.goto('http://127.0.0.1:8941/');await p.waitForTimeout(1200);return p};const name=p=>p.evaluate(()=>LIST[sel].n);
+let p=await op(844,390,false);await p.screenshot({path:'/tmp/w/g0.png'});
+const at=(p,q)=>p.evaluate(q=>{const r=document.querySelector(q).getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},q);
+let a=await at(p,'[data-i="2"]');await p.mouse.click(...a);await p.waitForTimeout(400);console.log('鼠标点第三个',await name(p));
+await p.mouse.move(600,200);await p.mouse.down();await p.mouse.move(300,200,{steps:8});await p.mouse.up();console.log('鼠标往左拖',await p.evaluate(()=>Math.round(SC.y)));
+a=await at(p,'[data-z="learn"]');await p.mouse.click(...a);await p.waitForTimeout(500);console.log('学习专区',await name(p));await p.screenshot({path:'/tmp/w/g1.png'});
+a=await at(p,'#zl');await p.mouse.click(...a);await p.waitForTimeout(400);await p.screenshot({path:'/tmp/w/g2.png'});await p.mouse.click(...a);
+p=await op(390,844,true);a=await at(p,'[data-i="3"]');await p.touchscreen.tap(...a);await p.waitForTimeout(500);console.log('竖屏点第四个',await name(p));await p.screenshot({path:'/tmp/w/g3.png'});
+const c=await p.context().newCDPSession(p);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:200,y:600}]});for(let i=1;i<9;i++)await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:200,y:600-i*30}]});await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(200);console.log('竖屏拖动',await p.evaluate(()=>Math.round(SC.y)));
+console.log('每帧',await p.evaluate(()=>new Promise(r=>{const f=[];let l=performance.now();const t=()=>{const n=performance.now();f.push(n-l);l=n;f.length<90?requestAnimationFrame(t):r((f.reduce((a,b)=>a+b)/90).toFixed(1))};t()})),er);await b.close()})()
