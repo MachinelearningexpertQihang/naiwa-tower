@@ -5,7 +5,7 @@
 <title>奶蛙游戏厅</title>
 <script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <style>
-/* ===== 奶蛙游戏厅 4.1：按手机横屏的真实大小排 =====
+/* ===== 奶蛙游戏厅 4.2：一屏只放一个游戏，左右滑一张换一张 =====
    画布高约 400（手机横屏就这么高，几乎 1:1），宽度跟着屏幕走、铺满不留黑边。竖着拿就整块转 90°。
    上：分区 + 三个按钮；中：一排大方块；下：名字、一句话、启动。背景是选中游戏的封面。圣诞装饰 1 月 7 日自动收。 */
 :root{--ink:#F5F5F7;--ink2:rgba(235,235,245,.66);--ink3:rgba(235,235,245,.4);--bg:#06070a;--c1:120,90,255;--c2:255,110,170;--ease:cubic-bezier(.22,1,.36,1);
@@ -14,9 +14,12 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","MiSans","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 #stage{position:absolute;left:50%;top:50%;width:865px;height:400px;--t:212px;--pl:22px;--pr:22px;--cap:0px;transform-origin:50% 50%;overflow:hidden;border-radius:0}
-/* 背景：选中游戏的封面铺满，压暗 */
-.bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .35s linear}.bg.on{opacity:.55}
-.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,14,18,.82) 0,rgba(7,14,18,.35) 34%,rgba(7,14,18,.9) 74%,rgba(7,14,18,.97) 100%)}
+/* 大图：一屏一张，跟着手指走，松手贴到下一张 */
+.lst{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.lsIn{position:absolute;inset:0;display:flex;will-change:transform}
+.it{position:relative;flex:none;width:var(--w,865px);height:100%;overflow:hidden;background:#0a0c12;text-align:left}
+.it .art{position:absolute;inset:0 -4%;background-size:cover;background-position:78% 60%;transform:translateX(var(--px,0));will-change:transform}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,8,12,.6) 0,rgba(4,8,12,0) 22%),linear-gradient(90deg,rgba(4,8,14,.82) 0,rgba(4,8,14,.62) 30%,rgba(4,8,14,0) 56%)}
 /* 顶栏 */
 .top{position:absolute;left:var(--pl);right:calc(var(--pr) + var(--cap));top:8px;height:44px;display:flex;align-items:center;gap:6px}
 .brand{position:relative;flex:none;width:44px;height:44px;margin-right:4px}.brand>img{width:44px;height:44px;border-radius:12px;display:block}
@@ -29,28 +32,20 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .ic em{position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:#ff4b5e}
 .ic.w{width:auto;border-radius:999px;padding:0 15px 0 11px;gap:6px;font-size:17px;font-weight:800}
 .ic.on{background:#fff;color:#14201b}.ic.done{color:#ff7d92}.ic.done svg{fill:currentColor}
-/* 一排大方块 */
-.lst{position:absolute;left:0;right:0;top:54px;height:calc(var(--t) + 26px);overflow:hidden;touch-action:none}
-.lsIn{position:absolute;left:0;top:13px;display:flex;gap:16px;padding:0 var(--pr) 0 var(--pl);will-change:transform}
-.it{position:relative;flex:none;width:var(--t);height:var(--t);text-align:left}
-.it .th{position:absolute;inset:0;border-radius:14px;background-size:cover;background-position:var(--p,50%) center}
-.it .th em{position:absolute;left:9px;bottom:9px;font-style:normal;font-size:15px;font-weight:800;padding:3px 11px;border-radius:999px;background:#2454c7;color:#fff}
-.it .th em.xmas{background:#c8102e}.it .th em.live{background:#e23a55}.it .th em.learn{background:#13804a}
-.it.on::before{content:"";position:absolute;inset:-7px;border-radius:20px;border:5px solid var(--gold)}
-.it.soon .th{filter:grayscale(.7) brightness(.7)}
-.it.more{border:3px dashed rgba(255,255,255,.4);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;font-weight:800;line-height:1.6;color:rgba(255,255,255,.75)}
 /* 选中的游戏 */
-.bd{position:absolute;left:var(--pl);right:var(--pr);top:calc(var(--t) + 78px);bottom:8px;display:flex;align-items:center;gap:18px}
-.bd .tx{flex:1;min-width:0}
-.bd h1{margin:0;font-size:30px;line-height:1.2;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bd h1 small{font-size:15px;font-weight:700;color:var(--gold);margin-left:10px}
-.bd p{margin:4px 0 0;font-size:17px;line-height:1.4;color:rgba(255,255,255,.88);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.acts{display:flex;gap:10px;align-items:center;flex:none}
-.go{height:68px;padding:0 34px 0 28px;border-radius:999px;background:#FFD95A;color:#2a1d00;font-size:26px;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.bd{position:absolute;left:calc(var(--pl) + 4px);width:min(42%,390px);bottom:34px;display:flex;flex-direction:column;align-items:flex-start;gap:16px;pointer-events:none}.bd>*{pointer-events:auto}
+.bd .tx{width:100%;pointer-events:none}.tag{display:inline-block;margin-bottom:8px;padding:3px 12px;border-radius:8px;font-size:15px;font-weight:800;background:#2454c7}.tag.xmas{background:#c8102e}.tag.live{background:#e23a55}.tag.learn{background:#13804a}
+.bd h1{margin:0;font-size:46px;line-height:1.12;font-weight:900;letter-spacing:.01em;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.bd h1.l{font-size:38px}
+.bd p{margin:8px 0 0;font-size:17px;line-height:1.5;color:rgba(255,255,255,.9);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.acts{display:flex;gap:14px;align-items:center}.acts u{text-decoration:none;font-size:15px;font-weight:700;color:rgba(255,255,255,.7)}
+.go{height:62px;padding:0 34px 0 28px;border-radius:999px;background:#FFD95A;color:#2a1d00;font-size:25px;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:12px;white-space:nowrap}
 .go:active{transform:scale(.96)}
-.go i{width:0;height:0;border-left:20px solid #2a1d00;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.go i{width:0;height:0;border-left:19px solid #2a1d00;border-top:11px solid transparent;border-bottom:11px solid transparent}
 .go.ing{filter:saturate(.6)}
 .go2{height:54px;padding:0 20px;border-radius:999px;font-size:17px;font-weight:800;background:rgba(255,255,255,.18);white-space:nowrap}
+.dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}.dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.35);transition:width .25s var(--ease),background .25s}.dots i.on{width:24px;background:var(--gold)}
+.arw{position:absolute;top:50%;width:46px;height:74px;margin-top:-37px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:rgba(6,10,14,.42)}.arw svg{width:22px;height:34px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.arw[hidden]{display:none}#aL{left:calc(var(--pl) - 14px);display:none}#aR{right:calc(var(--pr) - 8px)}@media (hover:hover){#aL:not([hidden]){display:flex;top:30%}}
 .pnum{font-size:44px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.pnum small{font-size:19px;font-weight:800;color:var(--gold);margin-left:10px}
 .plus{position:absolute;font-size:26px;font-weight:900;color:var(--gold);animation:up 1.2s var(--ease) forwards;pointer-events:none}
 @keyframes up{to{transform:translateY(-40px);opacity:0}}
@@ -61,10 +56,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .lights .t1{animation:tw 2.4s steps(1) infinite}.lights .t2{animation:tw 2.4s -1.2s steps(1) infinite}@keyframes tw{50%{opacity:.35}}
 .xmas .snowL{display:block;position:absolute;inset:0;overflow:hidden}
 .snowL i{position:absolute;top:-14px;border-radius:50%;background:#fff;opacity:.7;animation:snow linear infinite}@keyframes snow{to{transform:translate(var(--dx),640px)}}
-.xmas .hat{display:block;position:absolute;left:11px;top:-9px;width:26px;height:21px}
-.xmas .cap{display:block;position:absolute;left:-3px;top:-8px;width:calc(100% + 6px);height:26px}
+.xmas .brand>img{width:37px;height:37px;margin:7px 0 0 3px}.xmas .hat{display:block;position:absolute;left:11px;top:-8px;width:24px;height:19px;transform:rotate(6deg)}
 /* 更新日志 */
-.log{position:absolute;left:var(--pl);right:var(--pr);top:58px;bottom:8px;border-radius:18px;background:rgba(8,16,18,.93);overflow:hidden;touch-action:none}
+.log{z-index:3;position:absolute;left:var(--pl);right:var(--pr);top:58px;bottom:8px;border-radius:18px;background:rgba(8,16,18,.93);overflow:hidden;touch-action:none}
 .log[hidden]{display:none}
 .logIn{position:absolute;left:0;right:0;top:0;padding:14px}
 .log .day{font-size:16px;font-weight:800;color:var(--gold);margin:12px 4px 8px}.log .day:first-child{margin-top:0}
@@ -86,32 +80,31 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 </style></head>
 <body>
 <div id="stage">
- <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div><div class="shade"></div><div class="snowL"><i style="left:11%;width:4px;height:4px;--dx:14px;animation-duration:9s;animation-delay:-0s"></i><i style="left:48%;width:6px;height:6px;--dx:-21px;animation-duration:14s;animation-delay:-3s"></i><i style="left:85%;width:8px;height:8px;--dx:28px;animation-duration:11s;animation-delay:-6s"></i><i style="left:22%;width:4px;height:4px;--dx:-35px;animation-duration:16s;animation-delay:-9s"></i><i style="left:59%;width:6px;height:6px;--dx:42px;animation-duration:13s;animation-delay:-12s"></i><i style="left:96%;width:8px;height:8px;--dx:-49px;animation-duration:10s;animation-delay:-0s"></i><i style="left:33%;width:4px;height:4px;--dx:20px;animation-duration:15s;animation-delay:-3s"></i><i style="left:70%;width:6px;height:6px;--dx:-27px;animation-duration:12s;animation-delay:-6s"></i><i style="left:7%;width:8px;height:8px;--dx:34px;animation-duration:9s;animation-delay:-9s"></i><i style="left:44%;width:4px;height:4px;--dx:-41px;animation-duration:14s;animation-delay:-12s"></i><i style="left:81%;width:6px;height:6px;--dx:48px;animation-duration:11s;animation-delay:-0s"></i><i style="left:18%;width:8px;height:8px;--dx:-19px;animation-duration:16s;animation-delay:-3s"></i><i style="left:55%;width:4px;height:4px;--dx:26px;animation-duration:13s;animation-delay:-6s"></i><i style="left:92%;width:6px;height:6px;--dx:-33px;animation-duration:10s;animation-delay:-9s"></i></div><svg class="lights" viewBox="0 0 1280 40" height="40"><path d="M0 -2Q80 30 160 -2M160 -2Q240 30 320 -2M320 -2Q400 30 480 -2M480 -2Q560 30 640 -2M640 -2Q720 30 800 -2M800 -2Q880 30 960 -2M960 -2Q1040 30 1120 -2M1120 -2Q1200 30 1280 -2" fill="none" stroke="#2f5a48" stroke-width="3"/><g class="t1"><path d="M29 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M131 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M240 14q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M349 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M451 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M560 14q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M669 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M771 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M880 14q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M989 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M1091 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M1200 14q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/></g><g class="t2"><path d="M80 14q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M189 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M291 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M400 14q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M509 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M611 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M720 14q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M829 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M931 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M1040 14q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M1149 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M1251 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/></g></svg>
+ <div class="lst" id="lst"><div class="lsIn" id="lsIn"></div></div><div class="shade"></div><div class="snowL"><i style="left:11%;width:4px;height:4px;--dx:14px;animation-duration:9s;animation-delay:-0s"></i><i style="left:48%;width:6px;height:6px;--dx:-21px;animation-duration:14s;animation-delay:-3s"></i><i style="left:85%;width:8px;height:8px;--dx:28px;animation-duration:11s;animation-delay:-6s"></i><i style="left:22%;width:4px;height:4px;--dx:-35px;animation-duration:16s;animation-delay:-9s"></i><i style="left:59%;width:6px;height:6px;--dx:42px;animation-duration:13s;animation-delay:-12s"></i><i style="left:96%;width:8px;height:8px;--dx:-49px;animation-duration:10s;animation-delay:-0s"></i><i style="left:33%;width:4px;height:4px;--dx:20px;animation-duration:15s;animation-delay:-3s"></i><i style="left:70%;width:6px;height:6px;--dx:-27px;animation-duration:12s;animation-delay:-6s"></i><i style="left:7%;width:8px;height:8px;--dx:34px;animation-duration:9s;animation-delay:-9s"></i><i style="left:44%;width:4px;height:4px;--dx:-41px;animation-duration:14s;animation-delay:-12s"></i><i style="left:81%;width:6px;height:6px;--dx:48px;animation-duration:11s;animation-delay:-0s"></i><i style="left:18%;width:8px;height:8px;--dx:-19px;animation-duration:16s;animation-delay:-3s"></i><i style="left:55%;width:4px;height:4px;--dx:26px;animation-duration:13s;animation-delay:-6s"></i><i style="left:92%;width:6px;height:6px;--dx:-33px;animation-duration:10s;animation-delay:-9s"></i></div><svg class="lights" viewBox="0 0 1280 40" height="40"><path d="M0 -2Q80 30 160 -2M160 -2Q240 30 320 -2M320 -2Q400 30 480 -2M480 -2Q560 30 640 -2M640 -2Q720 30 800 -2M800 -2Q880 30 960 -2M960 -2Q1040 30 1120 -2M1120 -2Q1200 30 1280 -2" fill="none" stroke="#2f5a48" stroke-width="3"/><g class="t1"><path d="M29 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M131 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M240 14q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M349 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M451 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M560 14q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M669 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M771 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M880 14q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M989 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M1091 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M1200 14q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/></g><g class="t2"><path d="M80 14q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M189 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M291 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M400 14q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M509 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M611 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M720 14q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M829 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M931 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M1040 14q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M1149 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M1251 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/></g></svg>
  <header class="top"><button class="brand" id="lg" aria-label="奶蛙"><img src="logo.webp" alt=""><svg class="hat" viewBox="0 0 44 36"><path d="M6 27Q10 4 30 6Q41 9 40 21Q35 12 30 13L36 26Z" fill="#d62839"/><rect x="2" y="24" width="37" height="9" rx="4.5" fill="#fff"/><circle cx="40" cy="22" r="4.5" fill="#fff"/></svg></button><nav class="zones" id="zones"></nav>
   <button class="ic" id="zl" aria-label="更新日志"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg><em id="logN" hidden></em></button><button class="ic w" id="fo" aria-label="关注 UP 主"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500a4 4 0 0 1 8 1.500c0 6-8 11-8 11z"/></svg><u style="text-decoration:none">关注</u></button><button class="ic" id="zan" aria-label="请喝奶茶"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1.500 13h-9zM5 8h14M12 8l2-6"/></svg></button></header>
- <div class="lst" id="lst"><div class="lsIn" id="lsIn"></div></div>
- <section class="bd" id="hBd"></section>
+ <section class="bd" id="hBd"></section><div class="dots" id="dots"></div><button class="arw" id="aL" aria-label="上一个"><svg viewBox="0 0 22 34"><path d="M17 4L5 17l12 13"/></svg></button><button class="arw" id="aR" aria-label="下一个"><svg viewBox="0 0 22 34"><path d="M5 4l12 13L5 30"/></svg></button>
  <section class="log" id="log" hidden><div class="logIn" id="logIn"></div></section>
  <div class="zbox" id="zbox" hidden><div class="card"><img src="zanshang.jpg" alt="微信赞赏码"><h3>请作者喝杯奶茶</h3><p>在微信里打开：长按二维码识别<br>在别的地方：截图后用微信扫一扫，从相册选图</p><button class="go2" id="zX">好的</button></div></div>
  <div class="toast" id="toast"></div>
- <div class="ver">v4.1.2</div>
+ <div class="ver">v4.2</div>
 </div>
 <script src="vox.js"></script>
 <script>
 /* ===== 游戏列表（和 2.x 同一份数据：v 版本、nw 角标、gn 类型、dt 更新日期、up 更新内容） ===== */
 const GAMES=[
- {k:"brawl",n:"奶蛙大乱斗",v:"1.1.0",nw:"新游戏",hot:1,toy:"",q:"奶蛙大乱斗",cat:["new","act"],gn:"格斗 · 混战 · 影子对决",dt:"12-22",
+ {k:"brawl",n:"奶蛙大乱斗",v:"1.1.1",nw:"新游戏",hot:1,toy:"",q:"奶蛙大乱斗",cat:["new","act"],gn:"格斗 · 混战 · 影子对决",dt:"12-22",
   hl:"没有血条！打得越惨飞得越远，把对手轰出屏幕就赢。15 只奶蛙、9 张场地，还能把你的影子发给朋友隔空打一架。",
   ds:"横屏格斗：15 只奶蛙、9 张场地，单挑或四蛙混战，把对手轰出屏幕。",
   up:"1.1：十五只奶蛙，大魔王、礼帽先生、神射手、盾卫、赤纹将军、骸骨主教、彩虹奶蛙全到齐；闯关 15 场；每人三条命；出招更连贯。"},
- {k:"history",n:"奶蛙讲历史",v:"1.0.0",nw:"新游戏",hot:1,toy:"",q:"奶蛙讲历史",cat:["learn"],gn:"历史 · 地图 · 猜一猜",dt:"12-22",
+ {k:"history",n:"奶蛙讲历史",v:"1.0.1",nw:"新游戏",hot:1,toy:"",q:"奶蛙讲历史",cat:["learn"],gn:"历史 · 地图 · 猜一猜",dt:"12-22",
   hl:"假如你在884年去大唐，能活下来吗？点开地图，看每个朝代的初期、中期、晚期、末期，每个地方的人过得怎么样。",
   ds:"点地图看历史：中国、日本、法国、德国、美国、奥斯曼、印度，94 个年份，从凑合能过到人间地狱。",
   up:"0.3：94 个年份、7 个地方；每个朝代分初期、中期、晚期、末期；大饥荒、大疫、大地震都写进来；城市用当时的名字。"},
- {k:"adventure",n:"奶蛙冒险队",v:"1.0.1",nw:"新游戏",hot:1,toy:"naiwaadventure",q:"奶蛙冒险队",cat:["new","act"],gn:"弹弓 · 塔防 · 扭蛋",dt:"12-22",
+ {k:"adventure",n:"奶蛙冒险队",v:"1.0.2",nw:"新游戏",hot:1,toy:"naiwaadventure",q:"奶蛙冒险队",cat:["new","act"],gn:"弹弓 · 塔防 · 扭蛋",dt:"12-22",
   hl:"三条路的怪一起冲过来，拉开弹弓把奶蛙弹出去，守住奶蛙窝！100 关、29 个首领，扭蛋抽 61 个伙伴组队。",
   ds:"弹弓塔防：守卫自动打，你拉弹弓弹飞奶蛙。100 关、61 个伙伴、三种难度。",
-  up:"1.0.1：有主页、信箱和排行榜了；14 首音乐重写；难度提高；血条不再被灵动岛挡住。"},
+  up:"1.0.2：修好弹珠台一片空白、在 B站 里也被拦住。1.0.1：有主页、信箱和排行榜了；14 首音乐重写；难度提高；血条不再被灵动岛挡住。"},
  {k:"lottery",n:"奶蛙彩票店",v:"0.4.3",nw:"新游戏",hot:1,toy:"",q:"奶蛙彩票店",cat:["new","casual"],gn:"刮刮乐 · 全服奖池 · 财富榜",dt:"12-22",
   hl:"每月一期，全服共享 10 亿奶蛙币奖池：撕开卡包、刮开银箔，三个一样就中奖。特等奖 6666 万，名额刮完就没！",
   ds:"刮刮乐：每月一期 10 亿奖池，三个一样就中奖，名字上中奖墙和财富榜。",
@@ -154,7 +147,7 @@ const envSA=()=>{const p=document.createElement("div");p.style.cssText="position
 function fit(){const vw=innerWidth,vh=innerHeight,st=$("#stage"),e=envSA(),m=k=>Math.max(e[k],SA[k]||0),phone=/iphone|android|mobile/i.test(navigator.userAgent);ROT=vh>vw*1.05;const W=ROT?vh:vw,H=ROT?vw:vh;
  K=Math.min(H/400,W/740);VW=W/K;const VH=H/K,L=ROT?(m("top")||(phone?30:0))+(phone?50:0):m("left"),R=ROT?m("bottom"):m("right"),t=Math.max(212,Math.min(340,VH-188));
  const S=st.style;S.width=VW+"px";S.height=VH+"px";S.setProperty("--t",t+"px");S.setProperty("--pl",Math.max(22,L/K+8)+"px");S.setProperty("--pr",Math.max(22,R/K+8)+"px");S.setProperty("--cap",!ROT&&phone?"104px":"0px");
- S.transform=`translate(-50%,-50%) ${ROT?"rotate(90deg) ":""}scale(${K})`;if(window.__ready){scMax();inView(sel)}}
+ S.transform=`translate(-50%,-50%) ${ROT?"rotate(90deg) ":""}scale(${K})`;if(window.__ready){scMax();inView(sel,1)}}
 addEventListener("resize",fit);setTimeout(fit,300);setTimeout(fit,1200);
 function wantLand(){const t=window.toy;if(!t||typeof t.setContainerMode!=="function")return;try{t.setContainerMode({orientation:"landscape",immersive:true}).catch(()=>{})}catch(e){}}
 function backPortrait(){const t=window.toy;if(!t||typeof t.setContainerMode!=="function")return Promise.resolve();try{return t.setContainerMode({orientation:"portrait",immersive:false}).catch(()=>{})}catch(e){return Promise.resolve()}}
@@ -169,9 +162,6 @@ const VB={};function voice(k){const c=ac(),V=window.__PV||{};if(!c||!V[k])return
  try{const bin=atob(V[k]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);c.decodeAudioData(a.buffer,b=>{VB[k]=b;play(b)},()=>{})}catch(e){}}
 let tt=0;function toast(s){const t=$("#toast");t.textContent=s;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)}
 
-/* ===== 背景换封面：两层交替淡入 ===== */
-let bgF=0;function ambient(g){bgF^=1;const a=bgF?$("#bgB"):$("#bgA"),b=bgF?$("#bgA"):$("#bgB");a.style.backgroundImage=`url(${cover(g)})`;a.classList.add("on");b.classList.remove("on")}
-
 /* ===== 版本说明拆条 ===== */
 function notes(up){if(!up)return[];const parts=up.split(/(?:^|。|；|\s)(?=\d+(?:\.\d+)+：)/).map(s=>s.trim()).filter(Boolean);
  return parts.map(p=>{const m=p.match(/^(\d+(?:\.\d+)+)：([\s\S]*)$/);return m?{v:m[1],t:m[2].replace(/[。；]$/,"")}:{v:"",t:p}})}
@@ -181,36 +171,41 @@ const nwCls=n=>n==="圣诞"?"nw xmas":"nw";
 const RK="naiwa-hub-recent";function recent(){try{return JSON.parse(localStorage.getItem(RK)||"[]")}catch(e){return[]}}
 let sel=1;try{const last=localStorage.getItem("naiwa-hub-sel");const i=LIST.findIndex(g=>g.k===last);if(i>=0)sel=i}catch(e){}
 /* 分区：学习专区里目前是奶蛙讲历史，以后学习类的都放 cat:["learn"] */
-const ZONES=[["all","全部"],["learn","学习专区"],["act","动作"],["card","卡牌"],["casual","休闲"]],POS={cash:"100%",merge:"100%",survivor:"100%",unbox:"100%",tower:"82%",brawl:"58%"};
+const ZONES=[["all","全部"],["learn","学习专区"],["act","动作"],["card","卡牌"],["casual","休闲"]];
 let zone="all",VIS=[];const inZone=(g,z)=>z==="all"||(g.cat||[]).includes(z);
 $("#zones").innerHTML=ZONES.map(([k,t])=>`<button data-z="${k}">${t}${k==="learn"?"<em></em>":""}</button>`).join("");
 function setZone(z,keep){zone=z;VIS=LIST.map((g,i)=>i).filter(i=>inZone(LIST[i],z));document.querySelectorAll("#zones button").forEach(b=>b.classList.toggle("on",b.dataset.z===z));
- $("#lsIn").innerHTML=VIS.map(i=>{const g=LIST[i];return`<button class="it${g.soon?" soon":""}" data-i="${i}"><div class="th" style="background-image:url(${g.k==="history"?"cover/history_t.webp":cover(g)});--p:${POS[g.k]||"50%"}">${g.pool?`<em class="live">实时</em>`:g.soon?`<em>即将推出</em>`:(g.cat||[]).includes("learn")?`<em class="learn">学习</em>`:g.nw?`<em class="${g.nw==="圣诞"?"xmas":""}">${esc(g.nw)}</em>`:""}</div><svg class="cap" viewBox="0 0 220 26" preserveAspectRatio="none"><path d="M4 12Q4 2 16 2H204Q216 2 216 12Q214 20 206 14Q198 10 190 17Q180 25 170 14Q160 8 150 13Q138 18 128 12Q116 8 104 16Q92 24 80 13Q68 8 58 13Q46 20 36 14Q24 9 16 16Q6 22 4 12Z" fill="#fff"/></svg></button>`}).join("")+(z==="learn"?`<div class="it more">更多学习作品<br>敬请期待</div>`:"");
- SC.y=0;scMax();pick(VIS.includes(sel)?sel:VIS[0],!keep)}
+ $("#lsIn").innerHTML=VIS.map(i=>`<div class="it" data-i="${i}"><div class="art"></div></div>`).join("");$("#dots").innerHTML=VIS.map(()=>"<i></i>").join("");
+ scMax();const k=VIS.includes(sel)?sel:VIS[0];SC.y=VIS.indexOf(k)*VW;pick(k,!keep,1)}
 $("#zones").onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;if(!$("#log").hidden)tab("games",true);tick();setZone(b.dataset.z)};
-/* 列表自己做拖动（画面转 90° 时浏览器的滚动方向不可靠） */
-const SC={y:0,max:0,v:0};
-function scMax(){const L=$("#lst"),I=$("#lsIn");SC.max=Math.max(0,I.offsetWidth-L.clientWidth);SC.y=Math.max(0,Math.min(SC.max,SC.y));I.style.transform=`translateX(${-SC.y}px)`}
-function scTo(y,smooth){SC.y=Math.max(0,Math.min(SC.max,y));const I=$("#lsIn");I.style.transition=smooth?"transform .35s cubic-bezier(.22,1,.36,1)":"none";I.style.transform=`translateX(${-SC.y}px)`}
+/* 自己做翻页（画面转 90° 时浏览器的滚动方向不可靠）：跟手，松手按速度贴到前后一张 */
+const SC={y:0,max:0,t0:0},art=k=>{const it=$("#lsIn").children[k];if(!it||it.__a)return;it.__a=1;it.firstChild.style.backgroundImage=`url(cover/h_${LIST[VIS[k]].k}.webp)`};
+function paintX(){$("#lsIn").style.transform=`translate3d(${-SC.y}px,0,0)`;const c=$("#lsIn").children,k=SC.y/VW;for(let i=Math.max(0,Math.floor(k));i<=Math.min(c.length-1,Math.ceil(k));i++)c[i].firstChild.style.setProperty("--px",((k-i)*VW*.035).toFixed(1)+"px")}
+function scMax(){SC.max=Math.max(0,(VIS.length-1)*VW);$("#stage").style.setProperty("--w",VW+"px")}
+let aniR=0;function glide(to){cancelAnimationFrame(aniR);const from=SC.y,t0=performance.now(),D=Math.min(420,260+Math.abs(to-from)*.12);if(Math.abs(to-from)<1){SC.y=to;return paintX()}const f=t=>{const u=Math.min(1,Math.max(0,(t-t0)/D)),e=1-Math.pow(1-u,3.4);SC.y=from+(to-from)*e;paintX();if(u<1)aniR=requestAnimationFrame(f)};aniR=requestAnimationFrame(f)}
+function scTo(y){cancelAnimationFrame(aniR);const m=SC.max;SC.y=y<0?y*.3:y>m?m+(y-m)*.3:y;paintX()}
+function snap(v){const k0=VIS.indexOf(sel),k=Math.max(0,Math.min(VIS.length-1,Math.abs(v)>.35?k0+(v>0?1:-1):Math.round(SC.y/VW)));if(VIS[k]===sel)glide(k*VW);else pick(VIS[k])}
 function stageScale(){return K}
-function dragScroll(el,get,set,ax){let d=null,ny=0,raf=0;const put=y=>{ny=y;if(!raf)raf=requestAnimationFrame(()=>{raf=0;set(ny)})};el.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,y0:get(),m:0,k:stageScale()}});
- el.addEventListener("pointermove",e=>{if(!d)return;if(e.pointerType==="mouse"&&!e.buttons){d=null;return}const dx=e.clientX-d.x,dy=e.clientY-d.y,l=ax==="x"?(ROT?dy:dx):(ROT?-dx:dy);if(!d.m&&Math.abs(l)>8){d.m=1;try{el.setPointerCapture(e.pointerId)}catch(_){}}if(d.m)put(d.y0-l/d.k)});
- el.addEventListener("pointerup",()=>{const w=d&&d.m;d=null;if(w)el.__drag=performance.now()});el.addEventListener("pointercancel",()=>{d=null});
- el.addEventListener("wheel",e=>{e.preventDefault();set(get()+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY))},{passive:false})}
-dragScroll($("#lst"),()=>SC.y,y=>scTo(y,false),"x");
-$("#lst").addEventListener("click",e=>{if(performance.now()-($("#lst").__drag||0)<250)return;const b=e.target.closest("[data-i]");if(!b)return;const i=+b.dataset.i;if(i===sel&&!LIST[i].soon&&!LIST[i].pool){launch()}else pick(i)});
-function inView(i){const it=$("#lsIn").children[VIS.indexOf(i)];if(!it)return;const L=VW,t=it.offsetLeft,h=it.offsetWidth;if(t-50<SC.y)scTo(t-90,true);else if(t+h+50>SC.y+L)scTo(t+h+90-L,true)}
+function dragScroll(el,get,set,ax,end){let d=null,ny=0,raf=0;const put=y=>{ny=y;if(!raf)raf=requestAnimationFrame(()=>{raf=0;set(ny)})};el.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,y0:get(),m:0,k:stageScale()}});
+ el.addEventListener("pointermove",e=>{if(!d)return;if(e.pointerType==="mouse"&&!e.buttons){d=null;return}const dx=e.clientX-d.x,dy=e.clientY-d.y,l=ax==="x"?(ROT?dy:dx):(ROT?-dx:dy);if(!d.m&&Math.abs(l)>8){d.m=1;try{el.setPointerCapture(e.pointerId)}catch(_){}}if(d.m){const n=performance.now();if(d.lt&&n>d.lt)d.v=(d.v||0)*.4+(d.ll-l)/(n-d.lt)/d.k*.6;d.ll=l;d.lt=n;put(d.y0-l/d.k)}});
+ const fin=()=>{const w=d;d=null;if(w&&w.m){el.__drag=performance.now();if(end){cancelAnimationFrame(raf);raf=0;end(performance.now()-w.lt>90?0:w.v||0)}}};el.addEventListener("pointerup",fin);el.addEventListener("pointercancel",fin);
+ if(!end)el.addEventListener("wheel",e=>{e.preventDefault();set(get()+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY))},{passive:false})}
+dragScroll($("#lst"),()=>SC.y,scTo,"x",snap);
+let whT=0;$("#lst").addEventListener("wheel",e=>{e.preventDefault();const v=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,n=performance.now();if(Math.abs(v)<12||n-whT<480)return;whT=n;step(v>0?1:-1)},{passive:false});
+function inView(i,now){const k=VIS.indexOf(i);for(const q of[k,k+1,k-1])art(q);const y=k*VW;if(now){cancelAnimationFrame(aniR);SC.y=y;paintX()}else glide(y);[...$("#dots").children].forEach((e,q)=>e.classList.toggle("on",q===k));$("#aL").hidden=k<=0;$("#aR").hidden=k>=VIS.length-1}
+$("#aL").onclick=()=>step(-1);$("#aR").onclick=()=>step(1);
 const step=d=>{const k=VIS.indexOf(sel)+d;if(k>=0&&k<VIS.length)pick(VIS[k])};
 addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowLeft"?-1:1)}else if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();const k=ZONES.findIndex(z=>z[0]===zone)+(e.key==="ArrowUp"?-1:1);if(ZONES[k]){tick();setZone(ZONES[k][0])}}else if(e.key==="Enter")launch();else if(e.key==="Escape"){$("#zbox").hidden=true;tab("games",true)}});
 
 /* ===== 选中一个 ===== */
-function pick(i,quiet){sel=i;const g=LIST[i],B=$("#hBd");[...$("#lsIn").children].forEach(b=>b.classList.toggle("on",+b.dataset.i===i));inView(i);if(!quiet)tick();try{localStorage.setItem("naiwa-hub-sel",g.k)}catch(e){}
- B.classList.remove("swap");void B.offsetWidth;B.classList.add("swap");ambient(g);
- if(g.pool){B.innerHTML=`<div class="tx"><div class="pnum" id="pN">${POOL.n==null?"—":fmtN(POOL.n)}<small>只奶蛙，实时</small></div><p id="pS">${esc(POOL.txt||g.ds)}</p></div><div class="acts"><button class="go2" id="pVid">看视频</button><button class="go" id="pGo"><i></i>进奶蛙池</button></div>`;
+function pick(i,quiet,now){sel=i;const g=LIST[i],B=$("#hBd");inView(i,now);if(!quiet)tick();try{localStorage.setItem("naiwa-hub-sel",g.k)}catch(e){}
+ B.classList.remove("swap");void B.offsetWidth;B.classList.add("swap");const learn=(g.cat||[]).includes("learn");
+ const tag=g.pool?'<span class="tag live">实时</span>':g.soon?'<span class="tag">即将推出</span>':learn?'<span class="tag learn">学习专区</span>':g.nw?`<span class="tag ${g.nw==="圣诞"?"xmas":""}">${g.nw==="圣诞"?"圣诞限时":esc(g.nw)}</span>`:"";
+ if(g.pool){B.innerHTML=`<div class="tx">${tag}<div class="pnum" id="pN">${POOL.n==null?"—":fmtN(POOL.n)}<small>只奶蛙</small></div><p id="pS">${esc(POOL.txt||g.ds)}</p></div><div class="acts"><button class="go" id="pGo"><i></i>进奶蛙池</button><button class="go2" id="pVid">看视频</button></div>`;
   $("#pGo").onclick=goPool;$("#pVid").onclick=goVid;POOL.shown=POOL.n||0;return}
- if(g.soon){B.innerHTML=`<div class="tx"><h1>${esc(g.n)}</h1><p>${esc(g.ds)}</p></div><div class="acts"><button class="go2" id="fo2">关注，上线告诉你</button></div>`;$("#fo2").onclick=()=>$("#fo").click();return}
- B.innerHTML=`<div class="tx"><h1>${esc(g.n)}<small>${esc(g.v)}</small></h1><p>${esc(g.ds)}</p></div><div class="acts"><button class="go" id="goB"><i></i><span>开始玩</span></button></div>`;
- $("#goB").onclick=launch}
+ const H=`<div class="tx">${tag}<h1 class="${g.n.length>6?"l":""}">${esc(g.n)}</h1><p>${esc(g.ds)}</p></div>`;
+ if(g.soon){B.innerHTML=H+'<div class="acts"><button class="go2" id="fo2">关注，上线告诉你</button></div>';$("#fo2").onclick=()=>$("#fo").click();return}
+ B.innerHTML=H+`<div class="acts"><button class="go" id="goB"><i></i><span>开始玩</span></button><u>${esc(g.v)}</u></div>`;$("#goB").onclick=launch}
 
 /* ===== 启动游戏 ===== */
 async function launch(){const g=LIST[sel];if(!g||g.soon)return;if(g.pool)return goPool();const b=$("#goB");if(b&&b.classList.contains("ing"))return;chime();
@@ -246,7 +241,7 @@ const LOGL=GAMES.map((g,i)=>[g,i]).filter(([g])=>g.up&&g.dt).sort((a,b)=>a[0].dt
 const LG={y:0};function lgTo(y){const I=$("#logIn"),max=Math.max(0,I.offsetHeight-$("#log").clientHeight);LG.y=Math.max(0,Math.min(max,y));I.style.transform=`translateY(${-LG.y}px)`}
 dragScroll($("#log"),()=>LG.y,lgTo);
 $("#log").addEventListener("click",e=>{if(performance.now()-($("#log").__drag||0)<250)return;const b=e.target.closest("[data-k]");if(!b)return;const i=LIST.findIndex(g=>g.k===b.dataset.k);tab("games");setZone("all",1);pick(i);setTimeout(launch,200)});
-function tab(t,quiet,focusK){const log=t==="log";$("#log").hidden=!log;$("#hBd").style.visibility=$("#lst").style.visibility=log?"hidden":"";$("#zl").classList.toggle("on",log);
+function tab(t,quiet,focusK){const log=t==="log";$("#log").hidden=!log;for(const q of["#hBd","#dots","#aL","#aR"])$(q).style.visibility=log?"hidden":"";$("#zl").classList.toggle("on",log);
  if(log){$("#logN").hidden=true;try{localStorage.setItem("naiwa-hub-logseen",window.__logNewest)}catch(e){}lgTo(0);if(focusK){const ev=$("#ev-"+focusK);if(ev)lgTo(ev.offsetTop-20)}}if(!quiet)tick()}
 $("#zl").onclick=()=>tab($("#log").hidden?"log":"games");
 
