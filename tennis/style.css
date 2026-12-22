@@ -87,3 +87,5 @@ nav{display:flex;margin-top:1.1em;border-radius:1.6em;background:#12466b;overflo
 .cta.me b{background:none}.qr{width:20em;height:20em;margin:0 auto;border-radius:1.6em;background:#111 url(img/zanshang.jpg) 50% 21%/178%}.stp.lk{opacity:.85}
 .n1 .tw button{background:rgba(255,255,255,.1);color:#b9d2ea}.n1 .tw b{color:#fff}.n1 .tw .on{background:#2f8fff;color:#e6f2ff}.n1 .tm{color:#0d2747}.n1 .tm>.av{width:5em;height:5em}
 .fcs{margin:.8em 0}.fcs .av{width:11em;height:11em;box-shadow:0 0 0 .4em #ff5249}
+
+#sup.tt{animation:tt .6s infinite alternate ease-in-out}@keyframes tt{to{filter:brightness(1.3) drop-shadow(0 0 1em #ffe14a)}}

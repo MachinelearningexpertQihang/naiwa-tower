@@ -1,5 +1,5 @@
 /* ===================== 奶蛙网球 · 比赛（物理、跑位、对手、动作、镜头） ===================== */
-const VER="1.0.2";
+const VER="1.1.0";
 const lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,k,d)=>lerp(a,b,1-Math.exp(-k*d)),sgn=x=>x<0?-1:1,hyp=Math.hypot;
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s=new V3(),_p=new V3(),_e=new THREE.Euler();
 /* ---------- 球、拖尾、落点、特效 ---------- */
@@ -133,6 +133,6 @@ function draw(d,t){for(const p of G.P){anim(p,d,t);if(G.on&&d>0){const sp=hyp(p.
 let lt=0,acc=0,ft=0,fn=0,paused=0;
 function frame(n){requestAnimationFrame(frame);const now=n/1000;let d=Math.min(.05,now-lt||.016);lt=now;if(document.hidden)return;tickF(d,now);
  ft+=d;if(++fn>=90){const a=ft/fn;if(a>.024&&PR>.8){PR=Math.max(.8,PR-.22);size()}else if(a>.03&&sun.castShadow){sun.castShadow=false}ft=fn=0}}
-function tickF(d,now){if(!paused&&G.on){if(G.cut){G.cut.t+=d;const f=G.cut;if(f.t>.95){G.cut=null;f.o.st="";f.f()}d*=1}else{if(G.tsT>0){G.tsT-=d;acc+=d*G.ts}else acc+=d;while(acc>=1/120){sim(1/120);acc-=1/120}}}
+function tickF(d,now){if(!paused&&G.on&&!(TUT.on&&UI.tHold())){if(G.cut){G.cut.t+=d;const f=G.cut;if(f.t>.95){G.cut=null;f.o.st="";f.f()}d*=1}else{if(G.tsT>0){G.tsT-=d;acc+=d*G.ts}else acc+=d;while(acc>=1/120){sim(1/120);acc-=1/120}}}
  const dd=paused?0:d;draw(dd,now);view(d,now);if(UMP){UMP.B.head.rotation.y=damp(UMP.B.head.rotation.y,clamp(G.b.p.z*-.08,-.8,.8),8,d)}R.render(SC,CAM)}
 function size(){FXM.material.uniforms.uH.value=VH*PR/(2*Math.tan(CAM.fov*Math.PI/360));R.setPixelRatio(PR);R.setSize(VW,VH,false);CAM.aspect=VW/VH;CAM.updateProjectionMatrix()}

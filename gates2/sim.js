@@ -55,20 +55,20 @@ function create(o){const L=o.lv<0?endless():level(o.lv),H=HERO[o.hero||"naiwa"],
  /* 开场就有一片红海 */
  {const n=L.end?320:Math.min(900,360+L.i*20);for(let i=0;i<n;i++){const z=38+Math.pow(rnd(),.8)*(TOP-38);addE(0,z,Math.max(.3,L.a/24))}}
  function fire(){const T=TIER[S.tier],w=S.pow();for(let i=0;i<T.s;i++){const c=T.s===1?0:((i%Math.ceil(Math.sqrt(T.s*1.6)))/(Math.ceil(Math.sqrt(T.s*1.6))-1||1)-.5)*Math.min(2.2,.45+T.s*.16),r=i/Math.ceil(Math.sqrt(T.s*1.6))|0;let k=H.tw&&rnd()<H.tw?2:1;while(k--)addF(S.cx+c*.5,3.6-r*.5,clamp(S.cx+c,S.cx<-1?-5.6:-.2,S.cx<-1?-1.6:5.3)+(rnd()-.5)*.12,w)}S.shots++;EV("shot",T.s)}
- function step(dt){if(S.over)return;S.t+=dt;const t=S.t;S.frz=Math.max(0,S.frz-dt);
+ function step(dt){if(S.over)return;/* hold：新手教程里红蛙先别动 */if(!S.hold)S.t+=dt;const t=S.t;S.frz=Math.max(0,S.frz-dt);
   S.cx+=clamp((S.tx-S.cx)*18*dt,-.9,.9);S.cx=clamp(S.cx,CX0,CX1);
   S.cd-=dt*S.rate();while(S.cd<=0){S.cd++;fire()}
   if(S.giant){S.gcd-=dt;if(S.gcd<=0){S.gcd=5/Math.sqrt(S.giant);addF(S.cx,3.6,clamp(S.cx,S.cx<-1?-4.6:.8,S.cx<-1?-2.8:4.2),S.pow()*TIER[S.tier].s*6*S.giant,2.6);EV("giant",0)}}
   if(H.heal){S.heal+=dt;if(S.heal>H.heal){S.heal=0;if(S.base<S.bmax){S.base++;EV("heal",1)}}}
   if(!S.item){S.itCd-=dt;if(S.itCd<=0)next()}else{S.item.t+=dt;S.item.hit=Math.max(0,S.item.hit-dt*8)}
-  if(t<L.T&&!S.frz)spawn(prs(t),dt,TOP);
+  if(t<L.T&&!S.frz&&!S.hold)spawn(prs(t),dt,TOP);
   if(L.boss&&!S.boss&&t>L.T*.62){S.boss={x:LC,z:62,h:L.bhp,m:L.bhp,hit:0,ph:0};EV("boss",0)}
   if(L.end&&(t/40|0)>S.wave){S.wave=t/40|0;EV('wave',S.wave+1)}
   if(L.end&&!S.boss&&S.wave%3===2&&S.bn!==S.wave){S.bn=S.wave;const h=Math.round(prs(t)*5);S.boss={x:LC,z:62,h,m:h,hit:0,ph:0};EV("boss",0)}
   for(const g of L.gates)g.cx=g.mv?LC+Math.sin(t*g.mv*.8)*(LH-g.w/2):g.x;
   /* 红蛙 */
-  const sl=(S.frz?0:1)*(H.sl||1),v0=.92+(L.end?Math.min(.5,t*.002):Math.min(.35,L.i*.009));
-  for(let i=e.n-1;i>=0;i--){const T=ET[e.k[i]];let z=e.z[i];const v=v0*T.v*(z<LZ?2.3:z>FZ+4?1.35:1)*sl;z-=v*dt;e.z[i]=z;const tx=z>LZ?zc(z)+e.u[i]*zh(z)*.96:LC+e.u[i]*LH+(S.cx-LC)*.45*(1-z/LZ);e.x[i]+=clamp(tx-e.x[i],-4*dt,4*dt);e.ph[i]+=dt*(6+v*9)*(S.frz?0:1);if(e.hit[i]>0)e.hit[i]-=dt*6;
+  const sl=(S.frz||S.hold?0:1)*(H.sl||1),v0=.92+(L.end?Math.min(.5,t*.002):Math.min(.35,L.i*.009));
+  for(let i=e.n-1;i>=0;i--){const T=ET[e.k[i]];let z=e.z[i];const v=v0*T.v*(z<LZ?2.3:z>FZ+4?1.35:1)*sl;z-=v*dt;e.z[i]=z;const tx=z>LZ?zc(z)+e.u[i]*zh(z)*.96:LC+e.u[i]*LH+(S.cx-LC)*.45*(1-z/LZ);e.x[i]+=clamp(tx-e.x[i],-4*dt,4*dt);e.ph[i]+=dt*(6+v*9)*(S.frz||S.hold?0:1);if(e.hit[i]>0)e.hit[i]-=dt*6;
    if(z<1.6){S.base-=T.d;EV("leak",[e.x[i],T.d]);delE(i);S.out++}}
   const B=S.boss;if(B){B.z-=(B.z<LZ?1.1:.72)*sl*dt;B.ph+=dt*4*sl;B.hit=Math.max(0,B.hit-dt*6);if(B.z<4){S.base=0;EV("leak",[B.x,20])}}
   /* 格子 */

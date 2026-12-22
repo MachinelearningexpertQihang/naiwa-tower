@@ -55,3 +55,5 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .p i{height:auto;gap:.22em;margin-top:.15em}.p i svg{width:1.65em;height:1.5em;overflow:visible}.p i path{fill:#ff3b4e;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}.p i .no path{fill:#0006;stroke:#ffffff70}.p i .ls{animation:hx .7s}@keyframes hx{0%{transform:scale(2.8) rotate(-20deg)}50%{transform:scale(1.6) rotate(14deg)}}.p b{font-size:3.1em}.n4 .p i svg{width:1.2em;height:1.1em}.n4 .p b{font-size:2.2em}#big.l{font-size:5em}
 /* 1.1 十五只：选人 5×3 */
 .gr{top:5.2em;gap:.42em}.gr button{height:5.95em}.gr img{height:5em}.gr span{font-size:1.1em;padding:.1em 0}.op{bottom:.7em}.op>div{margin-top:.35em;font-size:1.35em}
+
+#pad .tt{animation:tt .7s infinite alternate ease-in-out}@keyframes tt{to{filter:brightness(1.35) drop-shadow(0 0 1.1em #ffe14a) drop-shadow(0 0 .4em #ffe14a)}}
