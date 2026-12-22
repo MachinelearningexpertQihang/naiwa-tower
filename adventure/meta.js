@@ -83,7 +83,10 @@ function openCard(L){LV=L;show("card");const b=L.boss&&BOSS[L.boss],ks=[...new S
  const rec=recPow(L),me=SV.all?rec:teamPow();$("#cRec").innerHTML=L.endless||L.week?`队伍战力 ${P100(teamPow())}`:`推荐战力 ${P100(rec)}，你的 <b class="${me<rec*.85?"warn":"okk"}">${P100(me)}</b>${me<rec*.85?"，去弹珠台和扭蛋机变强一点":""}`;
  $("#cTeam").hidden=!!SV.all&&0;need(teamImgs().concat(levelImgs(L)))}
 $("#cX").onclick=()=>{click();goMap()};$("#cTeam").onclick=()=>{click();drawTeam()};
-$("#go").onclick=async()=>{click();const L=LV;$("#go").textContent="准备中……";await need(teamImgs().concat(levelImgs(L)));$("#go").textContent="出 战";show("");newGame(L);if(L.week){SV.wk.day=DAY();SV.wk.n++;save()}BGM.start();AU.note("taiko_drum",36,0,.9);AU.note("french_horn",57,.25,.5);AU.note("french_horn",64,.45,.6)};
+/* 0.2.1 关注门：1-1 免费试玩，其他关卡都要关注主播（用户 12-22 定的全游戏规则）；查不到状态、不在 B站 里放行 */
+$("#go").onclick=()=>{click();const L=LV;if(gateFree(L)||!window.FOLLOW_GATE)return goPlay();FOLLOW_GATE({title:"关注主播，解锁后面的关卡",desc:"第 1 关是免费试玩～<br>关注 {who}，<br>后面的关卡、讨伐都能一直玩！",noTxt:"先不玩了",ok:goPlay,no(){}})};
+const gateFree=L=>!L.week&&L.i===0;
+const goPlay=async()=>{const L=LV;$("#go").textContent="准备中……";await need(teamImgs().concat(levelImgs(L)));$("#go").textContent="出 战";show("");newGame(L);if(L.week){SV.wk.day=DAY();SV.wk.n++;save()}BGM.start();AU.note("taiko_drum",36,0,.9);AU.note("french_horn",57,.25,.5);AU.note("french_horn",64,.45,.6)};
 
 /* ---------- 奇遇三选一 ---------- */
 function showPick(){$("#pickC").innerHTML=S.pick.map(k=>`<button data-k="${k}"><b>${BOON[k].n}</b><span>${BOON[k].d}</span></button>`).join("");$("#rr").hidden=S.reroll<1;$("#rr").textContent=`重选（剩 ${S.reroll} 次）`;$("#pick").hidden=false;AU.play("k_combo",.5,1.3);
