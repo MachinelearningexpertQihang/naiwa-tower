@@ -1,0 +1,5 @@
+// 机器人：红蛙离得远就去左边开道具，近了回右边挡。node tools/bot.cjs [关卡,...] [局数]
+require('../sim.js');const[,,ls,N=6]=process.argv,L=ls?ls.split(',').map(Number):[0,1,2,3,5,7,9,12,15,18,23,27,31,35,39,-1];
+for(const i of L){let w=0,st=0,tt=0,ti=0,gl=0,mx=0,ms=0,sc=[];for(let g=0;g<+N;g++){const j=Math.max(0,i),up=i<0?6:Math.min(12,j*.3|0);const S=SM.create({lv:i,seed:g*77+i+5,hero:'naiwa',up:{rate:up,pow:up,wall:up>>1,pick:up>>1}});let c=0,side=1;const t0=performance.now();let n=0;
+ while(!S.over&&S.t<400){if(--c<=0){c=18;let fr=99;for(let k=0;k<S.e.n;k++)if(S.e.z[k]<fr)fr=S.e.z[k];if(S.boss)fr=Math.min(fr,S.boss.z-8);side=side?fr>27:fr>20;if(side)S.tx=-3.7+Math.random()*.6;else{const g=S.L.gates.filter(q=>q.z===20).sort((a,b)=>b.l-a.l)[0];S.tx=(g.cx||2.5)+(Math.random()-.5)*g.w*.6}}S.step(1/60);n++;mx=Math.max(mx,S.f.n+S.e.n);S.ev.length=0}ms+=(performance.now()-t0)/n;w+=S.win;st+=S.star||0;tt+=S.t;ti+=S.tier;gl+=S.glv;sc.push(S.kills|0)}
+ console.log(i<0?'无尽':'第'+(i+1)+'关','胜',w+'/'+N,'星',(st/N).toFixed(1),'时长',(tt/N).toFixed(0),'炮',(ti/N).toFixed(1),'门',(gl/N).toFixed(1),'最多',mx,'每步',(ms/N).toFixed(2)+'ms',i<0?sc.join():'')}
