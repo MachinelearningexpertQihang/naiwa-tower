@@ -26,7 +26,7 @@ const DF=["简单","普通","困难"],col=(d)=>{const c=[[0,255,255,255],[40,255
 let HV=[];
 const UI={scr:"",mode:"",
  input(){const k=window.keys(),o={x:PAD.x||k.x,y:PAD.y||k.y};for(const b of["a","b","h","j","s"])o[b]=PAD[b]||k[b]||0;return o},
- homeCam(d,t){const z=this.scr==="pick"?[-.95,1.3,8.8]:[1.75,1.95,12];cam.x=damp(cam.x,z[0],6,d);cam.y=damp(cam.y,z[1],6,d);cam.z=damp(cam.z,z[2],6,d);cam.ox=cam.oy=0;setK()},
+ homeCam(d,t){const z=this.scr==="pick"?[-.95,1.3,8.8]:[1.62,2.05,12.7];cam.x=damp(cam.x,z[0],6,d);cam.y=damp(cam.y,z[1],6,d);cam.z=damp(cam.z,z[2],6,d);cam.ox=cam.oy=0;setK()},
  stand(ks){SM=null;window.CPUN=0;const sim=SIM.create({stage:"sky",p:ks.map(k=>({k})),stock:1});sim.F.forEach((F,i)=>{F.x=ks.length>1?[.1,1.7,-1.45][i]:0;F.y=0;F.d=1;F.s="idle"});VF=sim.F.map(mkV);HV=VF;VF.forEach((v,i)=>{v.noTag=1;v.px=v.F.x});return VF},
  home(){this.scr="home";this.mode="";pad(0);paused=0;$("#hud").innerHTML="";$("#pop").className="";stage(pick(["sky","castle","void","gears","pond"]));this.stand([S.me,...KS.filter(k=>k!==S.me&&S.open.includes(k)).slice(0,2)]);AU.bgmMode&&AU.bgmMode("isle");const cl=Object.keys(S.clr).length;
   $("#ui").className="home";$("#ui").innerHTML=`<h1>奶蛙<br>大乱斗</h1><div class="mn"><button class="big" id="bA"><b>闯关</b><span>${cl?"已用 "+cl+" 只奶蛙通关":"一路打到奶蛙大魔王"}</span></button><button class="big v" id="bV"><b>对战</b><span>单挑或四蛙混战</span></button><div class="du"><button id="bD"><b>影子对决</b><span>跟朋友隔空打一架</span></button><button id="bO" class="lkd">${ICON.lock}<b>联机</b><span>之后上线</span></button></div><div class="sm"><button id="bT">练习</button><button id="bM">招式</button><button id="bR">排行</button><button id="bS">设置</button></div></div><small>v${VER}</small>`;
