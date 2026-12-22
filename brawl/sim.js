@@ -89,7 +89,7 @@ const CH={
   db:{n:"地狱火柱",t:54,an:"slam",on:{20:(F,S)=>pj(S,F,{k2:"fire",x:F.x+F.d*3.2,y:F.y+1.6,d:14,r:1.15,b:38,k:.85,a:86,life:20,pc:1,h2:2.2})}},
   fin:"meteor",fn:"魔王降临"}};
 const ITEMS=["milk","bomb","bat","gold"];
-function mk(i,k,o){const c=CH[k];return{i,k,c,tm:o.tm==null?i:o.tm,cpu:o.cpu||0,boss:o.boss||0,x:0,y:0,vx:0,vy:0,d:1,dmg:0,st:o.st,s:"spawn",f:0,gr:0,jp:2,sh:50,inv:0,hl:0,hs:0,mvk:null,m:null,chg:0,hit:{},inx:0,iny:0,pi:{},edge:{},buf:{},ad:1,ubu:0,lg:0,lgc:0,it:null,fin:0,by:-1,slow:0,fx:[],ko:0,fall:0,dg:0,gb:-1,hb:null,lastJ:0,tb:0,combo:0,stale:[],ai:{t:0},rk:0}}
+function mk(i,k,o){const c=CH[k];return{i,k,c,tm:o.tm==null?i:o.tm,cpu:o.cpu||0,boss:o.boss||0,x:0,y:0,vx:0,vy:0,d:1,dmg:0,st:o.st,s:"spawn",f:0,gr:0,jp:2,sh:50,inv:0,hl:0,hs:0,mvk:null,m:null,chg:0,hit:{},inx:0,iny:0,pi:{},edge:{},buf:{},ad:1,ubu:0,lg:0,lgc:0,it:null,fin:0,by:-1,slow:0,fx:[],ko:0,cc:0,fall:0,dg:0,gb:-1,hb:null,lastJ:0,tb:0,combo:0,stale:[],ai:{t:0},rk:0}}
 function create(o){const S={o,stage:STAGES[o.stage],sk:o.stage,f:0,uid:1,seed:o.seed||12345,F:[],pr:[],it:[],ev:[],over:0,ovf:0,tm:o.time||0,frz:0,finA:null,go:o.go==null?150:o.go};
  S.rnd=()=>{S.seed=(S.seed*1664525+1013904223)%4294967296;return S.seed/4294967296};S.lim=F=>{};o.p.forEach((p,i)=>{const f=mk(i,p.k,{...p,st:o.stock||3});f.x=o.p.length===2?[-5,5][i]:[-6,6,-2.2,2.2][i];f.y=0;f.d=f.x<0?1:-1;f.sty=p.sty||null;f.nm=p.nm||"";f.gr=1;f.s="idle";f.sz=f.c.sz*(p.boss?1.7:p.mini?.74:1);f.w=f.c.w*(p.boss?2.5:p.mini?.52:1);f.pm=p.boss?1.12:p.mini?.36:p.all||1;S.F.push(f)});S.pl=S.stage.pl.map(p=>({a:p[0],b:p[1],y:p[2],mv:p[3]||0,dx:0}));return S}
 const ev=(S,t,o)=>S.ev.push(Object.assign({t},o));
@@ -125,7 +125,10 @@ function boom(S,x,y,ow){ev(S,"boom",{x,y});const A=S.F[ow];for(const T of S.F)if
 /* 地面检测：站到主台或平台 */
 function ground(S,F,oy){const m=S.stage.main,hw=.28;if(F.vy<=0&&F.x>m[0]-hw&&F.x<m[1]+hw&&oy>=-.001&&F.y<=0)return{y:0,m:1};if(F.vy<=0&&!(F.iny<-.6&&F.thr>0))for(const p of S.pl)if(F.x>p.a+p.dx-hw&&F.x<p.b+p.dx+hw&&oy>=p.y-.001&&F.y<=p.y)return{y:p.y,p};return null}
 const free=F=>F.s==="idle"||F.s==="air";
-function act(S,F){const e=F.edge,I=F.pi,g=F.gr,ax=M.abs(F.inx);
+/* 预输入时连方向一起记住：推着上按了技能，松手早了也照样是「上技能」 */
+function act(S,F){const e=F.edge;if((e.a||e.b||e.h)&&M.abs(F.inx)<.18&&M.abs(F.iny)<.18&&(F.bx||F.by_)){const x=F.inx,y=F.iny;F.inx=F.bx;F.iny=F.by_;act0(S,F);F.inx=x;F.iny=y}else act0(S,F)}
+function act0(S,F){const e=F.edge,I=F.pi,g=F.gr,ax=M.abs(F.inx);
+ /* 先按跳再按攻：先跳起来，攻击留到空中出 */if(e.j&&F.jp>0&&(e.a||e.b||e.h)&&F.buf.j<M.max(F.buf.a||0,F.buf.b||0,F.buf.h||0)&&!(e.b&&F.iny>.55)){if(g)return set(F,"squat");F.jp--;F.vy=F.c.dj;F.vx=F.inx*F.c.air;F.ff=0;ev(S,"jump",{i:F.i,x:F.x,y:F.y,dj:1});F.djf=16;F.buf.j=0;return set(F,"air")}
  if(e.s&&g&&!e.a){if(ax>.6&&F.tap>0){F.d=-sg(F.inx);F.rd=sg(F.inx);return set(F,"roll")}if(F.iny<-.6)return set(F,"spot");return set(F,"shield")}
  if(I.s&&g&&!e.a&&F.s==="idle"&&!e.j&&!e.b&&!e.h)return set(F,"shield");
  if(e.s&&!g&&F.ad&&F.s==="air"){F.ad=0;set(F,"adodge");const l=M.hypot(F.inx,F.iny);if(l>.35){F.vx=F.inx/l*.2;F.vy=F.iny/l*.2}return}
@@ -135,14 +138,24 @@ function act(S,F){const e=F.edge,I=F.pi,g=F.gr,ax=M.abs(F.inx);
  if(e.a||e.h){if(g){if(e.h){if(ax>.4)F.d=sg(F.inx);return atk(S,F,F.iny>.5?"us":F.iny<-.5?"ds":"fs")}if(M.abs(F.vx)>F.c.run*.8&&ax>.7)return atk(S,F,"da");if(F.iny>.5)return atk(S,F,"ut");if(F.iny<-.5)return atk(S,F,"dt");if(ax>.35){F.d=sg(F.inx);return atk(S,F,"ft")}return atk(S,F,"jab")}
   if(F.iny>.5&&F.iny>=ax*.8)return atk(S,F,"ua");if(F.iny<-.5&&-F.iny>=ax*.8)return atk(S,F,"dn");if(ax>.35)return atk(S,F,sg(F.inx)===F.d?"fa":"ba");return atk(S,F,e.h?"fa":"na")}
  if(e.j&&F.jp>0){if(g){set(F,"squat");return}F.jp--;F.vy=F.c.dj;F.vx=F.inx*F.c.air;F.ff=0;ev(S,"jump",{i:F.i,x:F.x,y:F.y,dj:1});F.djf=16;set(F,"air")}}
+/* 1.0 连贯：出招后半段可以直接接别的动作。打中了，判定一结束就能接；没打中，收招走到六成半才能接。
+   一串最多接 4 次，同一招不能自己接自己（连拳除外），免得无限连 */
+function cancel(S,F,T){const m=F.m,k=F.mvk,e=F.edge;if(!(e.a||e.b||e.h||e.j||e.s)||m.hl||["gr","throw","thr","ub","gu","cta","fin"].includes(k)||F.chd&&F.f<=(m.ch||13))return 0;
+ const sk=!!(F.c[k]&&F.c[k].n),q=sk?1:F.c.hp,h=m.h||[],on=m.on?M.max(...Object.keys(m.on).map(Number)):0,E=M.max(on,h.length?h[h.length-1][1]:0)/q;if(!E||F.f<=E)return 0;
+ const got=Object.keys(F.hit).length>0,late=F.f>E+(T-E)*(sk?.6:.65),ok=late||got&&(F.cc||0)<4&&F.f>E+(k==="fs"||k==="us"||k==="ds"?5:2);if(!ok)return 0;
+ if(!late){/* 打中后的快接：只能接跳、技能、重击，或者换一招普攻 */if(e.s&&!(e.a||e.b||e.h||e.j))return 0;if(e.a&&!e.b&&!e.h&&!e.j&&(m.nx||["fs","us","ds"].includes(k)))return 0;if(e.h&&["fs","us","ds"].includes(k)&&!e.b&&!e.j)return 0;if(sk&&e.b&&!e.a&&!e.h&&!e.j)return 0}
+ if(e.j&&!F.gr&&F.jp<=0&&!(e.a||e.b||e.h))return 0;
+ const o={s:F.s,f:F.f,m:F.m,h:F.hit,c:F.chg,x:F.d};F.m=null;set(F,F.gr?"idle":"air");act(S,F);
+ if(F.s==="idle"||F.s==="air"&&F.djf!==16||F.s==="atk"&&F.mvk===k&&!late){F.s=o.s;F.f=o.f;F.m=o.m;F.hit=o.h;F.chg=o.c;F.mvk=k;F.d=o.x;return 0}
+ F.cc=late?0:(F.cc||0)+1;F.nxt=0;return 1}
 function endAct(F){set(F,F.gr?"idle":F.ubu&&F.m&&F.m.hl?"help":"air");F.m=null}
 function step1(S,F){const c=F.c,I=F.pi;if(F.inv>0&&F.s!=="final")F.inv--;if(F.byT>0&&--F.byT===0)F.by=-1;if(F.slow>0)F.slow--;if(F.lgc>0)F.lgc--;if(F.djf>0)F.djf--;if(F.thr>0)F.thr--;
  if(F.s!=="shield"&&F.sh<50)F.sh=M.min(50,F.sh+.1);F.f++;const sl=F.slow?.55:1,ice=S.stage.slip?.35:1;const oy=F.y;let noG=0;
  if(F.s==="dead"){if(F.st>0&&F.f>75){set(F,"spawn");F.x=0;F.y=9;F.vx=F.vy=0;F.dmg=0;F.inv=150;F.sh=50;F.ubu=0;F.fin=0;F.it=null;ev(S,"spawn",{i:F.i})}return}
  if(F.s==="spawn"){F.y=9;F.vx=F.vy=0;F.gr=0;F.jp=1;if(F.f>30&&(M.abs(F.inx)>.5||F.iny<-.5||F.edge.j||F.edge.a||F.edge.b)||F.f>150){set(F,"air");F.inv=90}return}
  switch(F.s){
- case"idle":{F.jp=2;F.ad=1;F.ubu=0;F.ff=0;const w=M.abs(F.inx)>.15?F.inx:0,tv=w*c.run*sl;F.vx+=clamp(tv-F.vx,-.022*ice,.022*ice);if(w)F.d=sg(w);if(F.iny<-.7&&F.onP&&F.tapd>0){F.thr=10;F.gr=0;F.y-=.06;F.vy=-.08;set(F,"air");break}act(S,F);break}
- case"squat":F.vx*=.96;if(F.f>=4){F.gr=0;F.jp=1;F.vy=c.jv*(I.j||I.up?1:.72)*(F.slow?.85:1);F.vx=clamp(F.inx*c.air*1.15+F.vx*.3,-c.run,c.run);set(F,"air");ev(S,"jump",{i:F.i,x:F.x,y:F.y})}break;
+ case"idle":{F.jp=2;F.ad=1;F.ubu=0;F.ff=0;const w=M.abs(F.inx)>.15?F.inx:0,tv=w*c.run*sl;if(F.f>3)F.cc=0;F.vx+=clamp(tv-F.vx,-.034*ice,.034*ice);if(w)F.d=sg(w);if(F.iny<-.7&&F.onP&&F.tapd>0){F.thr=10;F.gr=0;F.y-=.06;F.vy=-.08;set(F,"air");break}act(S,F);break}
+ case"squat":F.vx*=.97;if(F.edge.h&&F.iny>.5){atk(S,F,"us");break}if(F.edge.b&&F.iny>.5){atk(S,F,"ub");break}if(F.f>=3){F.gr=0;F.jp=1;F.vy=c.jv*(I.j||I.up?1:.72)*(F.slow?.85:1);F.vx=clamp(F.inx*c.air*1.15+F.vx*.3,-c.run,c.run);set(F,"air");ev(S,"jump",{i:F.i,x:F.x,y:F.y})}break;
  case"air":case"help":airc(F,sl);if(F.s==="air")act(S,F);break;
  case"atk":{const m=F.m;let spd=1;
   if(m.ch&&F.f===m.ch&&I.h&&F.chg<60){F.f--;F.chg++;F.chd=1}
@@ -151,7 +164,7 @@ function step1(S,F){const c=F.c,I=F.pi;if(F.inv>0&&F.s!=="final")F.inv--;if(F.by
   if(m.mv){m.mv(F,F.f,S);if(F.mvk==="ub")noG=F.f<14&&F.vy>0}
   if(m.on&&m.on[F.f])m.on[F.f](F,S);
   const T=m.t/((F.mvk==="ub"||F.mvk==="thr")?1:c.hp);if(m.nx&&F.f>8&&F.edge.a){F.nxt=1}if(m.nx&&F.nxt&&F.f>=11){F.nxt=0;atk(S,F,m.nx);break}
-  if(F.f>=T){F.nxt=0;endAct(F)}break}
+  if(cancel(S,F,T))break;if(F.f>=T){F.nxt=0;endAct(F)}break}
  case"land":F.vx*=.82;if(F.f>=F.lag)set(F,"idle");break;
  case"stun":{if(F.kv){const s=M.hypot(F.vx,F.vy);if(s>.001){const n=M.max(0,s-.0062);F.vx*=n/s;F.vy*=n/s}}F.vx+=F.inx*.0012;if(F.f>=F.hs){F.hs=0;if(!F.gr){if(F.tb){F.s="tumble";F.f=0}else set(F,"air")}else set(F,"idle")}break}
  case"tumble":airc(F,sl);if(F.f>6){if(F.edge.j||F.edge.a||F.edge.b||F.edge.s||F.tap>0)set(F,"air");if(F.s==="air")act(S,F)}break;
@@ -174,7 +187,7 @@ function step1(S,F){const c=F.c,I=F.pi;if(F.inv>0&&F.s!=="final")F.inv--;if(F.by
  else{/* 撞主台侧面 */if(F.y<-.05&&F.y>-3.2&&F.x>m[0]-.35&&F.x<m[1]+.35&&oy<0){F.x=F.x<0?m[0]-.35:m[1]+.35;F.vx*=-.2}
   const g=noG?null:ground(S,F,oy);if(g){F.y=g.y;F.gr=1;F.onP=g.p||null;const vy=F.vy;F.vy=0;F.ff=0;F.jp=2;F.ad=1;const s=F.s;
    if(s==="stun"||s==="tumble"){if(F.edge.s||F.tc>0){F.inv=16;set(F,"idle");ev(S,"tech",{x:F.x,y:F.y})}else if(s==="stun"&&vy<-.24&&F.hs-F.f>8){F.gr=0;F.vy=-vy*.6;F.vx*=.8;F.hl=3;ev(S,"land",{x:F.x,y:F.y,h:1})}else if(F.tb||s==="tumble"){set(F,"down");F.hs=0;F.tb=0;ev(S,"land",{x:F.x,y:F.y,h:1})}else{set(F,"land");F.lag=6}}
-   else if(s==="atk"){if(F.m.l!=null){F.lag=F.m.l;F.m=null;set(F,"land")}else if(F.m.hl&&F.f>16){F.lag=14;F.ubu=0;F.m=null;set(F,"land")}ev(S,"land",{x:F.x,y:F.y})}else if(s==="help"){F.lag=16;F.ubu=0;set(F,"land");ev(S,"land",{x:F.x,y:F.y})}else if(s==="adodge"){F.lag=10;set(F,"land")}else if(s==="air"){F.lag=3;set(F,"land");ev(S,"land",{x:F.x,y:F.y})}else if(s==="break"){}}
+   else if(s==="atk"){if(F.m.l!=null){F.lag=M.max(2,M.round(F.m.l*(Object.keys(F.hit).length?.38:.6)));F.m=null;set(F,"land")}else if(F.m.hl&&F.f>16){F.lag=14;F.ubu=0;F.m=null;set(F,"land")}ev(S,"land",{x:F.x,y:F.y})}else if(s==="help"){F.lag=16;F.ubu=0;set(F,"land");ev(S,"land",{x:F.x,y:F.y})}else if(s==="adodge"){F.lag=10;set(F,"land")}else if(s==="air"){F.lag=1;set(F,"land");ev(S,"land",{x:F.x,y:F.y})}else if(s==="break"){}}
   else if(F.vy<.02&&F.lgc<=0&&["air","help","atk","tumble","adodge"].includes(F.s)&&!(F.s==="atk"&&!(F.m.hl&&F.f>9))&&F.iny>-.6)for(const s of[-1,1]){const ex=s<0?m[0]:m[1];if(F.x*s>ex*s-.05&&M.abs(F.x-ex)<1.05&&F.y>-3.1&&F.y<-.5&&!S.F.some(q=>q!==F&&q.s==="ledge"&&q.d===-s)){F.x=ex+s*.42;F.y=-1.75*F.sz;F.d=-s;F.m=null;F.inv=M.max(F.inv,F.lgn?20:42);set(F,"ledge");ev(S,"ledge",{x:ex,y:0});break}}}
  if(F.gr&&F.s==="air")set(F,"idle");if(!F.gr&&F.s==="idle")set(F,"air");
  const b=S.stage.bl;if(F.x<b.l||F.x>b.r||F.y<b.b||F.y>b.t&&(F.s==="stun"||F.s==="tumble"))die(S,F)}
@@ -193,7 +206,7 @@ const FIN={
 const lerpN=(a,b,t)=>a+(b-a)*t*t,foes=(S,A)=>S.F.filter(T=>T.tm!==A.tm&&T.s!=="dead"&&T.s!=="spawn");
 function fh(S,A,T,d,[a,b,k]){A.mvk="fin";strike(S,A,T,{d,a,b,k,x:T.x,y:T.y+1.1,dir:sg(T.x-A.x)||A.d,o:{fin:1,rh:b<20},kd:"fin"},1)}
 function input(F,I){const p=F.pi,o=F.inx,oy=F.iny;F.inx=M.abs(I.x)<.18?0:I.x;F.iny=M.abs(I.y)<.18?0:I.y;F.tap=M.abs(F.inx)>.65&&(M.abs(o)<.45||sg(o)!==sg(F.inx))?6:M.max(0,(F.tap||0)-1);F.tapd=F.iny<-.65&&oy>-.45?6:M.max(0,(F.tapd||0)-1);
- for(const k of["a","b","h","j","s"]){const d=I[k]&&!p[k];if(d)F.buf[k]=6;else if(F.buf[k]>0)F.buf[k]--;F.edge[k]=F.buf[k]>0?1:0}F.tc=I.s&&!p.s?12:M.max(0,(F.tc||0)-1);F.pi={a:I.a,b:I.b,h:I.h,j:I.j,s:I.s}}
+ for(const k of["a","b","h","j","s"]){const d=I[k]&&!p[k];if(d){F.buf[k]=10;if(k!=="j"&&k!=="s"){F.bx=F.inx;F.by_=F.iny}}else if(F.buf[k]>0&&!(F.hl>0))F.buf[k]--;F.edge[k]=F.buf[k]>0?1:0}F.tc=I.s&&!p.s?12:M.max(0,(F.tc||0)-1);F.pi={a:I.a,b:I.b,h:I.h,j:I.j,s:I.s}}
 const NOI={x:0,y:0};
 function tick(S,inp){S.ev=[];S.f++;if(S.go>0){S.go--;if(S.go===0)ev(S,"go",{});for(const F of S.F){F.f++;F.pi={}}return}
  for(const F of S.F)input(F,S.over?NOI:inp[F.i]||NOI);
@@ -202,7 +215,7 @@ function tick(S,inp){S.ev=[];S.f++;if(S.go>0){S.go--;if(S.go===0)ev(S,"go",{});f
  for(const p of S.pl)if(p.mv){const o=p.dx;p.dx=M.sin(S.f*.012)*3.6;p.vx=p.dx-o}
  for(const F of S.F)run(S,F);push(S);hits(S);proj(S);items(S);end(S)}
 function finT(S,A,a){if(A.s!=="final"){S.finA=null;return}if(FIN[a.k](S,A,a.f)){S.finA=null;A.inv=20;A.jp=1;set(A,A.y<=.001?"idle":"air");A.gr=A.y<=.001?1:0;A.onP=null}}
-function run(S,F){if(F.hl>0){F.hl--;return}step1(S,F);const c=F.edge;if(F.s==="atk"&&F.f<=1||F.s==="squat"||F.s==="shield"||F.s==="roll")for(const k in F.buf)if(c[k])F.buf[k]=0;if(F.djf===16)F.buf.j=0}
+function run(S,F){if(F.hl>0){F.hl--;return}step1(S,F);const c=F.edge;if(F.s==="squat")F.buf.j=0;else if(F.s==="atk"&&F.f<=1||F.s==="shield"||F.s==="roll")for(const k in F.buf)if(c[k])F.buf[k]=0;if(F.djf===16)F.buf.j=0}
 function push(S){for(const A of S.F)for(const B of S.F)if(A.i<B.i&&A.gr&&B.gr&&A.y===B.y&&["idle","shield","land","down"].includes(A.s)&&["idle","shield","land","down"].includes(B.s)){const d=B.x-A.x,m=.85*(A.sz+B.sz)/2;if(M.abs(d)<m){const q=(m-M.abs(d))*.12*(d<0?-1:1);A.x-=q;B.x+=q}}}
 const hurt=(T,x,y,r)=>{const z=T.sz,cr=T.s==="down"||T.s==="atk"&&T.m&&T.m.an==="low";const cy=cr?.5:1.15,h=cr?.3:.75;const ny=clamp(y,T.y+(cy-h)*z,T.y+(cy+h)*z);return M.hypot(x-T.x,y-ny)<r+.52*z};
 function hits(S){for(const A of S.F){if(A.s!=="atk"||!A.m||!A.m.h||A.hl>0)continue;const z=A.sz,sp=(A.mvk==="ub"||A.c[A.mvk])?1:A.c.hp;for(let q=0;q<A.m.h.length;q++){const h=A.m.h[q],o=h[9]||{};const s=M.max(3,M.round(h[0]/sp)),e=M.max(s+1,M.round(h[1]/sp));if(A.f<s||A.f>e)continue;if(o.gnd&&!A.gr)continue;const x=A.x+A.d*h[2]*z,y=A.y+h[3]*z,r=h[4]*z;const ck=1+A.chg/60*.42;
