@@ -90,11 +90,14 @@ for c,(m,f,tol) in MAPS.items():
     OUT[c]={'w':W,'h':round(H),'r':R};print(c,len(R),'高',round(H),'字节',sum(len(v[0]) for v in R.values()))
 NMS={}
 for b in open('tools/names.txt',encoding='utf8').read().split('@')[1:]:
-    h,*r=(b.strip()+'\n').split('\n');c,y,t=h.split(' ',2);d=dict(x.split('=') for x in ' '.join(r).split());NMS[c,int(y)]=(t,d)
+    h,*r=(b.strip()+'\n').split('\n');h,_,base=h.partition(' <');c,y,t=h.split(' ',2);d=dict(NMS[c,int(base)][1]) if base else {};d.update(x.split('=') for x in ' '.join(r).split());NMS[c,int(y)]=(t,d)
 MOD=dict(x.split('=') for x in open('tools/modern.txt',encoding='utf8').read().split())
 MORE={}
 for l in open('tools/more.txt',encoding='utf8').read().strip().split('\n'):
     q=l.split('|');c,y=q[0].split();assert len(q)==4,l;MORE[c,int(y)]=q[1:]
+PH={}
+for l in open('tools/phase.txt',encoding='utf8').read().strip().split('\n'):
+    c,*q=l.split();PH.update({(c,int(a)):b for a,b in zip(q[::2],q[1::2])})
 ERA={}
 for b in open('tools/eras.txt',encoding='utf8').read().split('@')[1:]:
     h,*r=b.strip().split('\n');ERA[h]=[(lambda q:[q[0],int(q[1]),int(q[2]),q[3]])(x.split('|')) for x in r]
@@ -108,10 +111,10 @@ for c in MAPS:
             for r in rs:assert r in ks,(c,h[0],r)
             e.append([[ks.index(r) for r in rs],q[1],None if q[2]=='?' else int(q[2]),q[3],q[4],q[5],q[6]]+([1] if len(q)>7 else []))
         t0,d=NMS[c,int(h[0])]
-        if c in('tr','in'):d={ks[r]:(ks[r]+'/'+ks[r] if q[1]=='史书没细写' else q[1]+'/'+MOD.get(q[1],q[1])) for q in e for r in q[0]}
+        if c in('tr','in'):d={ks[r]:(ks[r]+'/'+ks[r] if q[1]=='史书没细写' or i else q[1]+'/'+MOD.get(q[1],q[1])) for q in e for i,r in enumerate(q[0])}
         assert sorted(r for q in e for r in q[0])==list(range(len(ks))),(c,h[0],'地区重复或漏了')
         assert set(d)==set(ks),(c,h[0],set(ks)^set(d))
-        T[c].append({'x':MORE[c,int(h[0])],'p':t0,'m':[d[k].split('/') for k in ks],'y':int(h[0]),'n':h[1],'d':h[2],'t':h[3],'e':e})
+        T[c].append({'f':PH[c,int(h[0])],'x':MORE[c,int(h[0])],'p':t0,'m':[d[k].split('/') for k in ks],'y':int(h[0]),'n':h[1],'d':h[2],'t':h[3],'e':e})
 open('data.js','w',encoding='utf8').write('/* 由 tools/build_data.py 生成，史料改 tools/*.txt */\nconst MAP='+json.dumps(OUT,ensure_ascii=False,separators=(',',':'))+';\nconst ERA='+json.dumps(ERA,ensure_ascii=False,separators=(',',':'))+';\nconst HIS='+json.dumps(T,ensure_ascii=False,separators=(',',':'))+';\n')
 print('data.js',os.path.getsize('data.js')//1024,'KB，条目',sum(len(y['e']) for t in T.values() for y in t),'年份',sum(len(t) for t in T.values()))
 # 地图源：echarts@4.9.0 的 map/json/china.json（Apache-2.0）；其他国家 Natural Earth 10m admin-1（公有领域）
