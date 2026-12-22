@@ -25,3 +25,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #toast{position:absolute;left:50%;top:14%;padding:.6em 1.2em;background:#1c1030;font:900 1.8em "NW Black";transform:translate(-50%,-1em);opacity:0;transition:.2s;pointer-events:none;z-index:9}#toast.on{opacity:1;transform:translate(-50%,0)}
 .n3 .p{width:12.6em}.n4 .p{width:9.9em;height:5.4em;background:linear-gradient(100deg,var(--c) 0 38%,#1c1030d8 39%)}.n4 .p img{width:4.4em;height:5em}.n4 .p div{padding-right:.4em}.n4 .p b{font-size:2.5em}.n4 .p span{font-size:.95em;overflow:hidden}
 .rot #frOv .frB{transform:rotate(90deg)}
+
+#boot{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#140c26;color:#cfc3e6;font:500 15px sans-serif}#boot b{font-size:34px;color:#ffd23a}
+.gr{grid-template-columns:repeat(5,1fr);width:40em}.gr img{top:0;height:6.2em;filter:drop-shadow(0 .2em .3em #0008)}.op .sg{flex-wrap:wrap;width:28em}.op .sg button{flex:0 0 4.95em;height:1.75em}
+.home h1{font-size:5.4em;top:6%}
