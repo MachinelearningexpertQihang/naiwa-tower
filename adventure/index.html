@@ -7,18 +7,25 @@
 </head><body>
 <canvas id="cv"></canvas>
 <div class="ov" id="map" hidden>
- <header><b class="lg">奶蛙冒险队</b><span class="cn"><b class="sy">★</b><b id="stN">0</b></span><span class="cn"><span class="mb"></span><b id="mbN">0</b></span><button id="muB" aria-label="声音">♪</button></header>
+ <header><div id="curs"></div><button id="setB" aria-label="设置">设置</button></header>
  <div class="chh"><button id="prev" aria-label="上一章">‹</button><div><small id="chI">第 1 章</small><h1 id="chN">泥沼</h1><span class="cs"><b class="sy">★</b><i id="chS"></i></span></div><button id="next" aria-label="下一章">›</button></div>
+ <div id="diff"></div>
  <div id="nodes"></div>
- <nav><button id="teamB"><img src="img/kn.webp" alt=""><b>队伍</b><small>花弹珠升级</small><em id="upDot" hidden></em></button><button id="bookB"><img src="img/e_v_brock.webp" alt=""><b>首领图鉴</b><small>29 个首领</small></button><button id="endB"><img src="img/xsr.webp" alt=""><b>无尽</b><small id="endL"></small></button></nav>
- <button id="allB" hidden></button><span class="ver">v0.1.0</span>
+ <div class="pills"><button id="dayB">每日礼物</button><button id="achB">成就</button><button id="weekB">全服讨伐</button><button id="endB">无尽</button></div>
+ <nav><button id="teamB"><img src="img/kn.webp" alt=""><b>队伍</b></button><button id="gachaB"><img src="img/eg.webp" alt=""><b>扭蛋</b></button><button id="pinB"><img src="img/n1.webp" alt=""><b>弹珠台</b></button><button id="campB"><img src="img/nw.webp" alt=""><b>营地</b></button><button id="bookB"><img src="img/ct.webp" alt=""><b>图鉴</b></button></nav>
+ <span class="ver"></span>
 </div>
 <div class="ov dimbg" id="card" hidden><div class="card"><button class="cx" id="cX" aria-label="关闭">×</button><small id="cCh"></small><h1 id="cT"></h1><div id="cBoss"></div>
- <h3>出现的敌人</h3><div class="row" id="foes"></div><h3>出战队伍</h3><div class="row" id="team"></div><p id="cRec"></p><p class="ke">克制：水 › 火 › 木 › 土 › 雷 › 水</p><button class="ob" id="go">出 战</button></div></div>
+ <h3>出现的敌人</h3><div class="row" id="foes"></div><h3>出战队伍 <button id="cTeam">换人、升级</button></h3><div class="row" id="team"></div><p id="cRec"></p><p class="ke">克制：水 › 火 › 木 › 土 › 雷 › 水</p><button class="ob" id="go">出 战</button></div></div>
 <div class="ov end" id="end" hidden><img class="andi" src="img/andi.webp" alt=""><h1 id="endT"></h1><div class="stars" id="endS"></div><div class="res" id="endR"></div><p id="endP"></p><button class="ob" id="nextL">下一关</button><div class="two"><button class="ob" id="again">再打一次</button><button class="ob dim" id="toMap">回地图</button></div></div>
-<div class="ov dimbg" id="pause" hidden><h1>暂停</h1><button class="ob" id="resume">继续</button><button class="ob dim" id="restart">重新开始</button><button class="ob dim" id="toMap2">回地图</button></div>
+<div class="ov dimbg" id="pick" hidden><img class="andi" src="img/andi.webp" alt=""><h2>奇遇，选一个</h2><p>只在这一关有用</p><div id="pickC"></div><button class="ob dim" id="rr"></button></div>
+<div class="ov dimbg" id="pause" hidden><h1>暂停</h1><div id="pBoon"></div><button class="ob" id="resume">继续</button><button class="ob dim" id="restart">重新开始</button><button class="ob dim" id="toMap2">回地图</button></div>
+<div class="ov" id="pin" hidden><header><div id="pCur"></div><button class="cx" id="pinX" aria-label="关闭">×</button></header><div class="pw"><canvas id="pcv"></canvas></div><div id="bets"></div></div>
+<div class="ov" id="gacha" hidden><header><div id="gCur"></div><button class="cx" id="gX" aria-label="关闭">×</button></header><p id="gOwn"></p>
+ <div id="mach"><div class="dome"><div id="balls"></div></div><div class="body"><div class="knob"><i></i></div><div class="hole"></div></div><div id="cap"><i></i></div></div>
+ <p id="gP"></p><div class="two"><button class="ob" id="g1"></button><button class="ob" id="g10"></button></div><p class="cnt" id="gR"></p><div id="got" hidden></div></div>
 <div class="ov dimbg" id="panel" hidden><div class="pan"><header><h2 id="pT"></h2><button class="cx" id="pX" aria-label="关闭">×</button></header><div id="pB"></div></div></div>
 <div id="toast"></div>
 <script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
-<script src="sx.js"></script><script src="audio.js"></script><script src="lore.js"></script><script src="data.js"></script><script src="game.js"></script><script src="meta.js"></script>
+<script src="sx.js"></script><script src="audio.js"></script><script src="lore.js"></script><script src="data.js"></script><script src="data2.js"></script><script src="game.js"></script><script src="meta.js"></script><script src="pinball.js"></script>
 </body></html>

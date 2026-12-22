@@ -19,26 +19,26 @@ const FOES={
 /* 首领：招牌本事 t / 怎么打 how / ab=会用的招（见 game.js 的 AB）/ 其余是被动 */
 const B=(n,img,el,hp,r,t,how,ab,o)=>({n,img:"e_"+img,el,hp,spd:10,r,atk:7,step:3,boss:1,t,how,ab,...o});
 const BOSS={
- snakeking:B("泥沼蛇王","snb","木",1250,60,"孢子","它会喷泥糊住你的瞄准线，记住刚才拉的角度",["mud"],{slither:1}),
- king:B("沼泽之王","xsk","木",1550,72,"泥沼护身","场上有小泥怪时它几乎不掉血，先清小怪再打它",["summon"],{minion:"mud",guardBy:.4}),
- fogwhite:B("雾里的白奶蛙","xsw_f","水",1060,58,"雾隐","躲进雾里时伤害减半、守卫看不见它，出雾再集中打",["fog"]),
- rockfrog:B("岩甲奶蛙","v_brock","土",990,68,"岩甲","身上 8 层石甲，弹手每撞一下掉一层；功夫奶蛙拆得最快",["dash"],{plates:8}),
- count:B("月夜伯爵","vp","雷",1500,62,"吸血","他举杯回血时，用力打他能打断",["heal","summon"],{minion:"crow"}),
- witch:B("古堡女巫","dghw","雷",1700,66,"诅咒","她会封住一只守卫，封住的那条路要靠你自己守",["seal","heal"],{sealC:"#c08bff"}),
- snowking:B("雪球大王","v_snowk2","水",1060,72,"越滚越大","会扔雪球砸窝，雪球能用弹手撞碎；拖得越久它越大越快",["ball"],{grow:1,ballC:["#fff","#bfe4ff"]}),
- iceking:B("冰封奶蛙王","c7","水",950,68,"冰甲","会结一层冰盾，火属性打冰盾双倍",["shield","seal"],{sealC:"#7fd8ff"}),
+ snakeking:B("泥沼蛇王","snb","木",2000,60,"孢子","它会喷泥糊住你的瞄准线，记住刚才拉的角度",["mud"],{slither:1}),
+ king:B("沼泽之王","xsk","木",2300,72,"泥沼护身","场上有小泥怪时它几乎不掉血，先清小怪再打它",["summon"],{minion:"mud",guardBy:.4}),
+ fogwhite:B("雾里的白奶蛙","xsw_f","水",1210,58,"雾隐","躲进雾里时伤害减半、守卫看不见它，出雾再集中打",["fog"]),
+ rockfrog:B("岩甲奶蛙","v_brock","土",1660,68,"岩甲","身上 8 层石甲，弹手每撞一下掉一层；功夫奶蛙拆得最快",["dash"],{plates:8}),
+ count:B("月夜伯爵","vp","雷",2360,62,"吸血","他举杯回血时，用力打他能打断",["heal","summon"],{minion:"crow"}),
+ witch:B("古堡女巫","dghw","雷",2800,66,"诅咒","她会封住一只守卫，封住的那条路要靠你自己守",["seal","heal"],{sealC:"#c08bff"}),
+ snowking:B("雪球大王","v_snowk2","水",950,72,"越滚越大","会扔雪球砸窝，雪球能用弹手撞碎；拖得越久它越大越快",["ball"],{grow:1,ballC:["#fff","#bfe4ff"]}),
+ iceking:B("冰封奶蛙王","c7","水",930,68,"冰甲","会结一层冰盾，火属性打冰盾双倍",["shield","seal"],{sealC:"#7fd8ff"}),
  fourhead:B("四头奶蛙","v_bfour","土",1150,74,"四个脑袋","醒着几个头就走多快，每掉四分之一血睡着一个",["summon","ball"],{heads:4,minion:"cup",ballC:["#7a4a2a","#3a1e10"]}),
- pearlqueen:B("紫砂奶茶壶","v_pot","土",690,70,"杯杯护主","还有奶茶杯在场时伤害减半；喷出来的珍珠能撞碎",["summon","ball"],{minion:"cup",guardBy:.5,ballC:["#5a3420","#2a140a"]}),
- lavagiant:B("熔岩巨无霸","v_lava_f","火",1120,80,"熔岩之躯","血越少走得越快，后半段把大招留给它",["ball"],{rage:1,ballC:["#ffd27a","#ff5a1a"]}),
- boilerdragon:B("锅炉火龙","xcf","火",1800,78,"过热","它吸气的时候用力打，打断就不会喷火烧窝",["breath","summon"],{minion:"hotck"}),
- proto:B("残破的初号奶蛙","v_proto","水",1050,66,"没完全坏掉","倒下一次还会站起来，留点力气打第二轮",["seal"],{revive:.4,sealC:"#8fe0d0"}),
- abyssdragon:B("深渊龙蛙","v_bdragon2","水",1030,80,"吞噬","会吃掉身边的小怪回血，别让小怪靠近它",["summon","eat"],{minion:"deepegg"}),
- cosmicegg:B("宇宙巨蛋","egf","土",1750,70,"变幻蛋壳","属性每隔几秒换一次，看它头上的字再选弹手",["elem","breath"],{jelly:1}),
- thunderking:B("雷霆奶蛙王","v_bthunder_f","雷",1420,72,"雷暴","落雷会麻住守卫、劈到窝，土属性克他",["thunder","dash"]),
- buddha:B("金身奶蛙","hg","土",1800,70,"金身","守卫的小伤害对他没用；拉满弹弓打中能把他打晕",["heal"],{gold:1}),
- fallen:B("堕天奶蛙","v_bfallen_f","雷",1150,74,"圣与魔","圣光时回血、魔焰时变快，圣光亮起就猛打",["holy","ball"],{ballC:["#e0b8ff","#7a3ad0"]}),
- tophat:B("礼帽先生","dm","雷",1650,62,"魔术","变出两个假的，打一下就露馅，头上没血条的是假的",["decoy","blink"]),
- demon:B("奶蛙大魔王","bx","火",940,78,"塔顶不能没有人","第一次被打倒会站起来；会封守卫、喷火、叫小恶魔",["seal","breath","summon"],{revive:.45,minion:"imp",sealC:"#ff5a6e"}),
+ pearlqueen:B("紫砂奶茶壶","v_pot","土",770,70,"杯杯护主","还有奶茶杯在场时伤害减半；喷出来的珍珠能撞碎",["summon","ball"],{minion:"cup",guardBy:.5,ballC:["#5a3420","#2a140a"]}),
+ lavagiant:B("熔岩巨无霸","v_lava_f","火",880,80,"熔岩之躯","血越少走得越快，后半段把大招留给它",["ball"],{rage:1,ballC:["#ffd27a","#ff5a1a"]}),
+ boilerdragon:B("锅炉火龙","xcf","火",1880,78,"过热","它吸气的时候用力打，打断就不会喷火烧窝",["breath","summon"],{minion:"hotck"}),
+ proto:B("残破的初号奶蛙","v_proto","水",900,66,"没完全坏掉","倒下一次还会站起来，留点力气打第二轮",["seal"],{revive:.4,sealC:"#8fe0d0"}),
+ abyssdragon:B("深渊龙蛙","v_bdragon2","水",830,80,"吞噬","会吃掉身边的小怪回血，别让小怪靠近它",["summon","eat"],{minion:"deepegg"}),
+ cosmicegg:B("宇宙巨蛋","egf","土",1680,70,"变幻蛋壳","属性每隔几秒换一次，看它头上的字再选弹手",["elem","breath"],{jelly:1}),
+ thunderking:B("雷霆奶蛙王","v_bthunder_f","雷",1070,72,"雷暴","落雷会麻住守卫、劈到窝，土属性克他",["thunder","dash"]),
+ buddha:B("金身奶蛙","hg","土",1480,70,"金身","守卫的小伤害对他没用；拉满弹弓打中能把他打晕",["heal"],{gold:1}),
+ fallen:B("堕天奶蛙","v_bfallen_f","雷",970,74,"圣与魔","圣光时回血、魔焰时变快，圣光亮起就猛打",["holy","ball"],{ballC:["#e0b8ff","#7a3ad0"]}),
+ tophat:B("礼帽先生","dm","雷",1270,62,"魔术","变出两个假的，打一下就露馅，头上没血条的是假的",["decoy","blink"]),
+ demon:B("奶蛙大魔王","bx","火",640,78,"塔顶不能没有人","第一次被打倒会站起来；会封守卫、喷火、叫小恶魔",["seal","breath","summon"],{revive:.45,minion:"imp",sealC:"#ff5a6e"}),
  bloodbeast:B("冰原血兽","xch","水",1150,74,"嗜血","越挨打越快，别用连击慢慢磨，要一口气打掉",["dash"],{hitRage:1}),
  shadow:B("影子刺客","xsh","雷",1200,66,"影步","会闪到别的路上，盯住它，别打空",["blink","blink"]),
  bishop:B("骸骨主教","v_bishop","土",1150,68,"唤尸","不停叫小怪，叫的时候能打断",["heal","summon"],{minion:"scream"}),
@@ -62,23 +62,26 @@ const CH=[
  {n:"虚空",bg:"void",last:"final",grass:["#2a1a4a","#5a3a9a"],air:"star",ac:"200,160,255",pool:["starsnake","space","voidhorse","imp","plague","cosmos","giant"],mini:"tophat",boss:"demon",names:["门后","碎石带","倒流","黑洞边","魔术之夜","锁链","无声处","王座阶梯","最后一盏灯","塔顶"]}];
 for(const c of CH){FOES_CHECK(c)}function FOES_CHECK(c){for(const k of c.pool)if(!FOES[k])console.error("缺怪",k)}
 const TRAIT={split:{n:"分裂",c:"#9be37a"},fast:{n:"疾速",c:"#ffd23e"},shield:{n:"护盾",c:"#7fd8ff"},call:{n:"召唤",c:"#ff8ad0"}};
-/* 出战的六只：3 守卫 + 3 弹手 */
-const GUARDS=[{k:"g0",n:"水奶蛙",img:"c3",el:"水"},{k:"g1",n:"火奶蛙",img:"xcf",el:"火"},{k:"g2",n:"木奶蛙",img:"c2",el:"木"}];
-const AMMO=[{k:"knight",n:"骑士奶蛙",img:"kn",el:"土",dmg:34,tip:"穿透一排"},{k:"kungfu",n:"功夫奶蛙",img:"n1",el:"雷",dmg:24,tip:"撞怪反弹连击"},{k:"pot",n:"茶壶奶蛙",img:"pot",el:"火",dmg:30,tip:"落点爆炸"}];
-/* 数值：第 i 关（0~99）怪的血；伙伴每级伤害；升级价 */
-const HPK=i=>Math.pow(1.0294,i)*(1+1.25*(1-Math.exp(-i/14))),ATKK=i=>1+i*.03,DMGK=lv=>Math.pow(1.075,lv-1),COST=lv=>Math.round(34+1.5*(lv-1)),NESTK=lv=>Math.round(100*Math.pow(1.05,lv-1));
-const RECLV=i=>1+Math.round(i*.4);
+/* 数值：j=难度序号（普通第 i 关=i，困难 +42，噩梦 +84）。PWR 是这一关需要的战力，怪血、咬窝都跟着它走。改数值先跑 tools/sim.cjs */
+const CFG={g:1.055,dj:42,k:1,c0:110,cg:1.068,am:1.02,an:.62,kk:.42,ck:9};
+const DIFF=[{n:"普通",k:"star",c:"#ffd23e"},{n:"困难",k:"hard",c:"#ff8a5a"},{n:"噩梦",k:"hell",c:"#d07aff"}];
+const PWR=j=>Math.pow(CFG.g,j),HPK=j=>PWR(j)*(1+1.25*(1-Math.exp(-j/14)))*CFG.k*(1+CFG.kk*Math.min(1,j/80)),ATKK=j=>Math.pow(PWR(j),CFG.an);
+const DMGK=lv=>Math.pow(1.075,lv-1),COST=lv=>Math.round(CFG.c0*Math.pow(CFG.cg,lv-1)),NESTK=lv=>Math.round(100*Math.pow(1.05,lv-1));
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* 关卡：同一关每次都一样（按关号当种子）。c、l 从 0 起；第 5 关小首领，第 10 关章末首领，其余关夹精英 */
-function makeLevel(c,l){const C=CH[c],i=c*10+l,R=rng(i*7919+13),boss=l===4?C.mini:l===9?C.boss:null;
+function makeLevel(c,l,d=0){const C=CH[c],i=c*10+l,j=i+d*CFG.dj,R=rng(i*7919+13+d*101),boss=l===4?C.mini:l===9?C.boss:null;
  const open=Math.min(C.pool.length,(c?3:2)+Math.floor(l*.62)),nW=boss?3:l<2&&!c?3:4,waves=[];
  for(let w=0;w<nW;w++){const list=[],n=5+w*2+Math.floor(l*.35)+Math.floor(c*.3),lo=Math.max(0,Math.floor(open*(w/nW)*.6)-1);
   for(let q=0;q<n;q++){const k=C.pool[lo+Math.floor(R()*(open-lo))];list.push({k,lane:Math.floor(R()*3),t:q*(1.55-w*.1-c*.03)+R()*.5})}
   if(w&&R()<.7){const lane=Math.floor(R()*3),k=C.pool[c?0:1];for(let q=0;q<4;q++)list.push({k,lane,t:n*.8+q*.38})}
-  if(!boss&&(i>1)&&w===nW-1){const ks=Object.keys(TRAIT),m=1+(l>6)+(c>4&&l>2);for(let q=0;q<m;q++)list.push({k:C.pool[Math.max(0,open-1-Math.floor(R()*2))],lane:Math.floor(R()*3),t:n*.5+q*3,elite:ks[Math.floor(R()*ks.length)]})}
+  if(!boss&&(i>1)&&w===nW-1){const ks=Object.keys(TRAIT).slice(0,c+d?8:4),m=1+(l>6)+(c>4&&l>2)+d;for(let q=0;q<m;q++)list.push({k:C.pool[Math.max(0,open-1-Math.floor(R()*2))],lane:Math.floor(R()*3),t:n*.5+q*3,elite:ks[Math.floor(R()*ks.length)]})}
   waves.push(list.sort((a,b)=>a.t-b.t))}
  if(boss){const list=[{k:boss,lane:1,t:1.2}];if(BOSS[boss].twin)list.push({k:BOSS[boss].twin,lane:2,t:2});for(let q=0;q<5+Math.floor(c/2);q++)list.push({k:C.pool[Math.floor(R()*Math.min(3,open))],lane:Math.floor(R()*3),t:7+q*3.6});waves.push(list)}
- return{c,l,i,no:`${c+1}-${l+1}`,ch:C.n,name:C.names[l],bg:l===9?C.last:C.bg,waves,boss,hpk:HPK(i)*(boss||!c?1:1.22),atkk:ATKK(i)}}
+ /* 怪池里厚皮怪多的关会突然难很多，按总血量往平均值拉一拉 */
+ let ld=0;for(const w of waves)for(const e of w)if(FOES[e.k])ld+=FOES[e.k].hp*(e.elite==="huge"?4.4:e.elite?2.6:1)*(.5+FOES[e.k].spd/80);const sm=boss?1:Math.max(.55,Math.min(1.25,Math.pow((1500+c*230+l*150)/ld,.8)));
+ return{c,l,i,d,j,ld,mod:levelMod(i,d),no:`${c+1}-${l+1}`,ch:C.n,name:C.names[l],bg:l===9?C.last:C.bg,waves,boss,hpk:HPK(j)*(boss||!i?1:1.22*sm),atkk:ATKK(j)}}
+/* 塔况：第 5 关以后七成的关会遇到一种；没打之前反复点开还是同一种 */
+const MODC={};function levelMod(i,d){const k=i+"_"+d;if(!(k in MODC)){const a=Object.keys(MODS);MODC[k]=i<4&&!d||Math.random()<.3?null:a[Math.floor(Math.random()*a.length)]}return MODC[k]}
 /* 无尽：一波比一波硬，每 5 波一个首领，29 个首领轮着来 */
 const ENDLESS_BOSS=["bloodbeast","shadow","general","bishop","champ","chairwill","twin_white","curser"].flatMap((k,i)=>[k,CH[i].mini,CH[i].boss]).concat("tophat","demon","buddha","fallen");
 function endlessWave(w){const R=rng(w*104729+7),C=CH[Math.floor(w/5)%10],list=[],n=Math.min(22,7+Math.floor(w*.5));
