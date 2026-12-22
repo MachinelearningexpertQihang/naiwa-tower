@@ -34,20 +34,20 @@ function level(i){const w=i/PER|0,k=i%PER,boss=k===PER-1,T=50+Math.min(34,i*1.1)
  return{i,w,k,boss,T,a,b,items:I,gates:g,bhp:boss?Math.round(b*7):0}}
 function endless(){const L=level(4);L.i=-1;L.end=1;L.T=1e9;L.boss=false;L.gates=[{x:LC-1.5,w:3,l:0,z:20},{x:LC+1.5,w:3,l:1,z:20}];return L}
 function create(o){const L=o.lv<0?endless():level(o.lv),H=HERO[o.hero||"naiwa"],U=Object.assign({rate:0,pow:0,wall:0,pick:0,coin:0},o.up),rnd=seeded(o.seed||(Math.random()*1e9|0));
- const f={n:0,x:new Float32Array(FCAP),z:new Float32Array(FCAP),t:new Float32Array(FCAP),w:new Float32Array(FCAP),ph:new Float32Array(FCAP),s:new Float32Array(FCAP),r:new Uint8Array(FCAP),b:new Float32Array(FCAP)};
+ const f={n:0,x:new Float32Array(FCAP),z:new Float32Array(FCAP),t:new Float32Array(FCAP),w:new Float32Array(FCAP),ph:new Float32Array(FCAP),s:new Float32Array(FCAP),r:new Uint8Array(FCAP),b:new Float32Array(FCAP),a:new Float32Array(FCAP),l:new Float32Array(FCAP)};
  const e={n:0,x:new Float32Array(ECAP),z:new Float32Array(ECAP),u:new Float32Array(ECAP),h:new Float32Array(ECAP),ph:new Float32Array(ECAP),k:new Uint8Array(ECAP),hit:new Float32Array(ECAP)};
  const GW=64,GH=150,CS=.6,head=new Int32Array(GW*GH),nxt=new Int32Array(ECAP),X0=-16;
- const S={L,H,U,f,e,t:0,cx:LC,tx:LC,tier:0,cd:0,base:20+U.wall*4,bmax:20+U.wall*4,glv:0,kills:0,left:0,shown:0,item:null,ii:0,itCd:.6,frz:0,giant:0,gcd:0,boss:null,over:0,win:0,ev:[],spA:0,coins:0,out:0,heal:0,shots:0,muls:0,
+ const S={L,H,U,f,e,t:0,cx:LC,tx:LC,tier:0,cd:0,base:20+U.wall*4,bmax:20+U.wall*4,glv:0,kills:0,left:0,shown:0,item:null,ii:0,itCd:.6,frz:0,giant:0,gcd:0,boss:null,over:0,win:0,ev:[],spA:0,coins:0,out:0,heal:0,shots:0,muls:0,wave:0,
   gate:g=>GN[Math.min(GN.length-1,S.glv+g.l)],rate:()=>TIER[S.tier].r*(1+U.rate*.05)*(H.r||1),pow:()=>(1+U.pow*.1)*(H.w||1)};
  const EV=(k,a)=>{if(S.ev.length<400)S.ev.push([k,a])};
- const addF=(x,z,tx,w,s=1)=>{if(f.n>=FCAP)return-1;const i=f.n++;f.x[i]=x;f.z[i]=z;f.t[i]=tx;f.w[i]=w;f.ph[i]=rnd()*8;f.s[i]=s;f.r[i]=H.row;f.b[i]=0;return i};
- const delF=i=>{const j=--f.n;if(i!==j)for(const k of["x","z","t","w","ph","s","r","b"])f[k][i]=f[k][j]};
+ const addF=(x,z,tx,w,s=1)=>{if(f.n>=FCAP)return-1;const i=f.n++;f.x[i]=x;f.z[i]=z;f.t[i]=tx;f.w[i]=w;f.ph[i]=rnd()*8;f.s[i]=s;f.r[i]=H.row;f.b[i]=0;f.a[i]=0;f.l[i]=rnd();return i};
+ const delF=i=>{const j=--f.n;if(i!==j)for(const k of["x","z","t","w","ph","s","r","b","a","l"])f[k][i]=f[k][j]};
  const addE=(k,z,hp)=>{if(e.n>=ECAP)return-1;const i=e.n++,u=(rnd()+rnd()*.0)*2-1;e.u[i]=u;e.z[i]=z;e.x[i]=zc(z)+u*zh(z);e.h[i]=hp;e.k[i]=k;e.ph[i]=rnd()*8;e.hit[i]=0;return i};
  const delE=i=>{const j=--e.n;if(i!==j)for(const k of["x","z","u","h","k","ph","hit"])e[k][i]=e[k][j]};
  /* 每秒该来多少血 */
  const prs=t=>L.end?(8+t*.35)*Math.pow(1.026,t):L.a*Math.pow(L.b/L.a,Math.min(1,t/L.T));
  let owe=0;
- function spawn(P,dt,z){/* 每秒最多 34 只图，多出来的血分摊到每只身上 */const lv=L.end?Math.min(40,S.t/9):L.i;owe+=Math.min(34,Math.max(P*.9,11))*dt;while(owe>=1){owe--;const q=rnd();let k=0;if(lv>=3&&q<.08)k=1;if(lv>=6&&q>.965)k=2;if(lv>=14&&q>.988)k=3;const per=Math.max(P<11?P/11:1,P/34)*.72;addE(k,z+rnd()*1.2,Math.max(.5,per*ET[k].hp))}}
+ function spawn(P,dt,z){/* 每秒最多 34 只图，多出来的血分摊到每只身上 */const lv=L.end?Math.min(40,S.t/9):L.i,wv=L.end?S.wave%4:-1;owe+=Math.min(34,Math.max(P*.9,11))*dt;while(owe>=1){owe--;const q=rnd();let k=0;if(lv>=3&&q<(wv===1?.5:.08))k=1;if(lv>=6&&q>(wv===2?.86:.965))k=2;if(lv>=14&&q>(wv===3?.93:.988))k=3;const per=Math.max(P<11?P/11:1,P/34)*.72;addE(k,z+rnd()*1.2,Math.max(.5,per*ET[k].hp))}}
  function next(){let q=L.items[S.ii];if(!q){const n=S.ii-L.items.length;const c=["bomb","gate","ice","gun","giant","chest"][n%6];q=[c,Math.round(Math.max(1500,L.items[L.items.length-1][1])*Math.pow(1.35,n))]}
   S.ii++;let[t,h]=q;if(t==="gun"&&S.tier>=TIER.length-1)t="bomb";if(t==="gate"&&S.glv>=GN.length-1)t="giant";S.item={k:t,h,m:h,t:0,hit:0};EV("item",S.item)}
  function unlock(it){EV("unlock",it.k);if(it.k==="gun"){S.tier++}else if(it.k==="gate")S.glv++;else if(it.k==="bomb"){let n=0;for(let i=e.n-1;i>=0;i--)if(e.z[i]<44){if(n<160)EV("pop",[e.x[i],e.z[i],e.k[i]]);n++;S.kills+=e.h[i];delE(i)}if(S.boss)S.boss.h-=S.boss.m*.15;EV("bomb",n)}else if(it.k==="ice"){S.frz=7;EV("ice",0)}else if(it.k==="giant"){S.giant++;S.gcd=.4}else if(it.k==="chest"){const c=20+(L.end?S.t|0:L.i*6);S.coins+=c;EV("coin",c)}S.item=null;S.itCd=1.3}
@@ -63,25 +63,26 @@ function create(o){const L=o.lv<0?endless():level(o.lv),H=HERO[o.hero||"naiwa"],
   if(!S.item){S.itCd-=dt;if(S.itCd<=0)next()}else{S.item.t+=dt;S.item.hit=Math.max(0,S.item.hit-dt*8)}
   if(t<L.T&&!S.frz)spawn(prs(t),dt,TOP);
   if(L.boss&&!S.boss&&t>L.T*.62){S.boss={x:LC,z:62,h:L.bhp,m:L.bhp,hit:0,ph:0};EV("boss",0)}
-  if(L.end&&!S.boss&&t>60*(1+(S.bn||0))){S.bn=(S.bn||0)+1;const h=Math.round(prs(t)*5);S.boss={x:LC,z:62,h,m:h,hit:0,ph:0};EV("boss",0)}
+  if(L.end&&(t/40|0)>S.wave){S.wave=t/40|0;EV('wave',S.wave+1)}
+  if(L.end&&!S.boss&&S.wave%3===2&&S.bn!==S.wave){S.bn=S.wave;const h=Math.round(prs(t)*5);S.boss={x:LC,z:62,h,m:h,hit:0,ph:0};EV("boss",0)}
   for(const g of L.gates)g.cx=g.mv?LC+Math.sin(t*g.mv*.8)*(LH-g.w/2):g.x;
   /* 红蛙 */
   const sl=(S.frz?0:1)*(H.sl||1),v0=.92+(L.end?Math.min(.5,t*.002):Math.min(.35,L.i*.009));
-  for(let i=e.n-1;i>=0;i--){const T=ET[e.k[i]];let z=e.z[i];const v=v0*T.v*(z<LZ?2.3:z>FZ+4?1.35:1)*sl;z-=v*dt;e.z[i]=z;const tx=z>LZ?zc(z)+e.u[i]*zh(z)*.96:LC+e.u[i]*LH+(S.cx-LC)*.45*(1-z/LZ);e.x[i]+=clamp(tx-e.x[i],-4*dt,4*dt);e.ph[i]+=dt*v*7;if(e.hit[i]>0)e.hit[i]-=dt*6;
+  for(let i=e.n-1;i>=0;i--){const T=ET[e.k[i]];let z=e.z[i];const v=v0*T.v*(z<LZ?2.3:z>FZ+4?1.35:1)*sl;z-=v*dt;e.z[i]=z;const tx=z>LZ?zc(z)+e.u[i]*zh(z)*.96:LC+e.u[i]*LH+(S.cx-LC)*.45*(1-z/LZ);e.x[i]+=clamp(tx-e.x[i],-4*dt,4*dt);e.ph[i]+=dt*(6+v*9)*(S.frz?0:1);if(e.hit[i]>0)e.hit[i]-=dt*6;
    if(z<1.6){S.base-=T.d;EV("leak",[e.x[i],T.d]);delE(i);S.out++}}
   const B=S.boss;if(B){B.z-=(B.z<LZ?1.1:.72)*sl*dt;B.ph+=dt*4*sl;B.hit=Math.max(0,B.hit-dt*6);if(B.z<4){S.base=0;EV("leak",[B.x,20])}}
   /* 格子 */
   head.fill(-1);for(let i=0;i<e.n;i++){const a=clamp((e.x[i]-X0)/CS|0,0,GW-1),b=clamp(e.z[i]/CS|0,0,GH-1),c=b*GW+a;nxt[i]=head[c];head[c]=i}
   /* 每条竖列最靠前的红蛙在哪：过了门的奶蛙会自己去补缺口 */const NC=10,fr=S.fr||(S.fr=new Float32Array(NC));fr.fill(99);for(let i=0;i<e.n;i++){const c=((e.x[i]+.5)/6*NC)|0;if(c>=0&&c<NC&&e.z[i]<fr[c]&&e.z[i]>6)fr[c]=e.z[i]}
   const dead=[];const V=8.5*(H.v||1);
-  for(let i=f.n-1;i>=0;i--){let z=f.z[i],x=f.x[i],w=f.w[i];const z0=z;z+=V*(f.s[i]>2?.8:1)*dt;f.ph[i]+=dt*V*1.5;f.b[i]=Math.max(0,f.b[i]-dt*5);const left=f.t[i]<-1;
+  for(let i=f.n-1;i>=0;i--){let z=f.z[i],x=f.x[i],w=f.w[i];const z0=z;z+=V*(f.s[i]>2?.8:1)*dt;f.ph[i]+=dt*V*2.1;f.a[i]+=dt;f.b[i]=Math.max(0,f.b[i]-dt*5);const left=f.t[i]<-1;
    if(left){if(S.item&&z>13)f.t[i]+=clamp(ITX-f.t[i],-3*dt,3*dt)}x+=clamp(f.t[i]-x,-7*dt,7*dt);f.x[i]=x;f.z[i]=z;
    if(left){if(S.item&&S.item.t>=.5&&z>ITZ-1.9){hitItem(w,x,z);delF(i);continue}if(z>24.4){EV("fall",[x,z]);delF(i);continue}}
-   else{for(const g of L.gates)if(z0<g.z&&z>=g.z&&Math.abs(x-g.cx)<g.w/2+.05){const N=S.gate(g),k=Math.min(N-1,Math.max(1,(FCAP-f.n)*.06|0)),W=w*N/(k+1);f.w[i]=W;f.b[i]=1;g.pop=1;S.muls++;for(let q=0;q<k;q++){const j=addF(x+(rnd()-.5)*g.w*.5,z+rnd()*Math.min(2.4,.3+k*.08),0,W,f.s[i]);if(j>=0){f.b[j]=1;f.t[j]=clamp(k>8?LC+(rnd()*2-1)*LH*.95:x+(rnd()-.5)*(1.2+k*.5),-.4,5.4)}}w=W;EV("gate",[g,N])}
+   else{for(const g of L.gates)if(z0<g.z&&z>=g.z&&Math.abs(x-g.cx)<g.w/2+.05){const N=S.gate(g),k=Math.min(N-1,Math.max(1,(FCAP-f.n)*.06|0)),W=w*N/(k+1);f.w[i]=W;f.b[i]=1;g.pop=1;S.muls++;for(let q=0;q<k;q++){const j=addF(x+(rnd()-.5)*g.w*.5,z+rnd()*Math.min(2.4,.3+k*.08),0,W,f.s[i]);if(j>=0){f.b[j]=1;f.a[j]=9;f.t[j]=clamp(k>8?LC+(rnd()*2-1)*LH*.95:x+(rnd()-.5)*(1.2+k*.5),-.4,5.4)}}w=W;EV("gate",[g,N])}
     if(z>20.2&&z<FZ&&rnd()<dt*3.2){let c=-1,m=98;for(let q=0;q<3;q++){const k=rnd()*NC|0;if(fr[k]<m&&fr[k]>z-1){m=fr[k];c=k}}if(c>=0)f.t[i]=clamp(-.5+(c+rnd())*6/NC,-.4,5.4)}
     if(z>FZ){f.t[i]+=(f.t[i]-zc(z))*dt*.9}
     /* 撞红蛙 */const R=f.s[i]>2?2:1,a0=(x-X0)/CS|0,b0=(z+.35)/CS|0;
-    L1:for(let b=b0-(R>1?1:0);b<=b0+R-1;b++)for(let a=a0-R;a<=a0+R;a++){if(a<0||b<0||a>=GW||b>=GH)continue;const c=b*GW+a;let j=head[c],pj=-1;while(j>=0){if(e.h[j]>0){const bg=e.k[j]>1&&H.big?H.big:1,d=Math.min(w,e.h[j]/bg);e.h[j]-=d*bg;e.hit[j]=1;w-=d;S.kills+=d*bg;if(e.h[j]<=1e-3){e.h[j]=0;dead.push(j);EV("pop",[e.x[j],e.z[j],e.k[j]])}if(w<=1e-3)break L1}else if(pj>=0){}pj=j;j=nxt[j]}}
+    L1:for(let b=b0-(R>1?1:0);b<=b0+R-1;b++)for(let a=a0-R;a<=a0+R;a++){if(a<0||b<0||a>=GW||b>=GH)continue;const c=b*GW+a;let j=head[c],pj=-1;while(j>=0){if(e.h[j]>0){const bg=e.k[j]>1&&H.big?H.big:1,d=Math.min(w,e.h[j]/bg);e.h[j]-=d*bg;e.hit[j]=1;if(e.k[j]>1)e.z[j]+=.02;w-=d;S.kills+=d*bg;if(e.h[j]<=1e-3){e.h[j]=0;dead.push(j);EV("pop",[e.x[j],e.z[j],e.k[j]])}if(w<=1e-3)break L1}else if(pj>=0){}pj=j;j=nxt[j]}}
     if(B&&w>0&&Math.abs(x-B.x)<2.3&&Math.abs(z-B.z)<1.2){B.h-=w;S.kills+=w;B.hit=1;w=0;EV("bhit",[x,z])}
     if(w<=1e-3){EV("die",[x,z]);delF(i);continue}f.w[i]=w;if(z>TOP+4){delF(i);continue}}}
   if(dead.length){for(let i=e.n-1;i>=0;i--)if(e.h[i]<=0)delE(i)}
