@@ -1,0 +1,3 @@
+// 机器人代打闯关：不同水平的玩家每一场的胜率（普通难度）
+const S=require('../sim.js'),fs=require('fs');const ARC=eval(fs.readFileSync(__dirname+'/../ui.js','utf8').match(/const ARC=(\[.*?\]);const DF|const ARC=(\[.*?\]);\n/s)[2]||0);
+for(const lv of[2,4,6,8]){const o=ARC.map((r,ri)=>{let w=0,N=20,t=0;for(let i=0;i<N;i++){const s=S.create({stage:r.sg,p:[{k:['naiwa','kungfu','mint','ninja'][i%4],tm:0,cpu:lv,st:r.me||2},...r.p.map((k,j)=>({k,tm:r.tm?1:j+1,cpu:r.lv,st:r.st,boss:r.boss,mini:r.mini,all:r.all}))],stock:2,go:0,items:1,seed:i*997+ri*31+7});while(!s.over&&s.f<18000)S.tick(s,s.F.map(f=>S.ai(s,f)));w+=s.win===0;t+=s.f/60}return Math.round(w/N*100)+'%('+Math.round(t/N)+'s)'});console.log('玩家约 '+lv+' 级',o.join(' '))}

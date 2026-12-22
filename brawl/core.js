@@ -1,0 +1,16 @@
+/* ===================== 奶蛙大乱斗 · 存档、云存档、声音 ===================== */
+const VER="0.1.0",SKEY="nwbrawl1",KS=Object.keys(SIM.CH);
+const defSave=()=>({v:1,rev:0,open:KS.filter(k=>k!=="king"),clr:{},best:0,wins:0,tut:0,me:"naiwa",vs:{n:2,lv:4,st:3,it:1,sg:"pond"},op:{shake:1}});
+let S=defSave();try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.v===1)S=Object.assign(defSave(),o)}catch(e){}
+function save(){S.rev++;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}CL.dirty=1}
+const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
+const CL={st:"off",dirty:0,last:"",async init(){for(let i=0;i<60&&!window.toy;i++)await new Promise(r=>setTimeout(r,300));if(!window.toy||!toy.getCloudStorage){this.st="none";return}
+  for(let t=0;t<4;t++){try{const r=await TO(toy.getCloudStorage(["bw_s"]),8000);let c=null;try{c=JSON.parse(r&&r.bw_s)}catch(e){}if(c&&c.v===1){const m=S,clr={...m.clr};for(const k in c.clr||{})clr[k]=Math.max(clr[k]||0,c.clr[k]);S=Object.assign({},m,(c.rev||0)>(m.rev||0)?c:{},{open:[...new Set([...m.open,...c.open])],clr,best:Math.max(m.best,c.best||0),wins:Math.max(m.wins,c.wins||0),tut:Math.max(m.tut,c.tut||0),rev:Math.max(m.rev,c.rev||0)});save();if(UI.scr==="home")UI.home()}this.st="on";break}catch(e){await new Promise(r=>setTimeout(r,[2000,6000,15000,1][t]))}}
+  if(this.st!=="on"){this.st="none";return}this.dirty=1;this.up();setInterval(()=>this.up(),15000);addEventListener("pagehide",()=>this.up());document.addEventListener("visibilitychange",()=>document.hidden&&this.up())},
+ async up(){if(this.st!=="on"||!this.dirty)return;const s=JSON.stringify(S);if(s===this.last)return;this.dirty=0;try{await TO(toy.setCloudStorage({bw_s:s}),8000);this.last=s;for(const[b,v]of[[1,S.best],[2,S.wins]])if(v>0&&this["b"+b]!==v){await TO(toy.submitScore({board:b,score:v}),6000);this["b"+b]=v}}catch(e){this.dirty=1}}};
+{const un=AU.unlock;let bad=0;AU.unlock=function(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}if(this.ctx&&(this.ctx.state==="closed"||bad>=3)){try{this.ctx.close()}catch(e){}this.ctx=null;this.smpOk=0;this.bg=null;this.bgOn=false;clearTimeout(this.bgTimer);this.bufs={};bad=0}if(!this.ctx)un.call(this);if(this.ctx&&this.ctx.state!=="running"){bad++;try{this.ctx.resume()}catch(e){}}else bad=0;if(this.ctx&&!this.bgOn&&this.bgVol>0)this.bgmStart()};
+ for(const ev of["pointerdown","touchend","click"])document.addEventListener(ev,()=>AU.unlock(),true);document.addEventListener("visibilitychange",()=>{if(AU.ctx)document.hidden?AU.ctx.suspend():AU.ctx.resume()})}
+const SN={T:(...x)=>AU.tone(...x),N:(...x)=>AU.noise(...x),s:(...x)=>AU.smp(...x),
+ hit(d,K){const h=d>=11||K>95;this.N(.03,h?.5:.3,0,h?1800:2800,.8);this.T(h?150:240,h?.16:.07,"sine",h?.7:.4,0,.35);this.s(h?"punchH":"punch",h?.75:.5,h?.95:1.15);if(K>120){this.s("impact",.6,1);this.s("crit",.3,.8,.03)}if(K>165){this.s("bigkill",.6,1.1);AU.duck&&AU.duck(.7)}},
+ ko(){this.s("bigkill",.8,.8);this.s("impact",.8,.7);this.N(.8,.45,0,900,.5,"bandpass",200);this.T(90,.7,"sine",.6,0,.3)},cheer(v=.25){this.N(1.3,v,0,1300,.5);this.N(1,v*.5,.2,2400,.6)},
+ fin(){this.s("sub",.7,.8);this.T(90,1,"sawtooth",.12,0,6);this.s("whoosh",.6,.6,.5)},whoosh(v,r){this.s("whoosh",v,r)}};
