@@ -1,7 +1,7 @@
 /* ===================== 奶蛙大乱斗 · 存档、云存档、声音 ===================== */
-const VER="1.0.2",SKEY="nwbrawl1",KS=Object.keys(SIM.CH);
+const VER="1.1.0",SKEY="nwbrawl1",KS=Object.keys(SIM.CH);
 const defSave=()=>({v:1,rev:0,open:[...KS],clr:{},best:0,wins:0,tut:0,me:"naiwa",vs:{n:2,lv:4,st:3,it:1,sg:"sky"},op:{shake:1}});
-let S=defSave();try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.v===1){S=Object.assign(defSave(),o);S.open=[...new Set([...defSave().open,...S.open])];if(!SIM.STAGES[S.vs.sg])S.vs.sg="sky"}}catch(e){}
+let S=defSave();try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.v===1){S=Object.assign(defSave(),o);S.open=[...new Set([...defSave().open,...S.open])];S.open=S.open.filter(k=>SIM.CH[k]);if(!SIM.CH[S.me])S.me="naiwa";if(!SIM.STAGES[S.vs.sg])S.vs.sg="sky"}}catch(e){}
 function save(){S.rev++;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}CL.dirty=1}
 const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
 const CL={st:"off",dirty:0,last:"",async init(){for(let i=0;i<60&&!window.toy;i++)await new Promise(r=>setTimeout(r,300));if(!window.toy||!toy.getCloudStorage){this.st="none";return}
