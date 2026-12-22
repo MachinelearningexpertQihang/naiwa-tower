@@ -4,12 +4,13 @@ const TEST=0; /* 改成 1 就是试玩包：设置里有「全部解锁」。上
 const KEY="naiwa-adventure",CK="av";
 const START={c3:{s:0,n:0},xcf:{s:0,n:0},c2:{s:0,n:0},kn:{s:0,n:0},n1:{s:0,n:0},pot:{s:0,n:0}};
 /* mb 弹珠 cd 糖果 co 金币 en 扭蛋能量；slot 六个位置加窝的等级；st 累计数字 */
-const blankSV=()=>({v:2,rev:0,mb:10,cd:0,co:0,en:50,star:{},hard:{},hell:{},slot:[1,1,1,1,1,1,1],own:JSON.parse(JSON.stringify(START)),team:["c3","xcf","c2","kn","n1","pot"],camp:{},book:{},mob:{},mods:{},ach:{},st:{},pity:[0,0],best:0,day:0,wk:{id:0,sum:0,day:0,n:0,cl:{}},all:0,nom:0,nos:0,seen:{}});
+const blankSV=()=>({v:2,rev:0,mb:10,cd:0,co:0,en:50,star:{},hard:{},hell:{},slot:[1,1,1,1,1,1,1],own:JSON.parse(JSON.stringify(START)),team:["c3","xcf","c2","kn","n1","pot"],camp:{},book:{},mob:{},mods:{},ach:{},st:{},pity:[0,0],best:0,day:0,wk:{id:0,sum:0,day:0,n:0,cl:{}},all:0,nom:0,nos:0,nov:0,tu:0,seen:{}});
 /* 星星压成 100 位数字串再存，省地方 */
 const pk=o=>{let s="";for(let i=0;i<100;i++)s+=o[i]||0;return s.replace(/0+$/,"")},unpk=s=>{if(typeof s!=="string")return s||{};const o={};for(let i=0;i<s.length;i++)if(+s[i])o[i]=+s[i];return o};
 const pack=()=>JSON.stringify({...SV,star:pk(SV.star),hard:pk(SV.hard),hell:pk(SV.hell)});
-function unpack(j){if(!j||!j.v)return null;if(j.v===1){const n=blankSV(),L=j.lv||{};n.rev=1;n.mb=(j.mb||0)+10;n.star=j.star||{};n.book=j.book||{};n.best=j.best||0;n.nom=n.nos=j.mute?1:0;["g0","g1","g2","knight","kungfu","pot","nest"].forEach((k,i)=>n.slot[i]=L[k]||1);return n}
+function unpack(j){if(!j||!j.v)return null;if(j.v===1){const n=blankSV(),L=j.lv||{};n.rev=1;n.mb=(j.mb||0)+10;n.star=j.star||{};n.book=j.book||{};n.best=j.best||0;n.nom=n.nos=j.mute?1:0;n.tu=n.star[1]?9:0;["g0","g1","g2","knight","kungfu","pot","nest"].forEach((k,i)=>n.slot[i]=L[k]||1);return n}
  const n=Object.assign(blankSV(),j);for(const k of["star","hard","hell"])n[k]=unpk(j[k]);n.own=Object.assign(JSON.parse(JSON.stringify(START)),j.own);n.team=(j.team||[]).length===6&&j.team.every(k=>PAL[k])?j.team:blankSV().team;
+ if(j.tu===undefined)n.tu=n.star[1]?9:0; /* 老玩家不再教 */
  /* 0.2.1 的试玩开关开着的存档：关掉，没抽到的伙伴下场 */
  if(!TEST&&n.all){n.all=0;n.team=n.team.map((k,i)=>n.own[k]?k:blankSV().team[i])}return n}
 let SV=blankSV();try{SV=unpack(JSON.parse(localStorage.getItem(KEY)||"null"))||SV}catch(e){}
@@ -20,7 +21,7 @@ function save(){SV.rev++;local();clearTimeout(upT);upT=setTimeout(upload,1500)}
 async function upload(){if(CLOUD!=="ok"&&CLOUD!=="err")return;const t=window.toy;try{await tmo(t.setCloudStorage({[CK]:pack()}),6000);CLOUD="ok";cloudAt=Date.now()}catch(e){CLOUD="err"}drawCloud()}
 /* 合并：花得掉的东西（弹珠糖果金币能量等级伙伴）跟改动次数 rev 多的一份走；星星、图鉴、成就、领过的奖只往前走 */
 function mergeSV(c){if(!c)return;const a=SV,n=Object.assign(blankSV(),(c.rev||0)>(a.rev||0)?c:a);const mx=k=>{const o={};for(const s of[a,c])for(const q in s[k]||{})o[q]=Math.max(o[q]||0,s[k][q]);return o};
- for(const k of["star","hard","hell","book","mob","mods","ach","st","seen"])n[k]=mx(k);n.best=Math.max(a.best,c.best);n.day=Math.max(a.day,c.day);n.rev=Math.max(a.rev,c.rev);
+ for(const k of["star","hard","hell","book","mob","mods","ach","st","seen"])n[k]=mx(k);n.best=Math.max(a.best,c.best);n.tu=Math.max(a.tu||0,c.tu||0);n.day=Math.max(a.day,c.day);n.rev=Math.max(a.rev,c.rev);
  const p=a.wk,q=c.wk;n.wk=p.id===q.id?{id:p.id,sum:Math.max(p.sum,q.sum),day:Math.max(p.day,q.day),n:p.day===q.day?Math.max(p.n,q.n):p.day>q.day?p.n:q.n,cl:{...p.cl,...q.cl}}:p.id>q.id?p:q;SV=n;local()}
 const waitToy=ms=>new Promise(r=>{const t0=Date.now(),f=()=>window.toy?r(window.toy):Date.now()-t0>ms?r(null):setTimeout(f,120);f()});
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
@@ -67,7 +68,7 @@ function drawMap(){const C=CH[mc],m=$("#map");m.style.backgroundImage=`linear-gr
   return`<button class="nd${ok?"":" lock"}${bk?" bs":""}${l===9?" big":""}${l===last?" cur":""}" style="left:${p[0]}%;top:${p[1]}%" data-l="${l}">${bk?`<span class="pt">${pic(BOSS[bk].img)}</span>`:`<span class="num">${l+1}</span>`}<span class="st">${[0,1,2].map(q=>`<b class="${q<s?"on":""}">★</b>`).join("")}</span>${bk?`<em>${BOSS[bk].n}</em>`:""}</button>`}).join("");
  document.querySelectorAll(".nd").forEach(b=>b.onclick=()=>{click();const l=+b.dataset.l;if(!open_(mc*10+l))return toast("先打过前一关");openCard(makeLevel(mc,l,D))});
  $("#endB").classList.toggle("off",!cleared());
- const minC=Math.min(...SV.slot.map(COST));dot("teamB",minC<=SV.cd);dot("gachaB",SV.en>=PULL);dot("pinB",SV.mb>=30);dot("campB",CAMP.some(c=>(SV.camp[c.k]||0)<c.max&&campCost(c,SV.camp[c.k]||0)<=SV.co));dot("achB",ACH.some(a=>!SV.ach[a.id]&&a.v()>=a.g));dot("dayB",SV.day<DAY());dot("weekB",weekLeft()>0&&cnt(SV.star)>=10)}
+ const minC=Math.min(...SV.slot.map(COST));dot("teamB",minC<=SV.cd);dot("gachaB",SV.en>=PULL);dot("pinB",SV.mb>=30);dot("campB",CAMP.some(c=>(SV.camp[c.k]||0)<c.max&&campCost(c,SV.camp[c.k]||0)<=SV.co));dot("achB",ACH.some(a=>!SV.ach[a.id]&&a.v()>=a.g)||[1,2,3,4,5].some(i=>i<=titleI()&&!SV.seen["t"+i]));dot("dayB",SV.day<DAY());dot("weekB",weekLeft()>0&&cnt(SV.star)>=10)}
 const dot=(id,on)=>$("#"+id).classList.toggle("dot",!!on);
 function goMap(c){if(c!==undefined)mc=c;PAUSE=false;S=null;x.clearRect(0,0,W,H);BGM.set("map");BGM.start();show("map");drawMap()}
 $("#prev").onclick=()=>{click();mc=Math.max(0,mc-1);fixD();drawMap()};$("#next").onclick=()=>{click();mc=Math.min(9,mc+1);fixD();drawMap()};
@@ -99,7 +100,8 @@ $("#rr").onclick=()=>{click();S.reroll--;offer();S.pick.shown=1;showPick()};
 const mbMul=L=>Math.pow(CFG.am,L.j||0);
 function reward(L,first){return first?Math.round((26+(L.boss?30:0))*mbMul(L)):0}
 function finish(win){if(S.sim){S.res=win?1:-1;return}const L=S.L,G=S;BGM.set("map");for(const k of S.bossDown||[])SV.book[k]=(SV.book[k]||0)+1;
- for(const k in S.mobs)SV.mob[k]=1;if(L.mod){SV.mods[L.mod]=1;delete MODC[L.i+"_"+L.d]}const T=SV.st,ad=(k,v)=>T[k]=(T[k]||0)+v;ad("kill",S.kills);ad("brk",S.nBrk);ad("free",S.nFree);ad("gold",S.nGold);T.combo=Math.max(T.combo||0,S.best);
+ for(const k in S.mobs)SV.mob[k]=1;if(L.mod){SV.mods[L.mod]=1;delete MODC[L.i+"_"+L.d]}const T=SV.st,ad=(k,v)=>T[k]=(T[k]||0)+v;ad("kill",S.kills);ad("brk",S.nBrk);ad("free",S.nFree);ad("gold",S.nGold);T.combo=Math.max(T.combo||0,S.best);T.shot=Math.max(T.shot||0,S.shotMax);T.ultK=Math.max(T.ultK||0,S.ultMax);ad("crit",S.nCrit);ad("beat",S.nBeat);ad("wallK",S.nWallK);ad("smash",S.nSmash);
+ if(win&&!L.week&&!L.endless){if(S.nestHp>=S.nestMax)ad("perf",1);if(L.boss&&!S.nUlt)T.noult=1;if(new Set(SV.team.map(k=>PAL[k].el)).size===1)T.mono=1}else if(!win)ad("lose",1);
  let st=0,bonus=0,ttl="",en=0,mb=Math.round(S.marbles*mbMul(L));
  if(L.week){const pts=Math.round(Math.sqrt(S.dmgB));st=-1;ad("week",1);SV.wk.sum+=pts;ttl=`讨伐分 +${pts}`;mb+=20;$("#endP").textContent=`打出 ${fmt(S.dmgB)} 伤害，这周累计 ${SV.wk.sum} 分`;submit(2,SV.wk.sum)}
  else if(L.endless){const w=S.wave,nb=w>SV.best;ttl=`撑过 ${w} 波`;en=Math.floor(w/3);if(nb){SV.best=w;if(w>0&&!SV.all)submit(1,w)}$("#endP").textContent=nb?"新纪录！":`最高 ${SV.best} 波`;st=-1}
@@ -173,10 +175,14 @@ $("#bookB").onclick=()=>{click();drawBook()};
 
 /* ---------- 成就 ---------- */
 const achW=a=>({mb:a.w[0],cd:a.w[1],en:a.w[2]});
-function drawAch(){const top=$("#pB").scrollTop,r=ACH.map(a=>{const v=Math.min(a.g,a.v());return{a,v,s:SV.ach[a.id]?2:v>=a.g?0:1}}).sort((p,q)=>p.s-q.s||q.v/q.a.g-p.v/p.a.g),can=r.filter(q=>q.s===0);
- openPanel(`成就 ${cnt(SV.ach)} / ${ACH.length}`,cur4()+(can.length>1?`<button class="ob" id="aAll">全部领取（${can.length}）</button>`:"")+r.map(({a,v,s})=>`<div class="up ac${s===2?" dn":""}"><div><b>${a.n}</b><p>${a.d}</p><div class="pg"><i style="width:${v/a.g*100}%"></i><span>${fmt(v)} / ${fmt(a.g)}</span></div><p class="nm">${gainTxt(achW(a))}</p></div><button class="ub${s?" no":""}" data-k="${a.id}">${s===2?"已领":s?"没到":"领取"}</button></div>`).join(""));$("#pB").scrollTop=top;
- const take=l=>{AU.init();const g={mb:0,cd:0,en:0};for(const a of l){if(SV.ach[a.id]||a.v()<a.g)continue;SV.ach[a.id]=1;const w=achW(a);for(const k in w)g[k]+=w[k]}if(!g.mb&&!g.cd&&!g.en)return;gain(g);upload();AU.play("k_levelup",.7);AU.k("coins",.6);toast(`弹珠 +${Math.round(g.mb)}，糖果 +${Math.round(g.cd)}，能量 +${Math.round(g.en)}`);drawAch()};
- on("#pB .ub",b=>take([ACH.find(a=>a.id===b.dataset.k)]));const al=$("#aAll");if(al)al.onclick=()=>take(can.map(q=>q.a))}
+let aT=0;
+function drawAch(){const top=$("#pB").scrollTop,R=ACH.map(a=>{const v=Math.min(a.g,a.v());return{a,v,c:catOf(a),s:SV.ach[a.id]?2:v>=a.g?0:1}}),all=R.filter(q=>q.s===0),r=R.filter(q=>q.c===aT).sort((p,q)=>p.s-q.s||q.v/q.a.g-p.v/p.a.g),n=cnt(SV.ach),ti=titleI(),nx=TITLE[ti+1],gf=[1,2,3,4,5].find(i=>i<=ti&&!SV.seen["t"+i]);
+ openPanel(`成就 ${n} / ${ACH.length}`,cur4()+`<div class="ttl"><i class="md t2 big">${ti+1}</i><div><small>你的称号</small><b>${TITLE[ti][1]}</b><div class="pg"><i style="width:${nx?(n-TITLE[ti][0])/(nx[0]-TITLE[ti][0])*100:100}%"></i><span>${nx?`再领 ${nx[0]-n} 个成就，升「${nx[1]}」`:"最高称号！"}</span></div></div>${gf?`<button class="ub" id="tG">升职礼</button>`:""}</div>`+(all.length>1?`<button class="ob" id="aAll">全部领取（${all.length}）</button>`:"")+
+  `<div class="tabs at">${ACAT.map((c,i)=>{const q=R.filter(o=>o.c===i);return`<button class="${i===aT?"on":""}${q.some(o=>o.s===0)?" dot":""}" data-t="${i}">${c[0]}<small>${q.filter(o=>o.s===2).length}/${q.length}</small></button>`}).join("")}</div>`+
+  r.map(({a,v,c,s})=>`<div class="up ac${s===2?" dn":""}">${medal(a,s!==1)}<div><b>${a.n}</b><p>${c===3&&s===1?"做到了才知道":a.d}</p>${c===3&&s===1?"":`<div class="pg"><i style="width:${v/a.g*100}%"></i><span>${fmt(v)} / ${fmt(a.g)}</span></div>`}<p class="nm">${gainTxt(achW(a))}</p></div><button class="ub${s?" no":""}" data-k="${a.id}">${s===2?"已领":s?"没到":"领取"}</button></div>`).join(""));$("#pB").scrollTop=top;
+ const take=l=>{AU.init();const g={mb:0,cd:0,en:0},t0=titleI();for(const a of l){if(SV.ach[a.id]||a.v()<a.g)continue;SV.ach[a.id]=1;SV.seen["a_"+a.id]=1;const w=achW(a);for(const k in w)g[k]+=w[k]}if(!g.mb&&!g.cd&&!g.en)return;gain(g);upload();AU.play("k_levelup",.7);AU.k("coins",.6);const t1=titleI();toast(t1>t0?`升职了！现在是「${TITLE[t1][1]}」`:`弹珠 +${Math.round(g.mb)}，糖果 +${Math.round(g.cd)}，能量 +${Math.round(g.en)}`);if(t1>t0)AU.play("laugh2",1);drawAch()};
+ on("#pB .ub[data-k]",b=>take([ACH.find(a=>a.id===b.dataset.k)]));on(".at button",b=>{click();aT=+b.dataset.t;drawAch();$("#pB").scrollTop=0});const al=$("#aAll");if(al)al.onclick=()=>take(all.map(q=>q.a));
+ const tg=$("#tG");if(tg)tg.onclick=()=>{AU.init();SV.seen["t"+gf]=1;const g=titleGift(gf);gain(g);upload();AU.play("k_levelup",.8);AU.k("coins",.7);toast(`「${TITLE[gf][1]}」升职礼：弹珠 ${g.mb}，糖果 ${g.cd}，能量 ${g.en}`);drawAch()}}
 $("#achB").onclick=()=>{click();drawAch()};
 
 /* ---------- 每日礼物：云存档读完才能领，领完立刻上云 ---------- */
@@ -208,7 +214,8 @@ async function openEndless(tab){openPanel("无尽模式",`<div class="bossc"><di
 
 /* ---------- 设置 ---------- */
 function vol(){AU.vol(SV.nos?0:.9,SV.nom?0:.38)}
-function drawSet(){openPanel("设置",`<div class="up"><div><b>音乐</b></div><button class="tg${SV.nom?"":" on"}" data-k="nom">${SV.nom?"关":"开"}</button></div><div class="up"><div><b>音效</b></div><button class="tg${SV.nos?"":" on"}" data-k="nos">${SV.nos?"关":"开"}</button></div><div class="up"><div><b>云存档</b><p id="clT">${cloudTxt()}</p></div><button class="ub" id="cSync">同步</button></div>${TEST?`<div class="up"><div><b>试玩：全部解锁</b><p>关卡、难度、伙伴全开，战力按关卡推荐来</p></div><button class="tg${SV.all?" on":""}" data-k="all">${SV.all?"开":"关"}</button></div><div class="up"><div><b>试玩：送一堆东西</b><p>弹珠 500、糖果 2000、金币 2000、能量 600</p></div><button class="ub" id="give">领取</button></div>`:""}<p class="cnt">奶蛙冒险队 v${VER}　奶蛙工作室</p>`);
+function drawSet(){openPanel("设置",`<div class="up"><div><b>音乐</b></div><button class="tg${SV.nom?"":" on"}" data-k="nom">${SV.nom?"关":"开"}</button></div><div class="up"><div><b>音效</b></div><button class="tg${SV.nos?"":" on"}" data-k="nos">${SV.nos?"关":"开"}</button></div><div class="up"><div><b>云存档</b><p id="clT">${cloudTxt()}</p></div><button class="ub" id="cSync">同步</button></div>${TEST?`<div class="up"><div><b>试玩：全部解锁</b><p>关卡、难度、伙伴全开，战力按关卡推荐来</p></div><button class="tg${SV.all?" on":""}" data-k="all">${SV.all?"开":"关"}</button></div><div class="up"><div><b>试玩：送一堆东西</b><p>弹珠 500、糖果 2000、金币 2000、能量 600</p></div><button class="ub" id="give">领取</button></div>`:""}<div class="up"><div><b>震动</b><p>安卓手机打中怪会震一下</p></div><button class="tg${SV.nov?"":" on"}" data-k="nov">${SV.nov?"关":"开"}</button></div><p class="cnt" id="pk">奶蛙冒险队 v${VER}　奶蛙工作室</p>`);
+ let pk=0;$("#pk").onclick=()=>{AU.init();AU.play(pk%2?"gaga":"laugh1",.8);if(++pk===10){SV.st.poke=1;save();achScan()}};
  on(".tg",b=>{SV[b.dataset.k]=SV[b.dataset.k]?0:1;if(b.dataset.k==="all"&&!SV.all){SV.team=SV.team.map((k,i)=>SV.own[k]?k:blankSV().team[i]);fixD()}save();vol();click();drawSet()});$("#cSync").onclick=async()=>{click();if(CLOUD==="off")return toast("在 B站 里打开才有云存档");if(CLOUD==="wait")return cloudLoad();await upload();toast(cloudTxt())};if(TEST)$("#give").onclick=()=>{click();gain({mb:500,cd:2000,co:2000,en:600});toast("都给你了")}}
 $("#setB").onclick=()=>{click();drawSet()};
 

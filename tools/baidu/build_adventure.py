@@ -12,7 +12,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));SRC="/home/claude/naiwa-adventur
 shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT+"/img");os.makedirs(OUT+"/sfx")
 rd=lambda p:open(p,encoding="utf8").read()
 def wr(n,s):open(OUT+"/"+n,"w",encoding="utf8").write(s)
-F={n:rd(SRC+"/"+n) for n in["index.html","style.css","audio.js","lore.js","data.js","data2.js","game.js","meta.js","pinball.js"]}
+F={n:rd(SRC+"/"+n) for n in["index.html","style.css","audio.js","lore.js","data.js","data2.js","game.js","meta.js","pinball.js","guide.js","feats.js"]}
 def sub(n,a,b,c=1):
     assert F[n].count(a)==c,(n,a[:70],F[n].count(a));F[n]=F[n].replace(a,b)
 def cut(n,a,z,b):
@@ -76,12 +76,14 @@ cut("meta.js",'document.querySelectorAll(".tabs button").forEach((b,i)=>b.onclic
 cut("meta.js",'<div class="up"><div><b>云存档</b>',"${TEST?",'<div class="up"><div><b>存档</b><p>自动存在这台手机上</p></div></div>')
 cut("meta.js",'$("#cSync").onclick=',"if(TEST)","")
 F["meta.js"]=F["meta.js"].replace("每周讨伐、无尽、设置","每周讨伐、无尽、设置").replace("，全服进度 = 榜上前 100 名加起来","").replace("交到 2 号榜","算奖励")
-i=F["meta.js"].index('${TEST?`');j=F["meta.js"].index('`:""}<p class="cnt">奶蛙冒险队 v',i);F["meta.js"]=F["meta.js"][:i]+F["meta.js"][j+5:]
+i=F["meta.js"].index('${TEST?`');j=F["meta.js"].index('`:""}<div class="up"><div><b>震动</b>',i);F["meta.js"]=F["meta.js"][:i]+F["meta.js"][j+5:]
 F["meta.js"]=re.sub(r"\n /\* 0\.2\.1 的试玩.*?\*/","",F["meta.js"])
 i=F["meta.js"].index('if(TEST)$("#give")');j=F["meta.js"].index("\n",i);F["meta.js"]=F["meta.js"][:i]+"}"+F["meta.js"][j:]
 F["meta.js"]=re.sub(r"const TEST=0;.*","const TEST=0;",F["meta.js"]).replace("：云存档读完才能领，领完立刻上云","")
 sub("meta.js",'if(CLOUD==="wait")return toast("云存档还在读，等几秒再领");',"");sub("meta.js",'if(CLOUD==="wait")return toast("云存档还在读，等几秒");',"")
 F["game.js"]=re.sub(r"/\* 安全区：.*?\*/","/* 安全区：顶部、底部让出多少 */",F["game.js"])
+cut("meta.js",'<div class="up"><div><b>震动</b>','<p class="cnt" id="pk">',"")
+sub("game.js","try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}","")
 sub("data2.js","次全服讨伐","次每周讨伐")
 for n in F:wr(n,F[n])
 for n in list(F)+["sound.js","safe.js"]:

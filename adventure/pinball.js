@@ -10,7 +10,7 @@ function pinNew(){const pegs=[];for(let r=0;r<4;r++)for(let c=0;c<(r%2?8:7);c++)
  for(const[x,y]of[[62,MY-10],[298,MY-10]])pegs.push({x,y,r:19,h:0,b:1});P0={t:0,pegs,balls:[],parts:[],txt:[],mx:180,mo:0,cool:0,aim:null,fever:0,jk:0,gain:{cd:0,co:0,en:0},hit:PSL.map(()=>0)};glow();return P0}
 function glow(){const a=P0.pegs.filter(p=>!p.b);for(let i=0;i<4;i++)a[Math.floor(Math.random()*a.length)].g=1}
 function pay(k,n,b,x,y,big){const m=(k==="en"?Math.ceil(Math.sqrt(b.bet)):b.bet)*(P0.fever>0?2:1);n*=m; /* 能量按根号给，不然大注会把扭蛋一下抽空 */P0.gain[k]+=n;SV[k]+=n;P0.txt.push({x,y,s:`${PN[k]} +${n}`,c:PC[k],t:1,big});if(!P0.sim){P0.dirty=1}}
-function launch(v){if(P0.cool>0)return;if(!P0.sim){if(SV.mb<bet){AU.k("tick",.5,.7);return toast("弹珠不够，打关卡能赚")}SV.mb-=bet;P0.dirty=1;AU.twang(v.p);AU.k("whoosh",.4,1.2)}
+function launch(v){if(P0.cool>0)return;if(!P0.sim){if(SV.mb<bet){AU.k("tick",.5,.7);return toast("弹珠不够，打关卡能赚")}SV.mb-=bet;SV.st.pin=(SV.st.pin||0)+1;P0.dirty=1;AU.twang(v.p);AU.k("whoosh",.4,1.2)}
  P0.cool=.22;const s=170+v.p*560;P0.balls.push({x:180,y:46,vx:v.dx*s,vy:v.dy*s,r:7.5,bet,tr:[],t:0})}
 function pStep(dt){const G=P0;G.t+=dt;G.cool-=dt;if(G.fever>0)G.fever-=dt;G.mx=180+Math.sin(G.t*.95)*92;G.mo=Math.max(0,G.mo-dt*2);for(const p of G.pegs)p.h=Math.max(0,p.h-dt*5);for(let i=0;i<7;i++)G.hit[i]=Math.max(0,G.hit[i]-dt*2.5);
  for(const b of G.balls){b.t+=dt;b.tr.push([b.x,b.y]);if(b.tr.length>9)b.tr.shift();const N=4,h=dt/N;for(let q=0;q<N&&!b.dead;q++){b.vy+=680*h;b.x+=b.vx*h;b.y+=b.vy*h;
@@ -50,5 +50,5 @@ pc.addEventListener("pointerdown",e=>{AU.init();if(!P0)return;P0.aim=pinPt(e);tr
 pc.addEventListener("pointerup",()=>{const v=pinVec();if(P0)P0.aim=null;if(v)launch(v)});pc.addEventListener("pointercancel",()=>{if(P0)P0.aim=null});
 let pLast=0,pUI=0;function pinLoop(t){if(!P0||$("#pin").hidden){P0=null;return}requestAnimationFrame(pinLoop);const dt=Math.min(.034,(t-pLast)/1000);pLast=t;pStep(dt);pinDraw();if(t-pUI>120){pUI=t;$("#pCur").innerHTML=cur4()}if(P0.dirty&&!P0.balls.length){P0.dirty=0;save()}}
 function drawBet(){$("#bets").innerHTML=[1,5,20,100].map(b=>`<button class="${b===bet?"on":""}" data-b="${b}">${b} 颗</button>`).join("");on("#bets button",b=>{click();bet=+b.dataset.b;drawBet()})}
-$("#pinB").onclick=async()=>{click();await need(["bg_low3","nw"]);show("pin");BGM.set("pin");pinNew();drawBet();$("#pCur").innerHTML=cur4();pinSize();pLast=performance.now();requestAnimationFrame(pinLoop);if(!SV.seen.pin){SV.seen.pin=1;save();toast("按住往下拖：方向是角度，拖得越远越用力")}};
+$("#pinB").onclick=async()=>{click();await need(["bg_low3","nw"]);show("pin");BGM.set("pin");pinNew();drawBet();$("#pCur").innerHTML=cur4();pinSize();pLast=performance.now();requestAnimationFrame(pinLoop);if(!SV.seen.pin){SV.seen.pin=1;save();if(SV.tu>=9)toast("按住往下拖：方向是角度，拖得越远越用力")}};
 $("#pinX").onclick=()=>{click();if(P0&&P0.dirty)save();P0=null;goMap()};addEventListener("resize",()=>{if(P0)pinSize()});

@@ -1,0 +1,15 @@
+// 扮新玩家：只点引导高亮的地方，从第一次打开走到教学结束。node guide.cjs [网址] [宽] [高] [截图前缀]
+const {chromium}=require('playwright');(async()=>{const[,,url='http://localhost:8898/index.html',w='390',h='844',pre='/tmp/w/g']=process.argv;const b=await chromium.launch();const c=await b.newContext({viewport:{width:+w,height:+h},hasTouch:true,isMobile:true});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message+(e.stack||'').split('\n')[1]));
+await p.route('**/toy-sdk.js',r=>r.fulfill({body:'',contentType:'text/javascript'}));await p.goto(url);let seen=[],n=0,stuck=0,lastT='';const t0=Date.now();
+while(Date.now()-t0<230000){const s=await p.evaluate(()=>{const E=document.querySelector('#coach'),B=E.querySelector('.bub').getBoundingClientRect(),r=gdRect(),f=S&&!S.over&&S.foes.filter(f=>!f.dead&&f.sp>=1).sort((a,b)=>b.y-a.y)[0];const cv_=cv.getBoundingClientRect();return{tu:SV.tu,on:!E.hidden,t:E.querySelector('p').textContent,ok:!E.querySelector('.ok').hidden,lock:GD.lock,r:r&&{x:r.x+r.w/2,y:r.y+r.h/2},b:[B.top,B.bottom],ov:r&&!(B.bottom<r.y||B.top>r.y+r.h),fight:!!(S&&!S.over),pick:!document.querySelector('#pick').hidden,pin:!document.querySelector('#pin').hidden,end:!document.querySelector('#end').hidden,card:!document.querySelector('#card').hidden,map:!document.querySelector('#map').hidden,f:f&&{x:f.x,y:f.y},W,SY,cx:cv_.left,rl:S&&S.reload,over:S&&S.over,star:cnt(SV.star)}});
+ if(s.tu>=9&&!s.on)break;
+ if(s.on&&s.t!==lastT){lastT=s.t;seen.push(`${s.lock?'[锁]':''}${s.t}${s.ov?' ！！气泡挡住目标':''}${s.b[0]<0||s.b[1]>+h?' ！！出屏幕':''}`);await p.waitForTimeout(350);await p.screenshot({path:`${pre}${String(++n).padStart(2,'0')}.png`});continue}
+ if(s.on&&s.lock){if(s.ok)await p.tap('#coach .ok');else if(s.r)await p.touchscreen.tap(s.r.x,s.r.y);await p.waitForTimeout(250);continue}
+ if(s.pick){await p.waitForTimeout(150);await p.locator('#pickC button').first().tap().catch(()=>{});continue}
+ if(s.pin){const r=await p.locator('#pcv').boundingBox();await p.mouse.move(r.x+r.width/2,r.y+60);await p.mouse.down();await p.mouse.move(r.x+r.width/2+20,r.y+150,{steps:3});await p.mouse.up();await p.waitForTimeout(500);continue}
+ if(s.fight&&s.f&&s.rl<=0){let dx=s.f.x-s.W/2,dy=s.f.y+12-(s.SY-30);const l=Math.hypot(dx,dy);const X=s.cx+s.W/2,Y=s.SY-60;await p.mouse.move(X,Y);await p.mouse.down();await p.mouse.move(X-dx/l*125,Y-dy/l*125,{steps:3});await p.mouse.up();await p.waitForTimeout(200);continue}
+ if(s.end){await p.tap(s.star?'#nextL':'#again').catch(()=>{});await p.waitForTimeout(400);continue}
+ if(s.card){await p.tap('#go').catch(()=>{});await p.waitForTimeout(400);continue}
+ if(s.map&&!s.on){const l=await p.evaluate(()=>{for(let i=0;i<3;i++)if(!SV.star[i])return i;return -1});if(l>=0)await p.tap(`.nd[data-l="${l}"]`).catch(()=>{})}
+ await p.waitForTimeout(200)}
+console.log(seen.join('\n'));console.log(await p.evaluate(()=>JSON.stringify({tu:SV.tu,star:cnt(SV.star),slot:SV.slot,own:cnt(SV.own),mb:SV.mb,cd:SV.cd,en:SV.en,st:SV.st,ach:AP.q.length})),Math.round((Date.now()-t0)/1000)+'s','err',er);await p.screenshot({path:pre+'99.png'});await b.close()})()
