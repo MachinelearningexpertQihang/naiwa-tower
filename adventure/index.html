@@ -3,46 +3,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>奶蛙冒险队</title>
-<style>
-html,body{margin:0;height:100%;background:#0d0a14;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:-apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif}
-#cv{position:fixed;left:50%;top:0;height:100%;transform:translateX(-50%);touch-action:none;display:block}
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,6,16,.72);color:#fff;z-index:5;text-align:center;padding:24px}
-.ov[hidden]{display:none}
-.ov h1{margin:0;font-size:40px;font-weight:900;letter-spacing:.06em;color:#ffe07a;text-shadow:0 3px 0 #6a3a00,0 0 24px rgba(255,200,80,.5)}
-.ov p{margin:0;color:#e8dff5;font-size:15px;line-height:1.6}
-.stars{font-size:46px;letter-spacing:8px;color:#5a4a70}.stars b{color:#ffd23e;text-shadow:0 0 16px rgba(255,210,60,.8)}
-.ob{height:54px;padding:0 34px;border:0;border-radius:999px;font:900 19px -apple-system,"PingFang SC",sans-serif;color:#5a2e00;background:linear-gradient(180deg,#ffe58a,#ffb21f);box-shadow:0 5px 0 #9a5a00,0 12px 24px rgba(0,0,0,.4)}
-.ob:active{transform:translateY(3px);box-shadow:0 2px 0 #9a5a00}
-.rw{display:flex;gap:10px;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff}
-.rw img{width:30px;height:30px;object-fit:contain}
-
-.card{width:min(360px,92vw);padding:20px 18px 22px;border-radius:22px;background:linear-gradient(180deg,#2a1d3a,#160f22);box-shadow:0 0 0 1.5px rgba(255,224,122,.45),0 24px 60px rgba(0,0,0,.6);text-align:center}
-.card .ch{font-size:12px;letter-spacing:.3em;color:#c9b27a}.card h1{font-size:34px;margin:4px 0 2px}
-.card h3{margin:16px 0 8px;font-size:13px;color:#e8dff5;font-weight:800;text-align:left}
-.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
-.fo,.tm{position:relative;width:52px;height:56px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.fo img,.tm img{width:42px;height:42px;object-fit:contain}.fo i,.tm i{position:absolute;right:-3px;top:-3px;width:16px;height:16px;border-radius:50%;font-style:normal;font-size:9px;font-weight:900;color:#fff;line-height:16px;box-shadow:0 0 0 2px #1d1430}
-.fo.boss{width:64px;box-shadow:inset 0 0 0 1.5px #ff6a8a;background:rgba(255,80,120,.12)}.fo.boss b{position:absolute;bottom:-7px;font-size:9px;padding:1px 6px;border-radius:6px;background:#ff5a7a;color:#fff}
-.tm{width:auto;min-width:52px;height:auto;padding:4px 6px 4px}.tm small{font-size:9px;color:#c9b8e0;white-space:nowrap}
-.ov.end .stars b{display:inline-block;color:#4a3a60;transform:scale(.4);opacity:.6;animation:stIn .5s cubic-bezier(.2,1.8,.4,1) forwards}
-.ov.end .stars b.on{color:#ffd23e;text-shadow:0 0 18px rgba(255,210,60,.9)}
-@keyframes stIn{to{transform:scale(1);opacity:1}}
-.ov.lose h1{color:#ff9aa8}
-.res{display:flex;gap:10px}.res div{min-width:84px;padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:2px}
-.res em{font-style:normal;font-size:24px;font-weight:900;color:#fff}.res small{font-size:11px;color:#c9b8e0}
-.mb{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#8fe0ff 40%,#2a8ad0)}
-.andi{width:90px;animation:hop 1s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-8px)}}
-.ob.dim{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
-</style>
+<link rel="stylesheet" href="style.css">
 </head><body>
 <canvas id="cv"></canvas>
-<div class="ov" id="start"><div class="card"><div class="ch">第 1 章 · 泥沼</div><h1>1-5 泥沼深处</h1><p>守住奶蛙窝，打倒沼泽之王</p>
- <h3>出现的敌人</h3><div class="row" id="foes"></div><h3>出战队伍</h3><div class="row" id="team"></div>
- <p style="margin-top:14px;font-size:12px;opacity:.7">属性克制：水 › 火 › 木 › 土 › 雷 › 水</p><button class="ob" id="go" style="margin-top:12px">出 战</button><p style="font-size:10px;opacity:.4;margin-top:8px">原型 v0.0.3</p></div></div>
-<div class="ov end" id="end" hidden><img class="andi" src="img/andi.webp" alt=""><h1 id="endT">胜利！</h1><div class="stars" id="endS"></div><div class="res" id="endR"></div><p id="endP"></p><button class="ob" id="again">再打一次</button></div>
-<div class="ov" id="pause" hidden><h1>暂停</h1><button class="ob" id="resume">继续</button><button class="ob dim" id="restart">重新开始</button></div>
+<div class="ov" id="map" hidden>
+ <header><b class="lg">奶蛙冒险队</b><span class="cn"><b class="sy">★</b><b id="stN">0</b></span><span class="cn"><span class="mb"></span><b id="mbN">0</b></span><button id="muB" aria-label="声音">♪</button></header>
+ <div class="chh"><button id="prev" aria-label="上一章">‹</button><div><small id="chI">第 1 章</small><h1 id="chN">泥沼</h1><span class="cs"><b class="sy">★</b><i id="chS"></i></span></div><button id="next" aria-label="下一章">›</button></div>
+ <div id="nodes"></div>
+ <nav><button id="teamB"><img src="img/kn.webp" alt=""><b>队伍</b><small>花弹珠升级</small><em id="upDot" hidden></em></button><button id="bookB"><img src="img/e_v_brock.webp" alt=""><b>首领图鉴</b><small>29 个首领</small></button><button id="endB"><img src="img/xsr.webp" alt=""><b>无尽</b><small id="endL"></small></button></nav>
+ <button id="allB" hidden></button><span class="ver">v0.1.0</span>
+</div>
+<div class="ov dimbg" id="card" hidden><div class="card"><button class="cx" id="cX" aria-label="关闭">×</button><small id="cCh"></small><h1 id="cT"></h1><div id="cBoss"></div>
+ <h3>出现的敌人</h3><div class="row" id="foes"></div><h3>出战队伍</h3><div class="row" id="team"></div><p id="cRec"></p><p class="ke">克制：水 › 火 › 木 › 土 › 雷 › 水</p><button class="ob" id="go">出 战</button></div></div>
+<div class="ov end" id="end" hidden><img class="andi" src="img/andi.webp" alt=""><h1 id="endT"></h1><div class="stars" id="endS"></div><div class="res" id="endR"></div><p id="endP"></p><button class="ob" id="nextL">下一关</button><div class="two"><button class="ob" id="again">再打一次</button><button class="ob dim" id="toMap">回地图</button></div></div>
+<div class="ov dimbg" id="pause" hidden><h1>暂停</h1><button class="ob" id="resume">继续</button><button class="ob dim" id="restart">重新开始</button><button class="ob dim" id="toMap2">回地图</button></div>
+<div class="ov dimbg" id="panel" hidden><div class="pan"><header><h2 id="pT"></h2><button class="cx" id="pX" aria-label="关闭">×</button></header><div id="pB"></div></div></div>
+<div id="toast"></div>
 <script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
-<script src="sx.js"></script>
-<script src="audio.js"></script>
-<script src="game.js"></script>
+<script src="sx.js"></script><script src="audio.js"></script><script src="lore.js"></script><script src="data.js"></script><script src="game.js"></script><script src="meta.js"></script>
 </body></html>
