@@ -1,0 +1,126 @@
+#food|吃喝|干饭人必备
+R|egg|/eɡ/|n.|鸡蛋|I had two eggs for breakfast.|我早饭吃了两个鸡蛋。|谚语|Don't put all your eggs in one basket.|别把鸡蛋放在一个篮子里。|eg
+R|milk|/mɪlk/|n.|牛奶|Can you buy some milk on your way home?|回家路上能买点牛奶吗？|谚语|Don't cry over spilled milk.|牛奶洒了哭也没用。（过去的事别纠结）|c7
+R|hungry|/ˈhʌŋɡri/|adj.|饿的|I'm so hungry I can't think.|我饿得没法思考。|口语|I'm so hungry I could eat a horse.|我饿得能吃下一匹马。|i4
+R|cake|/keɪk/|n.|蛋糕|She ate the whole cake by herself.|她一个人吃掉了整个蛋糕。|俗语|It's a piece of cake.|小菜一碟。（太简单了）|c1
+R|tea|/tiː/|n.|茶|Would you like a cup of tea?|要来杯茶吗？|俗语|It's not my cup of tea.|这不是我的菜。（不合我口味）|e_v_pot
+R|bread|/bred/|n.|面包|This bread is still warm.|这面包还是热的。|俗语|Teaching is my bread and butter.|教书是我吃饭的本事。|e_msy
+R|apple|/ˈæpəl/|n.|苹果|An apple fell on his head.|一个苹果砸到了他头上。|谚语|An apple a day keeps the doctor away.|一天一苹果，医生远离我。|fcap
+R|soup|/suːp/|n.|汤|Be careful, the soup is hot.|小心，汤很烫。|口语|This soup really hits the spot.|这汤喝下去太舒服了。|e_xsk
+UR|spicy|/ˈspaɪsi/|adj.|辣的|Is this noodle soup spicy?|这个汤面辣吗？|口语|I can't handle spicy food.|我吃不了辣。|xcf
+UR|coffee|/ˈkɔːfi/|n.|咖啡|I need a coffee before I can think.|我得先喝杯咖啡才能思考。|口语|Let's grab a coffee sometime.|改天一起喝杯咖啡吧。|facc
+UR|dessert|/dɪˈzɜːrt/|n.|甜点|What do you have for dessert?|甜点有什么？|口语|There's always room for dessert.|甜点总是装得下的。（甜品是另一个胃）|c6
+UR|snack|/snæk/|n.|零食|He hides snacks under his pillow.|他把零食藏在枕头底下。|口语|I'm just having a little snack.|我就随便垫一口。|fbmt
+UR|delicious|/dɪˈlɪʃəs/|adj.|美味的|This dumpling is delicious!|这饺子太好吃了！|口语|My mouth is watering.|我口水都流出来了。|m4
+UR|takeout|/ˈteɪkaʊt/|n.|外卖|Let's just order takeout tonight.|今晚就点外卖吧。|口语|I'm too lazy to cook.|我懒得做饭。|fgmt
+UR|leftovers|/ˈleftoʊvərz/|n.|剩菜|We're having leftovers for lunch.|我们午饭吃剩菜。|谚语|Waste not, want not.|不浪费，就不会缺。|ppo
+UR|recipe|/ˈresəpi/|n.|菜谱；配方|Could you send me the recipe?|能把菜谱发我吗？|俗语|That's a recipe for disaster.|这么搞肯定要出事。|e_dghw
+SR|craving|/ˈkreɪvɪŋ/|n.|嘴馋；渴望|I have a craving for fried chicken.|我突然好想吃炸鸡。|口语|I've been craving hot pot all week.|我馋火锅馋了一整个星期。|ckg
+SR|appetite|/ˈæpɪtaɪt/|n.|胃口|I lost my appetite after that movie.|看完那部电影我没胃口了。|口语|Don't spoil your appetite.|别吃零食吃得待会儿吃不下饭。|m2
+SR|starving|/ˈstɑːrvɪŋ/|adj.|饿坏了|When is dinner? I'm starving!|什么时候吃饭？我饿坏了！|谚语|Hunger is the best sauce.|饿的时候吃什么都香。|ctcc
+SSR|binge|/bɪndʒ/|v.|一口气停不下来地做|We binged the whole show in one night.|我们一晚上把整部剧刷完了。|口语|I'm going to binge-watch it this weekend.|这周末我要一口气刷完它。|e_dm
+#mood|心情|今天感觉怎么样
+R|happy|/ˈhæpi/|adj.|开心的|I'm so happy to see you!|见到你太开心了！|俗语|I'm on cloud nine.|我开心得飘上了云。|i5
+R|sad|/sæd/|adj.|难过的|Why do you look so sad?|你怎么看起来这么难过？|口语|Cheer up! It's not the end of the world.|振作点！又不是世界末日。|fj
+R|angry|/ˈæŋɡri/|adj.|生气的|Please don't be angry with me.|别生我的气嘛。|口语|He really gets on my nerves.|他真的很让我心烦。|i3
+R|tired|/ˈtaɪərd/|adj.|累的|I'm too tired to move.|我累得不想动。|口语|I'm running on empty.|我已经没电了。（累到透支）|xc
+R|love|/lʌv/|v.|爱；很喜欢|I love rainy mornings.|我很喜欢下雨的早晨。|谚语|Love is blind.|爱情使人盲目。|xb
+R|laugh|/læf/|v.|大笑|You always make me laugh.|你总能逗我笑。|谚语|He who laughs last laughs best.|笑到最后的才笑得最好。|n3
+R|cry|/kraɪ/|v.|哭|It's okay to cry.|想哭就哭吧，没关系。|口语|I need a shoulder to cry on.|我想找个肩膀靠一靠。|hs
+R|fear|/fɪr/|n.|害怕；恐惧|She has a fear of spiders.|她怕蜘蛛。|口语|Face your fears.|直面你害怕的东西。|ctw
+UR|bored|/bɔːrd/|adj.|无聊的|I'm so bored. Let's do something.|好无聊，找点事做吧。|口语|I'm bored to death.|我快无聊死了。|n2
+UR|nervous|/ˈnɜːrvəs/|adj.|紧张的|I always get nervous before a test.|考试前我总是很紧张。|俗语|I have butterflies in my stomach.|我肚子里像有蝴蝶在飞。（紧张得不行）|msf
+UR|proud|/praʊd/|adj.|骄傲的；自豪的|I'm so proud of you.|我真为你骄傲。|口语|Give yourself a pat on the back.|夸夸你自己吧。|np
+UR|lonely|/ˈloʊnli/|adj.|孤单的|The city can feel lonely at night.|夜里的城市会让人觉得孤单。|口语|You're not alone.|你不是一个人。|nx
+UR|jealous|/ˈdʒeləs/|adj.|嫉妒的|Are you jealous of my new phone?|你是不是嫉妒我的新手机？|谚语|The grass is always greener on the other side.|别人家的草总是更绿。|fjap
+UR|calm|/kɑːm/|adj.|平静的|Take a deep breath and stay calm.|深呼吸，保持冷静。|口语|Keep calm and carry on.|保持冷静，继续前进。|m6
+UR|awkward|/ˈɔːkwərd/|adj.|尴尬的|There was an awkward silence.|空气突然安静，好尴尬。|口语|Well, this is awkward.|呃，这就有点尴尬了。|m5
+UR|surprise|/sərˈpraɪz/|n.|惊喜；惊讶|We have a surprise for you.|我们给你准备了一个惊喜。|口语|You caught me by surprise.|你吓了我一跳。（完全没想到）|e_v_mimic2
+SR|grateful|/ˈɡreɪtfəl/|adj.|感激的|I'm grateful for your help.|谢谢你帮我。|口语|I owe you one.|我欠你一个人情。|an
+SR|overwhelmed|/ˌoʊvərˈwelmd/|adj.|扛不住的；被压垮的|I feel overwhelmed by all this work.|这么多活压得我喘不过气。|口语|I have too much on my plate.|我手上的事太多了。|e_v_bfour
+SR|embarrassed|/ɪmˈbærəst/|adj.|难为情的|I was so embarrassed I wanted to hide.|我尴尬得想钻地缝。|口语|I've never been so embarrassed in my life.|我这辈子没这么丢脸过。|msp
+SSR|nostalgic|/nɑːˈstældʒɪk/|adj.|怀旧的|This song makes me nostalgic.|这首歌让我很怀念从前。|俗语|That song takes me down memory lane.|那首歌把我带回了从前。|e_timefrog
+#life|日常|睁眼就能用上
+R|bed|/bed/|n.|床|I don't want to get out of bed.|我不想起床。|口语|I got up on the wrong side of the bed.|我今天起床气很大。|egd
+R|rain|/reɪn/|n.|雨|Take an umbrella. It looks like rain.|带把伞，看着要下雨。|俗语|I'll take a rain check.|这次先欠着，下次吧。|e_v_swampfrog
+R|time|/taɪm/|n.|时间|What time is it?|现在几点了？|谚语|Better late than never.|迟做总比不做好。|e_timefrog
+R|phone|/foʊn/|n.|手机；电话|I can't find my phone.|我找不到手机了。|口语|My phone is about to die.|我手机快没电了。|hp
+R|sleep|/sliːp/|v.|睡觉|Did you sleep well?|睡得好吗？|口语|Let me sleep on it.|让我想一晚再决定。|dgf
+R|clean|/kliːn/|v.|打扫|I'll clean my room tomorrow.|我明天再收拾房间。|口语|I want a clean slate.|我想重新开始。|bn
+R|shoe|/ʃuː/|n.|鞋|Your shoe is untied.|你鞋带散了。|俗语|Put yourself in my shoes.|你换到我的位置想一想。|hrcc
+R|home|/hoʊm/|n.|家|Text me when you get home.|到家给我发消息。|谚语|There's no place like home.|哪里都不如自己家。|e_nw
+UR|weekend|/ˈwiːkend/|n.|周末|What are you doing this weekend?|这周末你干嘛？|口语|Thank goodness it's Friday!|谢天谢地，终于周五了！|m3
+UR|shower|/ˈʃaʊər/|n.|淋浴|I sing in the shower.|我洗澡的时候唱歌。|口语|I'm going to take a quick shower.|我去冲个澡，很快。|fcsk
+UR|traffic|/ˈtræfɪk/|n.|交通；车流|Sorry, I'm stuck in traffic.|不好意思，我堵在路上了。|口语|Traffic is a nightmare today.|今天堵得像噩梦。|e_hrar
+UR|laundry|/ˈlɔːndri/|n.|要洗的衣服|I have a mountain of laundry.|我有一座山那么多的脏衣服。|俗语|Don't air your dirty laundry in public.|家丑不可外扬。|fgsk
+UR|neighbor|/ˈneɪbər/|n.|邻居|My neighbor plays the drums at midnight.|我邻居半夜打鼓。|谚语|Good fences make good neighbors.|篱笆扎得牢，邻居处得好。|e_dgcc
+UR|weather|/ˈweðər/|n.|天气|The weather is perfect today.|今天天气好极了。|俗语|I'm feeling under the weather.|我有点不舒服。|e_v_m_icefire
+UR|habit|/ˈhæbɪt/|n.|习惯|Reading before bed is a good habit.|睡前看书是个好习惯。|谚语|Old habits die hard.|老习惯很难改。|fbcc
+UR|errand|/ˈerənd/|n.|跑腿的小事|I have a few errands to run.|我有几件小事要去办。|口语|I'm out running errands.|我正在外面跑腿办事。|e_msy
+SR|nap|/næp/|n.|小睡；打盹|I'm going to take a nap.|我去眯一会儿。|口语|A short nap works wonders.|眯一小会儿，效果惊人。|ctp
+SR|messy|/ˈmesi/|adj.|乱糟糟的|My room is messy, but I know where everything is.|我房间很乱，但东西在哪我都知道。|口语|Sorry about the mess.|不好意思，家里有点乱。|e_v_pp
+SR|exhausted|/ɪɡˈzɔːstɪd/|adj.|累瘫的|I was exhausted after moving house.|搬完家我累瘫了。|口语|I'm going to hit the hay.|我要去睡了。|xsk
+SSR|procrastinate|/prəˈkræstɪneɪt/|v.|拖延|Stop procrastinating and start writing.|别拖了，快开始写。|谚语|Never put off till tomorrow what you can do today.|今日事，今日毕。|bx
+#work|搞钱|打工人的词
+R|money|/ˈmʌni/|n.|钱|I spent all my money on games.|我把钱都花在游戏上了。|谚语|Money doesn't grow on trees.|钱不是大风刮来的。|ppj
+R|job|/dʒɑːb/|n.|工作|She got a new job last week.|她上周找到了新工作。|口语|Good job!|干得漂亮！|n1
+R|boss|/bɔːs/|n.|老板|My boss is in a good mood today.|老板今天心情不错。|口语|You're the boss.|你说了算。|hg
+R|busy|/ˈbɪzi/|adj.|忙的|Are you busy right now?|你现在忙吗？|俗语|I'm as busy as a bee.|我忙得像只蜜蜂。|dgy
+R|free|/friː/|adj.|免费的；有空的|Are you free tonight?|今晚有空吗？|谚语|There's no such thing as a free lunch.|天下没有免费的午餐。|m4
+R|cheap|/tʃiːp/|adj.|便宜的|These shoes were really cheap.|这双鞋真的很便宜。|口语|Talk is cheap.|光说不练假把式。|egs
+R|idea|/aɪˈdiːə/|n.|主意；想法|That's a great idea!|这主意太棒了！|口语|I have no idea.|我完全不知道。|fjsk
+R|late|/leɪt/|adj.|迟到的|Sorry I'm late.|不好意思我迟到了。|谚语|The early bird catches the worm.|早起的鸟儿有虫吃。|e_v_ck
+UR|expensive|/ɪkˈspensɪv/|adj.|贵的|That bag is too expensive.|那个包太贵了。|俗语|It costs an arm and a leg.|贵得要卖胳膊卖腿。|egj
+UR|meeting|/ˈmiːtɪŋ/|n.|会议|The meeting lasted three hours.|这个会开了三个小时。|口语|This meeting could have been an email.|这会发封邮件就能说完。|e_v_xg
+UR|deadline|/ˈdedlaɪn/|n.|截止时间|The deadline is Friday.|截止时间是周五。|口语|I'm racing against the clock.|我在跟时间赛跑。|e_plague
+UR|salary|/ˈsæləri/|n.|工资|My salary goes to rent and food.|我的工资都交了房租和饭钱。|口语|I'm living paycheck to paycheck.|我是月光族。|dgg
+UR|bargain|/ˈbɑːrɡən/|n.|划算的东西|This jacket was a real bargain.|这件外套真的捡了便宜。|口语|What a steal!|这也太划算了！|msj
+UR|email|/ˈiːmeɪl/|n.|电子邮件|Did you get my email?|你收到我的邮件了吗？|口语|I'll get back to you soon.|我稍后回复你。|e_msg
+UR|teamwork|/ˈtiːmwɜːrk/|n.|团队合作|Good teamwork made it possible.|好的配合让它成了。|谚语|Two heads are better than one.|两个脑袋比一个强。|e_v_jx_dual
+UR|quit|/kwɪt/|v.|辞职；放弃|He quit his job to travel.|他辞职去旅行了。|谚语|Winners never quit.|赢家从不放弃。|e_v_brock
+SR|overtime|/ˈoʊvərtaɪm/|n.|加班|I worked overtime every day this week.|我这周天天加班。|口语|Let's call it a day.|今天就到这吧，收工。|vp
+SR|broke|/broʊk/|adj.|没钱的；破产的|I can't go out. I'm broke.|我不能出去玩，我没钱了。|口语|I'm flat broke.|我一毛钱都没有了。|bnp
+SR|promotion|/prəˈmoʊʃn/|n.|升职；促销|She finally got a promotion.|她终于升职了。|口语|Hard work pays off.|努力总有回报。|ckr
+SSR|burnout|/ˈbɜːrnaʊt/|n.|累到心力交瘁|She quit her job because of burnout.|她累到心力交瘁，辞职了。|俗语|Don't burn the candle at both ends.|别两头点蜡烛。（别起早贪黑透支自己）|xch
+#animal|动物|老外最爱拿它们打比方
+R|cat|/kæt/|n.|猫|My cat sleeps on my keyboard.|我的猫睡在我键盘上。|谚语|Curiosity killed the cat.|好奇害死猫。|ct
+R|dog|/dɔːɡ/|n.|狗|The dog is waiting at the door.|狗在门口等着。|谚语|Every dog has its day.|人人都有走运的一天。|dg
+R|horse|/hɔːrs/|n.|马|She learned to ride a horse at six.|她六岁学会了骑马。|俗语|Hold your horses!|别急，等一下！|hr
+R|chicken|/ˈtʃɪkɪn/|n.|鸡；胆小鬼|We keep three chickens in the yard.|我们院子里养了三只鸡。|谚语|Don't count your chickens before they hatch.|蛋还没孵，别急着数鸡。（别高兴太早）|ck
+R|snake|/sneɪk/|n.|蛇|There's a snake in the grass!|草丛里有条蛇！|俗语|He's a snake in the grass.|他是个笑里藏刀的人。|sn
+R|mouse|/maʊs/|n.|老鼠；鼠标|A mouse ran across the kitchen.|一只老鼠跑过厨房。|谚语|When the cat's away, the mice will play.|猫一走，老鼠就开派对。|ms
+R|frog|/frɑːɡ/|n.|青蛙|A little frog is sitting on the leaf.|一只小青蛙坐在叶子上。|俗语|I have a frog in my throat.|我嗓子哑了。（喉咙里有只青蛙）|e_nw
+R|bird|/bɜːrd/|n.|鸟|A bird woke me up this morning.|今早一只鸟把我叫醒了。|谚语|Kill two birds with one stone.|一石二鸟。|e_ckar
+UR|puppy|/ˈpʌpi/|n.|小狗|The puppy chewed my slippers.|小狗把我拖鞋咬了。|口语|Stop giving me those puppy eyes.|别用那种小狗眼神看我。|dgp
+UR|kitten|/ˈkɪtn/|n.|小猫|We found a kitten in the garden.|我们在花园里发现一只小猫。|口语|She's as playful as a kitten.|她像小猫一样爱闹。|cty
+UR|unicorn|/ˈjuːnɪkɔːrn/|n.|独角兽|My sister believes in unicorns.|我妹妹相信有独角兽。|口语|Good roommates are like unicorns.|好室友就像独角兽。（稀有）|hrr
+UR|tail|/teɪl/|n.|尾巴|The dog wags its tail when I come home.|我回家时狗会摇尾巴。|俗语|I've been chasing my tail all day.|我瞎忙了一整天。|dgr
+UR|rat|/ræt/|n.|大老鼠|I saw a huge rat in the subway.|我在地铁里看到一只超大的老鼠。|俗语|I smell a rat.|我觉得这里头有鬼。|msg
+UR|pig|/pɪɡ/|n.|猪|The pig rolled in the mud.|猪在泥里打滚。|俗语|When pigs fly!|等猪会飞再说吧！（不可能）|e_dga
+UR|wild|/waɪld/|adj.|野生的；疯狂的|We saw wild horses on the hill.|我们在山上看到了野马。|俗语|It was a wild goose chase.|白忙活一场。|hrz
+UR|elephant|/ˈelɪfənt/|n.|大象|An elephant never forgets.|大象从不忘事。|俗语|Let's talk about the elephant in the room.|咱们谈谈那件大家都装没看见的事吧。|e_v_m4
+SR|dragon|/ˈdræɡən/|n.|龙|The dragon sleeps on a pile of gold.|龙睡在一堆金子上。|口语|She's fierce as a dragon.|她凶得像条龙。|e_v_bdragon2
+SR|creature|/ˈkriːtʃər/|n.|生物|Strange creatures live in the deep sea.|深海里住着奇怪的生物。|俗语|I'm a creature of habit.|我是个按习惯过日子的人。|e_xcs
+SR|stubborn|/ˈstʌbərn/|adj.|倔的|My little brother is so stubborn.|我弟弟太倔了。|俗语|He's as stubborn as a mule.|他倔得像头骡子。|hrs
+SSR|scapegoat|/ˈskeɪpɡoʊt/|n.|替罪羊；背锅的人|They made him the scapegoat.|他们让他背了锅。|口语|Don't throw me under the bus.|别把我推出去背锅。|e_v_bride2
+#trip|出门|说走就走
+R|go|/ɡoʊ/|v.|去；走|Let's go!|走吧！|口语|I'm good to go.|我准备好了，可以走了。|e_xsr
+R|bus|/bʌs/|n.|公交车|I missed the last bus.|我错过了末班车。|俗语|You missed the boat.|你错过机会了。|e_fhcc
+R|map|/mæp/|n.|地图|Can you show me on the map?|能在地图上指给我看吗？|俗语|This noodle shop put our town on the map.|这家面馆让我们小镇出了名。|ml
+R|sea|/siː/|n.|大海|We could see the sea from our room.|我们从房间就能看到海。|谚语|There are plenty of fish in the sea.|海里的鱼多的是。（天涯何处无芳草）|e_v_seakeeper
+R|star|/stɑːr/|n.|星星|You can see the stars here.|这里能看到星星。|口语|Thank your lucky stars.|你就偷着乐吧。（太走运了）|n4
+R|sun|/sʌn/|n.|太阳|The sun is finally out.|太阳终于出来了。|谚语|Make hay while the sun shines.|趁天晴晒草。（抓住时机）|e_v_gold
+R|road|/roʊd/|n.|路|This road goes to the beach.|这条路通往海滩。|谚语|All roads lead to Rome.|条条大路通罗马。|hrw
+R|ticket|/ˈtɪkɪt/|n.|票|Two tickets, please.|请给我两张票。|口语|That's just the ticket!|正是我想要的！|e_dm
+UR|airport|/ˈerpɔːrt/|n.|机场|How do I get to the airport?|去机场怎么走？|口语|My flight got delayed again.|我航班又延误了。|dgsk
+UR|luggage|/ˈlʌɡɪdʒ/|n.|行李|My luggage is overweight.|我的行李超重了。|俗语|He has a lot of emotional baggage.|他心里装了很多过去的包袱。|fgcc
+UR|lost|/lɔːst/|adj.|迷路的|Excuse me, I think I'm lost.|不好意思，我好像迷路了。|口语|Get lost!|走开！|e_xsw_f
+UR|hotel|/hoʊˈtel/|n.|酒店|The hotel has free breakfast.|酒店有免费早餐。|口语|Make yourself at home.|当自己家一样，别客气。|xg
+UR|beach|/biːtʃ/|n.|海滩|We walked on the beach at sunset.|我们日落时在海滩散步。|口语|Life's a beach.|生活就像海滩。（享受当下）|e_v_m_iceglow
+UR|mountain|/ˈmaʊntn/|n.|山|They climbed the mountain in the snow.|他们在雪里爬上了山。|俗语|Don't make a mountain out of a molehill.|别小题大做。|e_v_snowk2
+UR|adventure|/ədˈventʃər/|n.|冒险|Every trip is an adventure.|每次旅行都是冒险。|谚语|Nothing ventured, nothing gained.|不入虎穴，焉得虎子。|e_v_general_f
+UR|passport|/ˈpæspɔːrt/|n.|护照|Don't forget your passport.|别忘了护照。|口语|Better safe than sorry.|小心点总比后悔强。|hrg
+SR|souvenir|/ˌsuːvəˈnɪr/|n.|纪念品|I bought a souvenir for my mom.|我给妈妈买了个纪念品。|口语|It's the thought that counts.|心意最重要。|egar
+SR|scenery|/ˈsiːnəri/|n.|风景|The scenery here is amazing.|这里的风景太美了。|口语|I need a change of scenery.|我得换个环境透透气。|hre
+SR|jet lag|/ˈdʒet læɡ/|n.|时差反应|I still have jet lag.|我时差还没倒过来。|口语|I'm wide awake at three a.m.|我凌晨三点还精神得很。|ctf
+SSR|wanderlust|/ˈwɑːndərlʌst/|n.|想到处走走的心|Her wanderlust took her to forty countries.|她爱闯荡的心带她去了四十个国家。|俗语|I have itchy feet.|我脚痒了。（又想出门旅行了）|yjx

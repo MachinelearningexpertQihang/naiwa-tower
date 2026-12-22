@@ -1,0 +1,14 @@
+// node tools/look.cjs 目录 宽 高 → /tmp/w_*.png；完整走一遍：首页→撕包→5 张卡→10 题→结算→各页
+const pw=require(process.env.PW||'playwright');(async()=>{const[,,dir,W=390,H=844,shots='1']=process.argv;const b=await pw.chromium.launch();const p=await b.newPage({viewport:{width:+W,height:+H},deviceScaleFactor:1.5,hasTouch:true});const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&er.push(m.text()));
+await p.goto('file://'+dir+'/index.html');await p.waitForTimeout(1200);let n=0;const sh=async k=>{if(+shots)await p.screenshot({path:`/tmp/w_${String(n++).padStart(2,'0')}_${k}.png`})};
+await sh('map');await p.click('.nd.cur');await p.waitForTimeout(900);await sh('pack');
+const r=await p.locator('#tp').boundingBox();await p.mouse.move(r.x+10,r.y+r.height*.13);await p.mouse.down();for(let i=1;i<=6;i++){await p.mouse.move(r.x+10+r.width*.1*i,r.y+r.height*.13);await p.waitForTimeout(16)}await sh('tear');for(let i=7;i<=10;i++)await p.mouse.move(r.x+r.width*.1*i,r.y+r.height*.13);await p.mouse.up();await p.waitForTimeout(1300);await sh('back');
+for(let i=0;i<5;i++){for(let k=0;k<9&&!(await p.locator('#std.on').count());k++){await p.locator('#stk').click({force:true});await p.waitForTimeout(500)}await p.waitForTimeout(900);if(i===0||i===3)await sh('card'+i);await p.click('#nx');await p.waitForTimeout(700)}
+const seen={};for(let g=0;g<30;g++){if(await p.locator('.fin').count())break;const q=await p.evaluate(()=>{const z=RUN.z,q=z.qs[z.i];return{t:q.t,w:q.w.w,an:q.an}});await p.waitForTimeout(350);if(!seen[q.t]){await sh('q_'+q.t)}
+ const wrong=g===1;if('abcdg'.includes(q.t))await p.evaluate(w=>{const z=RUN.z,q=z.qs[z.i],b=[...document.querySelectorAll('.ops button')];b[q.op.findIndex(x=>w?x!==q.w:x===q.w)].click()},wrong);
+ else await p.evaluate(()=>{const z=RUN.z,q=z.qs[z.i],B=[...document.querySelectorAll('#ti button')],u=[];for(const c of(q.t==='e'?[...q.w.w]:q.an)){const k=q.ti.findIndex((x,i)=>x===c&&!u.includes(i));u.push(k);B[k].click()}q.t==='f'&&document.querySelector('#ck').click()});
+ await p.waitForTimeout(400);if(!seen[q.t]||wrong)await sh('r_'+q.t+(wrong?'no':''));seen[q.t]=1;await p.click('#qN');await p.waitForTimeout(300)}
+await p.waitForTimeout(1200);await sh('win');await p.click('#f1');await p.waitForTimeout(500);await sh('map2');
+for(const k of['book','task','rank']){await p.click(`#tabs [data-k=${k}]`);await p.waitForTimeout(400);await sh(k)}
+await p.click('#tabs [data-k=book]');await p.locator('.grid button').first().click();await p.waitForTimeout(500);await sh('word');await p.click('.bx1 .x');await p.click('#capB');await p.waitForTimeout(400);await sh('cap');
+console.log('题型',Object.keys(seen).join(''),'存档',await p.evaluate(()=>JSON.stringify(S).slice(0,400)));console.log('错误',er);await b.close()})().catch(e=>{console.error(e);process.exit(1)});

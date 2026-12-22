@@ -1,0 +1,126 @@
+#talk|聊天|嘴巴用起来
+R|say|/seɪ/|v.|说|What did you say?|你刚说什么？|口语|You can say that again!|你说得太对了！|m4
+R|listen|/ˈlɪsən/|v.|听|Listen to this song.|听听这首歌。|口语|I'm all ears.|我洗耳恭听。|msm
+R|joke|/dʒoʊk/|n.|笑话；玩笑|He told a funny joke.|他讲了个好笑的笑话。|口语|You must be joking!|你在开玩笑吧！|e_v_m3
+R|secret|/ˈsiːkrət/|n.|秘密|Can you keep a secret?|你能保守秘密吗？|口语|My lips are sealed.|我嘴巴很严，不会说的。|m5
+R|truth|/truːθ/|n.|真相；实话|Just tell me the truth.|跟我说实话就行。|口语|The truth hurts.|真话都扎心。|e_v_sage
+R|lie|/laɪ/|v.|说谎|Don't lie to me.|别骗我。|口语|Liar, liar, pants on fire!|骗人精，裤子着火啦！（小孩逗人的话）|xcf
+R|word|/wɜːrd/|n.|词；话|What does this word mean?|这个词是什么意思？|谚语|Actions speak louder than words.|做的比说的更有力。|ml
+R|sorry|/ˈsɑːri/|adj.|抱歉的|I'm sorry, it was my fault.|对不起，是我的错。|口语|My bad.|怪我怪我。|hs
+UR|promise|/ˈprɑːmɪs/|v.|答应；保证|I promise I'll call you.|我保证会给你打电话。|口语|A promise is a promise.|说话要算数。|xg
+UR|argue|/ˈɑːrɡjuː/|v.|吵架；争论|Let's not argue about this.|咱们别为这事吵了。|口语|Let's agree to disagree.|那就各自保留意见吧。|e_v_jx_dual
+UR|gossip|/ˈɡɑːsɪp/|n.|八卦|I don't listen to gossip.|我不听八卦。|口语|Spill the tea!|快说，有什么瓜！|ctl
+UR|whisper|/ˈwɪspər/|v.|小声说|She whispered something in my ear.|她在我耳边小声说了句话。|俗语|Even the walls have ears.|隔墙有耳。|e_xsh
+UR|explain|/ɪkˈspleɪn/|v.|解释|Let me explain.|听我解释。|口语|That explains it.|怪不得，这就说得通了。|e_m6
+UR|agree|/əˈɡriː/|v.|同意|I agree with you.|我同意你说的。|口语|I couldn't agree more.|我完全同意。|fhsk
+UR|kidding|/ˈkɪdɪŋ/|v.|开玩笑|I was just kidding.|我开玩笑的啦。|口语|Are you kidding me?|你逗我呢？|n3
+UR|compliment|/ˈkɑːmpləmənt/|n.|夸奖|Thanks, I'll take that as a compliment.|谢谢，我就当你在夸我。|俗语|Flattery will get you nowhere.|拍马屁没用的。|an
+SR|nonsense|/ˈnɑːnsens/|n.|胡说八道|That's complete nonsense.|那完全是胡说八道。|口语|Cut the nonsense.|少胡说了。|e_imp
+SR|sarcastic|/sɑːrˈkæstɪk/|adj.|阴阳怪气的；讽刺的|Are you being sarcastic?|你在阴阳怪气吗？|口语|Very funny.|真好笑。（反话）|i3
+SR|persuade|/pərˈsweɪd/|v.|说服|I persuaded him to come with us.|我说服他跟我们一起来了。|口语|You've twisted my arm.|行吧，我被你说动了。|e_v_snakered
+SSR|eloquent|/ˈeləkwənt/|adj.|很会说话的|She gave an eloquent speech.|她做了一场很动人的演讲。|俗语|He has a way with words.|他很会说话。|e_np
+#people|人际|亲人朋友和冤家
+R|friend|/frend/|n.|朋友|She is my best friend.|她是我最好的朋友。|谚语|A friend in need is a friend indeed.|患难见真情。|dgr
+R|family|/ˈfæməli/|n.|家人|My family eats dinner together.|我们一家人一起吃晚饭。|谚语|Blood is thicker than water.|血浓于水。|xs
+R|baby|/ˈbeɪbi/|n.|宝宝|The baby is finally asleep.|宝宝终于睡着了。|口语|Don't be such a baby.|别这么孩子气。|xsp
+R|kid|/kɪd/|n.|小孩|The kids are playing outside.|孩子们在外面玩。|俗语|I feel like a kid in a candy store.|我像进了糖果店的小孩。（什么都想要）|xsr
+R|help|/help/|v.|帮忙|Can you help me with this?|这个能帮我一下吗？|口语|Can you give me a hand?|能搭把手吗？|e_msy
+R|share|/ʃer/|v.|分享|Let's share the pizza.|我们分着吃这个披萨吧。|谚语|Sharing is caring.|懂分享才是真关心。|dgmt
+R|trust|/trʌst/|v.|信任|I trust you.|我信你。|口语|Trust your gut.|相信你的直觉。|dgsk
+R|hug|/hʌɡ/|n.|拥抱|Come here, give me a hug.|过来，抱一个。|口语|You look like you need a hug.|你看起来需要一个抱抱。|fbap
+UR|wedding|/ˈwedɪŋ/|n.|婚礼|Their wedding is in May.|他们的婚礼在五月。|口语|They finally tied the knot.|他们终于结婚了。|xb
+UR|crush|/krʌʃ/|n.|暗恋（对象）|I have a crush on my classmate.|我暗恋我同学。|俗语|I fell head over heels for her.|我一头栽进去爱上了她。|snp
+UR|roommate|/ˈruːmmeɪt/|n.|室友|My roommate snores like a truck.|我室友打呼像卡车。|口语|We get along really well.|我们处得特别好。|ctu
+UR|stranger|/ˈstreɪndʒər/|n.|陌生人|A stranger helped me find my way.|一个陌生人帮我找到了路。|口语|Don't be a stranger!|有空常联系啊！|e_dm
+UR|enemy|/ˈenəmi/|n.|敌人|He is not your enemy.|他不是你的敌人。|谚语|Keep your friends close and your enemies closer.|亲近朋友，更要盯紧敌人。|e_xsk
+UR|apologize|/əˈpɑːlədʒaɪz/|v.|道歉|You should apologize to her.|你应该向她道歉。|口语|Let's put it behind us.|咱们翻篇吧。|e_egn
+UR|forgive|/fərˈɡɪv/|v.|原谅|Please forgive me.|请原谅我。|谚语|Forgive and forget.|原谅了，就别再提了。|e_an
+UR|generous|/ˈdʒenərəs/|adj.|大方的|She is always generous with her time.|她总是很愿意花时间帮别人。|口语|Dinner is on me.|晚饭我请。|hg
+SR|reliable|/rɪˈlaɪəbəl/|adj.|靠得住的|I need someone reliable.|我需要一个靠得住的人。|口语|You can count on me.|包在我身上。|e_v_brock
+SR|annoying|/əˈnɔɪɪŋ/|adj.|烦人的|That sound is so annoying.|那个声音真烦人。|口语|You're driving me crazy.|你快把我逼疯了。|ckx
+SR|clingy|/ˈklɪŋi/|adj.|黏人的|My cat is very clingy.|我的猫特别黏人。|口语|I need some space.|我需要一点自己的空间。|ctar
+SSR|soulmate|/ˈsoʊlmeɪt/|n.|灵魂伴侣|I think I found my soulmate.|我想我找到了灵魂伴侣。|俗语|We're a match made in heaven.|我们是天生一对。|e_v_bride2
+#body|身体|从头到脚
+R|head|/hed/|n.|头|My head hurts.|我头疼。|俗语|Keep your head in the game.|集中注意力，别走神。|e_v_bfour
+R|eye|/aɪ/|n.|眼睛|Close your eyes.|闭上眼睛。|谚语|Beauty is in the eye of the beholder.|情人眼里出西施。|ctf
+R|hand|/hænd/|n.|手|Wash your hands before dinner.|饭前洗手。|谚语|Many hands make light work.|人多好办事。|fhap
+R|foot|/fʊt/|n.|脚|I hurt my foot yesterday.|我昨天伤了脚。|俗语|I put my foot in my mouth.|我说错话了。（把脚塞进了嘴里）|i4
+R|nose|/noʊz/|n.|鼻子|My nose is running.|我在流鼻涕。|口语|Mind your own business, nosy!|管好你自己吧，包打听！|e_hrl
+R|heart|/hɑːrt/|n.|心；心脏|My heart is beating fast.|我心跳得好快。|俗语|You're all heart.|你这人心肠真好。|egp
+R|sick|/sɪk/|adj.|生病的|I stayed home because I was sick.|我病了，所以待在家。|口语|I'm sick and tired of this.|我真是受够了。|e_plague
+R|run|/rʌn/|v.|跑|I run every morning.|我每天早上跑步。|俗语|You have to learn to walk before you run.|先学会走，再学跑。|hrg
+UR|stomach|/ˈstʌmək/|n.|肚子；胃|My stomach is making noises.|我肚子在咕咕叫。|俗语|My eyes were bigger than my stomach.|我眼大肚子小，拿多了。|m2
+UR|brain|/breɪn/|n.|脑子|My brain stops working after lunch.|午饭后我的脑子就停工了。|口语|My brain is fried.|我脑子烧干了。|e_egf
+UR|tooth|/tuːθ/|n.|牙齿|I have to see a dentist about this tooth.|这颗牙我得去看牙医。|俗语|I have a sweet tooth.|我是甜食控。|e_vp
+UR|muscle|/ˈmʌsəl/|n.|肌肉|Every muscle in my body hurts.|我浑身肌肉都疼。|谚语|No pain, no gain.|不吃苦，没收获。|e_v_general_f
+UR|exercise|/ˈeksərsaɪz/|n.|锻炼|Walking is good exercise.|走路是很好的锻炼。|口语|I need to get in shape.|我得把身材练起来。|n1
+UR|fever|/ˈfiːvər/|n.|发烧|She has a high fever.|她发高烧了。|口语|You're burning up!|你烧得好烫！|e_xch
+UR|sneeze|/sniːz/|v.|打喷嚏|Cats make me sneeze.|猫会让我打喷嚏。|口语|Bless you!|保重！（别人打喷嚏时说）|cks
+UR|healthy|/ˈhelθi/|adj.|健康的|I'm trying to eat healthy food.|我在努力吃得健康点。|谚语|Laughter is the best medicine.|笑是最好的药。|egm
+SR|allergic|/əˈlɜːrdʒɪk/|adj.|过敏的|I'm allergic to peanuts.|我对花生过敏。|口语|I'm allergic to Mondays.|我对星期一过敏。|e_v_shroom
+SR|dizzy|/ˈdɪzi/|adj.|头晕的|I feel dizzy when I stand up.|我一站起来就头晕。|口语|My head is spinning.|我天旋地转的。|snh
+SR|flexible|/ˈfleksəbəl/|adj.|柔韧的；灵活的|My schedule is flexible.|我的时间很灵活。|口语|I can work around your schedule.|我可以配合你的时间。|snr
+SSR|insomnia|/ɪnˈsɑːmniə/|n.|失眠|I've had insomnia for weeks.|我失眠好几个星期了。|口语|I didn't sleep a wink.|我一眼都没合。|e_nx
+#net|上网|冲浪选手专用
+R|game|/ɡeɪm/|n.|游戏|One more game, then bed.|再玩一局就睡。|口语|Game on!|来，开战！|hp
+R|video|/ˈvɪdioʊ/|n.|视频|This video has a million views.|这个视频有一百万播放。|口语|Don't forget to like and subscribe.|别忘了点赞关注。|e_v_yjx
+R|photo|/ˈfoʊtoʊ/|n.|照片|Can you take a photo of us?|能帮我们拍张照吗？|谚语|A picture is worth a thousand words.|一图胜千言。|fcmt
+R|watch|/wɑːtʃ/|v.|看|I watch cooking videos when I eat.|我吃饭时看做菜视频。|口语|Watch and learn.|看好了，学着点。|ms
+R|win|/wɪn/|v.|赢|We can still win this.|我们还能赢。|俗语|You win some, you lose some.|有赢就有输。|m3
+R|lose|/luːz/|v.|输；弄丢|I always lose to my sister.|我总输给我妹。|口语|Don't lose hope.|别灰心。|e_v_proto
+R|link|/lɪŋk/|n.|链接|Send me the link.|把链接发我。|俗语|You are the weakest link.|你就是拖后腿的那个。|snx
+R|cute|/kjuːt/|adj.|可爱的|Your profile picture is so cute.|你的头像好可爱。|口语|That's too cute!|这也太可爱了！|xsw
+UR|password|/ˈpæswɜːrd/|n.|密码|I forgot my password again.|我又忘记密码了。|口语|Never share your password.|千万别把密码告诉别人。|e_v_castlelord
+UR|battery|/ˈbætəri/|n.|电池；电量|My battery is at one percent.|我的电量只剩百分之一。|口语|I need to recharge my batteries.|我得给自己充充电。（休息一下）|e_v_bthunder_f
+UR|charger|/ˈtʃɑːrdʒər/|n.|充电器|Can I borrow your charger?|能借一下你的充电器吗？|口语|My phone died.|我手机没电关机了。|msy
+UR|comment|/ˈkɑːment/|n.|评论|Leave a comment below.|在下面留个评论吧。|口语|No comment.|无可奉告。|msx
+UR|download|/ˈdaʊnloʊd/|v.|下载|It takes an hour to download.|下载要一个小时。|口语|It's taking forever.|等得天都要黑了。|e_sny
+UR|scroll|/skroʊl/|v.|滑动（屏幕）|I scrolled through my phone all night.|我刷了一晚上手机。|口语|I need a break from my phone.|我得离手机远一点。|msl
+UR|trend|/trend/|n.|潮流；热门|This dance is the latest trend.|这个舞是最新的潮流。|口语|Go with the flow.|顺其自然。|egh
+UR|newbie|/ˈnuːbi/|n.|新手|I'm a newbie, so go easy on me.|我是新手，手下留情。|谚语|Everyone was a beginner once.|谁都当过新手。|xc
+SR|viral|/ˈvaɪrəl/|adj.|爆火的|Her cat video went viral.|她的猫视频爆火了。|口语|It blew up overnight.|它一夜之间火了。|e_ctar
+SR|glitch|/ɡlɪtʃ/|n.|小故障|There's a glitch in the game.|游戏出了点小故障。|口语|Have you tried turning it off and on again?|你试过关掉再打开吗？|hn
+SR|addicted|/əˈdɪktɪd/|adj.|上瘾的|I'm addicted to this game.|我玩这个游戏上瘾了。|口语|I can't get enough of it.|我怎么都玩不够。|n2
+SSR|clickbait|/ˈklɪkbeɪt/|n.|标题党|That title is pure clickbait.|那标题纯粹是标题党。|俗语|Don't judge a book by its cover.|别以貌取人。|e_v_mimic2
+#school|学习|上课别睡觉
+R|book|/bʊk/|n.|书|This book changed my life.|这本书改变了我的人生。|口语|I can read you like a book.|你心里想什么我一看就知道。|e_v_bishop
+R|learn|/lɜːrn/|v.|学|I want to learn English.|我想学英语。|谚语|You learn something new every day.|每天都能学到新东西。|e_m6
+R|test|/test/|n.|考试；测验|I have a test tomorrow.|我明天有考试。|口语|I aced the test!|我考得超棒！|fhcc
+R|easy|/ˈiːzi/|adj.|简单的|The first level is easy.|第一关很简单。|谚语|Easy come, easy go.|来得容易去得快。|fgap
+R|hard|/hɑːrd/|adj.|难的；硬的|This question is too hard.|这道题太难了。|口语|Don't be so hard on yourself.|别对自己太苛刻。|e_v_icelotus
+R|read|/riːd/|v.|读|I read for ten minutes every night.|我每晚读十分钟书。|口语|You read my mind!|你怎么知道我在想什么！|msi
+R|write|/raɪt/|v.|写|Write your name here.|把名字写在这里。|口语|It's nothing to write home about.|没什么特别的。|e_hs
+R|mistake|/mɪˈsteɪk/|n.|错误|It was an honest mistake.|那是无心之过。|口语|We all make mistakes.|谁都会犯错。|pps
+UR|homework|/ˈhoʊmwɜːrk/|n.|作业|I left my homework at home.|我作业忘在家里了。|口语|The dog ate my homework.|狗把我作业吃了。（经典借口）|dgx
+UR|practice|/ˈpræktɪs/|n.|练习|You just need more practice.|你只是需要多练。|谚语|Practice makes perfect.|熟能生巧。|n1
+UR|remember|/rɪˈmembər/|v.|记得|I can't remember his name.|我想不起他名字了。|口语|It rings a bell.|有点印象。|e_msl
+UR|forget|/fərˈɡet/|v.|忘记|Don't forget to lock the door.|别忘了锁门。|口语|It slipped my mind.|我一下给忘了。|snn
+UR|focus|/ˈfoʊkəs/|v.|专心|I can't focus with that noise.|那么吵我没法专心。|口语|Eyes on the prize.|盯紧目标。|m6
+UR|genius|/ˈdʒiːniəs/|n.|天才|You are a genius!|你真是个天才！|俗语|It's not rocket science.|这又不是造火箭。（没那么难）|hrf
+UR|curious|/ˈkjʊriəs/|adj.|好奇的|I'm curious about how it works.|我好奇它是怎么运作的。|口语|Just out of curiosity...|我就是好奇问一句……|ctm
+UR|grade|/ɡreɪd/|n.|成绩；年级|I got a good grade in math.|我数学考了个好成绩。|口语|I passed with flying colors.|我高分通过了。|ckl
+SR|cram|/kræm/|v.|临时抱佛脚|I crammed for the exam all night.|我为了考试通宵抱佛脚。|俗语|I burned the midnight oil.|我熬夜苦读了。|e_dgar
+SR|brilliant|/ˈbrɪljənt/|adj.|聪明绝顶的；太棒的|What a brilliant idea!|多棒的主意！|口语|You nailed it!|你搞定了，漂亮！|egar
+SR|figure out|/ˈfɪɡjər aʊt/|v.|弄明白|I can't figure out this puzzle.|这个谜题我想不明白。|口语|It finally clicked.|我终于开窍了。|fj
+SSR|perseverance|/ˌpɜːrsəˈvɪrəns/|n.|坚持不懈|Perseverance is the key to success.|坚持是成功的关键。|谚语|Rome wasn't built in a day.|罗马不是一天建成的。|e_np
+#magic|奇妙夜|童话和怪物
+R|dream|/driːm/|n.|梦；梦想|I had a strange dream last night.|昨晚我做了个怪梦。|口语|In your dreams!|想得美！|nx
+R|king|/kɪŋ/|n.|国王|The king lives in a castle.|国王住在城堡里。|俗语|I slept like a king.|我睡得像个国王。（舒服极了）|e_c7
+R|fire|/ˈfaɪər/|n.|火|We sat around the fire.|我们围着火坐着。|谚语|Where there's smoke, there's fire.|无风不起浪。|xch
+R|ice|/aɪs/|n.|冰|Do you want ice in your drink?|你饮料要加冰吗？|俗语|Let's play a game to break the ice.|玩个游戏热热场吧。|e_v_icelotus
+R|moon|/muːn/|n.|月亮|The moon is so bright tonight.|今晚月亮好亮。|俗语|It only happens once in a blue moon.|这事难得发生一次。|e_vp
+R|night|/naɪt/|n.|夜晚|It was a cold winter night.|那是一个寒冷的冬夜。|口语|I'm a night owl.|我是夜猫子。|ctf
+R|gold|/ɡoʊld/|n.|金子|The box was full of gold.|箱子里装满了金子。|谚语|All that glitters is not gold.|闪光的不一定都是金子。|e_v_gold
+R|luck|/lʌk/|n.|运气|Good luck on your exam!|祝你考试好运！|口语|Break a leg!|祝你演出成功！（别真摔断腿）|msj
+UR|ghost|/ɡoʊst/|n.|鬼|Do you believe in ghosts?|你相信有鬼吗？|口语|You look like you've seen a ghost.|你脸色像见了鬼。|ctw
+UR|witch|/wɪtʃ/|n.|女巫|The witch turned him into a frog.|女巫把他变成了青蛙。|口语|Which witch is which?|哪个女巫是哪个？（绕口令）|e_dghw
+UR|monster|/ˈmɑːnstər/|n.|怪物|There's a monster under my bed.|我床底下有怪物。|口语|You've created a monster.|你惯出了个小怪物。|e_xcs
+UR|treasure|/ˈtreʒər/|n.|宝藏|They found treasure in the cave.|他们在山洞里发现了宝藏。|谚语|One man's trash is another man's treasure.|你的垃圾，别人的宝。|ppj
+UR|castle|/ˈkæsəl/|n.|城堡|We visited an old castle.|我们参观了一座古堡。|俗语|Stop building castles in the air.|别再做白日梦了。|e_v_castlelord
+UR|angel|/ˈeɪndʒəl/|n.|天使|You're an angel, thank you!|你真是天使，谢谢！|口语|Speak of the devil!|说曹操，曹操到！|an
+UR|shadow|/ˈʃædoʊ/|n.|影子|My shadow is taller than me.|我的影子比我还高。|口语|He's afraid of his own shadow.|他胆小得连影子都怕。|xsh
+UR|magic|/ˈmædʒɪk/|n.|魔法|Say the magic word.|说出那个有魔法的词。（就是「请」）|口语|It works like magic.|灵得像魔法。|hrr
+SR|curse|/kɜːrs/|n.|诅咒|A kiss broke the curse.|一个吻解开了诅咒。|口语|It's a blessing and a curse.|这事有好有坏。|bx
+SR|invisible|/ɪnˈvɪzəbəl/|adj.|看不见的；隐形的|I wish I were invisible.|我真希望我能隐形。|谚语|Out of sight, out of mind.|眼不见，心不烦。|e_xsw_f
+SR|creepy|/ˈkriːpi/|adj.|瘆人的|That old house is creepy.|那座老房子好瘆人。|口语|It gives me the creeps.|它让我起鸡皮疙瘩。|e_v_chairwill
+SSR|serendipity|/ˌserənˈdɪpəti/|n.|意外的美好相遇|Finding this cafe was pure serendipity.|找到这家咖啡馆纯属美丽的意外。|谚语|Every cloud has a silver lining.|乌云背后总有银边。（坏事里也有好事）|yjx
