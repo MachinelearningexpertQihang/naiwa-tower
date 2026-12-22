@@ -9,7 +9,7 @@ for m in re.finditer(r'@font-face\{([^}]*)\}',css):
     if u and not any(int(a[0].replace('?','0'),16)<=c<=int(a[-1].replace('?','f'),16) for a in [p.strip().replace('U+','').split('-') for p in u.group(1).split(',')] for c in need):continue
     keep.append(m.group(0));fs.add(f.group(1))
 D='/tmp/tennis_dist';shutil.rmtree(D,ignore_errors=True);os.makedirs(D+'/fonts')
-for f in fs:shutil.copy('fonts/'+f,D+'/fonts')
+for f in fs:shutil.copy('../gates2/fonts/'+f,D+'/fonts')
 open(D+'/fonts.css','w',encoding='utf8').write('\n'.join(keep))
 for f in T+['audio.js','sfx.js','vox.js','music.js','three.min.js','frogmesh.js','venuemesh.js']:shutil.copy(f,D)
 shutil.copytree('img',D+'/img');os.makedirs('download',exist_ok=True);o=f'download/naiwa-tennis-v{V}.zip'

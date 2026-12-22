@@ -30,5 +30,5 @@ function tone_(k,a){const T=(...x)=>AU.tone(...x),N=(...x)=>AU.noise(...x),s=(..
  if(k==="whiff")s("whoosh",.4,1.2)||N(.16,.15,0,900,1,"bandpass",2500);
  if(k==="charge"){s("sub",.6,.9);T(110,.9,"sawtooth",.09,0,5);s("whoosh",.5,.6,.45)}
  if(k==="super"){s("bigkill",.6,1);s("impact",.6,.85);AU.clip("laugh",.8,1.15,.1)}
- if(k==="win"){N(1.5,.2,0,1300,.5);N(1.1,.1,.2,2400,.6);AU.clip("laugh",.85,rnd(.95,1.1),.12);AU.mel("marimba",[67,72,76],.07,.3)}
+ if(k==="win"){N(.7,.045,0,1100,.5);AU.mel("marimba",[67,72,76],.07,.24)}
  if(k==="lose"){N(.9,.09,0,700,.5);AU.mel("marimba",[64,60,57],.13,.3)}if(k==="thud")T(90,.1,"sine",.25,0,.5)}
