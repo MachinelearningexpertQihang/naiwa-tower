@@ -24,7 +24,7 @@ addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeo
 /* ---------- 精灵：载入后自动做一份「受击闪白」版本 ---------- */
 const SP={};
 // hd：[键, 路径, 逻辑高度]——高清原图，画的时候缩到这个高度、平滑插值
-function loadSprites(list){return Promise.all(list.map(([k,src,hd])=>new Promise(r=>{const im=new Image();im.onload=()=>{SP[k]=im;SP[k+"_w"]=tint(im,"#fff");SP[k+"_r"]=tint(im,"#ff3b5c");if(hd)for(const s of["","_w","_r"])SP[k+s].hdK=hd/im.height;r()};im.onerror=()=>r();im.src=src})))}
+function loadSprites(list){return Promise.all(list.map(([k,src,hd])=>new Promise(r=>{const im=new Image();im.onload=()=>{SP[k]=im;if(/^(bg_|pt_|pup_|sea|plat|npc_)/.test(k)&&!hd){r();return}SP[k+"_w"]=tint(im,"#fff");SP[k+"_r"]=tint(im,"#ff3b5c");if(hd)for(const s of["","_w","_r"])SP[k+s].hdK=hd/im.height;r()};im.onerror=()=>r();im.src=src})))}
 function tint(im,col){const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);x.globalCompositeOperation="source-in";x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c}
 // 画精灵：脚底中点对齐，支持挤压拉伸、翻转、旋转
 function spr(im,x,y,o={}){if(!im)return;const hk=im.hdK||1,sx=(o.sx||1)*(o.flip?-1:1)*hk,sy=(o.sy||1)*hk;g.save();g.translate(Math.round(x),Math.round(y));if(o.rot)g.rotate(o.rot);g.scale(sx,sy);if(o.alpha!=null)g.globalAlpha=o.alpha;

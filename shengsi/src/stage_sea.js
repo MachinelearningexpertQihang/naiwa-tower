@@ -1,5 +1,5 @@
 /* ============ 海底神殿：场景和首领 ============ 场景、角色、浮台、子弹都是现有原图；水光、泡泡、雷是特效 */
-const glow=(x,y,r,c,a=1)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,"rgba(0,0,0,0)");g.save();g.globalCompositeOperation="lighter";g.globalAlpha*=a;g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);g.restore()};
+const glow=(x,y,r,c,a=1)=>{if(!(r>0))return;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,"rgba(0,0,0,0)");g.save();g.globalCompositeOperation="lighter";g.globalAlpha*=a;g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);g.restore()};
 const rn=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5;return v-Math.floor(v)};
 const pic=(k,x,y,h,o={})=>{const im=SP[k];if(!im)return;const w=im.width/im.height*h;g.save();g.translate(x,y);if(o.rot)g.rotate(o.rot);g.scale((o.flip?-1:1)*(o.sx||1),o.sy||1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(im,-w/2,-h*(o.ay==null?.5:o.ay),w,h);g.restore();g.imageSmoothingEnabled=false};
 function stageDrawBack(){const px=P?(P.x-240)*.045:0,t=SEA.t,z=1.1+SEA.dark*.06,W=VW*z,H=W*899/1600;hd(SP.sea_bg,(VW-W)/2-px,-16-SEA.dark*10+Math.sin(t*.4)*1.2,W,H);

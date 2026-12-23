@@ -142,7 +142,7 @@ function buy(i){const S=SHOPUI,it=SHOPV()[i];S.i=i;if(SAVE.owned[it.k]){keeperSa
  SAVE.coins-=it.p;SAVE.owned[it.k]=1;if(it.t==="wep"&&!SAVE.eq.w2)SAVE.eq.w2=it.k;if(it.t==="charm"&&!SAVE.eq.charm)SAVE.eq.charm=it.k;saveMeta();
  SFX.kaching();keeperSay(pick(["谢谢惠顾喵！","好眼光～","要好好用哦！"]));S.sold=i;S.soldT=1.2;const p=shelfPos(i);for(let k=0;k<it.p;k++)S.coinFx.push({x0:212,y0:34,x1:150,y1:VH-66,t:-k*.06})}
 // 货架上摆哪些：第二章的新货要等冰火群岛开了才上架；武器在前、护符在后
-function SHOPV(){const o2=!!(SAVE.cleared.sea&&SAVE.cleared.ink&&SAVE.cleared.rock);const L=SHOP.filter(it=>!it.ch2||o2);return L.filter(i=>i.t==="wep").concat(L.filter(i=>i.t==="charm"))}
+function SHOPV(){const o2=!!SAVE.cleared.thunder;const L=SHOP.filter(it=>!it.ch2||o2);return L.filter(i=>i.t==="wep").concat(L.filter(i=>i.t==="charm"))}
 function shelfPos(i){const n=SHOPV().length,c=n>9?4:3;return c===4?{x:236+(i%4)*64,y:72+Math.floor(i/4)*36}:{x:250+(i%3)*80,y:78+Math.floor(i/3)*46}}
 function coinIcon(x,y,r=5){circ(x,y,r+1,PAL.ink);circ(x,y,r,PAL.gold);rect(x-1,y-r+2,2,r*2-4,"#fff3c4")}
 function woodBtn(x,y,w,h,label,on,f){const S=SHOPUI;rect(x,y+2,w,h,"rgba(0,0,0,.35)");rect(x,y,w,h,PAL.ink);rect(x+1,y+1,w-2,h-2,on?PAL.red:"#8a5a3a");rect(x+1,y+1,w-2,3,on?"#e35a5f":"#a8743e");txt(label,x+w/2,y+(h-12)/2,{c:PAL.ivory,align:"center",shadow:false});S.rects.push({x,y,w,h,f})}

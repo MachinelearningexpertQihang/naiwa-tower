@@ -8,20 +8,21 @@ let R=null;
 function newRunState(){R={fight:1,cur:"brock",fmods:[null],mods:{},maxhp:3,weps:["pea"],ex0:0,b:{},sup:"beam",quip:pick(QUIPS),deadLine:"",last:null,picks:[],lost:0}}
 const _bl=buildLoadout;buildLoadout=function(){SAVE.bless=[];_bl();R.maxhp=DF().hp+(SAVE.eq.charm==="heart"?1:0)};
 function startFight(key){key=key||R.cur;R.cur=key;const S=STAGES[key];PB.length=0;EB.length=0;FX.length=0;CAM.x=0;CAM.W=0;CAM.auto=0;hMix={};S.init(null);if(key==="sea"){B.max=Math.round(2000*DF().bh);B.hp=B.max;B.spd=DF().sp}
- buildLoadout();P=newPlayer(R);P.x=S.kind==="run"?60:TOUCH.on?110:70;P.y=FLOOR;R.quip=pick(QUIPS);G.mode="intro";G.mt=0;G.fightT=0;G.say=null;G.sayPh=1;G.rd=G.gd=0;const v=S.voice;if(v)setTimeout(()=>vox(v[0],v[1],.85),700);MUS.set(S.song||"sea",1);MENU.i=0}
+ buildLoadout();P=newPlayer(R);P.x=S.px||(S.kind==="run"?60:TOUCH.on?110:70);P.y=FLOOR;R.quip=pick(QUIPS);G.mode="intro";G.mt=0;G.fightT=0;G.say=null;G.sayPh=1;G.rd=G.gd=0;const v=S.voice;if(v)setTimeout(()=>vox(v[0],v[1],.85),700);MUS.set(S.song||"sea",1);MENU.i=0}
 function playerDie(){G.mode="dead";G.mt=0;R.deadLine=pick(DEAD_LINES);SFX.die();MUS.set("none");MENU.i=0;slowmo(.3,.6)}
 function winFight(){const k=R.cur,S=STAGES[k],st=P.stats,time=G.fightT,gr=gradeOf(st,time,P.hp),pg=PG(),lines=[];let c=0;const first=!pg[k],was3=dfOpen(2),was4=dfOpen(3);if(first){c+=S.kind?1:3;lines.push((S.kind?"头一回闯过去":"头一回打赢")+"：奶蛙币 +"+c)}if(!pg[k]||GRK.indexOf(gr.gr)>GRK.indexOf(pg[k]))pg[k]=gr.gr;SAVE.cleared[k]=1;SAVE.coins+=c;if(S.kind==="run")lines.push(`路上捡到奶蛙币 ${RG.coins.filter(q=>q.got).length}/5`);
- if(k==="thunder"){if(!was3&&dfOpen(2))lines.push("「困难」开了：每座岛多一段「那一晚」");if(!was4&&dfOpen(3))lines.push("「恶魔」开了：它们倒下以后，还会站起来")}saveMeta();
+ if(k==="king"){if(!was3&&dfOpen(2))lines.push("「困难」开了：每座岛多一段「那一晚」");if(!was4&&dfOpen(3))lines.push("「恶魔」开了：这一次，他不坐")}else if(k==="thunder"&&first&&SAVE.o2!==undefined&&!SAVE.sh2){SAVE.sh2=1;lines.push("商人那里来了新货")}saveMeta();
  R.first=first;R.last={stage:k,time,hp:P.hp,st,gr,lines};G.mode="result";G.mt=0;MENU.i=0;MUS.set("none");SFX.win();setTimeout(()=>{if(G.mode==="result")MUS.set("shop")},2600);vox("laugh1",.9)}
 /* 打赢之后的话：普通多一段，困难再加「那一晚」 */
-function afterWin(){const k=R.cur,s=ST1[k],bg=(CN.find(n=>n.s&&n.s.includes(k))||{}).bg;if(!s){mapEnter();return}const d=dfI();let L=s.post.slice();if(d>=1)L=L.concat(s.more);if(d>=2)L=L.concat(s.night);SCN.po="tired";startScene(L,bg,k,()=>{SCN.po=null;if(k==="thunder"&&R.first)startTale(TALE1,()=>mapEnter());else mapEnter()})}
+function afterWin(){const k=R.cur,s=ST1[k],bg=(CN.find(n=>n.s&&n.s.includes(k))||{}).bg;if(!s){const q=(RUNT[k]||{}).post;if(q&&q.length&&R.first)startScene(q,bg,null,()=>mapEnter());else mapEnter();return}const d=dfI();let L=s.post.slice();if(d>=1)L=L.concat(s.more);if(d>=2)L=L.concat(s.night);SCN.po="tired";
+ const next=()=>{SCN.po=null;if(k==="thunder"&&R.first)startTale(TALE1,()=>setCh(2));else if(k==="dragon"&&R.first)startTale(TALE2,()=>setCh(3));else if(k==="king"){if(d===3){CN=CHN(3);startScene(ST1.curser.pre,"final","curser",()=>startFight("curser"))}else startScene(SITSC,"final",null,()=>startTale(TALE3,()=>mapEnter()))}else if(k==="curser")startVoyage(()=>startScene(HOMESC,"port",null,()=>startTale(TALE4,()=>{go("title");MUS.set("title")})));else mapEnter()};startScene(L,bg||"final",k,next)}
 function go(mode){G.mode=mode;G.mt=0;MENU.i=0}
 function beginGame(){SAVE.talked.andi=1;if(!SAVE.seen0){startTale(TALE0,()=>startScene(SC0,"swamp",null,()=>{SAVE.seen0=1;saveMeta();go("diff")}))}else mapEnter()}
 
 function step(dt){G.mt+=dt;
  switch(G.mode){
   case"title":{const r=menuInput();if(r===0){beginGame();vox("andi",.8)}else if(r===1)go("help");break}
-  case"tale":taleStep(dt);break;case"scene":sceneStep(dt);break;case"chart":chartStep(dt);break;
+  case"tale":taleStep(dt);break;case"load":break;case"voy":voyStep(dt);break;case"horn":hornStep(dt);fxUpdate(dt);break;case"scene":sceneStep(dt);break;case"chart":chartStep(dt);break;
   case"diff":{if(PR.l||PR.r){MENU.i=(MENU.i+(PR.r?1:3))%4;SFX.ui()}const r=menuInput();if(PR.back&&SAVE.seen0)mapEnter();else if(r>=0){if(dfOpen(r)){SAVE.diff=r;saveMeta();CM.last="";mapEnter()}else SFX.tele()}break}
   case"help":if(PR.jump||PR.start||PR.back||TAP){TAP=null;consume("jump");go("title")}break;
   case"intro":{const S=STAGES[B.id];S.update(dt);{const L=S.lines;if(L)G.say={s:G.mt<1.5?L.i0:L.i1,t:.3}}playerUpdate(dt);fxUpdate(dt);if(G.mt>1.6&&!G.rd){G.rd=1;SFX.ready()}if(G.mt>2.4&&!G.gd){G.gd=1;SFX.go();shake(4)}if(G.mt>3.1){G.mode="fight";B.state="fight";B.t=0}break}
@@ -32,10 +33,10 @@ function step(dt){G.mt+=dt;
   case"result":if(G.mt>1.7&&menuInput()===0)afterWin();break}
  TAP=null}
 function render(){const m=G.mode,f=m==="fight"||m==="intro"||m==="ko";if(document.body._f!==f){document.body._f=f;document.body.classList.toggle("nofight",!f)}g.save();
- const solo={title(){titleDraw(G.mt)},help(){titleDraw(G.mt);helpDraw()},tale:taleDraw,scene:sceneDraw,chart:chartDraw,diff:diffDraw}[m];if(solo){solo();g.restore();return}
- if(!B){g.restore();return}const S=STAGES[B.id],sh=G.shake;g.translate(rnd(-sh,sh),rnd(-sh,sh));S.back();g.save();g.translate(-CAM.x,0);if(B.D){S.mid();S.bossD()}else{S.bossD();S.mid()}drawBullets();drawPlayer();fxDraw();S.front();g.restore();if(S.hud)S.hud();g.restore();g.fillStyle=VIG;g.fillRect(0,0,VW,VH);
+ const solo={title(){titleDraw(G.mt)},help(){titleDraw(G.mt);helpDraw()},tale:taleDraw,load:loadDraw,voy:voyDraw,scene:sceneDraw,chart:chartDraw,diff:diffDraw}[m];if(solo){solo();g.restore();return}
+ if(!B){g.restore();return}const S=STAGES[B.id],sh=G.shake;g.translate(rnd(-sh,sh),rnd(-sh,sh));S.back();g.save();g.translate(-CAM.x,0);if(B.D){S.mid();S.bossD()}else{S.bossD();S.mid()}drawBullets();if(m!=="horn"||HN.s===3)drawPlayer();fxDraw();S.front();g.restore();if(S.hud)S.hud();g.restore();g.fillStyle=VIG;g.fillRect(0,0,VW,VH);
  if(G.flash>0){g.globalAlpha=Math.min(1,G.flash)*.8;rect(0,0,VW,VH,G.flashC);g.globalAlpha=1}if(f&&G.say&&G.say.t>0)sayDraw(G.say.s);if(f)hud();if(P&&P.freezeT>0){g.globalAlpha=.2;rect(0,0,VW,VH,"#bfe4ff");g.globalAlpha=1}
- if(m==="intro")introDraw(G.mt);if(m==="ko")koDraw(G.mt);if(m==="dead")deadDraw();if(m==="pause")pauseDraw();if(m==="result")resultDraw(G.mt)}
+ if(m==="horn")hornDraw();if(m==="intro")introDraw(G.mt);if(m==="ko")koDraw(G.mt);if(m==="dead")deadDraw();if(m==="pause")pauseDraw();if(m==="result")resultDraw(G.mt)}
 const VIG=(()=>{const v=g.createRadialGradient(VW/2,VH/2,VH*.45,VW/2,VH/2,VH*.95);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(10,6,16,.45)");return v})();
 /* ---------- 主循环：固定步长 + 顿帧 + 慢动作 ---------- */
 let acc=0,last=0;
@@ -45,8 +46,8 @@ function frame(now){requestAnimationFrame(frame);if(window.__hold)return;const r
  acc+=raw*G.slow;let n=0;while(acc>=STEP&&n<8){step(STEP);G.t+=STEP;acc-=STEP;n++;for(const k in PR)PR[k]=false}
  G.shake=Math.max(0,G.shake-raw*30);G.flash=Math.max(0,G.flash-raw*2.5);render()}
 const DEBUG=false;
-(async()=>{G.mode="boot";g.fillStyle="#0d0812";g.fillRect(0,0,VW,VH);let done=0;const hdL="horn egg pink1 bub pink2 toad life nw keeper plat0 plat1 plat2 bg_swamp bg_teaarena bg_ice bg_low4 bg_low0 bg_low2 bg_forest pt_v_brock pt_e_v_sage pt_v_pot pt_v_champ pt_v_snowk2 pt_xch pt_v_bthunder pt_v_seakeeper m_kn_dark m_xcs m_imp m_xcf m_xsw m_xsp m_an snowball lily".split(" ").map(k=>[k,"assets/hd/"+k+".webp"]).concat([["sea_bg","assets/hd/sea.webp"],["sea0","assets/map/sea0.webp"],["sea1","assets/map/sea1.webp"],["npc_andi","assets/sp/npc/andi.webp",40],["npc_maid","assets/sp/npc/maid.webp",150]],Object.keys(PUPD).map(k=>["pup_"+k,"assets/pup/"+k+".webp"]));
- await Promise.all(hdL.map(q=>loadSprites([q]).then(()=>{done++;rect(0,0,VW,VH,"#0d0812");rect(VW/2-80,VH/2,160,5,"#3a2a40");rect(VW/2-80,VH/2,160*done/hdL.length,5,"#ffcf5a")})));
+(async()=>{G.mode="boot";g.fillStyle="#0d0812";g.fillRect(0,0,VW,VH);const c0=SAVE.ch||1,L=PK[0].concat(PK[c0]).map(k=>[k,pkSrc(k)]).concat([["sea_bg","assets/hd/sea.webp"],["npc_andi","assets/sp/npc/andi.webp",40],["npc_maid","assets/sp/npc/maid.webp",150]]);let done=0;
+ await Promise.all(L.map(q=>loadSprites([q]).then(()=>{done++;rect(0,0,VW,VH,"#0a0e20");rect(VW/2-80,VH/2,160,3,"#2a3358");rect(VW/2-80,VH/2,160*done/L.length,3,"#f3cf7a")})));CM.ch=c0;CN=CHN(c0);
  redrawSprites();try{await Promise.all([document.fonts.load("20px YZB","奶蛙勇者之歌"),document.fonts.load("12px YZS","奶蛙")])}catch(e){}
  newRunState();setupTouch();dragMap();go("title");MUS.set("title");requestAnimationFrame(frame);
  window.__G={render,fire(){for(const k in PR)PR[k]=false},G,get P(){return P},get B(){return B},get R(){return R},step,startFight,newRunState,IN,TOUCH}})();
