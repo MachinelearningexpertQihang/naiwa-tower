@@ -8,7 +8,7 @@ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
 const AU={ctx:null,master:null,sfx:null,mus:null,buf:{},gate:{},on:true,bad:0,sus:0,vS:.9,vM:.38,
  vol(s,m){this.vS=s;this.vM=m;if(this.ctx){this.sfx.gain.value=s;this.mus.gain.value=m*2.8}},
  build(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=new C;this.ctx=c;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(c.destination);
-  this.master=c.createGain();this.master.connect(comp);this.sfx=c.createGain();this.sfx.gain.value=this.vS;this.sfx.connect(this.master);this.mus=c.createGain();this.mus.gain.value=this.vM*2.8;this.fade=c.createGain();this.mus.connect(this.fade);this.fade.connect(this.master);
+  this.master=c.createGain();this.master.connect(comp);this.sfx=c.createGain();this.sfx.gain.value=this.vS;this.sfx.connect(this.master);this.mus=c.createGain();this.mus.gain.value=this.vM*2.8;this.fade=c.createGain();{/* 手机喇叭放不出低音：压低音，整体提一截 */const q=c.createBiquadFilter(),g=c.createGain();q.type="lowshelf";q.frequency.value=260;q.gain.value=-9;g.gain.value=2.8;this.mus.connect(q);q.connect(g);g.connect(this.fade)}this.fade.connect(this.master);
   c.onstatechange=()=>{if(this.ctx===c&&c.state!=="running"&&!document.hidden&&!this.sus)this.bad=1};
   this.buf={};if(window.AV_FILES)AV_FILES(c,this.buf);const W=window.__AV_SX||{};for(const k in W){try{const bin=atob(W[k]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);c.decodeAudioData(a.buffer,b=>{this.buf[k]=b},()=>{})}catch(e){}}
   try{c.resume().catch(()=>{})}catch(e){}if(typeof BGM!=="undefined"&&BGM.on){BGM.on=false;BGM.start()}return c},
