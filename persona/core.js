@@ -34,7 +34,7 @@ function faces(v){return K.filter(d=>Math.abs(v.o[d]-v.n[d])===2)}
 function fights(k,n=4){const u={},o=[];const L=D.CB.map(c=>{const a=(k[c[0]]-2)*c[1],b=(k[c[2]]-2)*c[3];return{c,s:Math.min(a,b)*2+a+b,m:Math.min(a,b)}}).filter(x=>x.m>=.5).sort((x,y)=>y.s-x.s);
  for(const cap of[1,2])for(const x of L){if(o.length>=n)return o;const[p,,q]=x.c;if(o.includes(x.c)||(u[p]||0)>=cap||(u[q]||0)>=cap)continue;u[p]=(u[p]||0)+1;u[q]=(u[q]||0)+1;o.push(x.c)}return o}
 /* 不同场合更像谁：把那一组的维度放大再比一次 */
-function facet(k,g){const ds=D.DIM.filter(d=>d[1]===g).map(d=>d[0]);let b=null;for(const p of D.PS){let s=0,n=0;const h=ds.filter(d=>d in p.k).length;if(!h)continue;for(const d in p.k){const w=ds.includes(d)?5:.6;s+=w*(p.k[d]-2)*(k[d]-2);n+=w*(p.k[d]-2)**2}s=s/Math.sqrt(n)*(.7+.15*h);if(!b||s>b.s)b={s,id:p.id}}return b.id}
+function facet(k,g,ban=[]){const ds=D.DIM.filter(d=>d[1]===g).map(d=>d[0]);let b=null;for(const p of D.PS){if(ban.includes(p.id))continue;let s=0,n=0;const h=ds.filter(d=>d in p.k).length;if(!h)continue;for(const d in p.k){const w=ds.includes(d)?5:.6;s+=w*(p.k[d]-2)*(k[d]-2);n+=w*(p.k[d]-2)**2}s=s/Math.sqrt(n)*(.7+.15*h);if(!b||s>b.s)b={s,id:p.id}}return b.id}
 /* 配对码：人格两位 + 18 个维度（2~6） */
 const ALL=[...D.PS,...Object.values(D.HD)];
 function enc(id,k){const i=ALL.findIndex(p=>p.id===id);return String(i).padStart(2,"0")+K.map(d=>Math.round(k[d]*2)).join("")}

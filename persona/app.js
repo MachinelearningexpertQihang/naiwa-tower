@@ -1,6 +1,6 @@
 /* ===================== 奶蛙人格测试 ===================== */
 "use strict";
-const VER="0.3.0",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],NQ=QS.length;
+const VER="0.3.1",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],NQ=QS.length;
 Object.assign(TR,{ph:{k:60,s:"M",b:112,a:[1,6,4,5,1,6,2,5],bb:[4,5,3,6,4,5,1,1],c:[6,4,1,5,6,4,5,5],lead:"pizzicato_strings",l2:"kalimba",arp:"marimba",g:1,v:3.1},pq:{k:57,s:"d",b:96,a:[1,4,1,4,1,4,5,1],bb:[4,1,4,5,6,4,5,5],c:[1,4,1,4,6,4,5,1],lead:"marimba",l2:"pizzicato_strings",arp:"kalimba",g:1,v:2.6},pr:{k:65,s:"M",b:88,a:[1,5,6,4,1,5,4,5],bb:[4,5,3,6,4,5,1,1],c:[6,3,4,1,2,3,4,5],lead:"kalimba",l2:"flute",arp:"orchestral_harp",g:1,v:2.9}});BGM.key=BGM.want="ph";
 /* ---------- 存档：图鉴、配对过的人只增不减；最近一次结果按 rev 取新的 ---------- */
 const KEY="naiwa-persona";let S={v:1,rev:0,n:0,got:{},pals:{},ml:{},last:null,vs:.9,vm:.4};
@@ -50,14 +50,14 @@ function finish(f,pk){const r=calc(),g=C.settle(f,pk),id=r.h||g[0].id;S.last={a:
 const P=id=>C.ALL.find(p=>p.id===id),esc=s=>String(s==null?"":s).replace(/[<>&"]/g,"");
 const qa=(a,i)=>`<b>${QS[i][2]}</b>你选了：${QS[i].slice(3).find(o=>o[1]===a[i])[0]}`,qi=(d,w)=>QS.findIndex(q=>q[0]===d&&q[1]===w);
 function result(L){const p=P(L.id),v=C.vec(L.a);show("res");bg(p.c);const R=$("#res");R.scrollTop=0;
- const wy=p.hid?null:C.why(p,v.k).map(d=>{const i=qi(d,"里"),j=qi(d,"外"),t=p.k[d]-2;return(L.a[i]-2)*t>0?i:j}),fc=C.faces(v).slice(0,3),FT=C.fights(v.k);
+ const wy=p.hid?null:C.why(p,v.k).map(d=>{const i=qi(d,"里"),j=qi(d,"外"),t=p.k[d]-2;return(L.a[i]-2)*t>0?i:j}),fc=C.faces(v).slice(0,3),FT=C.fights(v.k),FB=[p.id];
  R.innerHTML=`<div class="po"><div class="tp"><button id="rH">主页</button><button id="rA">再测一次</button></div><small>你是</small><h1${p.n.length>5?` style="font-size:min(13.4vw,72px)"`:""}>${p.n}</h1><h2>${p.t}${p.hid?"（隐藏款）":`　${L.pc}% 像`}</h2><img src="img/${p.id}.webp" alt="${p.n}"></div>
  <div class="on1"><h2>${p.one}</h2></div><div class="bd">
  ${INV?`<button class="go" id="rI" style="margin-top:18px">看我和${INV.p.n}合不合</button>`:""}
  <p style="margin-top:14px">${p.a}</p><p>${p.b}</p><p>${p.d}</p>
  <h3>你的口头禅</h3><div class="qs">${p.say.map(t=>`<span>「${t}」</span>`).join("")}</div><h3>翻翻你的手机</h3><ul class="ph">${p.ph.map(t=>`<li>${t}</li>`).join("")}</ul>${p.fear?`<h3>你最怕听到的话</h3><p>「${p.fear}」</p><h3>朋友在背后怎么说你</h3><p>「${p.roast}」</p>`:""}
  ${FT.length?`<h3>你身上互相打架的地方</h3><p class="sb">这几条是按你自己的答案拼的，和你同一只的人看到的不一样。</p>${FT.map(c=>`<div class="ft1"><b>${c[4]}</b><p>${c[5]}</p></div>`).join("")}`:""}
- <h3>换个场合，你是另一只</h3>${[[1,"喜欢一个人的时候"],[2,"和朋友在一起"],[3,"上班上学"],[4,"扛不住的时候"]].map(([g,t])=>{const q=P(C.facet(v.k,g));return`<button class="fc" data-p="${q.id}"><img src="img/${q.id}.webp" alt="" style="background:${q.c}"><span><small>${t}</small><b>${q.id===p.id?"还是"+q.n:q.n}</b>${q.one}</span></button>`}).join("")}
+ <h3>换个场合，你是另一只</h3>${[[1,"喜欢一个人的时候"],[2,"和朋友在一起"],[3,"上班上学"],[4,"扛不住的时候"]].map(([g,t])=>{const q=P(C.facet(v.k,g,FB));FB.push(q.id);return`<button class="fc" data-p="${q.id}"><img src="img/${q.id}.webp" alt="" style="background:${q.c}"><span><small>${t}</small><b>${q.n}</b>${q.one}</span></button>`}).join("")}
  <h3>你喜欢一个人的时候</h3><p>${p.love}</p><h3>你也有反常的时候</h3><p>${p.flip}</p>
  <h3>怎么看出来的</h3>${wy?wy.map(i=>`<div class="wy">${qa(L.a,i)}</div>`).join(""):`<p>${p.how}。</p>`}
  ${fc.length?`<h3>你做的，和你想的</h3><p>同一件事我们问了你两遍，一遍问你会怎么做，一遍问你心里怎么想。这${["","一","两","三"][fc.length]}件事，两遍对不上：</p>${fc.map(d=>`<div class="wy"><b>${DIM.find(x=>x[0]===d)[2]}</b><i>做</i>${QS[qi(d,"外")][2]}${ot(L.a,qi(d,"外"))}<br><i>想</i>${QS[qi(d,"里")][2]}${ot(L.a,qi(d,"里"))}</div>`).join("")}`:""}
