@@ -1,5 +1,5 @@
 /* ===================== 奶蛙网球 · 比赛（物理、跑位、对手、动作、镜头） ===================== */
-const VER="1.3.1";
+const VER="1.3.2";
 const lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,k,d)=>lerp(a,b,1-Math.exp(-k*d)),sgn=x=>x<0?-1:1,hyp=Math.hypot;
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s=new V3(),_p=new V3(),_e=new THREE.Euler();
 /* ---------- 球、拖尾、落点、特效 ---------- */
@@ -138,8 +138,9 @@ function draw(d,t){for(const p of G.P){anim(p,d,t);if(G.on&&d>0){const sp=hyp(p.
  const pl=G.phase==="rally"&&G.by===1?G.plans.find(q=>!q.act&&q.t-G.t>-.1&&(!q.vol||q.t-G.t<.8)):null,ts=G.phase==="toss"&&!G.srv;let rp=null,dt=0;if(pl){rp=pl.p;dt=pl.t-G.t-.06}else if(ts){rp=_p.set(G.b.p.x,3.75,G.b.p.z);dt=.55-G.phT}if(rp&&dt<.8&&S.op.ring){TR0.visible=TR1.visible=true;TR0.position.copy(rp);TR1.position.copy(rp);TR0.scale.setScalar(1.25);TR1.scale.setScalar(1.25+Math.max(-.25,dt)*4.6);const ok=Math.abs(dt)<.06,c=lin(ok?0xffe14a:dt<.13&&dt>-.13?0x8cff7a:0xffffff);TR1.material.color.copy(c);TR0.material.color.copy(c);TR1.material.opacity=clamp(1.2-dt*1.2,.15,1);TR0.material.opacity=ok?1:.6}else TR0.visible=TR1.visible=false;
  crowdUp(t)}
 let lt=0,acc=0,ft=0,fn=0,paused=0;
-function frame(n){requestAnimationFrame(frame);const now=n/1000;let d=Math.min(.05,now-lt||.016);lt=now;if(document.hidden)return;tickF(d,now);
- ft+=d;if(++fn>=90){const a=ft/fn;if(a>.024&&PR>.8){PR=Math.max(.8,PR-.22);size()}else if(a>.03&&sun.castShadow){sun.castShadow=false}ft=fn=0}}
+function frame(n){requestAnimationFrame(frame);const now=n/1000;const raw=now-lt||.016;let d=Math.min(.05,raw);lt=now;if(document.hidden)return;tickF(d,now);
+ if(SHQ(raw)>.045&&sun.castShadow)sun.castShadow=false}
+const SHQ=SHARP({get:()=>PR,set:v=>{PR=v;size()},min:1.3});
 function tickF(d,now){if(!paused&&G.on&&!(TUT.on&&UI.tHold())){if(G.cut){G.cut.t+=d;const f=G.cut;if(f.t>.95){G.cut=null;f.o.st="";f.f()}d*=1}else{if(G.tsT>0){G.tsT-=d;acc+=d*G.ts}else acc+=d;while(acc>=1/120){sim(1/120);acc-=1/120}}}
  const dd=paused?0:d;draw(dd,now);view(d,now);if(UMP){UMP.B.head.rotation.y=damp(UMP.B.head.rotation.y,clamp(G.b.p.z*-.08,-.8,.8),8,d)}R.render(SC,CAM)}
 function size(){FXM.material.uniforms.uH.value=VH*PR/(2*Math.tan(CAM.fov*Math.PI/360));R.setPixelRatio(PR);R.setSize(VW,VH,false);CAM.aspect=VW/VH;CAM.updateProjectionMatrix()}

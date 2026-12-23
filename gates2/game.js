@@ -1,5 +1,5 @@
 /* ===================== 奶蛙数字门 2 · 存档、声音、主循环 ===================== */
-const VER="1.4.0",SKEY="nwgates2",$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const VER="1.4.1",SKEY="nwgates2",$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const defS=()=>({v:1,rev:0,st:[],coin:0,sum:0,up:{rate:0,pow:0,wall:0,pick:0,coin:0},own:["naiwa"],hero:"naiwa",best:0,bt:0,wv:0,ml:[],gift:0,tut:0,spent:0});
 let S=defS();try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.v===1)S=Object.assign(defS(),o)}catch(e){}
 function save(){S.rev++;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}CL.dirty=1}
@@ -55,7 +55,7 @@ function tick(d,t){TT+=d;let rd=d;if(slow>0){slow-=d;rd*=.35}
  if(G&&!G.paused&&!G.ended){let n=Math.min(4,Math.max(1,Math.round(rd*60)));const h=rd/n;for(let i=0;i<n;i++)G.step(h);events();UI.upd(d)}else if(G)G.ev.length=0;
  if(!G&&HM){HM.step(Math.min(.03,d));for(const[k,a]of HM.ev){if(k==='shot')PL.rec=1;if(k==='pop'&&Math.random()<.25)fling(a[0],0,a[1],9+a[2],.85)}HM.ev.length=0;HM.base=HM.bmax;for(let i=HM.e.n-1;i>=0;i--)if(HM.e.z[i]<18)HM.e.h[i]=1e-4;const g=G;G=HM;draw(d,t);G=g}else draw(d,t);
  cam(d,!G);R.render(SC,CAM)}
-let slowN=0,fN=0;function loop(ms){requestAnimationFrame(loop);const d=Math.min(.05,(ms-last)/1000||.016);last=ms;if(document.hidden)return;/* 卡了就降清晰度 */if(G&&!G.paused){fN++;if(d>.026)slowN++;if(fN>120){if(slowN>60){if(DPR>1){DPR=Math.max(1,DPR-.35);fit()}else QK=Math.max(.45,QK-.2)}fN=slowN=0}}tick(d,ms/1000)}
+const SHQ=SHARP({get:()=>DPR,set:v=>{DPR=v;fit()},min:1.3});function loop(ms){requestAnimationFrame(loop);const raw=(ms-last)/1000||.016,d=Math.min(.05,raw);last=ms;if(document.hidden)return;/* 卡了就降清晰度 */if(G&&!G.paused){if(SHQ(raw)>.037)QK=Math.max(.45,QK-.2)}tick(d,ms/1000)}
 /* ---------- 手指 ---------- */
 {let id=null,x0=0,c0=0;const wpp=()=>{const a=proj(SM.CX0,0,3),b=proj(SM.CX1,0,3);return(SM.CX1-SM.CX0)/Math.max(60,b[0]-a[0])};
  cv.addEventListener("pointerdown",e=>{if(!G||G.paused)return;id=e.pointerId;x0=e.clientX;const w=wpp(),p=proj(G.cx,0,3)[0];/* 点哪里去哪里，拖着就跟手 */if(Math.abs(e.clientX-p)*w>1.2)G.tx=clamp(G.cx+(e.clientX-p)*w,SM.CX0,SM.CX1);c0=G.tx;try{cv.setPointerCapture(id)}catch(q){}});

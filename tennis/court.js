@@ -1,7 +1,7 @@
 /* ===================== 奶蛙网球 · 画面底子：渲染器、灯光、球场、看台、观众、大屏 ===================== */
 const HW=5.1,HL=11,SV=5.8,NH=1.05,FR=4,V3=THREE.Vector3,TAU=Math.PI*2;
 const cv=document.getElementById("cv"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-const SC=new THREE.Scene(),CAM=new THREE.PerspectiveCamera(50,.5,.3,170);let VW=390,VH=844,PR=Math.min(devicePixelRatio||1,1.75);
+const SC=new THREE.Scene(),CAM=new THREE.PerspectiveCamera(50,.5,.3,170);let VW=390,VH=844,PR=Math.min(devicePixelRatio||1,2);
 const hemi=new THREE.HemisphereLight(0xffffff,0xb8b48e,.6),sun=new THREE.DirectionalLight(0xfff0d8,.8);SC.add(hemi,sun,sun.target);
 sun.position.set(-9,17,7);sun.castShadow=true;{const c=sun.shadow.camera;c.left=-12;c.right=12;c.top=13;c.bottom=-13;c.near=2;c.far=46;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow.radius=2.2}
 const lin=c=>new THREE.Color(c).convertSRGBToLinear(),bas=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:lin(c)},o)),lam=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:lin(c)},o));
