@@ -1,0 +1,34 @@
+/* ============ B站 那一套：云存档、排行榜、信箱、赞赏 ============ 关注和三连在 tri.js，只能 B站 玩在 bili.js */
+const VER="1.0.0",TMO=(p,ms)=>Promise.race([Promise.resolve(p),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
+const LET=[{id:"v100",t:"勇者之歌 1.0：出海",d:"12 月 24 日",gift:5,b:["三片海、二十五位首领、九段险路，都在这儿了。","简单和普通随便选。打通一个，困难就开；打通困难，恶魔才开。真正的结局在恶魔里。","粉色的东西，跳起来再按一下跳，能拍回去，还攒大招。","进度会自动存到云端，换手机接着打。","这五枚奶蛙币，拿去找猫耳姑娘买点东西。"]}];
+const RKG={C:1,B:2,"B+":3,A:4,"A+":5,S:6};
+const NET={st:"off",dirty:0,last:"",sent:{},
+ /* 航程分：首领 2 分、险路 1 分，乘难度（1 到 4） */
+ far(){let n=0;SAVE.pg.forEach((p,d)=>{for(const k in p)n+=(/^w\d/.test(k)?1:2)*(d+1)});return n},
+ esses(){let n=0;SAVE.pg.forEach(p=>{for(const k in p)if(p[k]==="S")n++});return n},
+ win(k,t){SAVE.tm=SAVE.tm||{};if(k==="king"){const s=Math.max(1,Math.round(t));if(!SAVE.tm.king||s<SAVE.tm.king)SAVE.tm.king=s}setTimeout(()=>this.up(),50)},
+ merge(c){const m=SAVE,mx=(a,b)=>Math.max(a||0,b||0),pg=[0,1,2,3].map(d=>{const a=(m.pg||[])[d]||{},b=(c.pg||[])[d]||{},o={...b};for(const k in a)if(!o[k]||(RKG[a[k]]||0)>(RKG[o[k]]||0))o[k]=a[k];return o}),nw=(c.rev||0)>(m.rev||0);
+  for(const k of["cleared","owned","talked"])m[k]={...(c[k]||{}),...(m[k]||{})};m.pg=pg;for(const k of["seen0","sh2","v10"])m[k]=mx(m[k],c[k]);for(const k of["o2","o3"])m[k]=!!(m[k]||c[k]);m.ml=[...new Set([...(m.ml||[]),...(c.ml||[])])];m.tm=m.tm||{};if(c.tm&&c.tm.king)m.tm.king=Math.min(m.tm.king||1e9,c.tm.king);
+  m.sum=mx(m.sum,c.sum);m.spent=mx(m.spent,c.spent);m.coins=m._c=Math.max(0,m.sum-m.spent);if(nw&&(G.mode==="title"||G.mode==="boot")){m.eq=c.eq||m.eq;m.diff=c.diff==null?m.diff:c.diff;m.ch=c.ch||m.ch}m.rev=mx(m.rev,c.rev);saveMeta();if(typeof CM!=="undefined")CM.last=""},
+ async init(){for(let i=0;i<60&&!window.toy;i++)await new Promise(r=>setTimeout(r,300));const t=window.toy;if(!t||!t.getCloudStorage){this.st="none";return}
+  for(let i=0;i<4;i++){try{const r=await TMO(t.getCloudStorage(["yz_s"]),8000);let c=null;try{c=JSON.parse(r&&r.yz_s)}catch(e){}if(c&&c.v===1)this.merge(c);this.st="on";break}catch(e){await new Promise(r=>setTimeout(r,2500))}}
+  /* 没读到云端就绝不往上写，免得把旧进度盖掉 */if(this.st!=="on"){this.st="none";return}this.dirty=1;this.up();setInterval(()=>this.up(),15000);addEventListener("pagehide",()=>this.up());document.addEventListener("visibilitychange",()=>{if(document.hidden)this.up()})},
+ async up(){if(this.st!=="on"||!this.dirty||this.busy)return;const s=JSON.stringify(SAVE);if(s===this.last){this.dirty=0;return}this.dirty=0;this.busy=1;try{await TMO(toy.setCloudStorage({yz_s:s}),8000);this.last=s;const k=SAVE.tm&&SAVE.tm.king;for(const[b,v]of[[1,this.far()],[2,this.esses()],[3,k?Math.max(1,100000-k):0]])if(v>0&&this.sent[b]!==v&&toy.submitScore){await TMO(toy.submitScore({board:b,score:v}),6000);this.sent[b]=v}}catch(e){this.dirty=1}finally{this.busy=0}},
+ /* ---------- 三个页面 ---------- */
+ el(){return document.getElementById("pg")},
+ show(h){const e=this.el();e.innerHTML=`<div class="bx">${h}</div>`;e.className="on"+(ROT?" rot":"");G.mode="page";const x=e.querySelector(".x");if(x)x.onclick=()=>{SFX.ui();this.close()}},
+ close(){this.el().className="";this.el().innerHTML="";go("title")},
+ page(p,a){SFX.card();this[p](a)},hd:t=>`<div class="hd"><h2>${t}</h2><button class="x">关上</button></div>`,
+ fresh(){return LET.some(l=>!(SAVE.ml||[]).includes(l.id))},
+ mail(i){const got=id=>(SAVE.ml||[]).includes(id);if(i==null){this.show(this.hd("信箱")+`<div class="ls">${LET.map((l,q)=>`<button class="lt ${got(l.id)?"":"dt"}" data-i="${q}"><b>${l.t}</b><i>${l.d}</i></button>`).join("")}</div>`);this.el().querySelectorAll(".lt").forEach(e=>e.onclick=()=>this.page("mail",+e.dataset.i));return}
+  const l=LET[i],h=got(l.id);this.show(this.hd(l.t)+`<div class="ls">${l.b.map(s=>`<p>${s}</p>`).join("")}</div><div class="tb_"><button class="go" id="gf">${h||!l.gift?"看完了":"收下 "+l.gift+" 枚奶蛙币"}</button></div>`);document.getElementById("gf").onclick=()=>{if(!got(l.id)){SAVE.ml=[...(SAVE.ml||[]),l.id];SAVE.coins+=l.gift||0;saveMeta();this.up();SFX.kaching();vox("laugh1",.9)}this.mail()}},
+ BD:[null,["航程榜","分","每打赢一场就加分，难度越高加得越多"],["评级榜","个 S","四个难度里拿到的 S 加在一起"],["速战榜","","打赢奶蛙大魔王用的时间，越短越靠前"]],
+ fmt(b,v){if(b===3){const s=Math.max(0,100000-v);return Math.floor(s/60)+" 分 "+s%60+" 秒"}return v+" "+this.BD[b][1]},
+ async rank(b=1){const id=this.rk=(this.rk||0)+1,E=s=>String(s==null?"":s).replace(/[<>&"]/g,"");this.show(this.hd("排行榜")+`<div class="tb_">${[1,2,3].map(q=>`<button data-b="${q}" class="${q===b?"on":""}">${this.BD[q][0]}</button>`).join("")}</div><div class="ls"><div class="em">正在看海图……</div></div><div class="me">${this.BD[b][2]}</div>`);this.el().querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>this.page("rank",+e.dataset.b));
+  const t=window.toy,ok=()=>id===this.rk&&this.el().querySelector(".me"),ls=()=>this.el().querySelector(".ls");if(!t||!t.getRankList){if(ok())ls().innerHTML=`<div class="em">在 B站 里打开才看得到</div>`;return}
+  try{await this.up();const L=await TMO(t.getRankList({board:b,limit:50}),8000);if(!ok())return;ls().innerHTML=L&&L.length?L.map(r=>{const a=/^(https?:)?\/\//.test(r.avatar||"")?E(r.avatar).replace(/^\/\//,"https://"):"";return`<div class="rk"><em>${+r.rank}</em>${a?`<img referrerpolicy="no-referrer" src="${a}">`:"<u></u>"}<b>${E(r.nickname)}</b><span>${this.fmt(b,+r.score)}</span></div>`}).join(""):`<div class="em">还没有人上榜，你来当第一个</div>`}catch(e){if(ok())ls().innerHTML=`<div class="em">没读出来，过一会儿再看</div>`}
+  try{const m=await TMO(t.getMyRank({board:b}),6000);if(ok()&&m)ok().textContent=m.ranked?`你排第 ${m.rank} 名　${this.fmt(b,m.score)}`:"你还没上榜。"+this.BD[b][2]}catch(e){}},
+ zan(){this.show(this.hd("赞赏")+`<div class="ls"><div class="zn"><img src="assets/zanshang.jpg" alt=""><div><p>奶蛙工作室就两个人：龙井茉莉和乔乔。</p><p>喜欢这个故事，可以请我们喝杯奶茶。不给也没关系，全部内容都能玩。</p></div></div></div>`)}};
+window.NET=NET;addEventListener("keydown",e=>{if(G.mode==="page"&&e.code==="Escape")NET.close()});
+/* 主页下面那一排小按钮 */
+function homeRow(){[["信箱",2],["排行榜",3],["赞赏",4]].forEach(([s,i],q)=>{const w=42,x=30+q*45,y=164,on=MENU.i===i;MENU.rects.push({x,y,w,h:19,i});plaque(x,y,w,19,s,{on,size:12});if(i===2&&NET.fresh())oval(x+w-2,y+1,3.6,3.6,0,"#ff3b47",1,"#fff")});MENU.items=[0,1,2,3,4]}

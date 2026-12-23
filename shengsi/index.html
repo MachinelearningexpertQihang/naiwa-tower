@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;background:#0d0a12;overflow:hidden;touch-action:n
 #app{position:fixed;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;--vw:1vw;--vh:1vh}
 #touch{position:absolute;inset:0;pointer-events:none;z-index:5;font-family:YZB,sans-serif}
 #touch>*{pointer-events:auto;position:absolute}
-#stick{left:calc(env(safe-area-inset-left,0px) + calc(3*var(--vw)));bottom:calc(5*var(--vh));width:min(calc(30*var(--vh)),150px);height:min(calc(30*var(--vh)),150px);border-radius:50%;background:rgba(243,234,214,.12);border:3px solid rgba(243,234,214,.35);touch-action:none}
+#stick{left:calc(var(--sl,0px) + env(safe-area-inset-left,0px) + calc(3*var(--vw)));bottom:calc(5*var(--vh));width:min(calc(30*var(--vh)),150px);height:min(calc(30*var(--vh)),150px);border-radius:50%;background:rgba(243,234,214,.12);border:3px solid rgba(243,234,214,.35);touch-action:none}
 #stick i{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(243,234,214,.55);border:3px solid rgba(29,26,34,.6)}
 .tb{width:min(calc(16*var(--vh)),78px);height:min(calc(16*var(--vh)),78px);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#1d1a22;font-size:16px;border:3px solid #1d1a22;box-shadow:0 4px 0 rgba(0,0,0,.5);touch-action:none;opacity:.82}
 .tb.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.5);opacity:1}
@@ -38,9 +38,21 @@ body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*v
 .tb[data-k=jump]{background:#ffc93c;font-size:34px}.tb[data-k=shoot]{background:#fff3da;font-size:32px}.tb[data-k=dash]{background:#7fcbd6;font-size:27px}.tb[data-k=ex]{background:#ee5563;color:#fff5dc;font-size:20px}
 #stick{background:rgba(255,243,218,.13);border-color:rgba(255,243,218,.45)}#stick i{background:#fff3da;border:3px solid #2b1a14;box-shadow:inset 0 5px 0 #fff,inset 0 -6px 0 rgba(80,30,10,.2)}
 .tb.sm{font-size:16px;padding:3px 13px;height:auto;width:auto;border-width:2px;border-radius:14px;box-shadow:0 2px 0 #2b1a14}.tb[data-k=ctrl]{display:none}.tb[data-k=swap]{left:auto;right:calc(env(safe-area-inset-right,0px) + 3*var(--vw));top:calc(30*var(--vh))}.tb[data-k=auto]{left:43%;top:calc(3*var(--vh))}.tb[data-k=back]{right:auto;left:54%;top:calc(3*var(--vh))}
+
+/* 信箱、排行榜、赞赏：深蓝底金边，和游戏里一套 */
+#pg{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(6,8,24,.78);font-family:YZS,sans-serif;color:#fbeecb}#pg.on{display:flex}
+#pg .bx{box-sizing:border-box;width:min(calc(72*var(--vw)),660px);height:calc(88*var(--vh));margin-left:var(--sl,0px);padding:14px 20px 12px;display:flex;flex-direction:column;background:linear-gradient(#1f2a4c,#0b0f20);border:2px solid #d9a24a;outline:1px solid #6e4a1c;outline-offset:3px;border-radius:12px}
+#pg h2{margin:0;font:400 28px/1.2 YZB,serif;color:#ffdf86;text-align:center}#pg .hd{position:relative}#pg .x{position:absolute;right:0;top:0}
+#pg button{font:400 17px/1 YZB,serif;color:#fff3d6;background:linear-gradient(#2b3862,#141a34);border:1.5px solid #c8923f;border-radius:7px;padding:9px 15px;cursor:pointer}#pg button.on,#pg button.go{background:linear-gradient(#d3434a,#6e101c)}
+#pg .ls{flex:1;min-height:0;overflow-y:auto;margin:10px 0 0;touch-action:pan-y;-webkit-overflow-scrolling:touch}#pg.rot .ls{touch-action:pan-x}#pg .tb_{display:flex;justify-content:center;gap:9px;margin-top:9px}
+#pg .lt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:13px 14px;text-align:left;font:700 15px/1.3 YZS,sans-serif}#pg .lt i{font-style:normal;font-size:13px;opacity:.7;font-weight:400}#pg .lt.dt:before{content:"";width:9px;height:9px;border-radius:50%;background:#ff4a55;flex:none}#pg .lt b{flex:1}
+#pg p{margin:0 0 9px;font-size:15px;line-height:1.65}#pg .rk{display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid rgba(217,162,74,.25);font-size:15px}#pg .rk em{width:38px;font:400 19px YZB,serif;color:#ffdf86;text-align:center}#pg .rk img,#pg .rk u{width:30px;height:30px;border-radius:50%;background:#33406e;flex:none}#pg .rk b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pg .rk span{color:#ffd98a}#pg .me{margin-top:8px;padding:9px 12px;border-radius:8px;background:rgba(217,162,74,.18);font-size:15px;text-align:center}#pg .em{padding:28px 0;text-align:center;opacity:.75}
+#pg .zn{display:flex;align-items:center;justify-content:center;gap:26px;height:100%}#pg .zn img{height:min(100%,calc(62*var(--vh)));max-width:46%;object-fit:contain;border-radius:8px}#pg .zn p{max-width:210px}
+#bz{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0d1228;color:#ffe9bd;font-family:YZS,sans-serif}#bz img{height:120px}#bz h1{margin:0;font:400 30px YZB,serif}#bz p{margin:0}#bz a{padding:11px 24px;border-radius:9px;background:#b8262f;color:#fff3d6;text-decoration:none}
 </style>
 </head><body>
 <div id="app"><canvas id="cv"></canvas>
+<div id="pg"></div>
 <div id="touch">
  <div id="stick"><i></i></div>
  <div class="tb" data-k="jump">跳</div><div class="tb" data-k="dash">冲</div><div class="tb" data-k="ex">大招</div><div class="tb" data-k="shoot">射</div>
@@ -48,6 +60,7 @@ body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*v
  <div id="aim"><b>按住瞄准射击</b><i></i></div>
 </div>
 </div>
+<script src="src/bili.js"></script>
 <script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <script src="assets/vox.js"></script>
 <script src="src/core.js"></script>
@@ -61,6 +74,8 @@ body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*v
 <script src="src/stage_sea.js"></script>
 <script src="src/rungun.js"></script>
 <script src="src/meta.js"></script>
+<script src="src/net.js"></script>
+<script src="src/tri.js"></script>
 <script src="src/ui.js"></script>
 <script src="src/ui2.js"></script>
 <script src="src/c1_engine.js"></script>

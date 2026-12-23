@@ -10,7 +10,7 @@ const SAVE_KEY="nwy_save1";
 function defSave(){return{v:1,coins:0,owned:{pea:1,beam:1},eq:{w1:"pea",w2:null,charm:null,sup:"beam"},cleared:{},best:{},gotA:{},modWin:{},found:{},quest:{},talked:{},bless:[],pos:null,ctrl:null,seenTip:{}}}
 function loadMeta(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");SAVE=Object.assign(defSave(),s||{})}catch(e){SAVE=defSave()}
  for(const k of["owned","eq","cleared","best","gotA","modWin","found","quest","talked","seenTip"])SAVE[k]=Object.assign(defSave()[k],SAVE[k]||{});if(!Array.isArray(SAVE.bless))SAVE.bless=[]}
-function saveMeta(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
+function saveMeta(){/* 奶蛙币按「总共赚的 − 总共花的」记，换手机合并时不多不少 */const d=SAVE.coins-(SAVE._c||0);if(d>0)SAVE.sum=(SAVE.sum||0)+d;else SAVE.spent=(SAVE.spent||0)-d;SAVE._c=SAVE.coins;SAVE.rev=(SAVE.rev||0)+1;if(window.NET)NET.dirty=1;try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 loadMeta();
 
 /* ---------- 商店货架 ---------- */

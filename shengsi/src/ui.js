@@ -102,7 +102,7 @@ function clearDraw(t){rect(0,0,VW,VH,"rgba(20,16,26,.85)");const k=easeOB(clamp(
 let TAP=null;
 function setupTouch(){const box=document.getElementById("touch");
  const tapAt=(cx,cy)=>{const l=toLocal(cx,cy);return{x:(l.x-cv.offsetLeft)/cv.offsetWidth*VW,y:(l.y-cv.offsetTop)/cv.offsetHeight*VH}};
- cv.addEventListener("pointerdown",e=>{AU.unlock();TAP=tapAt(e.clientX,e.clientY)});
+ for(const n of["touchend","click"])addEventListener(n,()=>AU.unlock());cv.addEventListener("pointerdown",e=>{AU.unlock();TAP=tapAt(e.clientX,e.clientY)});
  const isTouch="ontouchstart"in window||navigator.maxTouchPoints>0;if(!isTouch){box.style.display="none";return}TOUCH.on=true;document.body.classList.add("touch");
  const stick=document.getElementById("stick"),knob=stick.querySelector("i");let sid=null,c0=null;
  const setDir=(dx,dy)=>{const m=Math.hypot(dx,dy),dz=12;TOUCH.l=dx<-dz&&Math.abs(dx)>Math.abs(dy)*.45;TOUCH.r=dx>dz&&Math.abs(dx)>Math.abs(dy)*.45;TOUCH.u=dy<-dz*1.6&&Math.abs(dy)>Math.abs(dx)*.45;TOUCH.d=dy>dz*1.6&&Math.abs(dy)>Math.abs(dx)*.45;const k=Math.min(1,46/(m||1));knob.style.transform=`translate(${dx*k}px,${dy*k}px)`};

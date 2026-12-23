@@ -12,10 +12,10 @@ const easeOut=k=>1-Math.pow(1-clamp(k,0,1),3),easeIn=k=>Math.pow(clamp(k,0,1),3)
 
 /* ---------- 画面适配：保持 16:9，尽量整数倍 ---------- */
 // 手机竖着拿（或者 B 站容器是竖屏）时，整个游戏转 90° 横着画，不再挡一层「请横屏」
-let ROT=false,LW=0,LH=0;const IS_TOUCH="ontouchstart"in window||navigator.maxTouchPoints>0;
+let CR=0,ROT=false,LW=0,LH=0;const IS_TOUCH="ontouchstart"in window||navigator.maxTouchPoints>0;
 function fit(){const W=innerWidth,H=innerHeight;ROT=IS_TOUCH&&H>W*1.05;LW=ROT?H:W;LH=ROT?W:H;const app=document.getElementById("app");
  if(app){app.style.width=LW+"px";app.style.height=LH+"px";app.style.transform=ROT?`translate(${W}px,0) rotate(90deg)`:"";app.style.setProperty("--vw",LW/100+"px");app.style.setProperty("--vh",LH/100+"px")}
- let s=Math.min(LW/VW,LH/VH);if(s>=2)s=Math.floor(s*2)/2;cv.style.width=VW*s+"px";cv.style.height=VH*s+"px";cv.style.left=((LW-VW*s)/2|0)+"px";cv.style.top=((LH-VH*s)/2|0)+"px";document.documentElement.style.setProperty("--s",s)}
+ /* 竖着拿、整块转 90°：画布左边就是手机顶部，要让出状态栏和 B站 胶囊；真横屏：右上角给胶囊留 104 */const sl=ROT&&window.SAFE?SAFE().t:0;if(app)app.style.setProperty("--sl",sl+"px");let s=Math.min((LW-sl)/VW,LH/VH);if(s>=2)s=Math.floor(s*2)/2;CR=IS_TOUCH&&!ROT&&/bili/i.test(navigator.userAgent)?Math.min(72,Math.max(0,(104-(LW-VW*s)/2)/s)):0;cv.style.width=VW*s+"px";cv.style.height=VH*s+"px";cv.style.left=(sl+(LW-sl-VW*s)/2|0)+"px";cv.style.top=((LH-VH*s)/2|0)+"px";document.documentElement.style.setProperty("--s",s)}
 // 屏幕坐标 → 游戏横屏坐标（转了 90° 时要换算）
 function toLocal(x,y){return ROT?{x:y,y:LH-x}:{x,y}}
 function rotD(dx,dy){return ROT?[dy,-dx]:[dx,dy]}

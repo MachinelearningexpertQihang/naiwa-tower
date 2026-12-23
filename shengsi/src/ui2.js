@@ -24,7 +24,7 @@ sayDraw=function(s){if(!B||G.mode==="intro"&&(G.mt<1.75||G.mt>2.35))return;const
 /* 主页：神殿里，守卫在远处站着，主角扛着号角 */
 titleDraw=function(t){SEA.t+=1/60;SEA.boltT=0;SEA.dark=0;const op=P,ob=B;P=null;stageDrawBack();if(PUP){const u=G.t;glow(372,140,170,"#1fd0c0",.3);keeperPup(g,G.t%7>5.4?KP.roar(u):KP.idle(u),{x:372,y:322,h:300,res:HS});const b=Math.sin(u*3);heroPup(g,{sy:1+b*.015,hr:-.1+b*.03,a1:-.1,a2:-.52+b*.03,al:.86,blink:u%3.6<.13?1:0},{x:206,y:252,h:112,res:HS*1.3,gun:(c,x,y,a,s)=>HORN(c,x,y,a,s,0)})}seaFront();P=op;B=ob;
  g.fillStyle=TV;g.fillRect(0,0,VW,VH);const k=easeOB(clamp(t/.6,0,1));g.save();g.translate(112,60);g.rotate(-.05);g.scale(k,k);txt("奶蛙",-84,-50,{c:"#fff1cf",size:26,thick:true});txt("勇者之歌",0,-26,{c:"#ffd23f",size:48,thick:true,align:"center"});g.restore();
- menuDraw([SAVE.seen0?"继续航行":"出海","怎么玩"],96,112,false);txt("1.0 试玩",10,VH-17,{c:"#bcd6de",size:11});if(!TOUCH.on)txt("方向键移动　Z 跳　X 射　C 冲　V 大招",VW/2,VH-16,{c:"#d8ecf0",align:"center",size:11})};
+ menuDraw([SAVE.seen0?"继续航行":"出海","怎么玩"],96,112,false);homeRow();txt("v"+VER,10,VH-17,{c:"#bcd6de",size:11});if(!TOUCH.on)txt("方向键移动　Z 跳　X 射　C 冲　V 大招",VW/2,VH-16,{c:"#d8ecf0",align:"center",size:11})};
 const TV=(()=>{const q=g.createLinearGradient(0,0,250,0);q.addColorStop(0,"rgba(10,6,24,.62)");q.addColorStop(1,"rgba(10,6,24,0)");return q})();
 /* 地图、卡片、结算里的小像也用原图 */
 function redrawSprites(){for(const[k,o,h]of[["hero","nw",38],["boss","keeper",150]])for(const q of["","_w","_r"]){SP[k+q]=SP[o+q];if(SP[k+q])SP[k+q].hdK=h/SP[k+q].height}}
