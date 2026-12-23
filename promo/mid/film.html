@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:PXF;src:url(/pachinko/tools/fusion-pixel.ttf)}
+*{margin:0;box-sizing:border-box}html,body{width:540px;height:960px;overflow:hidden;background:#000}
+#st{position:absolute;inset:0;transform-origin:50% 50%;overflow:hidden}#fr{position:absolute;border:0;transform-origin:0 0}
+#ow{position:absolute;inset:0;pointer-events:none}.w{position:absolute;left:0;right:0;text-align:center;white-space:pre;line-height:1.12;transform-origin:50% 50%;opacity:0}
+.px .w{font-family:PXF;-webkit-text-stroke:0;text-shadow:0 6px 0 #1a0a2e,6px 0 0 #1a0a2e,-6px 0 0 #1a0a2e,0 -6px 0 #1a0a2e,5px 5px 0 #1a0a2e,-5px 5px 0 #1a0a2e,5px -5px 0 #1a0a2e,-5px -5px 0 #1a0a2e,0 14px 0 #1a0a2e}
+.sn .w{font-family:"Noto Sans CJK SC";font-weight:900;color:#1b1712;letter-spacing:-.02em}
+#fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#x{position:absolute;inset:0;overflow:hidden}
+.pill{position:absolute;left:50px;right:50px;height:92px;border-radius:46px;background:#fff;display:flex;align-items:center;font:900 36px/1 "Noto Sans CJK SC";color:#1b1712;overflow:hidden;opacity:0;box-shadow:0 8px 0 #0003}.pill b{background:#ffd61f;height:100%;display:flex;align-items:center;padding:0 24px 0 32px;font-weight:900;font-size:30px;margin-right:24px}
+.dot{position:absolute;width:62px;height:62px;margin:-31px;border-radius:50%;background:#fffb;border:5px solid #ffd23f;box-shadow:0 0 24px #ffd23f;opacity:0}
+</style><body><div id="st"><iframe id="fr"></iframe><div id="x"></div></div><div id="ow"></div><div id="fl"></div><script>
+const $=q=>document.querySelector(q),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),eo=x=>1-(1-cl(x))**3,eb=x=>1+2.7*(cl(x)-1)**3+1.7*(cl(x)-1)**2,io=x=>(x=cl(x))*x*(3-2*x);
+let SEG,W=[],EX=null;
+function setup(s){SEG=s;document.body.className=s.cls;const f=$("#fr"),b=s.box||{x:0,y:0,w:540,h:960,z:1,r:0};f.style.cssText=`left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;transform:scale(${b.z});border-radius:${(b.r||0)/b.z}px;display:${s.url?"block":"none"}`;document.body.style.background=s.bg||"#000";W=(s.words||[]).map(w=>{const e=document.createElement("div");e.className="w";e.textContent=w.t;e.style.cssText+=`top:${w.y}px;font-size:${w.s||110}px;color:${w.c||(s.cls==="px"?"#ffe14a":"#1b1712")}`;$("#ow").append(e);return{...w,e}});if(s.ex)EX=(0,eval)("("+s.ex+")");if(EX&&EX.init)EX.init($("#x"));return new Promise(r=>{if(!s.url)return r();f.onload=()=>r();f.src=s.url})}
+function draw(t){for(const w of W){const u=t-w.a,o=w.b-t,on=u>=0&&o>0,e=w.e;if(!on){e.style.opacity=0;continue}const k=eo(u/.13),j=u>.1&&u<.32?(1-(u-.1)/.22)*5:0;e.style.opacity=cl(u/.05);e.style.transform=`translate(${j*Math.sin(t*95)}px,${j*Math.cos(t*80)}px) rotate(${w.r==null?-3:w.r}deg) scale(${(1.7-.7*k)*(1+.025*u)})`}
+ let sh=0,fl=0,zm=1;for(const[a,p]of SEG.kick||[])if(t>=a){const d=Math.exp(-(t-a)*8);sh+=p*d;zm+=.05*p/14*d}for(const[a,p]of SEG.flash||[[0,.7]])if(t>=a)fl=Math.max(fl,p*(1-(t-a)/.16));$("#fl").style.opacity=cl(fl);$("#st").style.transform=`translate(${sh*Math.sin(t*91)}px,${sh*Math.cos(t*77)}px) scale(${zm+(SEG.zoom||0)*t})`;if(EX&&EX.draw)EX.draw(t)}
+</script>
