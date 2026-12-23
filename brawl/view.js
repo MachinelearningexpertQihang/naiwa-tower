@@ -24,7 +24,7 @@ const FG={SK:{
  rb:{img:"rainbow",cut:.90,sp:.50,hp:[.32,.68],c:["#b9a2ff","#ff9adf","#fff"],base:0xc06aff,h:2.45,ay:.5},
  mg:{cut:.79,sp:.5,hp:[.38,.6],c:["#24407c","#8a6a2c","#fff"],base:0x3a5cb0,h:2.7,ay:.5}}};
 /* 把一张图拆成身子和两条腿（交界处羽化），再各备一份纯白的给受击闪光 */
-const RIG={};function rig(k){if(RIG[k])return RIG[k];const i=im("c_"+k),s=FG.SK[k];if(!i)return null;const H=640,W=Math.round(H*i.width/i.height),dr=x=>{x.save();if(s.fl){x.translate(W,0);x.scale(-1,1)}x.drawImage(i,0,0,W,H);x.restore()};
+const RIG={};function rig(k){if(RIG[k])return RIG[k];const i=im("c_"+k),s=FG.SK[k];if(!i)return null;const H=760,W=Math.round(H*i.width/i.height),dr=x=>{x.save();x.imageSmoothingQuality="high";if(s.fl){x.translate(W,0);x.scale(-1,1)}x.drawImage(i,0,0,W,H);x.restore()};
  const sp=(s.fl?1-s.sp:s.sp)*W,cy=s.cut*H,f=H*.045,hp=(s.fl?s.hp.map(v=>1-v).reverse():s.hp).map(v=>v*W);
  const body=mkc(W,H,x=>{dr(x);x.globalCompositeOperation="destination-in";const q=x.createLinearGradient(0,cy-f*.2,0,cy+f*1.3);q.addColorStop(0,"#000");q.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=q;x.fillRect(0,0,W,H)});
  const leg=n=>mkc(W,H,x=>{dr(x);x.globalCompositeOperation="destination-in";let q=x.createLinearGradient(0,cy-f*2.4,0,cy-f*.6);q.addColorStop(0,"rgba(0,0,0,0)");q.addColorStop(1,"#000");x.fillStyle=q;x.fillRect(0,0,W,H);q=x.createLinearGradient(sp-3,0,sp+3,0);q.addColorStop(0,n?"rgba(0,0,0,0)":"#000");q.addColorStop(1,n?"#000":"rgba(0,0,0,0)");x.fillStyle=q;x.fillRect(0,0,W,H)});
