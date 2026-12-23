@@ -18,10 +18,11 @@ const SCALE=[0,2,4,7,9,12,14,16,19,21,24,26,28,31,33];
 const SND={
  /* 开炮：咚 + 奶瓶塞「啵」；炮越大越沉 */
  shot(n){if(lim("s",n>3?120:85))return;const p=n>8?.62:n>3?.8:n>1?.92:1.05;SX.osc((f,t)=>{f.setValueAtTime(260*p,t);f.exponentialRampToValueAtTime(58*p,t+.09)},.14,n>3?.5:.34);SX.osc((f,t)=>{f.setValueAtTime(420*p,t);f.exponentialRampToValueAtTime(1150*p,t+.05)},.07,.12);SX.nz(.05,.2,2600*p,300);if(n>8)AU.k("thud",.3,.8);if(Math.random()<.02)SX.voice("laugh",.35,rnd(1.2,1.6))},
- /* 过门：一串往上爬的音 */
- gate(){if(lim("g",75))return;const n=performance.now();this.gk=n-(this.gt||0)<500?Math.min(14,(this.gk||0)+1):0;this.gt=n;const f=523*Math.pow(1.0595,SCALE[this.gk]);SX.tone(f,.12,.13);SX.tone(f*2,.16,.07,"sine",.015);if(this.gk===14&&!lim("gg",900))AU.k("combo",.35,1.3)},
+ /* 过门（1.4.0 用户：越来越高、尖锐、吵）：不再往上爬，低低的「啵」，一直过门就自己变轻 */
+ gate(){if(lim("g",120))return;const n=performance.now();this.gk=n-(this.gt||0)<700?Math.min(12,(this.gk||0)+1):0;this.gt=n;const f=[262,294,330,294][this.gi=((this.gi||0)+1)%4],v=.17*Math.pow(.86,this.gk)+.028;SX.osc((q,t)=>{q.setValueAtTime(f*.72,t);q.exponentialRampToValueAtTime(f*1.18,t+.07)},.13,v,"sine")},
+ elite(){SX.horn(.16);AU.k("boss",.6,1.1);SX.boom(.6)},eldie(){SX.boom(1);AU.k("bigkill",.7,1);AU.k("glass",.5,.8);SX.voice(Math.random()<.5?"laugh":"andi",.9,1.05,.12)},
  /* 撞上：拳头 + 敲头 + 被撞飞的怪叫，连着打越来越高 */
- pop(x){if(lim("p",42))return;const n=performance.now();this.pk=n-(this.pt||0)<260?Math.min(20,(this.pk||0)+1):0;this.pt=n;const u=1+this.pk*.018,pan=clamp((x-2.5)/5,-.7,.7);AU.k(Math.random()<.25?"punchH":"punch",.4,1.1*u,pan);if(Math.random()<.35)SX.bonk(rnd(1.1,1.7)*u,.2);if(Math.random()<.05)SX.boing(rnd(1.1,1.7),.12);if(Math.random()<.03)SX.voice("gaga",.3,rnd(1.3,1.9))},
+ pop(x){if(lim("p",42))return;const n=performance.now();this.pk=n-(this.pt||0)<260?Math.min(20,(this.pk||0)+1):0;this.pt=n;const u=1+this.pk*.006,pan=clamp((x-2.5)/5,-.7,.7);AU.k(Math.random()<.25?"punchH":"punch",.4,1.1*u,pan);if(Math.random()<.35)SX.bonk(rnd(1.1,1.7)*u,.2);if(Math.random()<.05)SX.boing(rnd(1.1,1.7),.12);if(Math.random()<.03)SX.voice("gaga",.3,rnd(1.3,1.9))},
  big(){if(lim("bg",120))return;SX.boom(.7);AU.k("crit",.4,.9);AU.k("body",.6,.8);SX.voice("gaga",.6,rnd(.7,.95),.04);if(Math.random()<.4)SX.slide(0,.12,.6)},
  ihit(h){if(lim("i",55))return;AU.k("knock",.55,1+h*.35);AU.k("clank",.16,1.2+h*.5);SX.tone(300+h*620,.06,.08)},
  unlock(k){SX.boom(1);AU.k("glass",.8,.85);AU.k("bigkill",.5,1.1);[523,659,784,1047,1319].forEach((f,i)=>SX.tone(f,.26,.13,"triangle",.1+i*.065));AU.k("levelup",.5,1);SX.voice(Math.random()<.55?"laugh":"andi",1,rnd(1,1.12),.22)},

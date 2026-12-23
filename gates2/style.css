@@ -34,3 +34,5 @@ em{font-style:normal}.sd em,.r2 em{position:absolute;right:-3px;top:-3px;width:1
 @media(min-aspect-ratio:3/4){.hb{max-width:420px}.tp,.pr,.bb{max-width:560px;margin:0 auto}}
 
 .tl .nw{display:flex;align-items:center;color:#ffd21f;height:1.06em}.tl .nw img{height:1.24em;margin:-.16em 0 0 .06em;transform:rotate(4deg)}
+
+/* 1.4 精英 */#els{position:absolute;inset:0;pointer-events:none}#els i{position:absolute;left:-27px;top:-10px;width:54px;height:8px;border-radius:5px;background:#1a0a10d9;padding:2px;display:none}#els u{display:block;height:100%;border-radius:3px;background:#ffcf2e}#eln{position:absolute;left:0;right:0;top:calc(var(--sat,0px) + 132px);text-align:center;opacity:0;pointer-events:none;color:#fff;text-shadow:0 2px 6px #000c}#eln b{display:block;font-size:24px;color:#ffd21f}#eln span{font-size:15px;font-weight:700}#eln.on{animation:eln 2.4s forwards}@keyframes eln{0%{opacity:0;transform:scale(1.5)}9%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
