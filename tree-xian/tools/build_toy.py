@@ -1,7 +1,7 @@
 """python3 tools/build_toy.py 版本号 [zip]：字体子集 + 音效；带 zip 再打包到 ../naiwa 11-20/"""
 import os,sys,re,json,subprocess,zipfile,glob
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));V=sys.argv[1];assert f'VER="{V}"' in open('app.js',encoding='utf8').read()
-F=['index.html','style.css','bili.js','follow.js','sx.js','audio.js','items.js','num.js','art.js','live.js','ev.js','view.js','app.js']
+F=['index.html','style.css','bili.js','follow.js','sx.js','audio.js','items.js','mon.js','num.js','art.js','live.js','ev.js','view.js','app.js']
 t=''.join(sorted(set(''.join(open(f,encoding='utf8').read() for f in F if f!='sx.js'))|set(map(chr,range(32,127)))));t=''.join(c for c in t if c.isprintable() or c=='　')
 os.makedirs('font',exist_ok=True);subprocess.run(['pyftsubset','../pachinko/tools/fusion-pixel.ttf','--text='+t,'--flavor=woff','--output-file=font/px.woff'],check=True)
 from fontTools.ttLib import TTFont
@@ -18,7 +18,7 @@ print('字体里没有的字：',''.join(x for x in t if ord(x) not in c))
 m={}
 for p in('../adventure/sx.js','../history/sx.js'):
     for k,v in re.findall(r'"([\w/#-]+)": ?"([^"]{200,})"',open(p,encoding='utf8').read()):m.setdefault(k,v)
-keep=[k for k in m if re.match(r'ins/(acoustic_bass|marimba|pizzicato|kalimba|celesta|orchestral_harp|cello|taiko|woodblock)|k_(knock|punchH|crit|click|combo|levelup|bell|coin|coins|boss|thud|whoosh|boomx|tick0|bigkill|sub|place)\d*$|laugh|andi|gaga',k)]
+keep=[k for k in m if re.match(r'ins/(acoustic_bass|marimba|pizzicato|kalimba|celesta|orchestral_harp|cello|taiko|woodblock|flute)|k_(knock|punchH|punch|glass|firew|clank|crit|click|combo|levelup|bell|coin|coins|boss|thud|whoosh|boomx|tick0|bigkill|sub|place)\d*$|laugh|andi|gaga',k)]
 open('sx.js','w').write('window.__AV_SX='+json.dumps({k:m[k] for k in keep})+';');print('音效',len(keep),os.path.getsize('sx.js')//1024,'KB')
 if 'zip' in sys.argv:
     o=f'../naiwa 11-20/naiwa-treexian-v{V}.zip'

@@ -4,4 +4,4 @@ for(let k=0;k<runs;k++){N.NEED.length=0;for(let i=0;i<80;i++)N.NEED.push(Infinit
 const r=v=>{const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-2));return Math.round(v/p)*p};let A=T.map(a=>r(a.sort((x,y)=>x-y)[runs>>1]));for(let i=1;i<A.length;i++)A[i]=Math.max(A[i],r(A[i-1]*1.05));const g=Math.pow(A[top-1]/A[top-9],1/8);
 fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/\/\*N\*\/.*?\/\*N\*\//,'/*N*/'+JSON.stringify(A)+'/*N*/').replace(/\/\*G\*\/.*?\/\*G\*\//,'/*G*/'+g.toFixed(3)+'/*G*/'));console.log(A.join(' '),'增长',g.toFixed(3));
 
-/* 寿元：每境界的总斧数 ×1.7 = 寿元 */const Y=N.LIFE.map((L,r)=>{let t=0;for(let i=0;i<9;i++)t+=chops(r*9+i);return +(L/(t*1.7)).toPrecision(3)});fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/\/\*Y\*\/.*?\/\*Y\*\//,'/*Y*/'+JSON.stringify(Y)+'/*Y*/'));console.log('每斧几年',Y.join(' '));
+/* 寿元：每境界的总斧数 ×1.7 = 寿元 */const Y=N.LIFE.map((L,r)=>{let t=0;for(let i=0;i<9;i++)t+=Math.min(chops(r*9+i),r>6?170000:r>5?110000:60000);return +(L/(t*1.7)).toPrecision(3)});fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/\/\*Y\*\/.*?\/\*Y\*\//,'/*Y*/'+JSON.stringify(Y)+'/*Y*/'));console.log('每斧几年',Y.join(' '));

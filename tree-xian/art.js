@@ -17,7 +17,11 @@ const TREE=[
  {tr:["#1c1848","#342a78","#5648a8","#8a78d8"],lf:["#0e3c5c","#14688a","#2aa0b8","#6adcd8","#d8fff0"]},
  {tr:["#3c2c40","#5e4458","#8a6878","#bc98a0"],lf:["#8a2c5c","#c04c80","#ee7ca8","#ffb0cc","#ffe8f0"]},
  {tr:["#4a3020","#6e4a28","#9a6e38","#c89a58"],lf:["#0c5a54","#16887a","#38b898","#80e0b0","#e0ffd8"]},
- {tr:["#5a3a10","#8a5c14","#c08a20","#f0c050"],lf:["#8a5a08","#c8860c","#f4b420","#ffdc60","#fffbd0"]}];
+ {tr:["#5a3a10","#8a5c14","#c08a20","#f0c050"],lf:["#8a5a08","#c8860c","#f4b420","#ffdc60","#fffbd0"]},
+ {tr:["#20306a","#3a5aa8","#78a8e8","#d0e8ff"],lf:["#1c3c90","#3a78d8","#80c0ff","#d0f0ff","#ffffff"]},
+ {tr:["#181014","#342024","#584044","#a89080"],lf:["#3a0814","#7c1024","#c42838","#ff6a58","#ffd0a0"]},
+ {tr:["#3c2468","#6a48a8","#a884e0","#f0d8ff"],lf:["#7a38b0","#c060d8","#ff9ae8","#a8f0ff","#ffffff"]},
+ {tr:["#a87828","#d8ac48","#f8dc90","#fffbe8"],lf:["#d89830","#ffd060","#fff0a8","#ffffff","#ffffff"]}];
 /* 每个境界一种树形。b 是树冠的团 [x,y,半径]，m 是团的样子，w 树干粗细，bend 树干扭多少 */
 const SHP=[
  {m:"round",w:1,bend:1.2,b:[[0,-104,30],[-26,-92,24],[27,-94,25],[-40,-74,19],[42,-76,19],[-14,-78,24],[16,-78,24],[0,-122,20],[-20,-114,17],[21,-116,18]]},
@@ -26,7 +30,11 @@ const SHP=[
  /* 星云：一簇晶体 */{m:"gem",w:.75,bend:0,b:[[0,-98,38],[-30,-82,29],[32,-84,30],[-49,-64,15],[50,-66,15],[-17,-120,20],[21,-122,21],[4,-70,24]]},
  /* 领域：垂枝的花树 */{m:"weep",w:.85,bend:5,b:[[0,-114,25],[-26,-104,22],[27,-106,23],[-45,-92,16],[46,-94,16],[-10,-98,22],[14,-98,22]]},
  /* 体内世界：粗得抱不过来的世界树，云片一样一层叠一层 */{m:"flat",sy:.4,w:1.5,bend:0,b:[[0,-66,50],[-44,-60,18],[46,-60,18],[0,-86,42],[0,-104,32],[0,-120,22],[0,-133,12]]},
- /* 宇宙尽头：树冠是一个环，中间空着 */{m:"round",w:.8,bend:3,ring:1,b:Array.from({length:18},(_,i)=>[Math.cos(i/18*6.283)*41,-92+Math.sin(i/18*6.283)*38,12+(i%3)*2])}];
+ /* 宇宙尽头：树冠是一个环，中间空着 */{m:"round",w:.8,bend:3,ring:1,b:Array.from({length:18},(_,i)=>[Math.cos(i/18*6.283)*41,-92+Math.sin(i/18*6.283)*38,12+(i%3)*2])},
+ /* 天河：两条旋臂往外甩 */{m:"round",w:.8,bend:5,ring:1,b:Array.from({length:24},(_,i)=>{const t=(i>>1)/12,a=t*3.9+(i&1)*3.1416;return[Math.cos(a)*(6+t*50),-92+Math.sin(a)*(5+t*34),15-t*7.5]})},
+ /* 龙骸：尖刺一样的枝，挂着红叶 */{m:"flame",w:1.1,bend:7,b:[[0,-70,17],[-22,-64,14],[24,-62,14],[-40,-56,12],[42,-54,12],[-12,-84,14],[14,-88,15],[-30,-78,10],[34,-76,10],[0,-100,11]]},
+ /* 界海：一颗颗分开的泡 */{m:"bub",w:.7,bend:6,b:[[0,-108,25],[-31,-90,19],[33,-92,20],[-48,-66,12],[49,-68,13],[-9,-74,17],[21,-62,13],[-26,-122,11],[27,-124,10],[-54,-100,7],[56,-108,7]]},
+ /* 神国：最大的一棵，圆满 */{m:"round",w:1.25,bend:.6,b:[[0,-100,38],[-32,-88,29],[33,-90,30],[-49,-70,20],[50,-72,20],[-17,-72,27],[19,-72,27],[0,-124,24],[-25,-116,21],[27,-118,22]]}];
 function tree(r,k=2){const W=132,H=150,cx=66,by=146,T=TREE[r],S=SHP[r],c=mk(W,H),l=mk(W,H),TP=T.tr.map(rgb),LP=T.lf.map(rgb),q0=[.76,.89,1][k],BL=S.b.map(b=>[b[0]*q0,-50+(b[1]+50)*q0,b[2]*(.12+.88*q0)]);
  const wob=h=>Math.sin(h*.055+.4)*S.bend*Math.min(1,h/24)+Math.sin(h*.11)*1.2,TH=S.m==="weep"?98:S.ring?62:84;
  {const g=c.getContext("2d"),I=g.createImageData(W,H),d=I.data,top=TH*(.3+.7*q0);for(let y=by-top|0;y<=by;y++){const h=by-y,k=h/84;let hw=(20-7*Math.min(1,k*1.5))*S.w*(.6+.4*q0);if(h<14)hw+=(14-h)**1.55*.22;const wb=wob(h);for(let x=0;x<W;x++){const u=(x-cx-wb)/hw;if(Math.abs(u)>1)continue;
@@ -35,7 +43,7 @@ function tree(r,k=2){const W=132,H=150,cx=66,by=146,T=TREE[r],S=SHP[r],c=mk(W,H)
   g.putImageData(I,0,0);/* 树枝：伸到每一团底下 */const h0=TH*.62*q0;for(const b of BL){if(Math.abs(b[0])<8&&!S.ring)continue;if(S.ring&&b[1]<-92)continue;const x0=cx+wob(h0),y0=by-h0,x1=cx+b[0]*.85,y1=by+b[1]+b[2]*.3,n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;for(let i=0;i<=n;i++){const u=i/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*Math.pow(u,1.4),t=3.6-2.2*u;R(g,T.tr[1],x-t/2,y,t,t);R(g,T.tr[2],x-t/2,y,t,1)}}}
  {const g=l.getContext("2d"),I=g.createImageData(W,H),d=I.data,M=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let z=-1e9,n=null;const gm=S.m==="gem",jx=gm?0:(hs(x>>1,y>>1,r+9)-.5)*5,jy=gm?0:(hs(x>>1,y>>1,r+11)-.5)*5;for(let q=0;q<BL.length;q++){const b=BL[q];let dx=x+jx-cx-b[0],dy=y+jy-by-b[1];
     if(S.m==="flat")dy/=dy>0?S.sy*.7:S.sy;if(S.m==="flame"){/* 上尖下圆 */if(dy<0){const f=-dy/(b[2]*2.1);if(f>1)continue;dx+=Math.sin(y*.16+q)*3.4*f;dx/=Math.max(.05,Math.pow(1-f,.75));dy/=2.1}}
-    if(gm){/* 菱形的晶体：左右两个面一明一暗 */const a=Math.abs(dx)*1.55+Math.abs(dy)*.95;if(a>b[2])continue;const zz=b[2]-a-b[1]*.1+q*.5;if(zz>z){z=zz;n=[dx<0?.42:dx<b[2]*.14?-.5:.5,dy<0?-.4:.35,(b[2]-a)/b[2]<.12?1.5:.45]}continue}
+    if(S.m==="bub"){/* 透明的泡：边亮、中间淡、左上一点高光 */const q=(dx*dx+dy*dy)/(b[2]*b[2]);if(q>1)continue;const zz=b[2]-q+q*.01;if(zz>z){z=zz;const hl=Math.hypot(dx+b[2]*.38,dy+b[2]*.4)<b[2]*.2;n=hl?[-1,-1.4,1]:[Math.sin(Math.atan2(dy,dx)*2+q)*.3,(q>.72?-.55:.35)+dy/b[2]*.2,.6]}continue}if(gm){/* 菱形的晶体：左右两个面一明一暗 */const a=Math.abs(dx)*1.55+Math.abs(dy)*.95;if(a>b[2])continue;const zz=b[2]-a-b[1]*.1+q*.5;if(zz>z){z=zz;n=[dx<0?.42:dx<b[2]*.14?-.5:.5,dy<0?-.4:.35,(b[2]-a)/b[2]<.12?1.5:.45]}continue}
     const s=b[2]*b[2]-dx*dx-dy*dy;if(s<=0)continue;const zz=Math.sqrt(s)-b[1]*(S.m==="flat"?-.02:.12);if(zz>z){z=zz;n=[dx/b[2],dy/b[2],Math.sqrt(s)/b[2]]}}
    /* 垂枝：一条条挂下来 */if(!n&&S.m==="weep"){const X=x-cx,e=1-Math.pow(Math.abs(X)/(60*q0),4);if(e>0&&x%4<2){const top=by-100*q0,len=(26+hs(x>>2,3,5)*40)*q0*e;if(y>top&&y<top+len+14)n=[x%4?-.5:.3,(y-top)/90-.3,.5+(hs(x>>2,y>>2,8)-.5)*.9]}}
    if(!n)continue;M[y*W+x]=1;let v=(-n[0]*.5-n[1]*.72+n[2]*.35)*.5+.36;v+=(hs(x>>1,y>>1,r+21)-.5)*(gm?.03:.14);const q=pick(LP,v,x,y),i=(y*W+x)*4;d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];d[i+3]=255}
@@ -71,5 +79,5 @@ const BG=[
  /* 6 宇宙尽头 */(c,g,W,H,G)=>{field(c,0,0,W,H,["#fffaf0","#e8e0f8","#b8b0e8","#8078c0"],(x,y)=>y/H*.55+(fb(x/60,y/30,41)-.5)*.3+Math.max(0,(x/W-.7))*.5);const X=W*.22,Y=G*.34;for(let i=0;i<150;i++){const a=i*.42,r=13+i*.17,x=X+Math.cos(a)*r*1.25,y=Y+Math.sin(a)*r*.42+Math.cos(a)*r*.18;R(g,i<50?"#ffb040":i<100?"#e87898":"#a078e0",x,y,2,1)}ball(c,X|0,Y|0,11,["#000","#0a0618","#20143c"],2);
   for(let i=0;i<16;i++){const x=hs(i,1,8)*W|0,y=hs(i,2,8)*G|0,s=2+hs(i,3,8)*7|0;g.globalAlpha=.55;R(g,i%2?"#ffffff":"#5048a0",x,y,s,s);g.globalAlpha=1}
   field(c,0,G,W,H-G,["#ffffff","#d8d0f4","#8c84cc","#403878"],(x,y)=>{const e=(y-G)/(H-G);return hs(x>>3,y-G>>2,4)<e*e*1.1?null:e*.8});R(g,"#fff",0,G,W,1)}];
-const cache={};function scene(r,W,H,G,k=2){const K=[r,W,H].join();if(cache.k!==K){const c=mk(W,H),g=c.getContext("2d",{willReadFrequently:true});BG[r](c,g,W,H,G);cache.k=K;cache.v={bg:c};cache.t={}}return{bg:cache.v.bg,t:cache.t[k]||(cache.t[k]=tree(r,k))}}
+const cache={};function scene(r,W,H,G,k=2){const K=[r,W,H].join();if(cache.k!==K){const c=mk(W,H),g=c.getContext("2d",{willReadFrequently:true});(BG[r]||BG[6])(c,g,W,H,G);cache.k=K;cache.v={bg:c};cache.t={}}return{bg:cache.v.bg,t:cache.t[k]||(cache.t[k]=tree(r,k))}}
 return{scene,TREE,hs,R,kit:{hs,R,field,fb,ns,mk,star,ball,pick,rgb,BY}}})();
