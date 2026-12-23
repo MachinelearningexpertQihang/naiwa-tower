@@ -1,7 +1,7 @@
 """python3 tools/build_toy.py 版本号 [zip]：字体子集 + 音效；带 zip 再打包到 ../naiwa 11-20/"""
 import os,sys,re,json,subprocess,zipfile,glob
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));V=sys.argv[1];assert f'VER="{V}"' in open('app.js',encoding='utf8').read()
-F=['index.html','style.css','bili.js','follow.js','sx.js','audio.js','items.js','mon.js','num.js','art.js','live.js','ev.js','view.js','fight.js','app.js']
+F=['index.html','style.css','bili.js','follow.js','sx.js','audio.js','items.js','mon.js','num.js','art.js','live.js','ev.js','view.js','fight.js','story.js','duel.js','app.js']
 t=''.join(sorted(set(''.join(open(f,encoding='utf8').read() for f in F if f!='sx.js'))|set(map(chr,range(32,127)))));t=''.join(c for c in t if c.isprintable() or c=='　')
 os.makedirs('font',exist_ok=True);subprocess.run(['pyftsubset','../pachinko/tools/fusion-pixel.ttf','--text='+t,'--flavor=woff','--output-file=font/px.woff'],check=True)
 from fontTools.ttLib import TTFont
