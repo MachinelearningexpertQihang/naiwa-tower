@@ -110,5 +110,16 @@ def history():
 def pool():
     im=Image.open('/tmp/hero/pool.png').convert('RGB');w=1040;h=int(w*HH/W);x=200;y=250;im=im.crop((x,y,x+w,y+h)).resize((W,HH),Image.LANCZOS).filter(ImageFilter.UnsharpMask(2,60)).convert('RGBA');put(im,ch('nw',560),1290,735,1,(255,240,190));fin(im,'pool',.62)
 def shengsi():c=bgi(OUT+'shengsi.webp',1.2,.95);fin(c,'shengsi',.4)
+def persona():
+    """四条斜色带，一条一只奶蛙：人格测试的结果页就是一只一个颜色"""
+    c=Image.new('RGBA',(W*2,HH*2),(36,24,16,255));d=ImageDraw.Draw(c);B=[('ct',(255,157,107)),('m5',(127,209,199)),('xsr',(255,138,216)),('n1',(143,183,255))]
+    x0=730;w=222;sk=70
+    for i,(k,col) in enumerate(B):
+        a=(x0+i*w)*2;b=(x0+(i+1)*w)*2 if i<3 else W*2+400;d.polygon([(a+sk*2,0),(b+sk*2,0),(b-sk*2,HH*2),(a-sk*2,HH*2)],fill=col+(255,))
+    c=c.resize((W,HH),Image.LANCZOS)
+    for i,h in((3,540),(1,470),(0,360),(2,430)):
+        k=B[i][0];a=np.array(Image.open(H+f'naiwa-tower/persona/img/{k}.webp').convert('RGBA'));al=np.pad(a[...,3],5);al=cv2.erode(al,cv2.getStructuringElement(2,(11,11)))[5:-5,5:-5];a[...,3]=cv2.GaussianBlur(al,(0,0),.9);im=Image.fromarray(a);im=im.crop(im.getchannel('A').getbbox());im=im.resize((int(im.width*h/im.height),h),Image.LANCZOS)
+        put(c,im,x0+i*w+[70,92,96,70][i],[728,735,728,735][i],1)
+    c.convert('RGB').crop((560,60,1600,645)).resize((640,360),Image.LANCZOS).save(OUT+'persona.webp',quality=86,method=6);fin(c,'persona',.55)
 if __name__=='__main__':
     for n in(sys.argv[1:] or 'brawl adventure lottery merge survivor cash unbox tower gates poker pusher zhua shengsi'.split()):globals()[n]();print(n,os.path.getsize(OUT+f'h_{n}.webp')//1024,'KB',flush=True)
