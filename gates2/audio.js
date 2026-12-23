@@ -46,13 +46,13 @@ const AU={ctx:null,master:null,sfx:null,mus:null,buf:{},gate:{},on:true,bad:0,su
 const SCL={M:[0,2,4,5,7,9,11],m:[0,2,3,5,7,8,10],d:[0,2,3,5,7,9,10]};
 const TR={
  home:{k:62,s:"M",b:112,a:[1,3,4,5,6,3,4,5],bb:[4,5,6,3,4,5,1,1],c:[2,5,3,6,2,5,1,5],lead:"marimba",l2:"flute",arp:"pizzicato_strings",g:3},
- w0:{k:52,s:"m",b:134,a:[1,1,6,7,1,1,4,5],bb:[6,7,1,1,6,7,5,5],c:[4,4,1,1,6,6,5,5],lead:"marimba",l2:"flute",arp:"pizzicato_strings",g:5},
- w1:{k:65,s:"M",b:128,a:[1,5,6,3,4,1,2,5],bb:[4,5,3,6,2,5,1,1],c:[6,3,4,1,6,3,4,5],lead:"flute",l2:"kalimba",arp:"orchestral_harp",g:3},
- w2:{k:59,s:"m",b:120,a:[1,7,6,5,1,7,4,5],bb:[6,3,7,1,6,3,5,5],c:[4,1,5,1,4,1,7,5],lead:"celesta",l2:"flute",arp:"orchestral_harp",g:2},
- w3:{k:55,s:"d",b:126,a:[1,4,1,4,1,7,4,1],bb:[4,7,1,1,4,7,5,1],c:[7,4,1,1,7,4,1,1],lead:"marimba",l2:"kalimba",arp:"pizzicato_strings",g:4},
- w4:{k:50,s:"m",b:142,a:[1,6,7,1,1,6,4,5],bb:[6,7,1,3,4,6,5,5],c:[1,4,6,5,1,4,7,5],lead:"harpsichord",l2:"french_horn",arp:"cello",g:6},
- boss:{k:57,s:"m",b:152,a:[1,1,7,7,6,6,5,5],bb:[1,6,3,7,4,1,5,5],c:[4,4,1,1,6,7,5,5],lead:"harpsichord",l2:"french_horn",arp:"pizzicato_strings",g:6},
- end:{k:60,s:"m",b:140,a:[1,3,7,6,1,3,4,5],bb:[6,7,1,1,4,7,3,5],c:[6,4,1,7,6,4,5,5],lead:"marimba",l2:"french_horn",arp:"pizzicato_strings",g:5}};
+ w0:{k:52,s:"m",b:152,f:1,a:[1,1,6,7,1,1,4,5],bb:[6,7,1,1,6,7,5,5],c:[4,4,1,1,6,6,5,5],lead:"marimba",l2:"flute",arp:"pizzicato_strings",g:5},
+ w1:{k:57,s:"m",b:148,f:1,a:[1,6,3,7,1,6,4,5],bb:[6,7,3,1,6,7,5,5],c:[6,3,4,1,6,3,4,5],lead:"flute",l2:"kalimba",arp:"orchestral_harp",g:3},
+ w2:{k:59,s:"m",b:146,f:1,a:[1,7,6,5,1,7,4,5],bb:[6,3,7,1,6,3,5,5],c:[4,1,5,1,4,1,7,5],lead:"celesta",l2:"flute",arp:"orchestral_harp",g:2},
+ w3:{k:55,s:"d",b:150,f:1,a:[1,4,1,4,1,7,4,1],bb:[4,7,1,1,4,7,5,1],c:[7,4,1,1,7,4,1,1],lead:"marimba",l2:"kalimba",arp:"pizzicato_strings",g:4},
+ w4:{k:50,s:"m",b:160,f:1,a:[1,6,7,1,1,6,4,5],bb:[6,7,1,3,4,6,5,5],c:[1,4,6,5,1,4,7,5],lead:"harpsichord",l2:"french_horn",arp:"cello",g:6},
+ boss:{k:57,s:"m",b:168,f:1,a:[1,1,7,7,6,6,5,5],bb:[1,6,3,7,4,1,5,5],c:[4,4,1,1,6,7,5,5],lead:"harpsichord",l2:"french_horn",arp:"pizzicato_strings",g:6},
+ end:{k:60,s:"m",b:158,f:1,a:[1,3,7,6,1,3,4,5],bb:[6,7,1,1,4,7,3,5],c:[6,4,1,7,6,4,5,5],lead:"marimba",l2:"french_horn",arp:"pizzicato_strings",g:5}};
 /* 每首的音量补偿：离线渲染量过响度，拉到差不多大 */
 const TV={home:2.7,w0:2.3,w1:2.1,w2:2.6,w3:3.7,w4:2,boss:2.1,end:2.1};for(const k in TR)TR[k].v=TV[k]||1;
 /* 动机节奏：两小节 16 个八分音符，数字是每个音占几格，负数是休止 */
@@ -67,7 +67,7 @@ function compose(T,key){let sd=0;for(const c of key)sd=sd*31+c.charCodeAt(0)|0;c
  return{a:line(T.a,0,8,slow?0:1),b:line(T.bb,3,11,slow?0:2),c:line(T.c,-1,7,0)}}
 const BGM={on:false,key:"home",step:0,t:0,timer:0,mute:0,mel:{},
  get boss(){return this._b},set boss(v){this._b=v},
- set(k){if(k===this.key)return;this.key=k;this.step=0},
+ /* 战斗曲不慢慢起：跳过前奏前两小节，鼓直接进 */set(k){if(k===this.key)return;this.key=k;this.step=TR[k]&&TR[k].f?32:0},
  start(){if(!AU.ctx||this.on)return;this.on=true;this.t=AU.ctx.currentTime+.12;this.step=0;this.gen=(this.gen||0)+1;clearTimeout(this.timer);this.tick(this.gen)},
  stop(){this.on=false;clearTimeout(this.timer)},
  tick(gen){if(!this.on||gen!==this.gen||!AU.ctx)return;const c=AU.ctx;if(this.t<c.currentTime-1)this.t=c.currentTime+.05;
@@ -77,6 +77,22 @@ const BGM={on:false,key:"home",step:0,t:0,timer:0,mute:0,mel:{},
  /* 沙锤、镲：用噪声现合成 */
  hat(at,v,f=7000,d=.05){const c=AU.ctx;if(!c||!AU.on)return;if(!this.nz||this.nc!==c){this.nc=c;const b=this.nz=c.createBuffer(1,c.sampleRate*.4|0,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
   const s=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime+Math.max(0,at);s.buffer=this.nz;q.type="highpass";q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(q);q.connect(g);g.connect(AU.mus);s.start(t,Math.random()*.2,d+.02)},
+ /* 1.5.0 战斗曲的摇滚底子：底鼓、军鼓、镲、失真吉他、合成主奏。一次算好存成短样本，播的时候很省 */
+ kit(c){if(this.kc===c)return this.kb;const R=22050,B={},mk=(n,d,f)=>{const b=c.createBuffer(1,d*R|0,R),a=b.getChannelData(0);let z=0;for(let i=0;i<a.length;i++){const t=i/R;a[i]=f(t,i)*Math.min(1,(d-t)*60)}B[n]=b;return a},T2=6.28318,N=()=>Math.random()*2-1;let ph=0,l=0,h=0;
+  mk("kick",.3,t=>{ph+=T2*(46+150*Math.exp(-t*42))/R;return Math.tanh(Math.sin(ph)*2.4)*Math.exp(-t*11)+(t<.006?N()*.5:0)});
+  mk("snare",.24,t=>{const n=N();h=n-l;l=n;return Math.tanh((h*.75*Math.exp(-t*17)+(Math.sin(T2*192*t)+Math.sin(T2*286*t)*.6)*.7*Math.exp(-t*26))*1.6)});
+  l=0;mk("crash",1.5,t=>{const n=N(),o=n-l;l=n;return o*.5*Math.exp(-t*3.2)});
+  /* 强力和弦（根音 + 五度 + 八度，E2 起），先过载再削高频；闷音和长音两份 */const gt=(d,k)=>{let y=0,y2=0,hp=0,px=0;return t=>{let s=0;for(const[f,v]of[[82.41,1],[82.7,.8],[123.6,.8],[164.8,.6]])s+=((t*f)%1*2-1)*v;s=Math.tanh(s*2.6);y+=(s-y)*.42;y2+=(y-y2)*.5;hp=.985*(hp+y2-px);px=y2;return hp*(k?Math.exp(-t*k):Math.min(1,t*200)*Math.exp(-t*1.1))}};
+  mk("chug",.2,gt(.2,15));mk("gtr",1.3,gt(1.3,0));
+  /* 主奏：两把锯齿叠一把方波，带一点揉弦，A4 */let y=0,p1=0;mk("lead",1.6,t=>{const vb=1+.006*Math.sin(t*36)*Math.min(1,t*4);p1+=440*vb/R;const s=((p1%1)*2-1)*.6+(((p1*1.006)%1)*2-1)*.5+((p1*.5)%1<.5?.3:-.3);y+=(Math.tanh(s*1.5)-y)*.4;return y*Math.min(1,t*120)*Math.exp(-t*.9)});
+  this.kc=c;return this.kb=B},
+ syn(n,at,v,midi,len){const c=AU.ctx;if(!c||!AU.on||at<0)return;const b=this.kit(c)[n],s=c.createBufferSource(),q=c.createGain(),t=c.currentTime+at;s.buffer=b;if(midi!=null)s.playbackRate.value=Math.pow(2,(midi-(n==="lead"?69:40))/12);q.gain.setValueAtTime(v,t);if(len){q.gain.setValueAtTime(v,t+len*.75);q.gain.linearRampToValueAtTime(.0001,t+len)}s.connect(q);q.connect(AU.mus);s.start(t);if(len)s.stop(t+len+.02)},
+ rock(T,V,two,bar,len,b,at,W,ro){const thin=V==="c",last=bar===len-1,B_=V==="b",sus=B_||two,g=ro>45?ro-12:ro,boss=T.b>164,K=(n,v,m,l)=>this.syn(n,at,v*.62,m,l);
+  if(bar===0&&b===0&&V!=="i")K("crash",.3);
+  /* 底鼓四下踩满，副歌加双踩 */if(thin?b===0||b===10:b%4===0||(sus||boss)&&(b===6||b===14)||boss&&b===11)K("kick",thin?.42:.6);
+  /* 军鼓二四拍，段尾滚一串 */if(last&&b>=8){if(b%2===0||b>11)K("snare",.2+(b-8)*.035)}else if(!thin&&(b===4||b===12))K("snare",.42);else if(V==="r"&&b%2===0)K("snare",.1+(bar*16+b)*.004);
+  if(!thin&&b%2===0)this.hat(Math.max(0,at),b%4===2?.07:.04,8200,b%4===2?.09:.035);
+  /* 吉他：主歌闷着扫，副歌放开 */if(thin){if(b===0)K("gtr",.13,g,W*15)}else if(sus){if(b===0||b===8&&bar%2)K("gtr",.27,g,W*(bar%2?7.6:15));if(b%8===3||b%8===6)K("chug",.16,g)}else if([1,0,1,1,1,0,1,0,1,0,1,1,1,0,1,1][b])K("chug",b%8===0?.32:.23,g)},
  play(T,s,at){let bar=s>>4,b=s&15,sec,len;for(const[q,n]of FORM){if(bar<n){sec=q;len=n;break}bar-=n}const V=sec[0],two=sec[1]==="2",M=this.mel[this.key+T.k]||(this.mel[this.key+T.k]=compose(T,this.key));
   const ch=V==="b"?T.bb:V==="c"?T.c:T.a,r=V==="r"?[4,4,5,5][bar]:V==="i"?T.a[bar]:ch[bar%8],G=T.g,soft=G===0,big=G>=5,full=V==="b"||two,thin=V==="i"||V==="c"||V==="o"&&bar>3,W=60/T.b/4;
   const n=(i,m,v,a=0)=>AU.note(i,m,at+a+(v<.3?Math.random()*.006:0),v*T.v);
@@ -95,8 +111,9 @@ const BGM={on:false,key:"home",step:0,t:0,timer:0,mute:0,mel:{},
   else if(V==="c"&&G&&b%4===0)n("woodblock",b?79:72,.08);
   if(this.hot>.5&&G&&b%2===0&&V!=="c")n("taiko_drum",b%8===0?36:48,.2*this.hot);
   if(V==="r"){if(bar>1&&G&&b%2===0)n("taiko_drum",48,.14+(bar*16+b)*.006);if(b%4===0)n(T.l2,ct([0,1,2,3][b>>2],0),.22)}
+  if(T.f)this.rock(T,V,two,bar,len,b,at,W,ro);
   /* 旋律 */const L=V==="a"?M.a:V==="b"?M.b:V==="c"?M.c:V==="o"?(bar<4?M.a:null):null;if(L){const st=(bar%8)*16+b;for(const q of L){if(q.s!==st)continue;const ins=V==="c"?T.l2:V==="b"&&!two?T.l2:T.lead,lo=ins==="french_horn"||ins==="cello",up=ins==="celesta"||ins==="kalimba"?12:0;let m=this.deg(T,q.n,r);if(T.k<56&&!lo)m+=12;if(lo&&m>74)m-=12;m+=up&&T.k<63?12:0;
-    n(ins,m,(lo?.36:.31)*(q.s%8===0?1.08:.95));if(two&&V==="a"&&q.d>=2)n(T.l2,m-(m>76?12:0)-0,.10);if(two&&V==="b"){n(T.l2,m,.17);if(q.d>=2)n("orchestral_harp",this.deg(T,q.n-2,r)+(T.k<56?12:0),.10)}if(V==="o"&&q.d>=3)n("celesta",m+12,.07)}}
+    n(ins,m,(lo?.36:.31)*(q.s%8===0?1.08:.95));if(T.f&&V!=="c")this.syn("lead",at,(V==="b"?.19:.13),m-(m>79?12:0),q.d*2*W*.95);if(two&&V==="a"&&q.d>=2)n(T.l2,m-(m>76?12:0)-0,.10);if(two&&V==="b"){n(T.l2,m,.17);if(q.d>=2)n("orchestral_harp",this.deg(T,q.n-2,r)+(T.k<56?12:0),.10)}if(V==="o"&&q.d>=3)n("celesta",m+12,.07)}}
   if(V==="o"&&bar===7&&b===0)[0,1,2,3].forEach(i=>n("orchestral_harp",ct(i),.2,i*.07))}};
 ["pointerdown","touchend","click"].forEach(ev=>addEventListener(ev,()=>AU.init(),true));
 document.addEventListener("visibilitychange",()=>{const c=AU.ctx;if(!c)return;if(document.hidden){AU.sus=1;AU.hid=Date.now();try{c.suspend().catch(()=>{})}catch(e){}}else{if(Date.now()-(AU.hid||0)>800)AU.bad=1;try{c.resume().then(()=>{AU.sus=0}).catch(()=>{})}catch(e){}AU.sus=0;AU.init()}});
