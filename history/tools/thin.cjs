@@ -1,0 +1,4 @@
+// 地图轮廓先瘦身：去掉屏幕上看不出来的点（误差半个像素），存回 data.js。build_data.py 之后跑一次；重复跑没关系
+const fs=require('fs'),f=__dirname+'/../data.js';let s=fs.readFileSync(f,'utf8'),n0=s.length;const T=.55;
+const thin=d=>d.split("M").map(q=>{if(!q)return"";const z=/Z/.test(q),a=q.replace(/Z/g,"").split("L").map(t=>t.split(",").map(Number)),n=a.length;let K=null;if(n>14){K=new Uint8Array(n);const st=[[0,n>>1],[n>>1,n-1]];K[0]=K[n>>1]=K[n-1]=1;while(st.length){const[i,j]=st.pop(),[x,y]=a[i],dx=a[j][0]-x,dy=a[j][1]-y,L=Math.hypot(dx,dy)||1;let m=T,b=0;for(let k=i+1;k<j;k++){const e=Math.abs((a[k][0]-x)*dy-(a[k][1]-y)*dx)/L;if(e>m){m=e;b=k}}if(b){K[b]=1;st.push([i,b],[b,j])}}}return"M"+a.filter((p,i)=>!K||K[i]).map(p=>p.join(",")).join("L")+(z?"Z":"")}).join("");
+let c=0;s=s.replace(/"(M-?[\d.]+,[^"]{40,})"/g,(_,d)=>{c++;return'"'+thin(d)+'"'});fs.writeFileSync(f,s);console.log(c+' 块，',n0>>10,'KB →',s.length>>10,'KB');

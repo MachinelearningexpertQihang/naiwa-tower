@@ -22,8 +22,8 @@ function pick(S,R){const L=sets(S),w=i=>SW[i]*(S.run.wish===i?2.5:1);let t=0;for
 const mul=c=>{let m=CB[kind(c)][1],b=1;for(let i=0;i<6;i++)if(c[i]>=3)b=Math.max(b,SM[i]);return m*b};
 const cnt=g=>{const c=[0,0,0,0,0,0];for(const k in g)c[g[k].k]++;return c},same=g=>{const v=Object.values(g);return v.length===7&&v.every(x=>x.q===v[0].q)},ef=n=>n>=6?2:n>=3?1:0;
 /* 伙伴：到了第几阶来投奔，每级加多少 */
-const PAL=[["ck","奶鸡",11,"exp",.10,"经验"],["ct","奶猫",14,"crit",.012,"暴击率"],["dg","奶狗",17,"wood",.15,"木头"],["ms","奶鼠",20,"off",.06,"离线收益"],["hr","奶马",24,"spd",.03,"自动砍的速度"],["eg","奶蛋",29,"luck",.004,"好东西的概率"],["m6","奶蛙长老",35,"exp",.18,"经验"],["an","安迪",42,"all",.12,"所有收益"]];
-const MAX=99,OFFH=8;
+const PAL=[["ck","奶鸡",11,"exp",.10,"经验"],["ct","奶猫",14,"crit",.012,"暴击率"],["dg","奶狗",17,"wood",.15,"木头"],["ms","奶鼠",20,"cd",.1,"暴击倍数"],["hr","奶马",24,"spd",.03,"自动砍的速度"],["eg","奶蛋",29,"luck",.004,"好东西的概率"],["m6","奶蛙长老",35,"exp",.18,"经验"],["an","安迪",42,"all",.12,"所有收益"]];
+const MAX=99;
 /* 每一阶大概要砍多少斧。12-22 用户说「流程可以慢一些」：第一次渡劫约 10 分钟 */
 const CHOP=s=>s<9?[20,55,110,180,250,330,410,500,600][s]:s<18?1300*Math.pow(1.42,s-9):s<27?19000*Math.pow(1.2,s-18):90000*Math.pow(1.22,Math.min(18,s-27))*Math.pow(1.04,Math.max(0,s-45));
 /* 经验表：tools/calib.cjs 算的，先定每一阶要砍多少斧，再乘机器人砍到那时候的力气；40 阶以后按比例往上推 */
@@ -47,12 +47,11 @@ const E={
  exp:S=>E.atk(S)*E.all(S)*(1+palSum(S,"exp"))*E.gift(S),
  /* 供奉：给我们的视频投币、收藏，修为涨得更快（每个币 +15%，每个收藏 +20%，只增不减） */gift:S=>1+Object.values(S.gf||{}).reduce((a,v)=>a+.15*Math.min(2,v.c||0)+(v.f?.2:0),0),
  crit:S=>Math.min(.9,.06+palSum(S,"crit")+.15*ef(S.run.c[0])),
- cd:S=>3+5*ef(S.run.c[4])+bon(S,"cd"),
+ cd:S=>3+5*ef(S.run.c[4])+palSum(S,"cd"),
  drop:S=>.34+.2*ef(S.run.c[3]),
  luck:S=>Math.min(.66,.25+S.run.up.tree*.011+palSum(S,"luck"))+.04*ef(S.run.c[5]),
  /* 1.1.0：自动砍快四倍，挂着也能涨（用户：挂机修仙，自动很重要） */rate:S=>((S.max>=9?4.4:3.2)+S.run.up.spd*.24)*(1+palSum(S,"spd"))*(1+.5*ef(S.run.c[1])),
  wood:S=>wl(S.run.s)*(1+palSum(S,"wood"))*(1+palSum(S,"all"))*(1+.25*S.fruit)*(1+1.5*ef(S.run.c[2])),
- /* 离线按原来的量再多一点，不跟着翻四倍 */off:S=>(.5+palSum(S,"off"))*.4,
  auto:S=>true,
  power:S=>Math.round(E.exp(S)*(1+E.crit(S)*(E.cd(S)-1))*10)};
 const UP={tree:["引灵浇灌","掉的法宝品级更高",30,1.62,40],str:["淬体","每一斧都更重",18,1.42,999],spd:["御斧诀","斧头自己飞得更快",70,1.75,20],life:["延寿丹","寿元上限 +6%",120,2.6,10]};
@@ -135,9 +134,8 @@ function win(S,m,R){R=R||Math.random;const id=m.r2+"_"+m.i,L=[],n=S.mon[id]=(S.m
 const skN=(S,i)=>SK[i][3]*(1+.25*((S.sk[i]||1)-1))*(i===2?1+.12*Object.keys(S.fr).length:1);
 /* 选一项：返回 {ok, t:发生了什么, L:得失} */
 function choose(S,e,i,R){const c=e.c[i],ok=(R||Math.random)()<oddOf(S,c);const o=ok?c.y:c.n;if(!S.run.ev.includes(e.id))S.run.ev.push(e.id);S.evs[e.id]=(S.evs[e.id]||0)+1;return{ok,t:o[0],L:give(S,o[1]||{})}}
-function offline(S,sec){sec=Math.min(sec,OFFH*3600);if(!E.auto(S)||sec<60)return null;const a={s:S.run.s,w:S.run.w,h:S.hits},n0=Math.floor(sec*E.rate(S)*E.off(S));/* 离线不会老死：剩 5% 寿元就停手闭关 */const n=Math.max(0,Math.min(n0,Math.floor((S.run.age<E.life(S)*.95?E.life(S)*.95-S.run.age:0)/YR[ri(S.run.s)])));let up=0,best=-1;for(let i=0;i<n;i++){const o=hit(S);if(o.up){up++;if(o.q>best)best=o.q}}return{sec,n,stop:n<n0,ds:S.run.s-a.s,w:S.run.w-a.w,up,best}}
 const name=s=>s>=MAX?`真神 第${s-MAX+1}层`:s>=63&&s<72?`${["初等","中等","高等"][(s-63)/3|0]}宇宙尊者 ${NUM[(s-63)%3]}阶`:`${REALM[s/9|0]} ${NUM[s%9]}阶`;
 const fmt=v=>{if(v<1e4)return String(Math.floor(v));const U=["万","亿","兆","京","垓","秭","穰","沟","涧","正","载","极","恒河沙","阿僧祇"];let i=-1;while(v>=1e4&&i<U.length-1){v/=1e4;i++}return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+U[i]};
-const N={MS,MON,SK,FR,ri,RN,bon,relic,rollMon,gk,bosses,monT,STG,monHp,monHit,win,skN,ITEMS,itN,itD,itK,lg,PRS,tgt,bits,marks,isInv,slFull,slCost,temper,chkInv,RI,sc1,un1,sc4,un4,sc2,un2,stdAt,easy,LIFE,YR,CHOP,dead,setEV,rollEv,choose,oddOf,std,give,get EV(){return EV},SO,SETO,SM,slots,sets,mul,SET,CB,kind,cnt,score,wear,best,same,ef,qcap,NEED,REALM,PLACE,NUM,Q,QM,SLOT,PAL,MAX,OFFH,UP,need,E,cost,palCost,buy,buyPal,ready,hit,ascend,fruits,rebirth,offline,name,fmt,mk,fresh};
+const N={MS,MON,SK,FR,ri,RN,bon,relic,rollMon,gk,bosses,monT,STG,monHp,monHit,win,skN,ITEMS,itN,itD,itK,lg,PRS,tgt,bits,marks,isInv,slFull,slCost,temper,chkInv,RI,sc1,un1,sc4,un4,sc2,un2,stdAt,easy,LIFE,YR,CHOP,dead,setEV,rollEv,choose,oddOf,std,give,get EV(){return EV},SO,SETO,SM,slots,sets,mul,SET,CB,kind,cnt,score,wear,best,same,ef,qcap,NEED,REALM,PLACE,NUM,Q,QM,SLOT,PAL,MAX,UP,need,E,cost,palCost,buy,buyPal,ready,hit,ascend,fruits,rebirth,name,fmt,mk,fresh};
 if(typeof module!=="undefined")module.exports=N;else G.N=N;
 })(typeof window!=="undefined"?window:globalThis);

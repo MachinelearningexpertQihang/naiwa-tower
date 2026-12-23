@@ -10,12 +10,16 @@ const AU={ctx:null,master:null,sfx:null,mus:null,buf:{},gate:{},on:true,bad:0,su
  build(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=new C;this.ctx=c;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(c.destination);
   this.master=c.createGain();this.master.connect(comp);this.sfx=c.createGain();this.sfx.gain.value=this.vS;this.sfx.connect(this.master);this.mus=c.createGain();this.mus.gain.value=this.vM*2.8;this.fade=c.createGain();this.mus.connect(this.fade);this.fade.connect(this.master);
   c.onstatechange=()=>{if(this.ctx===c&&c.state!=="running"&&!document.hidden&&!this.sus)this.bad=1};
-  this.buf={};if(window.AV_FILES)AV_FILES(c,this.buf);const W=window.__AV_SX||{};for(const k in W){try{const bin=atob(W[k]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);c.decodeAudioData(a.buffer,b=>{this.buf[k]=b},()=>{})}catch(e){}}
+  this.warm();
   try{c.resume().catch(()=>{})}catch(e){}if(typeof BGM!=="undefined"&&BGM.on){BGM.on=false;BGM.start()}return c},
  /* 每次点屏幕都调：没建就建，停了就 resume，resume 不动就重建（数字门的做法） */
  init(){if(!this.ctx){try{this.build()}catch(e){}return this.ctx}if(document.hidden)return this.ctx;
   if(this.bad){this.bad=0;const o=this.ctx;this.ctx=null;try{o.close().catch(()=>{})}catch(e){}try{this.build()}catch(e){}return this.ctx}
   if(this.ctx.state!=="running"){this.ctx.resume().catch(()=>{});clearTimeout(this._chk);this._chk=setTimeout(()=>{if(this.ctx&&this.ctx.state!=="running"&&!document.hidden)this.bad=1},400)}return this.ctx},
+ /* 声音提前一点点解（12-23：以前第一次点屏幕一口气解一百多段，手机整个卡住；声音被打断重建时又全部重来）。
+    不用等点屏幕：OfflineAudioContext 就能解；解好的一直留着，重建 AudioContext 也不重解 */
+ warm(){if(this.wm)return;const W=window.__AV_SX,O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!W){clearTimeout(this.wt);this.wt=setTimeout(()=>this.warm(),250);return}this.wm=1;const c=O?new O(1,1,44100):this.ctx;if(!c){this.wm=0;return}
+  const L=Object.keys(W).filter(k=>!this.buf[k]).sort((a,b)=>/^ins/.test(b)-/^ins/.test(a)||0);let i=0;const go=()=>{const k=L[i++];if(!k)return;try{const bin=atob(W[k]),n=bin.length,a=new Uint8Array(n);for(let j=0;j<n;j++)a[j]=bin.charCodeAt(j);let d=0;const nx=()=>{if(!d){d=1;setTimeout(go,16)}};const r=c.decodeAudioData(a.buffer,b=>{this.buf[k]=b;nx()},nx);if(r&&r.catch)r.catch(nx)}catch(e){setTimeout(go,16)}};go()},
  load(){},preload(){},
  play(name,v=1,rate=1,pan=0,dest,at=0){const c=this.ctx;if(!c||!this.on)return;const b=this.buf[name];if(!b)return;
   const now=c.currentTime,g=this.gate[name]||(this.gate[name]=[]);if(!at){while(g.length&&now-g[0]>.035)g.shift();if(g.length>=2)return;g.push(now)}
@@ -116,3 +120,4 @@ const BGM={on:false,key:"m4",want:"m4",sw:0,step:0,t:0,timer:0,mute:0,mel:{},
 ["pointerdown","touchend","click"].forEach(ev=>addEventListener(ev,()=>AU.init(),true));
 document.addEventListener("visibilitychange",()=>{const c=AU.ctx;if(!c)return;if(document.hidden){AU.sus=1;AU.hid=Date.now();try{c.suspend().catch(()=>{})}catch(e){}}else{if(Date.now()-(AU.hid||0)>800)AU.bad=1;try{c.resume().then(()=>{AU.sus=0}).catch(()=>{})}catch(e){}AU.sus=0;AU.init()}});
 addEventListener("pageshow",e=>{if(e.persisted&&AU.ctx)AU.bad=1});
+/* 打开页面歇一下就开始备声音 */setTimeout(()=>AU.warm(),700);
