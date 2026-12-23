@@ -31,7 +31,7 @@ const NEED=/*N*/[247,17300,80300,2050000,6620000,12000000,35300000,68700000,1290
 const need=s=>s<NEED.length?NEED[s]:NEED[NEED.length-1]*Math.pow(NG,Math.min(s,62)-NEED.length+1)*Math.pow(1.95,Math.max(0,s-62)),NG=/*G*/2.545/*G*/;
 const lv=s=>Math.pow(1.32,s),wl=s=>Math.pow(1.2,s);
 const fresh=()=>({s:0,x:0,w:0,g:{},bag:{},c:[0,0,0,0,0,0],m:1,kd:0,wish:-1,up:{tree:0,str:0,spd:0,life:0},n:0,age:0,d:0,lx:0,sh:0,ev:[],fl:{},pr:0,tc:0,sl:{},sb:0,inv:{}});
-const mk=()=>({v:1,rev:0,run:fresh(),max:0,fruit:0,reb:0,pal:{},hits:0,best:0,t:0,seen:{},kinds:{},ml:{},pass:0,vs:.9,vm:.4,cd:0,dao:0,bm:1,bt:0,evs:{},map:-1,die:0,inv:{},bt2:{},gf:{},af:{},rel:{},fr:{},fa:-1,rc:{},sk:{},eq:[],mon:{},wc:{},sty:{},dw:{w:0,l:0,st:0,day:'',b:[]},afv:0});
+const mk=()=>({v:1,rev:0,run:fresh(),max:0,fruit:0,reb:0,pal:{},hits:0,best:0,t:0,seen:{},kinds:{},ml:{},pass:0,vs:.9,vm:.4,cd:0,dao:0,bm:1,bt:0,evs:{},map:-1,die:0,inv:{},bt2:{},gf:{},af:{},rel:{},fr:{},fa:-1,rc:{},sk:{},eq:[],mon:{},wc:{},sty:{},dq:{d:0,h:0,f:0,w:0,got:[0,0,0,0],n:0},dw:{w:0,l:0,st:0,day:'',b:[]},afv:0});
 function palSum(S,k){let t=0;for(const p of PAL)if(p[3]===k)t+=(S.pal[p[0]]||0)*p[4];return t+bon(S,k)}
 /* 灵物、异火、身上的词条、结盟的种族，都加在这里 */
 function bon(S,k){let t=(S.run.af||{})[k]||0;const L=S.rel||{};for(const id in L){const[r,i]=id.split("_"),m=MON[r]&&MON[r][i];if(m&&m.r[2]===k)t+=L[id]*m.r[3]}FR.forEach((f,i)=>{if(f[3]===k&&S.fr&&S.fr[i])t+=f[4]*(S.fa===i?2:1)});if(k==="all"&&S.rc)for(const q in S.rc)if(S.rc[q]>=3)t+=.06;if(k==="all"&&S.mon)for(let r=0;r<RN;r++)if(S.mon[r+"_5"])t+=.08;return t}
