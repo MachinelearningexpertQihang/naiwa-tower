@@ -1,6 +1,6 @@
 /* ===================== 奶蛙人格测试 ===================== */
 "use strict";
-const VER="0.2.0",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],NQ=QS.length;
+const VER="0.3.0",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],NQ=QS.length;
 Object.assign(TR,{ph:{k:60,s:"M",b:112,a:[1,6,4,5,1,6,2,5],bb:[4,5,3,6,4,5,1,1],c:[6,4,1,5,6,4,5,5],lead:"pizzicato_strings",l2:"kalimba",arp:"marimba",g:1,v:3.1},pq:{k:57,s:"d",b:96,a:[1,4,1,4,1,4,5,1],bb:[4,1,4,5,6,4,5,5],c:[1,4,1,4,6,4,5,1],lead:"marimba",l2:"pizzicato_strings",arp:"kalimba",g:1,v:2.6},pr:{k:65,s:"M",b:88,a:[1,5,6,4,1,5,4,5],bb:[4,5,3,6,4,5,1,1],c:[6,3,4,1,2,3,4,5],lead:"kalimba",l2:"flute",arp:"orchestral_harp",g:1,v:2.9}});BGM.key=BGM.want="ph";
 /* ---------- 存档：图鉴、配对过的人只增不减；最近一次结果按 rev 取新的 ---------- */
 const KEY="naiwa-persona";let S={v:1,rev:0,n:0,got:{},pals:{},ml:{},last:null,vs:.9,vm:.4};
@@ -55,6 +55,7 @@ function result(L){const p=P(L.id),v=C.vec(L.a);show("res");bg(p.c);const R=$("#
  <div class="on1"><h2>${p.one}</h2></div><div class="bd">
  ${INV?`<button class="go" id="rI" style="margin-top:18px">看我和${INV.p.n}合不合</button>`:""}
  <p style="margin-top:14px">${p.a}</p><p>${p.b}</p><p>${p.d}</p>
+ <h3>你的口头禅</h3><div class="qs">${p.say.map(t=>`<span>「${t}」</span>`).join("")}</div><h3>翻翻你的手机</h3><ul class="ph">${p.ph.map(t=>`<li>${t}</li>`).join("")}</ul>${p.fear?`<h3>你最怕听到的话</h3><p>「${p.fear}」</p><h3>朋友在背后怎么说你</h3><p>「${p.roast}」</p>`:""}
  ${FT.length?`<h3>你身上互相打架的地方</h3><p class="sb">这几条是按你自己的答案拼的，和你同一只的人看到的不一样。</p>${FT.map(c=>`<div class="ft1"><b>${c[4]}</b><p>${c[5]}</p></div>`).join("")}`:""}
  <h3>换个场合，你是另一只</h3>${[[1,"喜欢一个人的时候"],[2,"和朋友在一起"],[3,"上班上学"],[4,"扛不住的时候"]].map(([g,t])=>{const q=P(C.facet(v.k,g));return`<button class="fc" data-p="${q.id}"><img src="img/${q.id}.webp" alt="" style="background:${q.c}"><span><small>${t}</small><b>${q.id===p.id?"还是"+q.n:q.n}</b>${q.one}</span></button>`}).join("")}
  <h3>你喜欢一个人的时候</h3><p>${p.love}</p><h3>你也有反常的时候</h3><p>${p.flip}</p>
@@ -83,7 +84,7 @@ function duo(o){const L=S.last,a=C.vec(L.a).k,me=P(L.id),r=C.pair(a,o.k),x=r.pct
  ${r.diff.length?`<h3>最容易为这个吵</h3><ul>${r.diff.slice(0,3).map(d=>`<li>${DIM[d.i][2]}：${DIM[d.i][5]}。</li>`).join("")}</ul>`:""}${r.same.length?`<h3>这几件事你俩一模一样</h3><ul>${r.same.slice(0,3).map(d=>`<li>${DIM[d.i][2]}：${hi(d.d,a)}</li>`).join("")}</ul>`:""}
  <button class="go w" id="dc" style="background:${o.p.c}">看看${o.p.n}是什么样的</button>`);$("#dc").onclick=()=>{click();card(o.p.id,()=>duo(o))};AU.play(x>=62?"laugh2":"gaga",.7)}
 /* ---------- 图鉴 ---------- */
-function card(id,b){const p=P(id);panel(`${p.n}　${p.t}`,`<div style="background:${p.c};border-radius:20px;padding:14px 0 0;text-align:center"><img src="img/${p.id}.webp" alt="" style="height:170px;max-width:90%;object-fit:contain;display:block;margin:auto"></div><h3 style="font-size:22px;line-height:1.5">${p.one}</h3><p>${p.a}</p><p>${p.b}</p><p>${p.d}</p><h3>喜欢一个人的时候</h3><p>${p.love}</p><h3>反常的时候</h3><p>${p.flip}</p>`,b)}
+function card(id,b){const p=P(id);panel(`${p.n}　${p.t}`,`<div style="background:${p.c};border-radius:20px;padding:14px 0 0;text-align:center"><img src="img/${p.id}.webp" alt="" style="height:170px;max-width:90%;object-fit:contain;display:block;margin:auto"></div><h3 style="font-size:22px;line-height:1.5">${p.one}</h3><p>${p.a}</p><p>${p.b}</p><p>${p.d}</p><h3>喜欢一个人的时候</h3><p>${p.love}</p><h3>反常的时候</h3><p>${p.flip}</p><h3>口头禅</h3><div class="qs">${p.say.map(t=>`<span>「${t}」</span>`).join("")}</div><h3>手机里有</h3><ul class="ph">${p.ph.map(t=>`<li>${t}</li>`).join("")}</ul>`,b)}
 function book(){const L=[...PS,...Object.values(HD)],n=Object.keys(S.got).length;panel("图鉴",`<p>一共 29 只，你测到过 ${n} 只。最后 5 只是隐藏款，测到了才能看。</p><div class="gd">${L.map(p=>{const g=S.got[p.id],u=p.hid&&!g;return`<button data-i="${p.id}" class="${g?"got":""}${u?" un":""}" ${u?"":`style="background:${p.c}"`}><img src="img/${p.id}.webp" alt="">${u?"？？？":p.n}<small>${u?"隐藏款":p.t}</small></button>`}).join("")}</div>`);$$(".gd button").forEach(b=>b.onclick=()=>{click();if(b.classList.contains("un"))return toast("得测到它才能看");card(b.dataset.i,book)})}
 /* ---------- 面板、信箱、榜 ---------- */
 let bk=null;const panel=(t,h,b)=>{bk=b||null;$("#pT").textContent=t;$("#pB").innerHTML=h;$("#pB").scrollTop=0;$("#pan").hidden=false};const shut=()=>{click();if(bk)return bk();$("#pan").hidden=true;home()};$("#pX").onclick=shut;$("#pan").onclick=e=>{if(e.target.id==="pan"){bk=null;shut()}};
