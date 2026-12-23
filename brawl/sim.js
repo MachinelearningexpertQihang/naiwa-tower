@@ -125,13 +125,16 @@ const CH={
   db:{n:"泡泡陷阱",t:32,an:"low",on:{12:(F,S)=>{const o=S.pr.filter(p=>p.k2==="rbw"&&p.st&&p.ow===F.i);if(o.length>1)o[0].life=0;pj(S,F,{k2:"rbw",x:F.x+F.d*.8,y:F.y+1,g:0,st:1,arm:24,d:10,r:.62,b:44,k:.62,a:80,life:700})}}},
   fin:"beam",fn:"彩虹炮"}};
 const ITEMS=["milk","bomb","bat","gold"];
-function mk(i,k,o){const c=CH[k];return{i,k,c,tm:o.tm==null?i:o.tm,cpu:o.cpu||0,boss:o.boss||0,x:0,y:0,vx:0,vy:0,d:1,dmg:0,st:o.st,s:"spawn",f:0,gr:0,jp:2,sh:50,inv:0,hl:0,hs:0,mvk:null,m:null,chg:0,hit:{},inx:0,iny:0,pi:{},edge:{},buf:{},ad:1,ubu:0,lg:0,lgc:0,it:null,fin:0,by:-1,slow:0,fx:[],ko:0,cc:0,fall:0,dg:0,gb:-1,hb:null,lastJ:0,tb:0,combo:0,stale:[],ai:{t:0},rk:0}}
+function mk(i,k,o){const c=CH[k];return{i,k,c,tm:o.tm==null?i:o.tm,cpu:o.cpu||0,boss:o.boss||0,x:0,y:0,vx:0,vy:0,d:1,dmg:0,st:o.st,s:"spawn",f:0,gr:0,jp:2,sh:50,inv:0,hl:0,hs:0,mvk:null,m:null,chg:0,hit:{},inx:0,iny:0,pi:{},edge:{},buf:{},ad:1,ubu:0,lg:0,lgc:0,it:null,fin:0,by:-1,slow:0,fx:[],ko:0,cc:0,fall:0,dg:0,gb:-1,hb:null,lastJ:0,tb:0,combo:0,cds:{nb:0,sb:0,db:0,ub:0},nct:0,stale:[],ai:{t:0},rk:0}}
 function create(o){const S={o,stage:STAGES[o.stage],sk:o.stage,f:0,uid:1,seed:o.seed||12345,F:[],pr:[],it:[],ev:[],over:0,ovf:0,tm:o.time||0,frz:0,finA:null,go:o.go==null?150:o.go};
  S.rnd=()=>{S.seed=(S.seed*1664525+1013904223)%4294967296;return S.seed/4294967296};S.lim=F=>{};o.p.forEach((p,i)=>{const f=mk(i,p.k,{...p,st:o.stock||3});f.x=o.p.length===2?[-5,5][i]:[-6,6,-2.2,2.2][i];f.y=0;f.d=f.x<0?1:-1;f.sty=p.sty||null;f.nm=p.nm||"";f.gr=1;f.s="idle";f.sz=f.c.sz*(p.boss?1.7:p.mini?.74:1);f.w=f.c.w*(p.boss?2.5:p.mini?.52:1);f.pm=p.boss?1.12:p.mini?.36:p.all||1;S.F.push(f)});S.pl=S.stage.pl.map(p=>({a:p[0],b:p[1],y:p[2],mv:p[3]||0,dx:0}));return S}
 const ev=(S,t,o)=>S.ev.push(Object.assign({t},o));
 const set=(F,s)=>{F.s=s;F.f=0};
 function kb(p,d,w,b,k){return((p/10+p*d/20)*200/(w+100)*1.4+18)*k+b}
-function atk(S,F,k,mv){F.mvk=k;F.m=mv||(F.c.mo&&F.c.mo[k])||BASE[k]||F.c[k];F.hit={};F.chg=0;F.chd=0;set(F,"atk");if(F.m.hl)F.ubu=1;if(F.c[k]&&F.c[k].n)ev(S,"sp",{i:F.i,n:F.c[k].n})}
+/* 技能冷却（1.3.0，用户 12-22 22:52 要的），单位帧，出完招才开始数。
+   原地 1.2 秒、左右 2 秒、往下 3.2 秒；能蓄力的和反击多等一会儿。「上技能」是保命回场的：空中永远能放，只有站在地上连按才要等 1.5 秒；大招不冷却 */
+const CDT=(c,k)=>k==="nb"?(c.nb.hold?95:72):k==="sb"?120:k==="db"?(c.db.ctr?225:190):k==="ub"?90:0;
+function atk(S,F,k,mv){F.mvk=k;F.m=mv||(F.c.mo&&F.c.mo[k])||BASE[k]||F.c[k];F.hit={};F.chg=0;F.chd=0;set(F,"atk");if(F.m.hl)F.ubu=1;if(F.c[k]&&F.c[k].n){F.cds[k]=CDT(F.c,k)}if(F.c[k]&&F.c[k].n)ev(S,"sp",{i:F.i,n:F.c[k].n})}
 /* 出招速度按角色 hp（手速）缩放：帧推进量 */
 function strike(S,A,T,h,src){/* h:{d,a,b,k,o,x,y,dir} */
  const o=h.o||{};if(T.inv>0||T.s==="dead"||T.s==="spawn"&&T.inv)return 0;if(T.s==="atk"&&T.m.inv&&T.f>=T.m.inv[0]&&T.f<=T.m.inv[1])return 0;
@@ -169,7 +172,7 @@ function act0(S,F){const e=F.edge,I=F.pi,g=F.gr,ax=M.abs(F.inx);
  if(I.s&&g&&!e.a&&F.s==="idle"&&!e.j&&!e.b&&!e.h)return set(F,"shield");
  if(e.s&&!g&&F.ad&&F.s==="air"){F.ad=0;set(F,"adodge");const l=M.hypot(F.inx,F.iny);if(l>.35){F.vx=F.inx/l*.2;F.vy=F.iny/l*.2}return}
  if(e.a&&I.s&&g)return atk(S,F,"gr");
- if(e.b){const k=F.fin?"fin":F.iny>.55?"ub":F.iny<-.55?"db":ax>.4?"sb":"nb";if(k==="fin"){F.fin=0;set(F,"final");F.inv=999;F.vx=F.vy=0;S.finA={i:F.i,f:0,k:F.c.fin};ev(S,"final",{i:F.i,n:F.c.fn});return}if(k==="ub"&&F.ubu)return;if(ax>.4)F.d=sg(F.inx);return atk(S,F,k)}
+ if(e.b){const k=F.fin?"fin":F.iny>.55?"ub":F.iny<-.55?"db":ax>.4?"sb":"nb";if(k==="fin"){F.fin=0;set(F,"final");F.inv=999;F.vx=F.vy=0;S.finA={i:F.i,f:0,k:F.c.fin};ev(S,"final",{i:F.i,n:F.c.fn});return}if(k==="ub"&&F.ubu)return;if(!(F.cds[k]>0)||k==="ub"&&!g){if(ax>.4)F.d=sg(F.inx);return atk(S,F,k)}/* 还在冷却：不出招，也不挡别的键 */if(F.cds[k]>9&&!(F.nct>0)){F.nct=16;ev(S,"nocd",{i:F.i,k})}e.b=0}
  if((e.a||e.h)&&F.it&&g&&!(I.s)){const k=F.it.k;if(k==="bat"){F.it.n--;atk(S,F,"bat");if(F.it.n<=0)F.it=null;return}drop(S,F,[F.d*(ax>.3?.34:.24),F.iny>.5?.38:.14]);atk(S,F,"thr",{t:22,h:[],an:"throw"});return}
  if(e.a||e.h){if(g){if(e.h){if(ax>.4)F.d=sg(F.inx);return atk(S,F,F.iny>.5?"us":F.iny<-.5?"ds":"fs")}if(M.abs(F.vx)>F.c.run*.8&&ax>.7)return atk(S,F,"da");if(F.iny>.5)return atk(S,F,"ut");if(F.iny<-.5)return atk(S,F,"dt");if(ax>.35){F.d=sg(F.inx);return atk(S,F,"ft")}return atk(S,F,"jab")}
   if(F.iny>.5&&F.iny>=ax*.8)return atk(S,F,"ua");if(F.iny<-.5&&-F.iny>=ax*.8)return atk(S,F,"dn");if(ax>.35)return atk(S,F,sg(F.inx)===F.d?"fa":"ba");return atk(S,F,e.h?"fa":"na")}
@@ -185,13 +188,13 @@ function cancel(S,F,T){const m=F.m,k=F.mvk,e=F.edge;if(!(e.a||e.b||e.h||e.j||e.s
  if(F.s==="idle"||F.s==="air"&&F.djf!==16||F.s==="atk"&&F.mvk===k&&!late){F.s=o.s;F.f=o.f;F.m=o.m;F.hit=o.h;F.chg=o.c;F.mvk=k;F.d=o.x;return 0}
  F.cc=late?0:(F.cc||0)+1;F.nxt=0;return 1}
 function endAct(F){set(F,F.gr?"idle":F.ubu&&F.m&&F.m.hl?"help":"air");F.m=null}
-function step1(S,F){const c=F.c,I=F.pi;if(F.inv>0&&F.s!=="final")F.inv--;if(F.byT>0&&--F.byT===0)F.by=-1;if(F.slow>0)F.slow--;if(F.lgc>0)F.lgc--;if(F.djf>0)F.djf--;if(F.thr>0)F.thr--;
+function step1(S,F){const c=F.c,I=F.pi;if(F.inv>0&&F.s!=="final")F.inv--;if(F.byT>0&&--F.byT===0)F.by=-1;if(F.slow>0)F.slow--;if(F.lgc>0)F.lgc--;if(F.djf>0)F.djf--;if(F.nct>0)F.nct--;for(const k in F.cds)if(F.cds[k]>0&&!(F.s==="atk"&&F.mvk===k)&&--F.cds[k]===0)ev(S,"cdok",{i:F.i,k});if(F.thr>0)F.thr--;
  if(F.s!=="shield"&&F.sh<50)F.sh=M.min(50,F.sh+.1);F.f++;const sl=F.slow?.55:1,ice=S.stage.slip?.35:1;const oy=F.y;let noG=0;
- if(F.s==="dead"){if(F.st>0&&F.f>75){set(F,"spawn");F.x=0;F.y=9;F.vx=F.vy=0;F.dmg=0;F.inv=150;F.sh=50;F.ubu=0;F.fin=0;F.it=null;ev(S,"spawn",{i:F.i})}return}
+ if(F.s==="dead"){if(F.st>0&&F.f>75){set(F,"spawn");F.x=0;F.y=9;F.vx=F.vy=0;F.dmg=0;F.cds={nb:0,sb:0,db:0,ub:0};F.inv=150;F.sh=50;F.ubu=0;F.fin=0;F.it=null;ev(S,"spawn",{i:F.i})}return}
  if(F.s==="spawn"){F.y=9;F.vx=F.vy=0;F.gr=0;F.jp=1;if(F.f>30&&(M.abs(F.inx)>.5||F.iny<-.5||F.edge.j||F.edge.a||F.edge.b)||F.f>150){set(F,"air");F.inv=90}return}
  switch(F.s){
  case"idle":{F.jp=2;F.ad=1;F.ubu=0;F.ff=0;const w=M.abs(F.inx)>.15?F.inx:0,tv=w*c.run*sl;if(F.f>3)F.cc=0;F.vx+=clamp(tv-F.vx,-.034*ice,.034*ice);if(w)F.d=sg(w);if(F.iny<-.7&&F.onP&&F.tapd>0){F.thr=10;F.gr=0;F.y-=.06;F.vy=-.08;set(F,"air");break}act(S,F);break}
- case"squat":F.vx*=.97;if(F.edge.h&&F.iny>.5){atk(S,F,"us");break}if(F.edge.b&&F.iny>.5){atk(S,F,"ub");break}if(F.f>=3){F.gr=0;F.jp=1;F.vy=c.jv*(I.j||I.up?1:.72)*(F.slow?.85:1);F.vx=clamp(F.inx*c.air*1.15+F.vx*.3,-c.run,c.run);set(F,"air");ev(S,"jump",{i:F.i,x:F.x,y:F.y})}break;
+ case"squat":F.vx*=.97;if(F.edge.h&&F.iny>.5){atk(S,F,"us");break}if(F.edge.b&&F.iny>.5&&!(F.cds.ub>0)){atk(S,F,"ub");break}if(F.f>=3){F.gr=0;F.jp=1;F.vy=c.jv*(I.j||I.up?1:.72)*(F.slow?.85:1);F.vx=clamp(F.inx*c.air*1.15+F.vx*.3,-c.run,c.run);set(F,"air");ev(S,"jump",{i:F.i,x:F.x,y:F.y})}break;
  case"air":case"help":airc(F,sl);if(F.s==="air")act(S,F);break;
  case"atk":{const m=F.m;let spd=1;
   if(m.ch&&F.f===m.ch&&I.h&&F.chg<60){F.f--;F.chg++;F.chd=1}
@@ -206,7 +209,7 @@ function step1(S,F){const c=F.c,I=F.pi;if(F.inv>0&&F.s!=="final")F.inv--;if(F.by
  case"tumble":airc(F,sl);if(F.f>6){if(F.edge.j||F.edge.a||F.edge.b||F.edge.s||F.tap>0)set(F,"air");if(F.s==="air")act(S,F)}break;
  case"frozen":F.vx=0;if(F.edge.a||F.edge.j)F.hs-=3;if(F.f>=F.hs){F.hs=0;set(F,F.gr?"idle":"air");ev(S,"thaw",{x:F.x,y:F.y+1})}break;
  case"down":F.vx*=.86;if(F.f>14&&(F.edge.a||F.edge.h)){F.inv=14;atk(S,F,"gu")}else if(F.f>14&&M.abs(F.inx)>.6){F.rd=sg(F.inx);F.d=-F.rd;set(F,"roll")}else if(F.f>46)set(F,"idle"),F.inv=12;break;
- case"shield":F.vx*=.86;F.sh-=.13;if(F.hs>0){F.hs--;break}if(F.sh<=0){brk(S,F);break}if(F.edge.a){atk(S,F,"gr");break}if(F.edge.j){set(F,"squat");break}if(F.tap>0&&M.abs(F.inx)>.6){F.rd=sg(F.inx);F.d=-F.rd;set(F,"roll");break}if(F.tapd>0&&F.iny<-.6){set(F,"spot");break}if(F.edge.b&&F.iny>.5){atk(S,F,"ub");break}if(!I.s&&F.f>4)set(F,"idle");break;
+ case"shield":F.vx*=.86;F.sh-=.13;if(F.hs>0){F.hs--;break}if(F.sh<=0){brk(S,F);break}if(F.edge.a){atk(S,F,"gr");break}if(F.edge.j){set(F,"squat");break}if(F.tap>0&&M.abs(F.inx)>.6){F.rd=sg(F.inx);F.d=-F.rd;set(F,"roll");break}if(F.tapd>0&&F.iny<-.6){set(F,"spot");break}if(F.edge.b&&F.iny>.5&&!(F.cds.ub>0)){atk(S,F,"ub");break}if(!I.s&&F.f>4)set(F,"idle");break;
  case"roll":F.vx=F.f<20?F.rd*.21:F.vx*.7;if(F.f===3)F.inv=M.max(F.inv,15);if(F.f>=29){F.vx=0;set(F,"idle")}break;
  case"spot":F.vx*=.7;if(F.f===2)F.inv=M.max(F.inv,17);if(F.f>=25)set(F,"idle");break;
  case"adodge":F.vx*=.95;F.vy=F.f<18?F.vy*.93:F.vy-c.g;if(F.f===2)F.inv=M.max(F.inv,20);if(F.f>=38)set(F,"air");break;
@@ -280,7 +283,9 @@ const ctx=(F,T)=>!F.gr?4:T.y-F.y>1.5&&M.abs(T.x-F.x)<2.4?3:M.abs(T.x-F.x)>4?2:M.
 const RANGE={jab:2.1,ft:2.4,ut:1.9,dt:2.2,da:3.2,fs:2.7,us:1.9,ds:2.2,gr:2,na:2,fa:2.3,ba:2.3,ua:1.8,dn:1.3,db:3.6,ub:2,sb:6,nb:20};
 function styAct(S,F,T,I){const y=F.sty,c=ctx(F,T),sm=y.t.reduce((a,q)=>q.map((v,i)=>v+(a[i]||0)),[]),w=y.t[c].some(v=>v)?y.t[c]:sm,ad=M.abs(T.x-F.x),td=sg(T.x-F.x);let n=0;const ok=ACT.map((k,i)=>{const air=["na","fa","ba","ua","dn"].includes(k),sp=["nb","sb","ub","db"].includes(k);const v=w[i]*(sp||air===!F.gr?1:0)*(ad<RANGE[k]*(F.sz>1?F.sz:1)?1:0);n+=v;return v});if(!n)return 0;let r=S.rnd()*n,i=0;while((r-=ok[i])>0&&i<ACT.length-1)i++;const k=ACT[i],q=AIN[k];if(F.gr&&k!=="da"&&F.d!==td){I.x=td;return 2}I.x=k==="ba"?-F.d:q[0]*td;I.y=q[1];if(q[2]==="g"){I.s=1;I.a=1;I.x=0}else I[q[2]]=1;F.ai.hold=S.rnd()<.35?S.rnd()*30|0:0;return 1}
 /* ===================== 电脑 ===================== */
-function ai(S,F){const A=F.ai,L=F.cpu,I={x:0,y:0};if(S.over||F.s==="dead")return I;const R=S.rnd,m=S.stage.main;let T=null,bd=1e9;for(const q of S.F)if(q.tm!==F.tm&&q.s!=="dead"&&q.s!=="spawn"){const d=M.hypot(q.x-F.x,q.y-F.y)+(q.inv>20?4:0);if(d<bd){bd=d;T=q}}
+/* 电脑也守冷却：想放的技能没好，就近改普攻，离得远就先跑位 */
+function ai(S,F){const I=ai0(S,F);if(I.b&&!F.fin&&F.s!=="atk"&&!(I.y>.55)){const k=I.y<-.55?"db":M.abs(I.x)>.4?"sb":"nb";if(F.cds[k]>0){I.b=0;let d=9;for(const q of S.F)if(q.tm!==F.tm&&q.s!=="dead")d=M.min(d,M.hypot(q.x-F.x,q.y-F.y));if(d<2.3*F.sz)I.a=1}}return I}
+function ai0(S,F){const A=F.ai,L=F.cpu,I={x:0,y:0};if(S.over||F.s==="dead")return I;const R=S.rnd,m=S.stage.main;let T=null,bd=1e9;for(const q of S.F)if(q.tm!==F.tm&&q.s!=="dead"&&q.s!=="spawn"){const d=M.hypot(q.x-F.x,q.y-F.y)+(q.inv>20?4:0);if(d<bd){bd=d;T=q}}
  const lv=L/9,off=F.x<m[0]-.2||F.x>m[1]+.2;A.t--;
  if(F.s==="spawn"){I.y=F.f>40?-1:0;return I}
  if(F.s==="ledge"){if(F.f>14&&R()<.05+lv*.07){const r=R();if(r<.4)I.x=F.d;else if(r<.65)I.j=1;else if(r<.82)I.a=1;else I.s=1}return I}
