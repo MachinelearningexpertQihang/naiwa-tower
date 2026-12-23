@@ -8,7 +8,7 @@ const Q=[["普通","#d8d8d0"],["优秀","#6fd45a"],["精良","#4aa8ff"],["史诗
 const ITEMS=typeof module!=="undefined"?require("./items.js"):G.ITEMS,SLOT=[["ax","斧"],["hd","冠"],["bd","袍"],["ft","靴"],["hn","镯"],["rg","玉"],["wg","翼"]];
 /* 一件法宝：{q 品级, p 根骨, k 哪一行, e 哪个境界的}。名字和图看境界 + 是不是天品以上 */
 const lg=g=>g.q>=4?1:0,itN=(i,g)=>ITEMS[g.e||0][i][lg(g)*2],itD=(i,g)=>ITEMS[g.e||0][i][lg(g)*2+1],itK=(i,g)=>(g.e||0)<7?i*14+(g.e||0)*2+lg(g):98+i*8+(g.e-7)*2+lg(g);
-const MS=typeof module!=="undefined"?require("./mon.js"):G.MONS,{MON,SK,FR,AF,AFN}=MS;
+const MS=typeof module!=="undefined"?require("./mon.js"):G.MONS,{MON,STG,SK,FR,AF,AFN}=MS;
 /* 阵法：每件法宝除了品级还属于一行。七件里同一行的越多，阵越大，差一件和凑齐差几十倍（像奶蛙牌 2 凑牌型）。
    三件起有特效，六件翻倍。用户 12-22 23:44：名字必须是正经修仙的，不许搞笑套装 */
 const SET=[["金","金行","#f0c030","暴击率 +15%"],["水","水行","#4aa8ff","自己砍快一半"],["木","木行","#5fcf7a","灵木 +150%"],["土","土行","#c08a50","法宝掉得更勤"],["火","火行","#ff5a3c","暴击从 3 倍变 8 倍"],["混","混沌","#b87cff","更容易出高品级"]];
@@ -34,14 +34,14 @@ const fresh=()=>({s:0,x:0,w:0,g:{},bag:{},c:[0,0,0,0,0,0],m:1,kd:0,wish:-1,up:{t
 const mk=()=>({v:1,rev:0,run:fresh(),max:0,fruit:0,reb:0,pal:{},hits:0,best:0,t:0,seen:{},kinds:{},ml:{},pass:0,vs:.9,vm:.4,cd:0,dao:0,bm:1,bt:0,evs:{},map:-1,die:0,inv:{},bt2:{},gf:{},af:{},rel:{},fr:{},fa:-1,rc:{},sk:{},eq:[],mon:{},wc:{}});
 function palSum(S,k){let t=0;for(const p of PAL)if(p[3]===k)t+=(S.pal[p[0]]||0)*p[4];return t+bon(S,k)}
 /* 灵物、异火、身上的词条、结盟的种族，都加在这里 */
-function bon(S,k){let t=(S.run.af||{})[k]||0;const L=S.rel||{};for(const id in L){const[r,i]=id.split("_"),m=MON[r]&&MON[r][i];if(m&&m.r[2]===k)t+=L[id]*m.r[3]}FR.forEach((f,i)=>{if(f[3]===k&&S.fr&&S.fr[i])t+=f[4]*(S.fa===i?2:1)});if(k==="all"&&S.rc)for(const q in S.rc)if(S.rc[q]>=3)t+=.06;return t}
+function bon(S,k){let t=(S.run.af||{})[k]||0;const L=S.rel||{};for(const id in L){const[r,i]=id.split("_"),m=MON[r]&&MON[r][i];if(m&&m.r[2]===k)t+=L[id]*m.r[3]}FR.forEach((f,i)=>{if(f[3]===k&&S.fr&&S.fr[i])t+=f[4]*(S.fa===i?2:1)});if(k==="all"&&S.rc)for(const q in S.rc)if(S.rc[q]>=3)t+=.06;if(k==="all"&&S.mon)for(let r=0;r<RN;r++)if(S.mon[r+"_5"])t+=.08;return t}
 /* 寿元：每砍一斧耗一点，一个境界的寿元大约够砍「正常要砍的 1.7 倍」。渡劫成功补满 */
 const LIFE=[100,300,800,2000,5000,12000,30000,80000,200000,500000,1000000],YR=/*Y*/[0.024,0.00254,0.00129,0.00218,0.00545,0.0131,0.0178,0.0308,0.0769,0.192,0.384]/*Y*/;
 const E={
  dao:S=>1+Math.min(.7,S.dao+S.run.d),
  life:S=>Math.round(LIFE[ri(S.run.s)]*(1+.06*S.run.up.life+S.run.lx+bon(S,"life"))),
  left:S=>Math.max(0,E.life(S)-S.run.age),
- hp:S=>3+Math.floor(bon(S,"hp")+.02)+(isInv(S)?1:0)+(S.run.kd>=13?1:0)+S.run.sh,
+ hp:S=>3+Math.floor(bon(S,"hp")+.02)+(isInv(S)?1:0)+(S.run.kd>=13?1:0)+S.run.sh+(S.mon[ri(S.run.s)+"_5"]?1:0),
  atk:S=>{let p=2;for(const k in S.run.g)p+=S.run.g[k].p*(1+.08*(S.run.sl[k]||0));p*=1+.02*S.run.sb;return p*Math.pow(1.16,S.run.up.str)*Math.pow(S.run.m,E.dao(S))*(1+bon(S,"atk"))},
  all:S=>(S.bt>0?S.bm:1)*(1+.6*S.fruit)*(1+palSum(S,"all"))*(1+.05*Object.keys(S.kinds).length)*(1+.05*marks(S))*(isInv(S)?2:1)*(1+.1*Object.keys(S.inv).length),
  exp:S=>E.atk(S)*E.all(S)*(1+palSum(S,"exp"))*E.gift(S),
@@ -118,21 +118,26 @@ function give(S,o){const r=S.run,L=[];if(o.x){const v=need(r.s)*Math.abs(o.x);r.
 /* 灵物：同一只怪的攒到 5 级 */
 function relic(S,id,L){const[a,b]=id.split("_"),m=MON[a][b],v=S.rel[id]||0;if(v>=5)return 0;S.rel[id]=v+1;L.push([`${v?"":"得到"}${m.r[0]}${v?` 升到 ${v+1} 级`:""}，${MS.bnt(m.r[2],m.r[3]*(v+1))}`,1]);return 1}
 /* ---------- 遇敌：血量按「这个境界该有的力气」和你自己的力气折中，强了打得快，但不会没得打 ---------- */
-function rollMon(S,R){R=R||Math.random;const r=ri(S.run.s),k=S.mon,n=(k[r+"_0"]||0)+(k[r+"_1"]||0),x=R();const i=!S.sk[r]&&(k[r+"_0"]||0)>=1&&x<.6?1:!S.fr[r]&&n>=3&&x<.7?2:x<.5?0:x<.83?1:2;return{r2:r,i,...MON[r][i]}}
-const monHp=(S,m)=>58*m.h*Math.sqrt(Math.max(1,stdAt(S.run.s)/10)*Math.max(1,E.exp(S)));
+/* 路上随机来的只有打过的和下一关的，不来大 boss */
+function rollMon(S,R){R=R||Math.random;const r=ri(S.run.s),g=gk(S,r),L=STG.slice(0,Math.min(5,g+1)),i=g<5&&R()<.5?STG[g]:L[Math.floor(R()*L.length)];return{r2:r,i,...MON[r][i]}}
+/* 闯到第几关了：按顺序打赢了几只 */const gk=(S,r)=>{let n=0;while(n<6&&S.mon[r+"_"+STG[n]])n++;return n},bosses=S=>MON.reduce((a,_,r)=>a+(S.mon[r+"_5"]?1:0),0);
+/* 血量：该有的力气和你自己的力气折中（暴击也算进去），所以变强有用，但不会一碰就死 */
+const critAvg=S=>1+E.crit(S)*(E.cd(S)-1);
+const monHp=(S,m)=>(m.i===5?155:180)*m.h*(1+.05*m.r2)*Math.pow(critAvg(S),.75)*Math.sqrt(Math.max(1,stdAt(m.r2<ri(S.run.s)?m.r2*9+8:S.run.s)/10)*Math.max(1,E.exp(S)));
+const monT=m=>[24,30,36,26,28,75][m.i];
 const monHit=(S,crit)=>E.exp(S)*(1+bon(S,"mon"))*(crit?E.cd(S):1);
 /* 打赢：灵木、修为，灵物（霸主必掉），第一次打赢第二只学斗技、打赢霸主降服异火；结过盟的种族掉双份 */
-function win(S,m,R){R=R||Math.random;const id=m.r2+"_"+m.i,L=[],n=S.mon[id]=(S.mon[id]||0)+1,g=E.wood(S)*(50+m.i*40);S.run.w+=g;S.run.x=Math.min(S.run.x+tgt(S)*(.03+.03*m.i),tgt(S)*(S.run.s%9===8?1:.99));L.push(["灵木 +"+fmt(g),1]);
- if(R()<(n===1?1:m.i===2?.75:.4)){if(!relic(S,id,L))L.push(["灵物已经满级",1]);if((S.rc[m.race]||0)>=3&&R()<.5)relic(S,id,L)}
+function win(S,m,R){R=R||Math.random;const id=m.r2+"_"+m.i,L=[],n=S.mon[id]=(S.mon[id]||0)+1,big=m.i===5,g=E.wood(S)*[50,90,130,70,80,400][m.i];/* 自己挑着重打的不给灵木修为，只有灵物 */if(!m.rep){S.run.w+=g;S.run.x=Math.min(S.run.x+tgt(S)*[.03,.06,.09,.045,.05,.25][m.i],tgt(S)*(S.run.s%9===8?1:.99));L.push(["灵木 +"+fmt(g),1])}if(big&&n===1)L.push([`通关${PLACE[m.r2]}：所有收益 +8%，在这个境界渡劫多扛一道`,1]);
+ if(R()<(n===1?1:m.i===2||big?.75:.4)){if(!relic(S,id,L))L.push(["灵物已经满级",1]);if((S.rc[m.race]||0)>=3&&R()<.5)relic(S,id,L)}
  if(m.i===1){if(!S.sk[m.r2]){S.sk[m.r2]=1;if(S.eq.length<3)S.eq.push(m.r2);else S.eq=[...S.eq.slice(1),m.r2];L.push([`学会斗技：${SK[m.r2][0]}`,1])}else if(S.sk[m.r2]<5&&R()<.35){S.sk[m.r2]++;L.push([`${SK[m.r2][0]} 练到 ${S.sk[m.r2]} 层`,1])}}
  if(m.i===2&&!S.fr[m.r2]){S.fr[m.r2]=1;S.fa=m.r2;L.push([`降服异火：${FR[m.r2][0]}，${MS.bnt(FR[m.r2][3],FR[m.r2][4])}`,1])}
- if(m.i===2&&R()<.5)give(S,{g:[3,-1]}).forEach(l=>L.push(l));return L}
+ if((m.i===2&&R()<.5||big)&&!m.rep)give(S,{g:[big?4:3,-1]}).forEach(l=>L.push(l));return L}
 const skN=(S,i)=>SK[i][3]*(1+.25*((S.sk[i]||1)-1))*(i===2?1+.12*Object.keys(S.fr).length:1);
 /* 选一项：返回 {ok, t:发生了什么, L:得失} */
 function choose(S,e,i,R){const c=e.c[i],ok=(R||Math.random)()<oddOf(S,c);const o=ok?c.y:c.n;if(!S.run.ev.includes(e.id))S.run.ev.push(e.id);S.evs[e.id]=(S.evs[e.id]||0)+1;return{ok,t:o[0],L:give(S,o[1]||{})}}
 function offline(S,sec){sec=Math.min(sec,OFFH*3600);if(!E.auto(S)||sec<60)return null;const a={s:S.run.s,w:S.run.w,h:S.hits},n0=Math.floor(sec*E.rate(S)*E.off(S));/* 离线不会老死：剩 5% 寿元就停手闭关 */const n=Math.max(0,Math.min(n0,Math.floor((S.run.age<E.life(S)*.95?E.life(S)*.95-S.run.age:0)/YR[ri(S.run.s)])));let up=0,best=-1;for(let i=0;i<n;i++){const o=hit(S);if(o.up){up++;if(o.q>best)best=o.q}}return{sec,n,stop:n<n0,ds:S.run.s-a.s,w:S.run.w-a.w,up,best}}
 const name=s=>s>=MAX?`真神 第${s-MAX+1}层`:s>=63&&s<72?`${["初等","中等","高等"][(s-63)/3|0]}宇宙尊者 ${NUM[(s-63)%3]}阶`:`${REALM[s/9|0]} ${NUM[s%9]}阶`;
 const fmt=v=>{if(v<1e4)return String(Math.floor(v));const U=["万","亿","兆","京","垓","秭","穰","沟","涧","正","载","极","恒河沙","阿僧祇"];let i=-1;while(v>=1e4&&i<U.length-1){v/=1e4;i++}return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+U[i]};
-const N={MS,MON,SK,FR,ri,RN,bon,relic,rollMon,monHp,monHit,win,skN,ITEMS,itN,itD,itK,lg,PRS,tgt,bits,marks,isInv,slFull,slCost,temper,chkInv,RI,sc1,un1,sc2,un2,stdAt,easy,LIFE,YR,CHOP,dead,setEV,rollEv,choose,oddOf,std,give,get EV(){return EV},SO,SETO,SM,slots,sets,mul,SET,CB,kind,cnt,score,wear,best,same,ef,qcap,NEED,REALM,PLACE,NUM,Q,QM,SLOT,PAL,MAX,OFFH,UP,need,E,cost,palCost,buy,buyPal,ready,hit,ascend,fruits,rebirth,offline,name,fmt,mk,fresh};
+const N={MS,MON,SK,FR,ri,RN,bon,relic,rollMon,gk,bosses,monT,STG,monHp,monHit,win,skN,ITEMS,itN,itD,itK,lg,PRS,tgt,bits,marks,isInv,slFull,slCost,temper,chkInv,RI,sc1,un1,sc2,un2,stdAt,easy,LIFE,YR,CHOP,dead,setEV,rollEv,choose,oddOf,std,give,get EV(){return EV},SO,SETO,SM,slots,sets,mul,SET,CB,kind,cnt,score,wear,best,same,ef,qcap,NEED,REALM,PLACE,NUM,Q,QM,SLOT,PAL,MAX,OFFH,UP,need,E,cost,palCost,buy,buyPal,ready,hit,ascend,fruits,rebirth,offline,name,fmt,mk,fresh};
 if(typeof module!=="undefined")module.exports=N;else G.N=N;
 })(typeof window!=="undefined"?window:globalThis);
