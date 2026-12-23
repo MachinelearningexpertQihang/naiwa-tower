@@ -75,7 +75,7 @@ function create(o){const L=o.lv<0?endless():level(o.lv),H=HERO[o.hero||"naiwa"],
   head.fill(-1);for(let i=0;i<e.n;i++){const a=clamp((e.x[i]-X0)/CS|0,0,GW-1),b=clamp(e.z[i]/CS|0,0,GH-1),c=b*GW+a;nxt[i]=head[c];head[c]=i}
   /* 每条竖列最靠前的红蛙在哪：过了门的奶蛙会自己去补缺口 */const NC=10,fr=S.fr||(S.fr=new Float32Array(NC));fr.fill(99);for(let i=0;i<e.n;i++){const c=((e.x[i]+.5)/6*NC)|0;if(c>=0&&c<NC&&e.z[i]<fr[c]&&e.z[i]>6)fr[c]=e.z[i]}
   const dead=[];const V=8.5*(H.v||1);
-  for(let i=f.n-1;i>=0;i--){let z=f.z[i],x=f.x[i],w=f.w[i];const z0=z;z+=V*(f.s[i]>2?.8:1)*dt;f.ph[i]+=dt*V*2.1;f.a[i]+=dt;f.b[i]=Math.max(0,f.b[i]-dt*5);const left=f.t[i]<-1;
+  for(let i=f.n-1;i>=0;i--){let z=f.z[i],x=f.x[i],w=f.w[i];const z0=z;z+=V*(f.s[i]>2?.8:1)*dt;f.ph[i]+=dt*V*2.1;f.a[i]+=dt;f.b[i]=Math.max(0,f.b[i]-dt*5);const left=f.t[i]<-1&&z<27;/* 右边的冲远了会往左飘，27 以外不算左边，不然翻倍的奶蛙会隔空打道具（1.3.0 玩家反馈） */
    if(left){if(S.item&&z>13)f.t[i]+=clamp(ITX-f.t[i],-3*dt,3*dt)}x+=clamp(f.t[i]-x,-7*dt,7*dt);f.x[i]=x;f.z[i]=z;
    if(left){if(S.item&&S.item.t>=.5&&z>ITZ-1.9){hitItem(w,x,z);delF(i);continue}if(z>24.4){EV("fall",[x,z]);delF(i);continue}}
    else{for(const g of L.gates)if(z0<g.z&&z>=g.z&&Math.abs(x-g.cx)<g.w/2+.05){const N=S.gate(g),k=Math.min(N-1,Math.max(1,(FCAP-f.n)*.06|0)),W=w*N/(k+1);f.w[i]=W;f.b[i]=1;g.pop=1;S.muls++;for(let q=0;q<k;q++){const j=addF(x+(rnd()-.5)*g.w*.5,z+rnd()*Math.min(2.4,.3+k*.08),0,W,f.s[i]);if(j>=0){f.b[j]=1;f.a[j]=9;f.t[j]=clamp(k>8?LC+(rnd()*2-1)*LH*.95:x+(rnd()-.5)*(1.2+k*.5),-.4,5.4)}}w=W;EV("gate",[g,N])}
