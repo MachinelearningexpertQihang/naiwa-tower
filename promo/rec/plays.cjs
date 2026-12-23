@@ -50,4 +50,17 @@ module.exports={
   Hh('fr',1348,2.4,'法国 1348'),
   Hh('de',1923,2.4,'德国 1923'),
   Hh('tr',1453,2.2,'奥斯曼 1453'),
-  Hh('cn',1942,3,'7 个地方，94 个年份')]}};
+  Hh('cn',1942,3,'7 个地方，94 个年份')]}
+,/* 勇者之歌 0.8 样章：机器人自己打一场船长 */yz:{name:'奶蛙勇者之歌',line:'',w:853,h:480,sc:2.2508,len:120,boot:()=>{document.getElementById('touch').style.display='none';AU.unlock();
+ window.QQ=[];window.BOT=()=>{if(!P||P.dead||G.mode!=='fight'&&G.mode!=='ko')return;const T=TOUCH;T.l=T.r=T.u=T.d=T.jump=T.dash=T.ex=0;T.shoot=1;P.hp=Math.max(P.hp,2);if(B.state==='fight'&&!B.atk&&QQ.length){const k=QQ.shift();if(k==='ko')damageBoss(1e6,B.x-30,160);else if(typeof k==='number'){B.hp=Math.min(B.hp,B.max*k+4)}else{B.atk={k,t:0,d:1,f:ATK[k],s:0};B.cd=9}}else if(B.atk)B.cd=.35;
+  let go=null,jump=0,duck=0;const fl=B.phase===3,x=P.x,n=window.JN=(window.JN||0)+1;
+  for(const b of EB){const dx=b.x-x,box=b.box?b.box():null;if(b.s){const S=b.s;if(S.mode==='ground'){if(!S.ph&&dx>0&&dx<66)jump=1;if(S.ph===1&&dx<0&&dx>-90)duck=1}else if(Math.abs(dx)<50&&Math.abs(S.y-(P.y-20))<34)duck=1;continue}
+   if(b.life===.95&&!b.r){if(b.t<.65&&Math.abs(dx)<26)go=dx>0?-1:1;continue}if(b.h!=null){if(dx>0&&dx<120&&dx>40)jump=1;continue}
+   if(b.pink&&!P.ground&&Math.hypot(dx,b.y-(P.y-20))<26&&n%3===0)jump=1;if(b.kind==='conch'){if(b.vy>0&&Math.abs(dx)<24&&!b.pink)go=dx>0?-1:1;if(b.pink&&Math.abs(dx)<36&&P.y-b.y<70&&P.y-b.y>20&&P.ground)jump=1}
+   else if(b.vx<0&&dx>0&&dx<52&&Math.abs(b.y-(P.y-16))<24&&P.ground)jump=1}
+  if(!fl)for(const t of B.tent)if(t.t<1.7&&Math.abs(t.x-x)<24)go=t.x>x?-1:1;
+  const home=fl?null:90+60*Math.sin(G.t*.9);if(go==null&&!fl&&Math.abs(home-x)>12&&!duck)go=home>x?1:-1;if(fl){const s=SOL.find(s=>P.rider===s)||SOL[0];if(P.ground&&x<s.x+12)go=1;if(P.ground&&x>s.x+s.w-12)go=-1;if(!P.ground&&!go)go=s.x+s.w/2>x+8?1:s.x+s.w/2<x-8?-1:0}
+  if(duck&&P.ground)T.d=1;else{if(go<0)T.l=1;if(go>0)T.r=1}if(jump&&(P.ground||n%3===0))T.jump=1;if(!P.ground&&P.vy<0&&!jump)T.jump=window.JH?1:0;window.JH=T.jump;
+  if(P.ex>=MAXEX&&B.state==='fight'&&P.ground)T.ex=1;if(B.phase===1&&n%8<4&&go==null&&P.ground)T.u=0;if(go==null&&!duck&&Math.abs(P.vx)<1)P.face=1}},
+ seg:[{init:()=>{},sec:3},{init:()=>{newRunState();startFight('sea');R.quip='今天天气真好，适合打一架！'},sec:3.3,bot:()=>BOT()},{init:()=>{QQ=['conch','shield','bubble',.66]},sec:10.5,bot:()=>BOT()},{init:()=>{P.ex=430;QQ=['tent2','fish','ink','tent',.3]},sec:13,bot:()=>BOT()},{init:()=>{QQ=['wave','bolt2','spin','bubble3','ko'];P.ex=Math.max(P.ex,380)},sec:16,bot:()=>BOT()}]}
+};

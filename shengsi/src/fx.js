@@ -13,7 +13,7 @@ function fxDraw(){for(const p of FX){const k=p.t/p.life;
  if(p.kind==="ring"){g.strokeStyle=p.c;g.lineWidth=p.w;g.globalAlpha=1-k;g.beginPath();g.arc(Math.round(p.x),Math.round(p.y),lerp(p.r0,p.r1,easeOut(k)),0,7);g.stroke();g.globalAlpha=1;continue}
  if(p.kind==="txt"){txt(p.txt,p.x,p.y,{c:p.c,size:p.size,align:"center",thick:true});continue}
  if(p.kind==="puff"){const s=p.sz*(1+k*1.4);g.globalAlpha=(1-k)*.85;circ(p.x,p.y,s,p.c);g.globalAlpha=1;continue}
- const s=Math.max(1,Math.round(p.sz*(1-k*.6)));rect(p.x-s/2,p.y-s/2,s,s,p.c)}}
+ const s=Math.max(1,Math.round(p.sz*(1-k*.6)));const m=Math.min(3.2,1+Math.hypot(p.vx,p.vy)*.012);g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(p.vy,p.vx));g.fillStyle=p.c;g.beginPath();g.ellipse(0,0,s*.62*m,s*.62,0,0,7);g.fill();g.restore()}}
 
 /* 雨：三层，近处的雨更粗更快 */
 const RAIN=[];for(let i=0;i<120;i++)RAIN.push({x:rnd(0,VW),y:rnd(0,VH),l:ri(0,2)});

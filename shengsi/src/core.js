@@ -31,7 +31,7 @@ function spr(im,x,y,o={}){if(!im)return;const hk=im.hdK||1,sx=(o.sx||1)*(o.flip?
  const ax=o.ax==null?.5:o.ax,ay=o.ay==null?1:o.ay;if(im.hdK){g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(im,-im.width*ax,-im.height*ay)}else g.drawImage(im,-Math.round(im.width*ax),-Math.round(im.height*ay));g.restore()}
 
 /* ---------- 文字（像素字体，12px 的整数倍） ---------- */
-function txt(s,x,y,o={}){const size=o.size||12;g.font=`${size}px ${FONT}`;g.textAlign=o.align||"left";g.textBaseline="top";
+var txt=function(s,x,y,o={}){const size=o.size||12;g.font=`${size}px ${FONT}`;g.textAlign=o.align||"left";g.textBaseline="top";
  if(o.shadow!==false){g.fillStyle=o.sh||"#160f1c";for(const[dx,dy]of o.thick?[[-1,0],[1,0],[0,-1],[0,1],[1,1],[-1,1],[1,-1],[-1,-1],[0,2],[1,2],[-1,2]]:[[1,1],[0,1]])g.fillText(s,Math.round(x)+dx,Math.round(y)+dy)}
  g.fillStyle=o.c||"#fff";g.fillText(s,Math.round(x),Math.round(y))}
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}

@@ -25,6 +25,7 @@ function playerUpdate(dt){const p=P;if(p.dead)return;frostUpdate(dt);if(p.frozen
  if(p.superT>0){p.superT-=dt;p.vx=0;p.vy=0;superUpdate(dt);return}
  // 冲刺
  if(PR.dash&&p.dashCD<=0&&p.dashT<=0&&(p.ground||p.airDash)){p.dashT=PH.dashT;p.dashCD=PH.dashCD*(1-((R.b&&R.b.dash)||0))+PH.dashT;if(!p.ground)p.airDash=false;p.face=L?-1:Rr?1:p.face;p.vy=0;SFX.dash();smoke(p.x-p.face*6,p.y-8,5);if(R.mods.dashInv)p.inv=Math.max(p.inv,PH.dashT+.05)}
+ p.land=Math.max(0,p.land-dt);p.shHold=IN.shoot?.25:Math.max(0,(p.shHold||0)-dt);
  if(p.dashT>0){p.dashT-=dt;p.vx=p.face*PH.dash;p.vy=0;p.trail.push({x:p.x,y:p.y,t:0,f:p.face});if(p.dashT<=0)p.vx=p.face*PH.run*.6}
  else{
   // 蹲 / 锁定
@@ -50,7 +51,7 @@ function playerUpdate(dt){const p=P;if(p.dead)return;frostUpdate(dt);if(p.frozen
  p.x=clamp(p.x,CAM.x+8,(CAM.W||VW)-8);if(p.ground&&!p.rider?.float){p.safeX=p.x;p.safeY=p.y}
  for(const s of SOL){if(s.gone)continue;const top=s.y;if(p.vy>=0&&oy<=top+1&&p.y>=top&&p.x>s.x-4&&p.x<s.x+s.w+4&&!(p.duck&&IN.jump&&s.oneway&&PR.jump)){p.y=top;p.vy=0;p.ground=true;p.rider=s}}
  if(p.ground&&p.rider&&p.rider.vx)p.x+=p.rider.vx*dt;
- if(p.ground){p.coy=PH.coyote;p.airDash=true;p.jumps=0;p.parried=false;if(!wasG){p.sx=1.35;p.sy=.7;SFX.land();smoke(p.x,p.y,3,"#c8c2b8")}}else p.coy=Math.max(0,p.coy-dt);
+ if(p.ground){p.coy=PH.coyote;p.airDash=true;p.jumps=0;p.parried=false;if(!wasG){p.land=.1;p.sx=1.25;p.sy=.78;SFX.land();smoke(p.x,p.y,3,"#c8c2b8")}}else p.coy=Math.max(0,p.coy-dt);
  // 掉进海里：扣血弹回来（和老式横版射击的坑一样）
  if(p.y>VH+20){playerHurt(true);if(CAM.W){/* 跑酷关掉坑：回到最后站稳的地方 */p.x=p.safeX||CAM.x+60;p.y=(p.safeY||FLOOR)-40;p.vy=-PH.jump*.6;p.vx=0;p.inv=Math.max(p.inv,1.6)}else{p.y=VH+10;p.vy=-PH.jump*1.35;p.x=clamp(p.x,30,VW-60);splash(p.x,VH-8,20);SFX.splash()}}
  // 弹反判定
@@ -86,7 +87,7 @@ function aimUpdate(){const p=P;let ax=(IN.r?1:0)-(IN.l?1:0),ay=(IN.d?1:0)-(IN.u?
  if(p.duck){ax=p.face;ay=0}else if(ay>0&&p.ground&&!IN.lock)ay=0;
  if(!ax&&!ay)ax=p.face;if(!ax&&ay<0&&!IN.lock&&!p.ground)ax=0;
  if(ax)p.face=ax<0?-1:1;const m=Math.hypot(ax,ay)||1;p.aimX=ax/m;p.aimY=ay/m}
-function muzzle(){const p=P;const by=p.duck&&p.ground?p.y-6:p.y-15;return{x:p.x+p.aimX*11,y:by+p.aimY*11}}
+function muzzle(){const p=P;const by=p.duck&&p.ground?p.y-17:p.y-28;return{x:p.x+p.aimX*29,y:by+p.aimY*27}}
 function fire(){const p=P,w=p.wep[p.wi],W=WEAP[w],m=muzzle(),dm=DMG();p.shootT=W.rate*(1-((R.b&&R.b.rate)||0));
  if(w==="pea"){const wob=(Math.random()-.5)*.06;const a=Math.atan2(p.aimY,p.aimX)+wob;PB.push({k:w,x:m.x,y:m.y,vx:Math.cos(a)*W.spd,vy:Math.sin(a)*W.spd,dmg:W.dmg*dm,r:3,life:1.2,t:0});SFX.shoot("pea")}
  else if(w==="spread"){const a0=Math.atan2(p.aimY,p.aimX);for(const da of [-.32,-.14,0,.14,.32])PB.push({k:w,x:m.x,y:m.y,vx:Math.cos(a0+da)*W.spd,vy:Math.sin(a0+da)*W.spd,dmg:W.dmg*dm,r:2,life:W.life,t:0});SFX.shoot("spread")}
@@ -130,7 +131,7 @@ function bulletsUpdate(dt){
 
 function drawBullets(){
  for(const b of PB){const k=b.k;
-  if(k==="pea"){const a=Math.atan2(b.vy,b.vx);for(let j=3;j>0;j--)circ(b.x-Math.cos(a)*j*3,b.y-Math.sin(a)*j*3,1.5-j*.3,"rgba(255,255,255,"+(.5-j*.12)+")");pball(b.x,b.y,2.5,"#fffbe8")}
+  if(k==="pea")milkShot(b)
   else if(k==="spread")pball(b.x,b.y,2,"#ffe27a");
   else if(k==="homing"){pball(b.x,b.y,3,"#a9e6ff");rect(b.x-1,b.y-1,2,2,"#fff")}
   else if(k==="bottle"||k==="exBot"){g.save();g.translate(Math.round(b.x),Math.round(b.y));g.rotate(b.t*18);const s=k==="exBot"?2:1;rect(-3*s-1,-6*s-1,6*s+2,12*s+2,"#160f1c");rect(-3*s,-6*s,6*s,12*s,"#f4f1e6");rect(-3*s,-6*s,6*s,3*s,"#ff8fc8");rect(-1*s,-8*s,2*s,2*s,"#f4c27a");g.restore()}
@@ -142,29 +143,16 @@ function drawBullets(){
   else if(k==="exHom"){pball(b.x,b.y,4.5,"#7fd8ff");circ(b.x,b.y,2,"#fff")}}
  for(const b of EB){if(b.draw){b.draw(b);continue}const c=b.pink?"#ff8fc8":(b.c||"#e9f3ff");pball(b.x,b.y,b.r,c);if(b.pink){g.globalAlpha=.5+.5*Math.sin(G.t*20);circ(b.x,b.y,b.r*.45,"#fff");g.globalAlpha=1}}}
 
-function drawPlayer(){const p=P;if(!p)return;
- for(const t of p.trail){g.globalAlpha=.35*(1-t.t/.18);spr(SP.hero_w,t.x,t.y,{flip:t.f<0,sx:1.1,sy:.9});g.globalAlpha=1}
- if(p.inv>0&&p.superT<=0&&!p.dead&&Math.floor(G.t*20)%2===0)return;
- let sx=p.sx,sy=p.sy,rot=0,yo=0;
- if(p.ground&&Math.abs(p.vx)>20){yo=-Math.abs(Math.sin(p.run*3.2))*2;rot=p.vx/PH.run*.12}
- else if(!p.ground){rot=clamp(p.vx/PH.run*.15,-.2,.2);if(p.parried)rot=G.t*25}
- 
- if(p.duck&&p.ground){sx*=1.25;sy*=.62}
- if(p.dashT>0){sx*=1.3;sy*=.8;rot=p.face*.2}
- if(p.ground&&Math.abs(p.vx)<10&&!p.duck){sy*=1+Math.sin(G.t*5)*.03;sx*=1-Math.sin(G.t*5)*.03}  // 待机呼吸
- if(p.superT>0){sx*=1+Math.sin(G.t*40)*.06;sy*=1+Math.cos(G.t*40)*.06}
- const im=p.hurtT>0?SP.hero_r:SP.hero;
- // 影子
- if(p.ground)g.globalAlpha=.35,rect(p.x-8,p.y,16,2,"#000"),g.globalAlpha=1;
- spr(im,p.x,p.y+yo,{flip:p.face<0,sx,sy,rot});
- if(p.parryT>0&&p.parryOK&&!p.ground){g.globalAlpha=.6;ring(0,0,0);g.strokeStyle="#ff8fc8";g.lineWidth=1;g.beginPath();g.arc(Math.round(p.x),Math.round(p.y-14),15,0,7);g.stroke();g.globalAlpha=1}
+function drawPlayer(){const p=P;if(!p)return;drawHero(p);playerFx(p)}
+function playerFx(p){
+ if(p.parryT>0&&p.parryOK&&!p.ground){g.globalAlpha=.6;g.strokeStyle="#ff8fc8";g.lineWidth=1;g.beginPath();g.arc(Math.round(p.x),Math.round(p.y-14),15,0,7);g.stroke();g.globalAlpha=1}
  // 安迪
  if(p.andiT>0&&SP.npc_andi){const k=Math.min(1,p.andiT,6-p.andiT);g.globalAlpha=Math.min(1,k*3);spr(SP.npc_andi,p.x-p.face*16,p.y-30+Math.sin(G.t*6)*3,{sx:.62,sy:.62,flip:p.face<0});g.globalAlpha=1;if(Math.random()<.3)burst(p.x-p.face*16,p.y-40,1,{cols:["#fff3c4","#fff"],s0:10,s1:40,gr:0})}
  if(p.frozen>0){rect(p.x-13,p.y-34,26,34,"#1d1a22");g.globalAlpha=.75;rect(p.x-12,p.y-33,24,32,"#bfe4ff");g.globalAlpha=1;rect(p.x-10,p.y-31,4,26,"#ffffff");rect(p.x+4,p.y-30,2,10,"#ffffff")}
  // 枪口火光
- if(IN.shoot&&p.shootT>WEAP[p.wep[p.wi]].rate*.5&&p.dashT<=0&&G.mode==="fight"){const m=muzzle();circ(m.x,m.y,3,"#fff");circ(m.x+p.aimX*2,m.y+p.aimY*2,2,"#ffe9a8")}
+ if(IN.shoot&&p.shootT>WEAP[p.wep[p.wi]].rate*.5&&p.dashT<=0&&G.mode==="fight"){const m=muzzle();muzzleFlash(m.x,m.y,Math.atan2(p.aimY,p.aimX))}
  // 超必杀光柱
- if(p.superT>0){const k=1.6-p.superT;if(k>.25&&k<1.45){const y=p.y-25,h=26+Math.sin(G.t*60)*4,x0=p.face>0?p.x+8:CAM.x,w=p.face>0?CAM.x+VW-p.x:p.x-8-CAM.x;rect(x0,y-h/2-3,w,h+6,"#ffb84d");rect(x0,y-h/2,w,h,"#fff3c4");rect(x0,y-h/4,w,h/2,"#fff");for(let i=0;i<10;i++)rect(x0+rnd(0,w),y+rnd(-h,h),ri(3,8),2,"#fff")}
+ if(p.superT>0){const k=1.6-p.superT;if(k>.25&&k<1.45){milkBeam(p,k)}
   else if(k<=.25){circ(p.x+p.face*10,p.y-25,4+k*40,"rgba(255,243,196,.8)")}}}
 
 /* ---------- 冻结槽（第二章）：寒气打中不掉血，攒满整个人冻住 1.4 秒，狂按跳能挣脱；冻住的时候被打会掉血 ---------- */

@@ -1,10 +1,10 @@
 /* ============ 界面：血量 / EX 卡、开场字卡、击倒、死亡进度、结算、三选一、主页、暂停、手机按键 ============
    配色参考和田三造《配色事典》：墨黑、象牙、胭脂红、山吹黄、孔雀蓝、珊瑚粉 */
 const PAL={ink:"#1d1a22",ivory:"#f3ead6",red:"#c8323a",gold:"#e9b44c",teal:"#2d6e74",rose:"#e58aa0",mist:"#9aa3ad",deep:"#2b2433"};
-function panel(x,y,w,h,fill=PAL.ivory,ink=PAL.ink){rect(x-2,y,w+4,h,ink);rect(x,y-2,w,h+4,ink);rect(x,y,w,h,fill);rect(x+2,y+h,w,2,"rgba(0,0,0,.35)")}
+var panel=function(x,y,w,h,fill=PAL.ivory,ink=PAL.ink){rect(x-2,y,w+4,h,ink);rect(x,y-2,w,h+4,ink);rect(x,y,w,h,fill);rect(x+2,y+h,w,2,"rgba(0,0,0,.35)")}
 
 /* ---------- 战斗中的 HUD（左下角，和老式横版射击一样） ---------- */
-function hud(){if(!P)return;const x=8,y=VH-22;
+var hud=function(){if(!P)return;const x=8,y=VH-22;
  const low=P.hp<=1;panel(x,y,36,15,low&&Math.floor(G.t*6)%2?PAL.red:PAL.ivory);txt("HP "+P.hp,x+18,y+2,{c:low?"#fff":PAL.ink,align:"center",shadow:false});
  for(let i=0;i<5;i++){const cx=x+44+i*12,full=P.ex>=(i+1)*CARD,part=clamp((P.ex-i*CARD)/CARD,0,1);
   rect(cx-1,y-1,11,17,PAL.ink);if(full){const fl=P.ex>=MAXEX&&Math.floor(G.t*8)%2;rect(cx,y,9,15,fl?"#fff":PAL.gold);rect(cx+2,y+2,5,11,fl?PAL.gold:"#f7d98a");rect(cx+3,y+5,3,5,PAL.red)}
@@ -16,14 +16,14 @@ function hud(){if(!P)return;const x=8,y=VH-22;
 
 /* ---------- 开场字卡 ---------- */
 const QUIPS=["今天天气真好，适合打一架！","奶蛙从不后退，最多往后跳一下。","输了？那就再来一次嘛。","深呼吸……然后冲！","别眨眼，粉色的可以拍飞！"];
-function introDraw(t){const s=STAGES[R.cur];
+var introDraw=function(t){const s=STAGES[R.cur];
  if(t<1.6){const k=easeOB(t/.35);g.globalAlpha=clamp(1.6-t,0,1)*2>1?1:clamp((1.6-t)*2,0,1);
   rect(0,VH/2-36,VW,72,"rgba(29,26,34,.82)");txt(`第 ${R.fight} 战 · ${s.place}`,VW/2,VH/2-30,{c:PAL.gold,align:"center",size:12});
   g.save();g.translate(VW/2,VH/2+4);g.scale(k,k);txt(s.boss,0,-10,{c:PAL.ivory,align:"center",size:24,thick:true});g.restore();
   txt(R.quip,VW/2,VH/2+20,{c:PAL.mist,align:"center"});g.globalAlpha=1}
  else if(t<2.4){const k=easeOB((t-1.6)/.3);g.save();g.translate(VW/2,VH/2);g.scale(k,k);txt("准备……",0,-12,{c:PAL.ivory,align:"center",size:24,thick:true});g.restore()}
  else if(t<3.1){const k=easeOB((t-2.4)/.22);g.save();g.translate(VW/2,VH/2);g.rotate(-.06);g.scale(k*1.1,k*1.1);txt("开 打 ！",0,-18,{c:PAL.gold,align:"center",size:36,thick:true});g.restore()}}
-function koDraw(t){if(t<.3)return;const k=easeOB((t-.3)/.3);g.save();g.translate(VW/2,VH/2-10);g.rotate(-.08);g.scale(k*1.2,k*1.2);rect(-110,-26,220,52,PAL.ink);rect(-106,-22,212,44,PAL.red);txt(STAGES[R.cur].koTxt||"击 倒 ！",0,-18,{c:PAL.ivory,align:"center",size:36,thick:true});g.restore()}
+var koDraw=function(t){if(t<.3)return;const k=easeOB((t-.3)/.3);g.save();g.translate(VW/2,VH/2-10);g.rotate(-.08);g.scale(k*1.2,k*1.2);rect(-110,-26,220,52,PAL.ink);rect(-106,-22,212,44,PAL.red);txt(STAGES[R.cur].koTxt||"击 倒 ！",0,-18,{c:PAL.ivory,align:"center",size:36,thick:true});g.restore()}
 
 /* ---------- 死亡：老式横版射击那条进度条 ---------- */
 function deadDraw(){const s=STAGES[R.cur];rect(0,0,VW,VH,"rgba(20,16,26,.72)");
@@ -39,7 +39,7 @@ function pick2(a){return a}
 
 /* ---------- 菜单（键盘上下 + 跳/确认；触屏直接点） ---------- */
 const MENU={i:0,items:[],rects:[]};
-function menuDraw(items,cx,y,light){MENU.items=items;MENU.rects=[];items.forEach((s,i)=>{const on=i===MENU.i,w=120,h=16,x=cx-w/2,yy=y+i*20;MENU.rects.push({x,y:yy,w,h,i});
+var menuDraw=function(items,cx,y,light){MENU.items=items;MENU.rects=[];items.forEach((s,i)=>{const on=i===MENU.i,w=120,h=16,x=cx-w/2,yy=y+i*20;MENU.rects.push({x,y:yy,w,h,i});
  if(on){rect(x,yy,w,h,light?PAL.ink:PAL.gold);txt(s,cx,yy+2,{c:light?PAL.gold:PAL.ink,align:"center",shadow:false})}else txt(s,cx,yy+2,{c:light?PAL.deep:PAL.ivory,align:"center",shadow:!light})})}
 function menuInput(){const n=MENU.items.length;if(!n)return-1;if(PR.u){MENU.i=(MENU.i+n-1)%n;SFX.ui()}if(PR.d){MENU.i=(MENU.i+1)%n;SFX.ui()}
  if(PR.jump||PR.start||PR.shoot&&!TOUCH.on){SFX.pick();const r=MENU.i;consume("jump");consume("start");return r}
@@ -84,7 +84,7 @@ function pickInput(){if(PR.l){MENU.i=(MENU.i+2)%3;SFX.ui()}if(PR.r){MENU.i=(MENU
  if(PR.jump||PR.start){consume("jump");return MENU.i}if(TAP){const t=TAP;TAP=null;for(const r of MENU.rects)if(t.x>=r.x&&t.x<=r.x+r.w&&t.y>=r.y&&t.y<=r.y+r.h){if(MENU.i===r.i||TOUCH.on)return r.i;MENU.i=r.i;SFX.ui()}}return-1}
 
 /* ---------- 主页 ---------- */
-function titleDraw(t){g.drawImage(SP.storm,0,0,VW,VH);rect(0,0,VW,VH,"rgba(20,16,26,.45)");rainDraw(1/60,0,.7);
+var titleDraw=function(t){g.drawImage(SP.storm,0,0,VW,VH);rect(0,0,VW,VH,"rgba(20,16,26,.45)");rainDraw(1/60,0,.7);
  if(Math.random()<.01){SEA.boltT=.15;SEA.boltX=rnd(40,VW-40)}if(SEA.boltT>0){SEA.boltT-=1/60;g.globalAlpha=SEA.boltT*3;rect(0,0,VW,VH,"#dfe8ff");g.globalAlpha=1}
  spr(SP.boss,VW-110,VH+20,{sx:1.1,sy:1.1,alpha:.95});spr(SP.hero,230,236+Math.sin(t*3)*2,{sx:2,sy:2});
  const k=easeOB(clamp(t/.6,0,1));g.save();g.translate(150,70);g.rotate(-.05);g.scale(k,k);txt("奶蛙",-58,-34,{c:PAL.ivory,size:24,thick:true});txt("勇者之歌",-58,-8,{c:PAL.gold,size:36,thick:true});g.restore();
@@ -120,7 +120,7 @@ function setupTouch(){const box=document.getElementById("touch");
   const up=e=>{b.classList.remove("on");if(k!=="auto"&&k!=="ctrl")TOUCH[k]=0};b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up)}}
 
 /* Boss 台词气泡：在 Boss 头的左上方，尾巴指向头 */
-function sayDraw(s){if(!B)return;const hb=B.hurtBox(),hx=hb.x+hb.w*.35,hy=hb.y+6;g.font=`12px ${FONT}`;const w=Math.ceil(g.measureText(s).width)+14,h=18;
+var sayDraw=function(s){if(!B)return;const hb=B.hurtBox(),hx=hb.x+hb.w*.35,hy=hb.y+6;g.font=`12px ${FONT}`;const w=Math.ceil(g.measureText(s).width)+14,h=18;
  const x=clamp(hx-w-4,6,VW-w-6),y=G.mode==="intro"?Math.min(hy-h-20,VH/2-36-h-8):clamp(hy-h-20,24,VH-60);
  g.fillStyle=PAL.ink;g.beginPath();g.moveTo(x+w-18,y+h);g.lineTo(hx,hy);g.lineTo(x+w-6,y+h);g.fill();
  panel(x,y,w,h,PAL.ivory);g.fillStyle=PAL.ivory;g.beginPath();g.moveTo(x+w-16,y+h-1);g.lineTo(hx-3,hy-4);g.lineTo(x+w-9,y+h-1);g.fill();

@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>奶蛙·勇者之歌</title>
-<link rel="stylesheet" href="assets/font/Fusion-Pixel-12px-Proportional-Simplified-Chinese.css">
 <style>
+@font-face{font-family:YZB;src:url(assets/font/yzb.woff)}@font-face{font-family:YZS;src:url(assets/font/yzs.woff)}
 html,body{margin:0;height:100%;background:#0d0a12;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cv{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;background:#000}
 #app{position:fixed;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;--vw:1vw;--vh:1vh}
-#touch{position:absolute;inset:0;pointer-events:none;z-index:5;font-family:"Fusion Pixel 12px Proportional Simplified Chinese",sans-serif}
+#touch{position:absolute;inset:0;pointer-events:none;z-index:5;font-family:YZB,sans-serif}
 #touch>*{pointer-events:auto;position:absolute}
 #stick{left:calc(env(safe-area-inset-left,0px) + calc(3*var(--vw)));bottom:calc(5*var(--vh));width:min(calc(30*var(--vh)),150px);height:min(calc(30*var(--vh)),150px);border-radius:50%;background:rgba(243,234,214,.12);border:3px solid rgba(243,234,214,.35);touch-action:none}
 #stick i{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(243,234,214,.55);border:3px solid rgba(29,26,34,.6)}
@@ -33,6 +33,11 @@ body.cs-twin .tb[data-k=dash]{right:calc(env(safe-area-inset-right,0px) + calc(5
 body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));bottom:calc(calc(9*var(--vh)) + min(calc(30*var(--vh)),150px))}
 .tb[data-k=ctrl]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)) + 64px);top:calc(3*var(--vh))}
 
+/* 0.8 按键：上了釉的圆钮，毛笔字 */
+.tb{border:3px solid #2b1a14;font-size:24px;color:#2b1a14;opacity:.86;box-shadow:0 4px 0 #2b1a14,inset 0 5px 0 rgba(255,255,255,.45),inset 0 -7px 0 rgba(80,30,10,.22)}.tb.on{transform:translateY(3px);box-shadow:0 1px 0 #2b1a14,inset 0 5px 0 rgba(255,255,255,.3)}
+.tb[data-k=jump]{background:#ffc93c;font-size:34px}.tb[data-k=shoot]{background:#fff3da;font-size:32px}.tb[data-k=dash]{background:#7fcbd6;font-size:27px}.tb[data-k=ex]{background:#ee5563;color:#fff5dc;font-size:20px}
+#stick{background:rgba(255,243,218,.13);border-color:rgba(255,243,218,.45)}#stick i{background:#fff3da;border:3px solid #2b1a14;box-shadow:inset 0 5px 0 #fff,inset 0 -6px 0 rgba(80,30,10,.2)}
+.tb.sm{font-size:16px;padding:3px 13px;height:auto;width:auto;border-width:2px;border-radius:14px;box-shadow:0 2px 0 #2b1a14}.tb[data-k=ctrl]{display:none}.tb[data-k=swap]{left:auto;right:calc(env(safe-area-inset-right,0px) + 3*var(--vw));top:calc(30*var(--vh))}.tb[data-k=auto]{left:43%;top:calc(3*var(--vh))}.tb[data-k=back]{right:auto;left:54%;top:calc(3*var(--vh))}
 </style>
 </head><body>
 <div id="app"><canvas id="cv"></canvas>
@@ -47,8 +52,12 @@ body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*v
 <script src="src/core.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/fx.js"></script>
+<script src="src/pupdata.js"></script>
+<script src="src/pup.js"></script>
+<script src="src/cast.js"></script>
 <script src="src/player.js"></script>
 <script src="src/boss_sea.js"></script>
+<script src="src/stage_sea.js"></script>
 <script src="src/boss_ink.js"></script>
 <script src="src/boss_rock.js"></script>
 <script src="src/boss_cup.js"></script>
@@ -67,6 +76,7 @@ body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*v
 <script src="src/tut.js"></script>
 <script src="src/sea.js"></script>
 <script src="src/ui.js"></script>
+<script src="src/ui2.js"></script>
 <script src="src/main.js"></script>
 <script src="src/toy.js"></script>
 </body></html>
