@@ -5,7 +5,7 @@
 <title>奶蛙游戏厅</title>
 <script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <style>
-/* ===== 奶蛙游戏厅 5.0：一屏只放一个游戏，左右滑一张换一张 =====
+/* ===== 奶蛙游戏厅 5.1：一屏只放一个游戏，左右滑一张换一张 =====
    画布高约 400（手机横屏就这么高，几乎 1:1），宽度跟着屏幕走、铺满不留黑边。竖着拿就整块转 90°。
    上：分区 + 三个按钮；中：一排大方块；下：名字、一句话、启动。背景是选中游戏的封面。圣诞装饰 1 月 7 日自动收。 */
 :root{--ink:#F5F5F7;--ink2:rgba(235,235,245,.66);--ink3:rgba(235,235,245,.4);--bg:#06070a;--c1:120,90,255;--c2:255,110,170;--ease:cubic-bezier(.22,1,.36,1);
@@ -78,19 +78,20 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .ver{display:none}
 @media (prefers-reduced-motion:reduce){.lights *,.snowL i{animation:none}}
+#snd .x{display:none}#snd.off .x{display:block}#snd.off{opacity:.55}
 </style></head>
 <body>
 <div id="stage">
  <div class="lst" id="lst"><div class="lsIn" id="lsIn"></div></div><div class="shade"></div><div class="snowL"><i style="left:11%;width:4px;height:4px;--dx:14px;animation-duration:9s;animation-delay:-0s"></i><i style="left:48%;width:6px;height:6px;--dx:-21px;animation-duration:14s;animation-delay:-3s"></i><i style="left:85%;width:8px;height:8px;--dx:28px;animation-duration:11s;animation-delay:-6s"></i><i style="left:22%;width:4px;height:4px;--dx:-35px;animation-duration:16s;animation-delay:-9s"></i><i style="left:59%;width:6px;height:6px;--dx:42px;animation-duration:13s;animation-delay:-12s"></i><i style="left:96%;width:8px;height:8px;--dx:-49px;animation-duration:10s;animation-delay:-0s"></i><i style="left:33%;width:4px;height:4px;--dx:20px;animation-duration:15s;animation-delay:-3s"></i><i style="left:70%;width:6px;height:6px;--dx:-27px;animation-duration:12s;animation-delay:-6s"></i><i style="left:7%;width:8px;height:8px;--dx:34px;animation-duration:9s;animation-delay:-9s"></i><i style="left:44%;width:4px;height:4px;--dx:-41px;animation-duration:14s;animation-delay:-12s"></i><i style="left:81%;width:6px;height:6px;--dx:48px;animation-duration:11s;animation-delay:-0s"></i><i style="left:18%;width:8px;height:8px;--dx:-19px;animation-duration:16s;animation-delay:-3s"></i><i style="left:55%;width:4px;height:4px;--dx:26px;animation-duration:13s;animation-delay:-6s"></i><i style="left:92%;width:6px;height:6px;--dx:-33px;animation-duration:10s;animation-delay:-9s"></i></div><svg class="lights" viewBox="0 0 1280 40" height="40"><path d="M0 -2Q80 30 160 -2M160 -2Q240 30 320 -2M320 -2Q400 30 480 -2M480 -2Q560 30 640 -2M640 -2Q720 30 800 -2M800 -2Q880 30 960 -2M960 -2Q1040 30 1120 -2M1120 -2Q1200 30 1280 -2" fill="none" stroke="#2f5a48" stroke-width="3"/><g class="t1"><path d="M29 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M131 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M240 14q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M349 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M451 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M560 14q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M669 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M771 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M880 14q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M989 7q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/><path d="M1091 7q-6 8 0 14q6-6 0-14" fill="#ff4b4b" stroke="#ff4b4b" stroke-width="3" stroke-linejoin="round"/><path d="M1200 14q-6 8 0 14q6-6 0-14" fill="#4fd18b" stroke="#4fd18b" stroke-width="3" stroke-linejoin="round"/></g><g class="t2"><path d="M80 14q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M189 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M291 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M400 14q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M509 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M611 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M720 14q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M829 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M931 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M1040 14q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/><path d="M1149 7q-6 8 0 14q6-6 0-14" fill="#ffd45a" stroke="#ffd45a" stroke-width="3" stroke-linejoin="round"/><path d="M1251 7q-6 8 0 14q6-6 0-14" fill="#5ab4ff" stroke="#5ab4ff" stroke-width="3" stroke-linejoin="round"/></g></svg>
  <header class="top"><button class="brand" id="lg" aria-label="奶蛙"><img src="logo.webp" alt=""><svg class="hat" viewBox="0 0 44 36"><path d="M6 27Q10 4 30 6Q41 9 40 21Q35 12 30 13L36 26Z" fill="#d62839"/><rect x="2" y="24" width="37" height="9" rx="4.5" fill="#fff"/><circle cx="40" cy="22" r="4.5" fill="#fff"/></svg></button><nav class="zones" id="zones"></nav>
-  <button class="ic" id="zl" aria-label="更新日志"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg><em id="logN" hidden></em></button><button class="ic w" id="fo" aria-label="关注 UP 主"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500a4 4 0 0 1 8 1.500c0 6-8 11-8 11z"/></svg><u style="text-decoration:none">关注</u></button><button class="ic" id="zan" aria-label="请喝奶茶"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1.500 13h-9zM5 8h14M12 8l2-6"/></svg></button></header>
+  <button class="ic" id="snd" aria-label="音乐开关"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 9l10-2"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="x" d="M4 4l16 17"/></svg></button><button class="ic" id="zl" aria-label="更新日志"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg><em id="logN" hidden></em></button><button class="ic w" id="fo" aria-label="关注 UP 主"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500a4 4 0 0 1 8 1.500c0 6-8 11-8 11z"/></svg><u style="text-decoration:none">关注</u></button><button class="ic" id="zan" aria-label="请喝奶茶"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1.500 13h-9zM5 8h14M12 8l2-6"/></svg></button></header>
  <section class="bd" id="hBd"></section><div class="dots" id="dots"></div><button class="arw" id="aL" aria-label="上一个"><svg viewBox="0 0 22 34"><path d="M17 4L5 17l12 13"/></svg></button><button class="arw" id="aR" aria-label="下一个"><svg viewBox="0 0 22 34"><path d="M5 4l12 13L5 30"/></svg></button>
  <section class="log" id="log" hidden><div class="logIn" id="logIn"></div></section>
  <div class="zbox" id="zbox" hidden><div class="card"><img src="zanshang.jpg" alt="微信赞赏码"><h3>请作者喝杯奶茶</h3><p>在微信里打开：长按二维码识别<br>在别的地方：截图后用微信扫一扫，从相册选图</p><button class="go2" id="zX">好的</button></div></div>
  <div class="toast" id="toast"></div>
- <div class="ver">v5.0</div>
+ <div class="ver">v5.1</div>
 </div>
-<script src="vox.js"></script>
+<script src="vox.js"></script><script src="sx.js"></script><script src="audio.js"></script>
 <script>
 /* ===== 游戏列表（和 2.x 同一份数据：v 版本、nw 角标、gn 类型、dt 更新日期、up 更新内容） ===== */
 const GAMES=[
@@ -113,10 +114,10 @@ const GAMES=[
   hl:"没有血条！打得越惨飞得越远，把对手轰出屏幕就赢。15 只奶蛙、9 张场地，还能把你的影子发给朋友隔空打一架。",
   ds:"横屏格斗：15 只奶蛙、9 张场地，单挑或四蛙混战，把对手轰出屏幕。",
   up:"1.3：技能要冷却了，不能再一直按；按钮上有倒数。1.1：十五只奶蛙，大魔王、礼帽先生、神射手、盾卫、赤纹将军、骸骨主教、彩虹奶蛙全到齐；闯关 15 场；每人三条命；出招更连贯。"},
- {k:"history",n:"奶蛙讲历史",v:"1.1.1",nw:"新游戏",hot:1,toy:"history",q:"奶蛙讲历史",cat:["learn"],gn:"历史 · 地图 · 猜一猜",dt:"12-23",
+ {k:"history",n:"奶蛙讲历史",v:"1.1.2",nw:"新游戏",hot:1,toy:"history",q:"奶蛙讲历史",cat:["learn"],gn:"历史 · 地图 · 猜一猜",dt:"12-23",
   hl:"假如你在884年去大唐，能活下来吗？点开地图，看每个朝代的初期、中期、晚期、末期，每个地方的人过得怎么样。",
   ds:"点地图看历史：中国、日本、法国、德国、美国、奥斯曼、印度，94 个年份，从凑合能过到人间地狱。",
-  up:"1.1：每个年份都补上历史背景、百姓的生活、生存条件，音乐重做。0.3：94 个年份、7 个地方；每个朝代分初期、中期、晚期、末期；大饥荒、大疫、大地震都写进来；城市用当时的名字。"},
+  up:"1.1.2：切换国家和年份不再卡。1.1：每个年份都补上历史背景、百姓的生活、生存条件，音乐重做。0.3：94 个年份、7 个地方；每个朝代分初期、中期、晚期、末期；大饥荒、大疫、大地震都写进来；城市用当时的名字。"},
  {k:"adventure",n:"奶蛙冒险队",v:"1.0.4",nw:"新游戏",hot:1,toy:"naiwaadventure",q:"奶蛙冒险队",cat:["new","act"],gn:"弹弓 · 塔防 · 扭蛋",dt:"12-22",
   hl:"三条路的怪一起冲过来，拉开弹弓把奶蛙弹出去，守住奶蛙窝！100 关、29 个首领，扭蛋抽 61 个伙伴组队。",
   ds:"弹弓塔防：守卫自动打，你拉弹弓弹飞奶蛙。100 关、61 个伙伴、三种难度。",
@@ -171,7 +172,13 @@ waitToy(6000).then(t=>{if(!t)return;wantLand();try{const g=st=>{if(st&&st.safeAr
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wantLand();setTimeout(fit,400)}});
 
 /* ===== 小音效 ===== */
-let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+/* 5.1：音乐和音效共用 audio.js 的 AudioContext（iPhone 静音键、停了自动重建都在那边管） */
+const ac=()=>AU.init();
+/* ===== 背景音乐：每个分区一首，进游戏或切走就停；右上角音符能关 ===== */
+let MUS=1;try{MUS=localStorage.getItem("naiwa-hub-mus")==="0"?0:1}catch(e){}AU.vM=.42;AU.vS=1;
+function bgm(){if(MUS&&!document.hidden&&!bgm.go){if(AU.init())BGM.start()}else BGM.stop();$("#snd").classList.toggle("off",!MUS)}
+$("#snd").onclick=()=>{MUS=MUS?0:1;try{localStorage.setItem("naiwa-hub-mus",MUS)}catch(e){}bgm();tick();toast(MUS?"音乐开了":"音乐关了")};
+["pointerup","touchend","keydown"].forEach(e=>addEventListener(e,()=>{if(MUS&&!BGM.on)bgm()},true));document.addEventListener("visibilitychange",()=>{if(!document.hidden)bgm.go=0;bgm()});setTimeout(bgm,400);
 function tick(f=1400,d=.03,v=.025){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(.0004,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d+.02)}
 function chime(){[660,880,1320].forEach((f,i)=>setTimeout(()=>tick(f,.18,.03),i*70))}
 const VB={};function voice(k){const c=ac(),V=window.__PV||{};if(!c||!V[k])return;const play=b=>{const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start()};if(VB[k])return play(VB[k]);
@@ -190,7 +197,7 @@ let sel=1;try{const last=localStorage.getItem("naiwa-hub-sel");const i=LIST.find
 const ZONES=[["all","全部"],["jump","奶蛙跳动"],["learn","学习"],["act","动作"],["card","卡牌"],["casual","休闲"]];
 let zone="all",VIS=[];const inZone=(g,z)=>(z==="all"&&g.k!=="jump")||(g.cat||[]).includes(z);
 $("#zones").innerHTML=ZONES.map(([k,t])=>`<button data-z="${k}">${t}${k==="jump"?"<em></em>":""}</button>`).join("");
-function setZone(z,keep){zone=z;VIS=LIST.map((g,i)=>i).filter(i=>inZone(LIST[i],z));document.querySelectorAll("#zones button").forEach(b=>b.classList.toggle("on",b.dataset.z===z));
+function setZone(z,keep){zone=z;BGM.set(z);VIS=LIST.map((g,i)=>i).filter(i=>inZone(LIST[i],z));document.querySelectorAll("#zones button").forEach(b=>b.classList.toggle("on",b.dataset.z===z));
  $("#lsIn").innerHTML=VIS.map(i=>`<div class="it" data-i="${i}"><div class="art"></div></div>`).join("");$("#dots").innerHTML=VIS.map(()=>"<i></i>").join("");
  scMax();const k=VIS.includes(sel)?sel:VIS[0];SC.y=VIS.indexOf(k)*VW;pick(k,!keep,1)}
 $("#zones").onclick=e=>{const b=e.target.closest("[data-z]");if(!b)return;if(!$("#log").hidden)tab("games",true);tick();setZone(b.dataset.z)};
@@ -229,7 +236,7 @@ async function launch(){const g=LIST[sel];if(!g||g.soon)return;if(g.pool)return 
  if(b){b.classList.add("ing");b.querySelector("span").textContent="正在打开"}
  const t=window.toy||await waitToy(3000);const reset=()=>{if(b){b.classList.remove("ing");b.querySelector("span").textContent=g.go||"开始玩"}};
  if(!t||typeof t.navigate!=="function"){reset();toast("在 B站 App 里打开，就能直接进游戏");return}
- await backPortrait();await new Promise(r=>setTimeout(r,250));
+ bgm.go=1;bgm();setTimeout(()=>{if(!document.hidden){bgm.go=0;bgm()}},4000);await backPortrait();await new Promise(r=>setTimeout(r,250));
  try{if(g.toy){try{await t.navigate({type:"toy",id:String(g.toy)});setTimeout(reset,1200);return}catch(e){}}await t.navigate({type:"search",id:g.q});setTimeout(reset,1200)}catch(e){reset();wantLand();toast(`没跳过去，可以在 B站 搜索「${g.q}」`)}}
 
 /* ===== 奶蛙池 · 实时 ===== */

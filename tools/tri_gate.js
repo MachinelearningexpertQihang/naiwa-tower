@@ -38,9 +38,16 @@
    if(!miss(st).length){if(known(st))mark();return done(true)}
    if(tell&&["f","l","c","s"].every(function(k){return s[k]===null}))return done(true);
    paint();if(tell)msg("还差"+miss(st).map(function(k){return NM[k]}).join("、")+"。刚点完的话，等几秒再点一次")},function(){busy=false;msg("没查到，再点一次")})}
+ /* 12-23：以前点了才开始查，云端和三连一个接一个查，最多干等 12 秒还没提示（讲历史切中国「好一会加载不出来」就是它）。
+    现在打开就先查好；真点到的时候最多等 1.5 秒，还没查到这一次先放行，下一次再认 */
+ var pre=null,known0=null;
+ function ask(){if(!pre)pre=Promise.all([cloud(),look()]).then(function(r){pre=null;return known0={y:r[0],s:r[1],t:Date.now()}},function(){pre=null;return known0=null});return pre}
+ function show(s){st=s;box=document.createElement("div");box.id="triOv";box.style.cssText="position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000";root=box.attachShadow?box.attachShadow({mode:"open"}):box;["pointerdown","pointerup","touchstart","touchend","mousedown","mouseup","click","wheel","keydown"].forEach(function(n){box.addEventListener(n,function(e){e.stopPropagation()},false)});document.body.appendChild(box);paint()}
+ function judge(r,old){if(!r)return done(true);if(r.y){mark();return done(true)}if(!miss(r.s).length){if(known(r.s))mark();return done(true)}show(r.s);if(old)again(false)}
  function gate(o){if(pass||sess||!T()||cb){if(!cb)try{o.ok()}catch(e){setTimeout(function(){throw e},0)}return}
-  cb=o;cloud().then(function(y){if(y){mark();return done(true)}return look().then(function(s){if(!miss(s).length){if(known(s))mark();return done(true)}
-    st=s;box=document.createElement("div");box.id="triOv";box.style.cssText="position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000";root=box.attachShadow?box.attachShadow({mode:"open"}):box;["pointerdown","pointerup","touchstart","touchend","mousedown","mouseup","click","wheel","keydown"].forEach(function(n){box.addEventListener(n,function(e){e.stopPropagation()},false)});document.body.appendChild(box);paint()})}).catch(function(){done(true)})}
+  cb=o;if(known0)return judge(known0,Date.now()-known0.t>4000);var over=false,tm=setTimeout(function(){over=true;var c=cb;cb=null;if(c)try{c.ok()}catch(e){setTimeout(function(){throw e},0)}},1500);
+  ask().then(function(r){if(over)return;clearTimeout(tm);judge(r)})}
+ if(!pass){var n0=0,iv=setInterval(function(){if(T()){clearInterval(iv);setTimeout(ask,600)}else if(++n0>40)clearInterval(iv)},250)}
  document.addEventListener("visibilitychange",function(){if(!document.hidden&&box)setTimeout(function(){again(false)},700)});
  window.FOLLOW_GATE=gate;
 })();
