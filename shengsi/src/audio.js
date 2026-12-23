@@ -7,7 +7,7 @@
    音效：每个都由 2–4 层叠出来（瞬态 + 本体 + 尾巴），关键的进混响
    语音：奶蛙笑声、安迪（vox.js 里的 mp3） */
 const AU={ctx:null,out:null,sfx:null,mus:null,rev:null,nb:null,vox:{},on:true,musOn:true,MV:.5,
- unlock(){if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume();return}try{const C=window.AudioContext||window.webkitAudioContext;const c=this.ctx=new C();
+ unlock(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}if(this.ctx&&this.ctx.state!=="closed"){if(this.ctx.state!=="running")this.ctx.resume().catch(()=>{});return}try{const C=window.AudioContext||window.webkitAudioContext;const c=this.ctx=new C();
   // 总线：音乐 / 音效 → 压缩 → 输出；混响做成一个共享发送
   const lim=c.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=6;lim.attack.value=.003;lim.release.value=.15;lim.connect(c.destination);this.out=lim;
   this.sfx=c.createGain();this.sfx.gain.value=.85;this.sfx.connect(lim);
@@ -215,3 +215,6 @@ const SFX={
  pick(){[0,4,7,12].forEach((s,i)=>tone(659*Math.pow(2,s/12),{type:"square",d:.12,v:.06,dl:i*.05,wet:1}))},
  ready(){const c=AU.ctx;if(!c)return;const t=c.currentTime;INS.trumpet(t,62,.18,1);INS.trumpet(t+.22,62,.18,1);DR.snare(t);DR.snare(t+.22)},
  go(){const c=AU.ctx;if(!c)return;const t=c.currentTime;[0,4,7,12].forEach(s=>INS.brass(t,62+s,.55,1.2));DR.crash(t,1.2);DR.kick(t);noise({f:6000,d:.3,v:.1})}};
+
+/* 每次碰屏幕都查一遍声音：iPhone 切出去再回来会停 */
+for(const e of["pointerdown","touchend","click"])addEventListener(e,()=>AU.unlock(),{capture:true,passive:true});

@@ -53,7 +53,7 @@ function playerUpdate(dt){const p=P;if(p.dead)return;frostUpdate(dt);if(p.frozen
  if(p.ground&&p.rider&&p.rider.vx)p.x+=p.rider.vx*dt;
  if(p.ground){p.coy=PH.coyote;p.airDash=true;p.jumps=0;p.parried=false;if(!wasG){p.land=.1;p.sx=1.25;p.sy=.78;SFX.land();smoke(p.x,p.y,3,"#c8c2b8")}}else p.coy=Math.max(0,p.coy-dt);
  // 掉进海里：扣血弹回来（和老式横版射击的坑一样）
- if(p.y>VH+20){playerHurt(true);if(CAM.W){/* 跑酷关掉坑：回到最后站稳的地方 */p.x=p.safeX||CAM.x+60;p.y=(p.safeY||FLOOR)-40;p.vy=-PH.jump*.6;p.vx=0;p.inv=Math.max(p.inv,1.6)}else{p.y=VH+10;p.vy=-PH.jump*1.35;p.x=clamp(p.x,30,VW-60);splash(p.x,VH-8,20);SFX.splash()}}
+ if(p.y>VH+20){playerHurt(true);if(CAM.W){/* 跑酷关掉坑：回到最后站稳的地方 */p.x=p.safeX||CAM.x+60;CAM.x=CAM.auto?CAM.x:clamp(p.x-VW*.4,0,CAM.x);p.y=(p.safeY||FLOOR)-26;p.vy=0;p.vx=0;p.inv=Math.max(p.inv,1.6)}else{p.y=VH+10;p.vy=-PH.jump*1.35;p.x=clamp(p.x,30,VW-60);splash(p.x,VH-8,20);SFX.splash()}}
  // 弹反判定
  if(p.parryT>0&&p.parryOK){const box={x:p.x-11,y:p.y-30,w:22,h:34+(R.mods.magnet?10:0)};if(R.mods.magnet){box.x-=6;box.w+=12;box.y-=6}
   for(const b of EB)if(b.pink&&!b.dead&&overlap(box,b.box?b.box():{x:b.x-b.r,y:b.y-b.r,w:b.r*2,h:b.r*2})){doParry(b);break}

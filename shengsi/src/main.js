@@ -7,7 +7,7 @@ QUIPS.splice(0,QUIPS.length,"岛守得住，话守不住。","有人记得那一
 let R=null;
 function newRunState(){R={fight:1,cur:"brock",fmods:[null],mods:{},maxhp:3,weps:["pea"],ex0:0,b:{},sup:"beam",quip:pick(QUIPS),deadLine:"",last:null,picks:[],lost:0}}
 const _bl=buildLoadout;buildLoadout=function(){SAVE.bless=[];_bl();R.maxhp=DF().hp+(SAVE.eq.charm==="heart"?1:0)};
-function startFight(key){key=key||R.cur;R.cur=key;const S=STAGES[key];PB.length=0;EB.length=0;FX.length=0;CAM.x=0;CAM.W=0;CAM.auto=0;hMix={};S.init(null);if(key==="sea"){B.max=Math.round(1500*DF().bh);B.hp=B.max;B.spd=DF().sp}
+function startFight(key){key=key||R.cur;R.cur=key;const S=STAGES[key];PB.length=0;EB.length=0;FX.length=0;CAM.x=0;CAM.W=0;CAM.auto=0;hMix={};S.init(null);if(key==="sea"){B.max=Math.round(2000*DF().bh);B.hp=B.max;B.spd=DF().sp}
  buildLoadout();P=newPlayer(R);P.x=S.kind==="run"?60:TOUCH.on?110:70;P.y=FLOOR;R.quip=pick(QUIPS);G.mode="intro";G.mt=0;G.fightT=0;G.say=null;G.sayPh=1;G.rd=G.gd=0;const v=S.voice;if(v)setTimeout(()=>vox(v[0],v[1],.85),700);MUS.set(S.song||"sea",1);MENU.i=0}
 function playerDie(){G.mode="dead";G.mt=0;R.deadLine=pick(DEAD_LINES);SFX.die();MUS.set("none");MENU.i=0;slowmo(.3,.6)}
 function winFight(){const k=R.cur,S=STAGES[k],st=P.stats,time=G.fightT,gr=gradeOf(st,time,P.hp),pg=PG(),lines=[];let c=0;const first=!pg[k],was3=dfOpen(2),was4=dfOpen(3);if(first){c+=S.kind?1:3;lines.push((S.kind?"头一回闯过去":"头一回打赢")+"：奶蛙币 +"+c)}if(!pg[k]||GRK.indexOf(gr.gr)>GRK.indexOf(pg[k]))pg[k]=gr.gr;SAVE.cleared[k]=1;SAVE.coins+=c;if(S.kind==="run")lines.push(`路上捡到奶蛙币 ${RG.coins.filter(q=>q.got).length}/5`);
