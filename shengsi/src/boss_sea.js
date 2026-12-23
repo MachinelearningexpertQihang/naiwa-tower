@@ -1,4 +1,4 @@
-/* ============ Boss：奶蛙船长（风暴海）——他不让奶蛙出海 ============
+/* ============ Boss：深海守卫（沉钟岛） ============
    船长扔三角帽当回旋镖（摘帽后是光头），炮弹代替原来的海螺
    一阶段（100%–66%）：站在海里。海螺炸弹（落地炸开）、船舵盾回旋（去程贴地要跳、回程齐头要蹲）、泡泡（粉的能弹反）
    二阶段（66%–30%）：海水上涨、守卫沉到腰。触手从码头木板缝里顶上来、跳鱼（粉的能弹反）、墨汁三连
@@ -80,7 +80,7 @@ function bossUpdate(dt){const b=B;b.t+=dt;b.hit=Math.max(0,b.hit-dt);b.hitCD=Mat
  if(b.atk){b.atk.t+=dt;b.atk.f(b.atk,dt);if(b.atk.t>=b.atk.d){b.atk=null;b.cd=rnd(.7,1.2)/b.spd}return}
  b.cd-=dt;if(b.cd>0)return;
  const pool=b.phase===1?["conch","shield","bubble"]:b.phase===2?["tent","tent2","fish","ink"]:["bolt","spin","bubble3","bolt2"];
- let k=pick(pool.filter(x=>x!==b.lastAtk));if(b.phase===3&&b.t-(b.waveT||0)>9.5){k="wave";b.waveT=b.t}
+ if(typeof dfI!=="undefined"&&(dfI()>=2||b.mad))pool.push("quad","rain8");let k=pick(pool.filter(x=>x!==b.lastAtk));if(b.phase===3&&b.t-(b.waveT||0)>9.5){k="wave";b.waveT=b.t}
  b.lastAtk=k;b.atk={k,t:0,d:1,f:ATK[k],s:0}}
 const ATK={
  conch(a){a.d=1.5;if(a.t<.45){B.sx=1.08;B.sy=.92;B.lean=-.06;if(!a.tl){a.tl=1;SFX.tele()}}else if(!a.s){a.s=1;SFX.cannon();B.sx=.9;B.sy=1.12;const n=B.mod==="rage"?4:3,pk=ri(0,n-1);for(let i=0;i<n;i++)conch(...HP(-46,176),clamp(P.x+(i-(n-1)/2)*34,14,290),i===pk&&Math.random()<.7)}},
