@@ -46,15 +46,15 @@ const AU={ctx:null,master:null,sfx:null,mus:null,buf:{},gate:{},on:true,bad:0,su
 const SCL={M:[0,2,4,5,7,9,11],m:[0,2,3,5,7,8,10],d:[0,2,3,5,7,9,10]};
 const TR={
  home:{k:62,s:"M",b:112,a:[1,3,4,5,6,3,4,5],bb:[4,5,6,3,4,5,1,1],c:[2,5,3,6,2,5,1,5],lead:"marimba",l2:"flute",arp:"pizzicato_strings",g:3},
- w0:{k:52,s:"m",b:134,a:[1,1,6,7,1,1,4,5],bb:[6,7,1,1,6,7,5,5],c:[4,4,1,1,6,6,5,5],lead:"french_horn",l2:"marimba",arp:"cello",g:5},
+ w0:{k:52,s:"m",b:134,a:[1,1,6,7,1,1,4,5],bb:[6,7,1,1,6,7,5,5],c:[4,4,1,1,6,6,5,5],lead:"marimba",l2:"flute",arp:"pizzicato_strings",g:5},
  w1:{k:65,s:"M",b:128,a:[1,5,6,3,4,1,2,5],bb:[4,5,3,6,2,5,1,1],c:[6,3,4,1,6,3,4,5],lead:"flute",l2:"kalimba",arp:"orchestral_harp",g:3},
  w2:{k:59,s:"m",b:120,a:[1,7,6,5,1,7,4,5],bb:[6,3,7,1,6,3,5,5],c:[4,1,5,1,4,1,7,5],lead:"celesta",l2:"flute",arp:"orchestral_harp",g:2},
  w3:{k:55,s:"d",b:126,a:[1,4,1,4,1,7,4,1],bb:[4,7,1,1,4,7,5,1],c:[7,4,1,1,7,4,1,1],lead:"marimba",l2:"kalimba",arp:"pizzicato_strings",g:4},
  w4:{k:50,s:"m",b:142,a:[1,6,7,1,1,6,4,5],bb:[6,7,1,3,4,6,5,5],c:[1,4,6,5,1,4,7,5],lead:"harpsichord",l2:"french_horn",arp:"cello",g:6},
- boss:{k:57,s:"m",b:152,a:[1,1,7,7,6,6,5,5],bb:[1,6,3,7,4,1,5,5],c:[4,4,1,1,6,7,5,5],lead:"french_horn",l2:"harpsichord",arp:"cello",g:6},
+ boss:{k:57,s:"m",b:152,a:[1,1,7,7,6,6,5,5],bb:[1,6,3,7,4,1,5,5],c:[4,4,1,1,6,7,5,5],lead:"harpsichord",l2:"french_horn",arp:"pizzicato_strings",g:6},
  end:{k:60,s:"m",b:140,a:[1,3,7,6,1,3,4,5],bb:[6,7,1,1,4,7,3,5],c:[6,4,1,7,6,4,5,5],lead:"marimba",l2:"french_horn",arp:"pizzicato_strings",g:5}};
 /* 每首的音量补偿：离线渲染量过响度，拉到差不多大 */
-const TV={home:2.9,w0:1.6,w1:2.4,w2:2.6,w3:2.6,w4:1.6,boss:1.5,end:1.6};for(const k in TR)TR[k].v=TV[k]||1;
+const TV={home:2.7,w0:2.3,w1:2.1,w2:2.6,w3:3.7,w4:2,boss:2.1,end:2.1};for(const k in TR)TR[k].v=TV[k]||1;
 /* 动机节奏：两小节 16 个八分音符，数字是每个音占几格，负数是休止 */
 const RY={0:[[4,2,2,6,-2],[3,1,4,4,4],[6,2,4,-4],[4,4,2,2,4]],1:[[3,1,2,2,4,2,2],[2,2,2,2,6,-2],[3,3,2,4,4],[2,1,1,4,4,4]],2:[[2,1,1,2,2,3,1,4],[3,3,2,3,3,2],[1,1,2,2,2,4,2,2],[2,2,1,1,2,6,-2]]};
 const FORM=[["i",4],["a",8],["a2",8],["b",8],["a",8],["c",8],["r",4],["b",8],["b2",8],["o",8]],BARS=72;

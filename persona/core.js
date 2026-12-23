@@ -2,7 +2,7 @@
    人格 = 一个方向，分数 = 你的答案在这个方向上走了多远。这样每种人格天生机会差不多，不用硬调。 */
 "use strict";
 (function(G){
-const D=typeof module!=="undefined"?require("./data.js"):{DIM,QS,PS,HD};
+const D=typeof module!=="undefined"?{...require("./data.js"),...require("./combo.js")}:{DIM,QS,PS,HD,CB};
 const K=D.DIM.map(d=>d[0]);
 const NORM=D.PS.map(p=>{let s=0;for(const k in p.k)s+=(p.k[k]-2)**2;return Math.sqrt(s)});
 const FULL=D.PS.map(p=>{let s=0;for(const k in p.k)s+=Math.abs(p.k[k]-2);return s});
@@ -30,6 +30,11 @@ function pct(m){return Math.max(55,Math.min(99,Math.round(58+m*42)))}
 function why(p,k){return Object.keys(p.k).map(d=>({d,c:(p.k[d]-2)*(k[d]-2)})).filter(x=>x.c>0).sort((a,b)=>b.c-a.c).slice(0,3).map(x=>x.d)}
 /* 表里不一 */
 function faces(v){return K.filter(d=>Math.abs(v.o[d]-v.n[d])===2)}
+/* 身上互相打架的地方：挑最明显的几条，一个维度最多出现两次 */
+function fights(k,n=4){const u={},o=[];const L=D.CB.map(c=>{const a=(k[c[0]]-2)*c[1],b=(k[c[2]]-2)*c[3];return{c,s:Math.min(a,b)*2+a+b,m:Math.min(a,b)}}).filter(x=>x.m>=.5).sort((x,y)=>y.s-x.s);
+ for(const cap of[1,2])for(const x of L){if(o.length>=n)return o;const[p,,q]=x.c;if(o.includes(x.c)||(u[p]||0)>=cap||(u[q]||0)>=cap)continue;u[p]=(u[p]||0)+1;u[q]=(u[q]||0)+1;o.push(x.c)}return o}
+/* 不同场合更像谁：把那一组的维度放大再比一次 */
+function facet(k,g){const ds=D.DIM.filter(d=>d[1]===g).map(d=>d[0]);let b=null;for(const p of D.PS){let s=0,n=0;const h=ds.filter(d=>d in p.k).length;if(!h)continue;for(const d in p.k){const w=ds.includes(d)?5:.6;s+=w*(p.k[d]-2)*(k[d]-2);n+=w*(p.k[d]-2)**2}s=s/Math.sqrt(n)*(.7+.15*h);if(!b||s>b.s)b={s,id:p.id}}return b.id}
 /* 配对码：人格两位 + 18 个维度（2~6） */
 const ALL=[...D.PS,...Object.values(D.HD)];
 function enc(id,k){const i=ALL.findIndex(p=>p.id===id);return String(i).padStart(2,"0")+K.map(d=>Math.round(k[d]*2)).join("")}
@@ -37,6 +42,6 @@ function dec(s){if(!/^\d{2}[2-6]{18}$/.test(s||""))return null;const p=ALL[+s.sl
 function pair(a,b){const df=K.map((d,i)=>({d,i,g:Math.abs(a[d]-b[d])}));let t=0;for(const x of df)t+=x.g;
  const same=df.filter(x=>x.g===0&&Math.abs(a[x.d]-2)>=.5),diff=df.filter(x=>x.g>=1).sort((x,y)=>y.g-x.g);
  return{pct:Math.max(12,Math.min(99,Math.round(108-t/18*62))),same,diff}}
-const C={K,vec,fit,hidden,need,asks,settle,pct,why,faces,enc,dec,pair,ALL};
+const C={fights,facet,K,vec,fit,hidden,need,asks,settle,pct,why,faces,enc,dec,pair,ALL};
 if(typeof module!=="undefined")module.exports=C;else G.C=C;
 })(typeof window!=="undefined"?window:globalThis);

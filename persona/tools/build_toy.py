@@ -1,7 +1,7 @@
 """python3 tools/build_toy.py 版本号 [zip] → 字体子集 + 音效；带 zip 再打包 download/naiwa-persona-vX.zip"""
 import os,sys,re,json,subprocess,zipfile,glob
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));V=sys.argv[1];app=open('app.js',encoding='utf8').read();assert f'VER="{V}"' in app
-F=['index.html','style.css','bili.js','follow.js','sx.js','audio.js','data.js','core.js','pic.js','app.js']
+F=['index.html','style.css','bili.js','follow.js','sx.js','audio.js','data.js','combo.js','core.js','pic.js','app.js']
 # 字体：只收用到的字
 t=''.join(sorted(set(''.join(open(f,encoding='utf8').read() for f in F if f!='sx.js'))|set(map(chr,range(32,127)))|set('　，。！？、：；「」『』（）…—～％×《》')));t=''.join(c for c in t if c.isprintable() or c=='　')
 os.makedirs('font',exist_ok=True);N='/usr/share/fonts/opentype/noto/'

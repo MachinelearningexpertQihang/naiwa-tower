@@ -1,5 +1,5 @@
 /* ===================== 奶蛙数字门 2 · 存档、声音、主循环 ===================== */
-const VER="1.2.1",SKEY="nwgates2",$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const VER="1.2.2",SKEY="nwgates2",$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const defS=()=>({v:1,rev:0,st:[],coin:0,sum:0,up:{rate:0,pow:0,wall:0,pick:0,coin:0},own:["naiwa"],hero:"naiwa",best:0,bt:0,wv:0,ml:[],gift:0,tut:0,spent:0});
 let S=defS();try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.v===1)S=Object.assign(defS(),o)}catch(e){}
 function save(){S.rev++;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}CL.dirty=1}

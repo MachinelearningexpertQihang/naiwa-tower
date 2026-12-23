@@ -1,0 +1,6 @@
+// 反推经验表，写回 num.js。改了数值就跑一次，再跑 sim.cjs 看节奏
+const fs=require('fs'),f=__dirname+'/../num.js';const chops=s=>s<9?[7,14,26,45,70,95,125,155,185][s]:s<18?900*Math.pow(1.4,s-9):s<27?9000*Math.pow(1.17,s-18):42000*Math.pow(1.2,s-27);
+const N=require('../num.js'),top=38,runs=5,T=Array.from({length:top},()=>[]);
+for(let k=0;k<runs;k++){N.NEED.length=0;for(let i=0;i<80;i++)N.NEED.push(Infinity);const S=N.mk();for(let s=0;s<top;s++){S.run.s=s;S.max=Math.max(S.max,s);S.run.x=0;const n=Math.round(chops(s));for(let i=0;i<n;i++){N.hit(S);if(i%(s<9?5:50)===0)for(let z=0;z<40;z++){const c=[['tree',N.cost(S,'tree')],['str',N.cost(S,'str')*1.1],['spd',N.cost(S,'spd')*1.2]];if(!N.E.auto(S))c.pop();let ok=0;N.PAL.forEach((p,i)=>{if(S.max>=p[2]&&S.run.w>N.palCost(S,i)*2&&N.buyPal(S,i))ok=1});c.sort((a,b)=>a[1]-b[1]);for(const x of c)if(N.buy(S,x[0])){ok=1;break}if(!ok)break}}T[s].push(S.run.x)}}
+const r=v=>{const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-2));return Math.round(v/p)*p};let A=T.map(a=>r(a.sort((x,y)=>x-y)[runs>>1]));for(let i=1;i<A.length;i++)A[i]=Math.max(A[i],r(A[i-1]*1.05));const g=Math.pow(A[top-1]/A[top-9],1/8);
+fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/\/\*N\*\/.*?\/\*N\*\//,'/*N*/'+JSON.stringify(A)+'/*N*/').replace(/\/\*G\*\/.*?\/\*G\*\//,'/*G*/'+g.toFixed(3)+'/*G*/'));console.log(A.join(' '),'增长',g.toFixed(3));

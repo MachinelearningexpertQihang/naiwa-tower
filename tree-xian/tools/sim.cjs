@@ -1,0 +1,7 @@
+// 机器人跑 7 天：每天来 4 次，每次 15 分钟（第一次 30 分钟），手动每秒 4 斧；中间算离线
+const N=require('../num.js');const S=N.mk();let clock=0;const log=[],hm=t=>`第${(t/86400|0)+1}天 ${(t%86400/3600).toFixed(1)}时`;let last=0,g3=0,first={};
+function shop(){for(let k=0;k<30;k++){const c=[['tree',N.cost(S,'tree')],['str',N.cost(S,'str')*1.1],['spd',N.cost(S,'spd')*1.2]];if(!N.E.auto(S))c.pop();let P=N.PAL.map((p,i)=>[i,N.palCost(S,i),p[2]]).filter(p=>S.max>=p[2]);let done=false;for(const p of P)if(S.run.w>p[1]*2&&N.buyPal(S,p[0]))done=true;c.sort((a,b)=>a[1]-b[1]);for(const x of c)if(N.buy(S,x[0])){done=true;break}if(!done)break}}
+function play(sec,tap){const r=tap+(N.E.auto(S)?N.E.rate(S):0);const n=sec*r;for(let i=0;i<n;i++){const o=N.hit(S);clock+=1/r;if(o.up&&++g3===3)console.log('第 3 件装备',clock.toFixed(1)+'秒');if(i%20===0)shop();const m=S.run.s/9|0;
+  if(N.ready(S)){if(S.run.s===8&&!first.d){first.d=1;console.log('第一次渡劫',(clock/60).toFixed(1)+'分')}clock+=15;N.ascend(S);const k=N.REALM[S.run.s/9|0]||'不朽满';if(S.max===S.run.s)console.log(hm(clock),k,'道果',S.fruit,'砍',S.hits)}
+  }}
+const seg=[1800,900,900,900];for(let d=0;d<(+process.argv[2]||7);d++)for(let k=0;k<4;k++){const t=d*86400+k*4.5*3600;if(clock<t){const o=N.offline(S,t-clock);clock=t}play(seg[k],4);if(N.fruits(S)&&(S.reb===0||N.fruits(S)>=S.fruit*.5)){console.log(hm(clock),'转生 +',N.fruits(S),N.name(S.run.s));N.rebirth(S);play(300,4)}if(k===3)console.log(hm(clock),N.name(S.run.s),'最高',N.name(S.max),'好运',N.E.luck(S).toFixed(2),'装备',Object.values(S.run.g).map(g=>N.Q[g.q][0]).join(''),'升级',JSON.stringify(S.run.up))}

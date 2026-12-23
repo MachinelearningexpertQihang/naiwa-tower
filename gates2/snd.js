@@ -1,6 +1,6 @@
 /* ===================== 奶蛙数字门 2 · 音效（大乱斗那条总线：低音推起来 + 过载 + 限幅） ===================== */
 const OPT={s:1,m:1};try{Object.assign(OPT,JSON.parse(localStorage.getItem("g2-vol")||"{}"))}catch(e){}
-const setOpt=()=>{AU.vol(OPT.s?.95:0,OPT.m?.40:0);try{localStorage.setItem("g2-vol",JSON.stringify(OPT))}catch(e){}};AU.vS=OPT.s?.95:0;AU.vM=OPT.m?.40:0;
+const setOpt=()=>{AU.vol(OPT.s?.95:0,OPT.m?1.25:0);try{localStorage.setItem("g2-vol",JSON.stringify(OPT))}catch(e){}};AU.vS=OPT.s?.95:0;AU.vM=OPT.m?1.25:0;
 {const bd=AU.build;AU.build=function(){const c=bd.call(this);if(c)try{const b=c.createBiquadFilter(),w=c.createWaveShaper(),k=c.createDynamicsCompressor(),n=1024,a=new Float32Array(n);b.type="lowshelf";b.frequency.value=130;b.gain.value=7;for(let i=0;i<n;i++){const x=i/n*2-1;a[i]=Math.tanh(x*2.2)/Math.tanh(2.2)}w.curve=a;w.oversample="2x";k.threshold.value=-12;k.ratio.value=8;k.attack.value=.002;k.release.value=.12;this.sfx.disconnect();this.sfx.connect(b);b.connect(w);w.connect(k);k.connect(this.master)}catch(e){try{this.sfx.connect(this.master)}catch(q){}}if(c&&!BGM.on)BGM.start();return c}}
 const bgm=k=>BGM.set(k);const LT={};const lim=(k,ms)=>{const n=performance.now();if(n-(LT[k]||0)<ms)return 1;LT[k]=n};
 const SX={
