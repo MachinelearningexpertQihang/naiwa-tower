@@ -1,6 +1,6 @@
 /* ============ B站 那一套：云存档、排行榜、信箱、赞赏 ============ 关注和三连在 tri.js，只能 B站 玩在 bili.js */
-const VER="1.1.0",TMO=(p,ms)=>Promise.race([Promise.resolve(p),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
-const LET=[{id:"v110",t:"1.1：首领会变样子，多了两座岛",d:"12 月 24 日",gift:3,b:["海图上多了两座支线岛。打赢深海守卫，附近会漂来一条海盗船；打赢黑龙，能找到他的弟弟。不打也不影响通关。","黑龙和雷霆换了新样子。","界面和所有对话都重做了。以前那些听不懂的话，现在都改成大白话。","首领每换一个形态，个头、颜色、身上的光都会变。有的胀大一圈，有的反而缩小了，更不好打。","恶魔难度里它们还会再站起来一次，那是最后的样子。"]},{id:"v100",t:"勇者之歌 1.0：出海",d:"12 月 24 日",gift:5,b:["三片海、二十五位首领、九段险路，都在这儿了。","简单和普通随便选。打通一个，困难就开；打通困难，恶魔才开。真正的结局在恶魔里。","粉色的东西，跳起来再按一下跳，能拍回去，还攒大招。","进度会自动存到云端，换手机接着打。","这五枚奶蛙币，拿去找猫耳姑娘买点东西。"]}];
+const VER="1.2.0",TMO=(p,ms)=>Promise.race([Promise.resolve(p),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
+const LET=[{id:"v120",t:"1.2：这一次，他自己回来了",d:"12 月 24 日",gift:5,b:["剧情全部重写。奶蛙就是当年一个人守住城门的那位勇者，关了十年，现在回来了。","配乐全部换成管弦乐，一共二十首。首领每换一个形态，合唱和战鼓会压上来。","第一场之前多了新手教程，主页的「新手教程」随时能再练。","冲刺更远，冲的时候打不中你；跳得更高，走得更快。石头砸碎以后的碎渣不再伤人。","岩甲好打了一些，简单和普通多给一条命。","多了成就，打到就送奶蛙币。"]},{id:"v110",t:"1.1：首领会变样子，多了两座岛",d:"12 月 24 日",gift:3,b:["海图上多了两座支线岛。打赢深海守卫，附近会漂来一条海盗船；打赢黑龙，能找到他的弟弟。不打也不影响通关。","黑龙和雷霆换了新样子。","界面和所有对话都重做了。以前那些听不懂的话，现在都改成大白话。","首领每换一个形态，个头、颜色、身上的光都会变。有的胀大一圈，有的反而缩小了，更不好打。","恶魔难度里它们还会再站起来一次，那是最后的样子。"]},{id:"v100",t:"勇者之歌 1.0：出海",d:"12 月 24 日",gift:5,b:["三片海、二十五位首领、九段险路，都在这儿了。","简单和普通随便选。打通一个，困难就开；打通困难，恶魔才开。真正的结局在恶魔里。","粉色的东西，跳起来再按一下跳，能拍回去，还攒大招。","进度会自动存到云端，换手机接着打。","这五枚奶蛙币，拿去找猫耳姑娘买点东西。"]}];
 const RKG={C:1,B:2,"B+":3,A:4,"A+":5,S:6};
 const NET={st:"off",dirty:0,last:"",sent:{},
  /* 航程分：首领 2 分、险路 1 分，乘难度（1 到 4） */
@@ -8,7 +8,7 @@ const NET={st:"off",dirty:0,last:"",sent:{},
  esses(){let n=0;SAVE.pg.forEach(p=>{for(const k in p)if(p[k]==="S")n++});return n},
  win(k,t){SAVE.tm=SAVE.tm||{};if(k==="king"){const s=Math.max(1,Math.round(t));if(!SAVE.tm.king||s<SAVE.tm.king)SAVE.tm.king=s}setTimeout(()=>this.up(),50)},
  merge(c){const m=SAVE,mx=(a,b)=>Math.max(a||0,b||0),pg=[0,1,2,3].map(d=>{const a=(m.pg||[])[d]||{},b=(c.pg||[])[d]||{},o={...b};for(const k in a)if(!o[k]||(RKG[a[k]]||0)>(RKG[o[k]]||0))o[k]=a[k];return o}),nw=(c.rev||0)>(m.rev||0);
-  for(const k of["cleared","owned","talked"])m[k]={...(c[k]||{}),...(m[k]||{})};m.pg=pg;for(const k of["seen0","sh2","v10"])m[k]=mx(m[k],c[k]);for(const k of["o2","o3"])m[k]=!!(m[k]||c[k]);m.ml=[...new Set([...(m.ml||[]),...(c.ml||[])])];m.tm=m.tm||{};if(c.tm&&c.tm.king)m.tm.king=Math.min(m.tm.king||1e9,c.tm.king);
+  for(const k of["cleared","owned","talked"])m[k]={...(c[k]||{}),...(m[k]||{})};m.pg=pg;for(const k of["seen0","sh2","v10"])m[k]=mx(m[k],c[k]);for(const k of["o2","o3"])m[k]=!!(m[k]||c[k]);m.ml=[...new Set([...(m.ml||[]),...(c.ml||[])])];m.tm=m.tm||{};m.ach=[...new Set([...(m.ach||[]),...(c.ach||[])])];m.tut=mx(m.tut,c.tut);m.dies=mx(m.dies,c.dies);m.pars=mx(m.pars,c.pars);if(c.tm&&c.tm.king)m.tm.king=Math.min(m.tm.king||1e9,c.tm.king);
   m.sum=mx(m.sum,c.sum);m.spent=mx(m.spent,c.spent);m.coins=m._c=Math.max(0,m.sum-m.spent);if(nw&&(G.mode==="title"||G.mode==="boot")){m.eq=c.eq||m.eq;m.diff=c.diff==null?m.diff:c.diff;m.ch=c.ch||m.ch}m.rev=mx(m.rev,c.rev);saveMeta();if(typeof CM!=="undefined")CM.last=""},
  async init(){for(let i=0;i<60&&!window.toy;i++)await new Promise(r=>setTimeout(r,300));const t=window.toy;if(!t||!t.getCloudStorage){this.st="none";return}
   for(let i=0;i<4;i++){try{const r=await TMO(t.getCloudStorage(["yz_s"]),8000);let c=null;try{c=JSON.parse(r&&r.yz_s)}catch(e){}if(c&&c.v===1)this.merge(c);this.st="on";break}catch(e){await new Promise(r=>setTimeout(r,2500))}}
@@ -22,6 +22,9 @@ const NET={st:"off",dirty:0,last:"",sent:{},
  fresh(){return LET.some(l=>!(SAVE.ml||[]).includes(l.id))},
  mail(i){const got=id=>(SAVE.ml||[]).includes(id);if(i==null){this.show(this.hd("信箱")+`<div class="ls">${LET.map((l,q)=>`<button class="lt ${got(l.id)?"":"dt"}" data-i="${q}"><b>${l.t}</b><i>${l.d}</i></button>`).join("")}</div>`);this.el().querySelectorAll(".lt").forEach(e=>e.onclick=()=>this.page("mail",+e.dataset.i));return}
   const l=LET[i],h=got(l.id);this.show(this.hd(l.t)+`<div class="ls">${l.b.map(s=>`<p>${s}</p>`).join("")}</div><div class="tb_"><button class="go" id="gf">${h||!l.gift?"看完了":"收下 "+l.gift+" 枚奶蛙币"}</button></div>`);document.getElementById("gf").onclick=()=>{if(!got(l.id)){SAVE.ml=[...(SAVE.ml||[]),l.id];SAVE.coins+=l.gift||0;saveMeta();this.up();SFX.kaching();vox("laugh1",.9)}this.mail()}},
+ /* 成就、赞赏 */
+ ach(){const A=SAVE.ach||[];this.show(this.hd(`成就 ${A.length} / ${ACHS.length}`)+`<div class="ls">${ACHS.map(a=>{const y=A.includes(a[0]);return`<div class="ac${y?" y":""}"><b>${a[1]}</b><span>${a[2]}</span><i>${y?"已达成":"+1 奶蛙币"}</i></div>`}).join("")}</div>`)},
+ zan(){this.show(this.hd("请我们喝杯奶茶")+`<div class="zn"><div class="qr" role="img" aria-label="微信赞赏码"></div><p>做游戏的就我们两个人，喜欢的话加点糖。</p><p>先截图，打开微信扫一扫，从相册里选它。</p><p class="em">不赞赏也完全不影响玩。</p></div>`)},
  BD:[null,["航程榜","分","每打赢一场就加分，难度越高加得越多"],["评级榜","个 S","四个难度里拿到的 S 加在一起"],["速战榜","","打赢奶蛙大魔王用的时间，越短越靠前"]],
  fmt(b,v){if(b===3){const s=Math.max(0,100000-v);return Math.floor(s/60)+" 分 "+s%60+" 秒"}return v+" "+this.BD[b][1]},
  async rank(b=1){const id=this.rk=(this.rk||0)+1,E=s=>String(s==null?"":s).replace(/[<>&"]/g,"");this.show(this.hd("排行榜")+`<div class="tb_">${[1,2,3].map(q=>`<button data-b="${q}" class="${q===b?"on":""}">${this.BD[q][0]}</button>`).join("")}</div><div class="ls"><div class="em">正在读……</div></div><div class="me">${this.BD[b][2]}</div>`);this.el().querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>this.page("rank",+e.dataset.b));
@@ -29,5 +32,5 @@ const NET={st:"off",dirty:0,last:"",sent:{},
   try{await this.up();const L=await TMO(t.getRankList({board:b,limit:50}),8000);if(!ok())return;ls().innerHTML=L&&L.length?L.map(r=>{const a=/^(https?:)?\/\//.test(r.avatar||"")?E(r.avatar).replace(/^\/\//,"https://"):"";return`<div class="rk"><em>${+r.rank}</em>${a?`<img referrerpolicy="no-referrer" src="${a}">`:"<u></u>"}<b>${E(r.nickname)}</b><span>${this.fmt(b,+r.score)}</span></div>`}).join(""):`<div class="em">还没有人上榜，你来当第一个</div>`}catch(e){if(ok())ls().innerHTML=`<div class="em">没读出来，过一会儿再看</div>`}
   try{const m=await TMO(t.getMyRank({board:b}),6000);if(ok()&&m)ok().textContent=m.ranked?`你排第 ${m.rank} 名　${this.fmt(b,m.score)}`:"你还没上榜。"+this.BD[b][2]}catch(e){}}};
 window.NET=NET;addEventListener("keydown",e=>{if(G.mode==="page"&&e.code==="Escape")NET.close()});
-/* 主页下面那一排小按钮 */
-function homeRow(){[["信箱",2],["排行榜",3]].forEach(([s,i],q)=>{const w=64,x=22+q*68-4,y=214,on=MENU.i===i;MENU.rects.push({x,y,w,h:22,i});plaque(x,y,w,20,s,{on,size:13});if(i===2&&NET.fresh())oval(x+w-2,y+1,3.6,3.6,0,"#ff3b47",1,"#fff")});MENU.items=[0,1,2,3]}
+/* 主页下面两排小按钮 */
+function homeRow(){[["信箱",2],["排行榜",3],["成就",4],["赞赏",5]].forEach(([s,i],q)=>{const w=62,x=20+(q%2)*66-(q>>1)*6,y=211+(q>>1)*23,on=MENU.i===i;MENU.rects.push({x,y,w,h:21,i});plaque(x,y,w,19,s,{on,size:12.5});if(i===2&&NET.fresh())oval(x+w-2,y+1,3.6,3.6,0,"#ff3b47",1,"#fff")});MENU.items=[0,1,2,3,4,5]}

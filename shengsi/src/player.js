@@ -1,7 +1,7 @@
 /* ============ 主角：奶蛙 ============
    手感要点（照老式横版射击）：起跳快落地重、可变跳高、土狼时间、按键缓冲、
    冲刺锁高度、蹲下躲高处、空中再按跳 = 弹反粉色东西、受伤短暂无敌 */
-const PH={gr:1150,jump:372,cut:.42,run:108,acc:1400,airAcc:1100,dash:265,dashT:.17,dashCD:.32,coyote:.09,buf:.11,maxFall:430};
+/* 1.2：跳更高（60→74）、冲刺更远（45→78）、走快一点、冲刺时打不中 */const PH={gr:1150,jump:413,cut:.42,run:124,acc:1600,airAcc:1250,dash:312,dashT:.25,dashCD:.3,coyote:.09,buf:.11,maxFall:430};
 const WEAP={
  pea:{n:"奶泡枪",d:"笔直连射，稳定好用",rate:.088,dmg:4.2,spd:520,ex:"大奶泡：穿透巨弹"},
  spread:{n:"散弹蛙",d:"近距离扇形散射，贴脸伤害最高",rate:.155,dmg:2.5,spd:430,life:.2,ex:"八方喷射"},
@@ -24,7 +24,7 @@ function playerUpdate(dt){const p=P;if(p.dead)return;frostUpdate(dt);if(p.frozen
  // 超必杀进行中：原地发功
  if(p.superT>0){p.superT-=dt;p.vx=0;p.vy=0;superUpdate(dt);return}
  // 冲刺
- if(PR.dash&&p.dashCD<=0&&p.dashT<=0&&(p.ground||p.airDash)){p.dashT=PH.dashT;p.dashCD=PH.dashCD*(1-((R.b&&R.b.dash)||0))+PH.dashT;if(!p.ground)p.airDash=false;p.face=L?-1:Rr?1:p.face;p.vy=0;SFX.dash();smoke(p.x-p.face*6,p.y-8,5);if(R.mods.dashInv)p.inv=Math.max(p.inv,PH.dashT+.05)}
+ if(PR.dash&&p.dashCD<=0&&p.dashT<=0&&(p.ground||p.airDash)){p.dashT=PH.dashT;p.dashCD=PH.dashCD*(1-((R.b&&R.b.dash)||0))+PH.dashT;if(!p.ground)p.airDash=false;p.face=L?-1:Rr?1:p.face;p.vy=0;SFX.dash();smoke(p.x-p.face*6,p.y-8,5);p.inv=Math.max(p.inv,PH.dashT+(R.mods.dashInv?.3:.03));if(R.mods.dashInv)p.dashCD=PH.dashT+.12}
  p.land=Math.max(0,p.land-dt);p.shHold=IN.shoot?.25:Math.max(0,(p.shHold||0)-dt);
  if(p.dashT>0){p.dashT-=dt;p.vx=p.face*PH.dash;p.vy=0;p.trail.push({x:p.x,y:p.y,t:0,f:p.face});if(p.dashT<=0)p.vx=p.face*PH.run*.6}
  else{
@@ -109,7 +109,7 @@ function superUpdate(dt){const p=P;const k=1.6-p.superT;if(k>.25&&k<1.45){shake(
 
 function playerHurt(fell){const p=P;if(p.inv>0&&!fell||p.dead)return;if(R.mods.smile&&!fell&&Math.random()<.25){p.inv=.8;pop(p.x,p.y-36,"哈！没打中","#ffe27a");vox("laugh2",.6,1.2);return}
  if(p.shield>0&&!fell){p.shield--;p.inv=1.2;hitstop(.1);SFX.crumble();ring(p.x,p.y-14,18,"#bfe4ff",.3,2);pop(p.x,p.y-38,"护盾碎了！","#bfe4ff");return}
- p.hp--;p.stats.hurt++;p.inv=1.6;p.hurtT=.35;p.vy=fell?p.vy:-180;p.vx=-p.face*80;hitstop(.18);shake(7);flash(.35,"#ff5a6e");SFX.hurt();burst(p.x,p.y-12,14,{cols:["#ffd23f","#fff","#ff6b8a"]});
+ p.hp--;p.stats.hurt++;p.inv=[2.2,2,1.6,1.6][dfI()];p.hurtT=.35;p.vy=fell?p.vy:-180;p.vx=-p.face*80;hitstop(.18);shake(7);flash(.35,"#ff5a6e");SFX.hurt();burst(p.x,p.y-12,14,{cols:["#ffd23f","#fff","#ff6b8a"]});
  if(p.hp<=0){p.dead=true;p.hp=0;playerDie()}}
 
 function bulletsUpdate(dt){

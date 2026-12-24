@@ -30,7 +30,7 @@ const KP={idle:t=>{const b=Math.sin(t*2.3);return{sy:1+b*.022,sx:1-b*.016,hr:b*.
  lob0:{lean:-.2,sy:.92,sx:1.06,aN:.9,hr:-.05,sh:[8,8,.1]},lob1:{lean:.26,sy:1.06,sx:.97,aN:-1.9,hr:-.2,jaw:.9,sh:[16,-10,.2]},
  blow0:{lean:-.14,hr:-.22,sy:1.07,sx:1.06,aN:-.3},blow1:{lean:.2,hr:.06,jaw:.8,sy:.95,sx:.99,aN:-.7},slam0:{lean:-.2,sy:1.08,sx:.96,hr:-.2,aN:-1.7,sh:[20,-90,.3],jaw:.6},slam1:{lean:.3,sy:.86,sx:1.1,hr:.1,aN:.5,sh:[-30,70,-.2],jaw:1},
  ko:t=>({lean:-.2+Math.sin(t*34)*.05,hr:Math.sin(t*28)*.2,jaw:1,sy:1+Math.sin(t*40)*.03,aN:-1.4+Math.sin(t*36)*.6,sh:[40+Math.sin(t*30)*14,-20,.5+Math.sin(t*33)*.2]})};
-function keepPose(b){const a=b.atk,t=G.t,I=KP.idle(t),two=(A,Z,T0,T1,T2)=>a.t<T0?lk(I,A,easeOut(a.t/(T0*.8))):a.t<T1?lk(A,Z,easeOut((a.t-T0)/.11)):lk(Z,I,clamp((a.t-T1)/T2,0,1));
+function keepPose(b){return kCalm(keepPose0(b))}const kCalm=o=>{const q={...o},K={lean:.6,hr:.4,aN:.6,lN:.7,lF:.7};for(const k in K)if(q[k])q[k]*=K[k];for(const k of["sx","sy"])if(q[k])q[k]=1+(q[k]-1)*.5;if(q.jaw)q.jaw=Math.min(.42,q.jaw*.38);return q};function keepPose0(b){const a=b.atk,t=G.t,I=KP.idle(t),two=(A,Z,T0,T1,T2)=>a.t<T0?lk(I,A,easeOut(a.t/(T0*.8))):a.t<T1?lk(A,Z,easeOut((a.t-T0)/.11)):lk(Z,I,clamp((a.t-T1)/T2,0,1));
  if(b.dead)return KP.ko(t);if(b.state==="intro")return b.t<.5?I:b.t<2?lk(I,KP.roar(t),clamp((b.t-.5)*5,0,1)):lk(KP.roar(t),I,clamp((b.t-2)*4,0,1));if(b.state==="trans")return KP.roar(t);
  let o=I;if(a){if(a.k==="conch")o=two(KP.lob0,KP.lob1,.45,.75,.5);else if(a.k==="shield")o=two(KP.wind,KP.hurl,.7,1,.6);else if(a.k==="bubble"||a.k==="ink")o=two(KP.blow0,KP.blow1,.4,1.1,.4);else if(a.k==="tent"||a.k==="tent2"||a.k==="fish")o=two(KP.slam0,KP.slam1,.28,.62,.5)}
  if(!b.shield)o={...o,noShield:1};return o}
