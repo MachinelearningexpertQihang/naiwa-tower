@@ -1,0 +1,18 @@
+/* 配乐 31 秒，120 拍：前 8 秒安静（钟琴、弦、低鼓），8 秒鼓点推起，10–26 秒全员战斗，26 秒一锤定音，片名处收主题。音色用游戏自己的 */
+const{chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto('about:blank');await p.evaluate(()=>{const OC=OfflineAudioContext;window.AudioContext=function(){const c=new OC(2,44100*32,44100);c.resume=async()=>{};window.__C=c;return c};window.VW=480;window.G={}});
+let src=fs.readFileSync(__dirname+'/../../shengsi/src/audio.js','utf8');src=src.replace('MUS.start()}catch(e){this.on=false}','}catch(e){console.log(e);this.on=false}');await p.addScriptTag({content:src});
+const d=await p.evaluate(async()=>{AU.unlock();AU.mus.gain.value=.62;const B=.5,I=INS,bar=2,ch=(s,o=48)=>{const c=chd(s);return c.q.map(q=>o+((c.r+q)%12))},N=(ins,str,t0,v,tr=0)=>{for(const e of mel(str).ev)I[ins](t0+e.pos*.25,e.m+tr,e.len*.25*.96,v)};
+ /* 一、海：0–8 */['Dm','Bb','F','C'].forEach((c,i)=>{const t=i*bar;ch(c,48).forEach(m=>{I.pad(t,m,2.2,1.5);I.pad(t,m+12,2.2,.7)});I.tuba(t,chd(c).r+36,1.9,.6);I.bell(t,ch(c,72)[0],1.5,.7);I.bell(t+1,ch(c,72)[2]||74,1,.5)});
+ N('piano','a4 - d5 - e5 - f5 -|f5 - d5 - bb4 - - -|a4 - c5 - f5 - a5 -|g5 - e5 - c5 - d5 e5',0,1.5);N('erhu','. . . . . . . .|f5 - - - d5 - - -|c5 - - - f5 - a5 -|g5 - - - - - - -',0,.7);
+ DR.timp(0,38,.7);DR.timp(4,41,.6);[6,6.5,7,7.25,7.5,7.625,7.75,7.875].forEach((t,i)=>DR.taiko(t,.35+i*.08));
+ /* 二、亮相：8–10，一拍一锤 */[8,8.5,9,9.5].forEach((t,i)=>{DR.taiko(t,1.25);DR.kick(t,1.1);DR.crash(t,.7);const r=[38,41,43,45][i];I.tuba(t,r-0,.45,1.6);[0,7,12].forEach(q=>I.brass(t,r+12+q,.4,1.5));I.trumpet(t,r+31,.35,1)});for(let i=0;i<8;i++)DR.snare(9+i*.125,.35+i*.12);
+ /* 三、战斗：10–26 八小节 */const P=['Dm','Dm','Bb','C','Dm','F','Gm','A7'];P.forEach((c,i)=>{const t=10+i*bar,r=chd(c).r,q=ch(c,60),lo=r>5?r+24:r+36;
+  for(let k=0;k<16;k++){const u=t+k*.125;DR.hat(u,k%4===2?1.5:.8);if(k%2===0)I.bass(u,lo+(k%8===6?12:0),.2,1.15);I.tuba(u,lo+[0,0,12,0,0,12,0,7][k%8],.11,.62)}
+  for(const k of[0,3,6,8,11,14])DR.kick(t+k*.125,k%8===0?1.1:.7);for(const k of[4,12])DR.snare(t+k*.125,1.25);[0,.75,1.5].forEach(o=>DR.taiko(t+o,.9));if(i%2===0)DR.crash(t,1);
+  q.forEach(m=>{I.brass(t,m,.32,.9);I.brass(t+.75,m,.2,.8);I.brass(t+1.5,m,.3,.85);I.organ(t,m,1.9,1.2)})});
+ const M='d5 - - a4 d5 e5 f5 -|e5 - c5 - a4 - - -|bb4 - d5 - f5 - g5 f5|e5 - - g5 c6 - bb5 -|a5 - - f5 a5 - d6 -|c6 - a5 - f5 - g5 a5|bb5 - a5 g5 d5 - g5 bb5|a5 - c#6 - e6 - - -';N('trumpet',M,10,1.75);N('brass',M,10,1.1,-12);N('erhu',M,18,1.1,0);
+ for(let k=0;k<16;k++)DR.snare(25+k*.0625,.3+k*.06);for(let k=0;k<8;k++)DR.tom(24+k*.125,50-k*2,.8);
+ /* 四、片名：26 一锤，余音里再吹一次主题 */DR.taiko(26,1.7);DR.kick(26,1.3);DR.crash(26,1.8);DR.timp(26,38,1.6);[26,38,50,57,62].forEach(m=>I.brass(26,m,.6,1.6));DR.taiko(26.5,1.3);DR.crash(26.5,1.1);
+ [['Dm',26.5],['Bb',28],['D',29]].forEach(([c,t])=>{ch(c,48).forEach(m=>{I.pad(t,m,1.9,1.7);I.pad(t,m+12,1.9,1)});I.tuba(t,chd(c).r+36-(chd(c).r>5?12:0),1.6,.9)});N('trumpet','d5 - - a4 d5 e5 f5 -|a5 - - - . . . .',26.75,1.2);N('bell','. . . . . . . .|d6 - a5 - f#5 - d5 -',27.5,1.2);DR.timp(29,38,1);
+ const R=await __C.startRendering(),n=44100*31,o=new Int16Array(n*2),a=R.getChannelData(0),c=R.getChannelData(1);let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(a[i]),Math.abs(c[i]));for(let i=0;i<n;i++){o[i*2]=a[i]/pk*30000;o[i*2+1]=c[i]/pk*30000}const u=new Uint8Array(o.buffer);let s='';for(let i=0;i<u.length;i+=32766)s+=btoa(String.fromCharCode(...u.subarray(i,i+32766)));return s});
+fs.writeFileSync('/tmp/yf/mus.raw',Buffer.from(d,'base64'));console.log('配乐好了');await b.close()})();
