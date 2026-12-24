@@ -110,15 +110,8 @@ def history():
 def pool():
     im=Image.open('/tmp/hero/pool.png').convert('RGB');w=1040;h=int(w*HH/W);x=200;y=250;im=im.crop((x,y,x+w,y+h)).resize((W,HH),Image.LANCZOS).filter(ImageFilter.UnsharpMask(2,60)).convert('RGBA');put(im,ch('nw',560),1290,735,1,(255,240,190));fin(im,'pool',.62)
 def yongzhe():
-    """勇者之歌：黑龙的熔炉洞，前面站着拿号角的奶蛙，后面黑龙、雷霆、海盗"""
-    A=H+'naiwa-tower/shengsi/assets/hd/'
-    def P(k,h,flip=0):
-        im=Image.open(A+k+'.webp').convert('RGBA');im=im.crop(im.getchannel('A').getbbox());im=im.resize((int(im.width*h/im.height),h),Image.LANCZOS);return im.transpose(0) if flip else im
-    c=bgi(A+'bg_low3.webp',1.4,1.0,fy=.7);glow(c,1330,300,560,(120,70,255),.6)
-    d=P('pt_dragon',930);a=np.array(d);n=int(d.width*.13);a[:,:n,3]=(a[:,:n,3]*np.linspace(0,1,n)**1.3).astype(np.uint8);d=Image.fromarray(a);put(c,d,1360,940,0)
-    put(c,P('pt_v_bthunder',500),845,690,1,(255,220,120));put(c,ch('nw',350),1035,738,1,(255,230,140))
-    h=Image.open(A+'horn.webp').convert('RGBA');h=h.crop(h.getchannel('A').getbbox());h=h.resize((190,int(190*h.height/h.width)),Image.LANCZOS).transpose(0).rotate(14,Image.BICUBIC,expand=True);ov(c,h,1075,520);fin(c,'yongzhe',.5)
-    q=c.convert('RGB').crop((560,60,1600,645)).resize((640,360),Image.LANCZOS);q.save(OUT+'yongzhe.webp',quality=86,method=6)
+    """勇者之歌：和游戏主页同一张黑龙图，底图由 shengsi/tools/make_title.py 出"""
+    fin(Image.open(OUT+'h_yongzhe_src.webp'),'yongzhe',.45)
 def persona():
     """四条斜色带，一条一只奶蛙：人格测试的结果页就是一只一个颜色"""
     c=Image.new('RGBA',(W*2,HH*2),(36,24,16,255));d=ImageDraw.Draw(c);B=[('ct',(255,157,107)),('m5',(127,209,199)),('xsr',(255,138,216)),('n1',(143,183,255))]
