@@ -2,8 +2,8 @@
 const MODS={};let T2={s:"",t:0};function toast2(s){T2={s,t:2.4}}
 const DG={iceF:0};
 wrap=function(s,n){const o=[],bad="，。、！？：；」』…—）";let i=0;while(i<s.length){let k=Math.min(s.length,i+n);while(k<s.length&&bad.includes(s[k])&&k-i<n+2)k++;o.push(s.slice(i,k));i=k}return o};
-const DEAD_LINES=["粉色的东西，跳起来再按一下跳，能拍回去","看清它抬手的样子，再动","差一点点！","冲刺能穿过去一大段，留着保命","贴地的浪要跳，齐头的要蹲","号还没吹响，再来"];
-QUIPS.splice(0,QUIPS.length,"岛守得住，话守不住。","有人记得那一晚。","他先开口，还是你先倒下？","这座岛，是用一个签名换来的。","别急，看清他的手。");
+const DEAD_LINES=["粉色的东西，跳起来再按一下跳，能拍回去","看清他抬手的动作，再躲","差一点点！","冲刺能穿过去一大段，留着保命","贴着地来的跳过去，齐着头来的蹲下","没关系，再来一次"];
+QUIPS.splice(0,QUIPS.length,"别急，看清他的动作再躲。","粉色的东西可以拍回去。","打赢了，他才肯说实话。","躲不开的时候，按冲。","他每换一个样子，招式也会换。");
 let R=null;
 function newRunState(){R={fight:1,cur:"brock",fmods:[null],mods:{},maxhp:3,weps:["pea"],ex0:0,b:{},sup:"beam",quip:pick(QUIPS),deadLine:"",last:null,picks:[],lost:0}}
 const _bl=buildLoadout;buildLoadout=function(){SAVE.bless=[];_bl();R.maxhp=DF().hp+(SAVE.eq.charm==="heart"?1:0)};
@@ -11,9 +11,9 @@ function startFight(key){key=key||R.cur;R.cur=key;const S=STAGES[key];PB.length=
  buildLoadout();P=newPlayer(R);P.x=S.px||(S.kind==="run"?60:TOUCH.on?110:70);P.y=FLOOR;R.quip=S.quip||pick(QUIPS);G.mode="intro";G.mt=0;G.fightT=0;G.say=null;G.sayPh=1;G.rd=G.gd=0;const v=S.voice;if(v)setTimeout(()=>vox(v[0],v[1],.85),700);MUS.set(S.song||"sea",1);MENU.i=0}
 function playerDie(){G.mode="dead";G.mt=0;R.deadLine=pick(DEAD_LINES);SFX.die();MUS.set("none");MENU.i=0;slowmo(.3,.6)}
 function winFight(){const k=R.cur,S=STAGES[k],st=P.stats,time=G.fightT,gr=gradeOf(st,time,P.hp),pg=PG(),lines=[];let c=0;const first=!pg[k],was3=dfOpen(2),was4=dfOpen(3);if(first){c+=S.kind?1:3;lines.push((S.kind?"头一回闯过去":"头一回打赢")+"：奶蛙币 +"+c)}if(!pg[k]||GRK.indexOf(gr.gr)>GRK.indexOf(pg[k]))pg[k]=gr.gr;SAVE.cleared[k]=1;SAVE.coins+=c;NET.win(k,time);if(S.kind==="run")lines.push(`路上捡到奶蛙币 ${RG.coins.filter(q=>q.got).length}/5`);
- if(k==="king"){if(!was3&&dfOpen(2))lines.push("「困难」开了：每座岛多一段「那一晚」");if(!was4&&dfOpen(3))lines.push("「恶魔」开了：这一次，他不坐")}else if(k==="thunder"&&first&&SAVE.o2!==undefined&&!SAVE.sh2){SAVE.sh2=1;lines.push("商人那里来了新货")}saveMeta();
+ if(k==="king"){if(!was3&&dfOpen(2))lines.push("「困难」开了：能看到十年前发生的事");if(!was4&&dfOpen(3))lines.push("「恶魔」开了：真正的结局在里面")}else if(k==="thunder"&&first&&SAVE.o2!==undefined&&!SAVE.sh2){SAVE.sh2=1;lines.push("商人那里来了新货")}saveMeta();
  R.first=first;R.last={stage:k,time,hp:P.hp,st,gr,lines};G.mode="result";G.mt=0;MENU.i=0;MUS.set("none");SFX.win();setTimeout(()=>{if(G.mode==="result")MUS.set("shop")},2600);vox("laugh1",.9)}
-/* 打赢之后的话：普通多一段，困难再加「那一晚」 */
+/* 打赢之后的话：普通多一段，困难再加十年前的事 */
 function afterWin(){const k=R.cur,s=ST1[k],bg=(CN.find(n=>n.s&&n.s.includes(k))||{}).bg;if(!s){const q=(RUNT[k]||{}).post;if(q&&q.length&&R.first)startScene(q,bg,null,()=>mapEnter());else mapEnter();return}const d=dfI();let L=s.post.slice();if(d>=1)L=L.concat(s.more);if(d>=2)L=L.concat(s.night);SCN.po="tired";
  const next=()=>{SCN.po=null;if(k==="thunder"&&R.first)startTale(TALE1,()=>setCh(2));else if(k==="dragon"&&R.first)startTale(TALE2,()=>setCh(3));else if(k==="king"){if(d===3){CN=CHN(3);startScene(ST1.curser.pre,"final","curser",()=>startFight("curser"))}else startScene(SITSC,"final",null,()=>startTale(TALE3,()=>mapEnter()))}else if(k==="curser")startVoyage(()=>startScene(HOMESC,"port",null,()=>startTale(TALE4,()=>{go("title");MUS.set("title")})));else mapEnter()};startScene(L,bg||"final",k,next)}
 function go(mode){G.mode=mode;G.mt=0;MENU.i=0}
@@ -48,6 +48,6 @@ function frame(now){requestAnimationFrame(frame);if(window.__hold)return;const r
 const DEBUG=false;
 (async()=>{G.mode="boot";g.fillStyle="#0d0812";g.fillRect(0,0,VW,VH);const c0=SAVE.ch||1,L=PK[0].concat(PK[c0]).map(k=>[k,pkSrc(k)]).concat([["sea_bg","assets/hd/sea.webp"],["npc_andi","assets/sp/npc/andi.webp",40],["npc_maid","assets/sp/npc/maid.webp",150]]);let done=0;
  await Promise.all(L.map(q=>loadSprites([q]).then(()=>{done++;rect(0,0,VW,VH,"#0a0e20");rect(VW/2-80,VH/2,160,3,"#2a3358");rect(VW/2-80,VH/2,160*done/L.length,3,"#f3cf7a")})));CM.ch=c0;CN=CHN(c0);
- redrawSprites();try{await Promise.all([document.fonts.load("20px YZB","奶蛙勇者之歌"),document.fonts.load("12px YZS","奶蛙")])}catch(e){}
+ redrawSprites();try{await Promise.all([document.fonts.load("20px YZB","奶蛙勇者之歌"),document.fonts.load("12px YZS","奶蛙"),document.fonts.load("12px YZM","奶蛙")])}catch(e){}
  newRunState();setupTouch();dragMap();go("title");MUS.set("title");requestAnimationFrame(frame);NET.init();
  window.__G={render,fire(){for(const k in PR)PR[k]=false},G,get P(){return P},get B(){return B},get R(){return R},step,startFight,newRunState,IN,TOUCH}})();

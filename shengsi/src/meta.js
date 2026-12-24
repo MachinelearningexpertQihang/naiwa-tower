@@ -118,7 +118,7 @@ function npcTalk(k){const Q=SAVE.quest,first=!SAVE.talked[k];SAVE.talked[k]=1;co
    「装备」：上排四个装备格，下排是这一格能换的东西；手机直接点 */
 const SHOPUI={on:false,tab:0,i:0,t:0,row:0,slot:0,opt:0,say:"",sayT:0,bounce:0,sold:-1,soldT:0,coinFx:[],rects:[]};
 const KEEPER_HI=["欢迎光临异世界小卖部喵～","今天也要加油哦！","这个世界的奶蛙币，本店都收喵。","慢慢挑，不着急～"];
-const ITEM_SAY={ice:"冰火群岛进的新货～打中了 Boss 会变慢！",flame:"烫烫烫！要贴着打哦。",scarf:"我亲手织的，暖和吧喵～",boots:"岩浆？踩一脚也没事！",spread:"贴脸打的时候最痛喵！",homing:"不用瞄，会自己去找坏人～",bottle:"扔出去还会飞回来哦。",heart:"多一颗心，安心一点～",dbl:"空中再跳一次，像猫一样！",dashInv:"变成一团烟，子弹都打不中喵。",magnet:"粉色的东西更容易拍到～",smile:"笑一笑，坏运气就躲开了喵。",fastEX:"喝了它，EX 涨得飞快！"};
+const ITEM_SAY={ice:"冰火群岛进的新货～打中了首领会变慢！",flame:"烫烫烫！要贴着打哦。",scarf:"我亲手织的，暖和吧喵～",boots:"岩浆？踩一脚也没事！",spread:"贴脸打的时候最痛喵！",homing:"不用瞄，会自己去找坏人～",bottle:"扔出去还会飞回来哦。",heart:"多一颗心，安心一点～",dbl:"空中再跳一次，像猫一样！",dashInv:"变成一团烟，子弹都打不中喵。",magnet:"粉色的东西更容易拍到～",smile:"笑一笑，坏运气就躲开了喵。",fastEX:"喝了它，大招攒得飞快！"};
 function keeperSay(s,t=2.6){SHOPUI.say=s;SHOPUI.sayT=t;SHOPUI.bounce=1;for(let i=0;i<4;i++)tone(900+Math.random()*300,{type:"triangle",d:.04,v:.03,dl:i*.06})}
 function shopOpen(tab){const S=SHOPUI;S.on=true;S.tab=tab||0;S.i=0;S.t=0;S.row=0;S.slot=0;S.opt=0;S.sold=-1;keeperSay(pick(KEEPER_HI));MUS.set("shop");SFX.door()}
 function shopClose(){SHOPUI.on=false;MUS.set("map");SFX.door()}
@@ -137,7 +137,7 @@ function shopStep(dt){const S=SHOPUI;if(!S.on)return false;S.t+=dt;S.sayT=Math.m
   else{if(PR.r){S.opt=(S.opt+1)%opts.length;SFX.ui()}if(PR.l){S.opt=(S.opt+opts.length-1)%opts.length;SFX.ui()}if(PR.jump){consume("jump");equip(S.slot,opts[S.opt])}if(PR.u){S.row=0;SFX.ui()}}}
  if(TAP){const t=TAP;TAP=null;for(const r of S.rects)if(t.x>=r.x&&t.x<=r.x+r.w&&t.y>=r.y&&t.y<=r.y+r.h){r.f();break}}
  return true}
-function buy(i){const S=SHOPUI,it=SHOPV()[i];S.i=i;if(SAVE.owned[it.k]){keeperSay("这个你已经有啦～去「装备」里换上吧！");SFX.tele();return}
+function buy(i){const S=SHOPUI,it=SHOPV()[i];S.i=i;if(SAVE.owned[it.k]){keeperSay("这个你已经有啦～去「换装备」里换上吧！");SFX.tele();return}
  if(SAVE.coins<it.p){keeperSay(`钱不够喵……还差 ${it.p-SAVE.coins} 枚，再去打打 Boss 吧`);SFX.tele();return}
  SAVE.coins-=it.p;SAVE.owned[it.k]=1;if(it.t==="wep"&&!SAVE.eq.w2)SAVE.eq.w2=it.k;if(it.t==="charm"&&!SAVE.eq.charm)SAVE.eq.charm=it.k;saveMeta();
  SFX.kaching();keeperSay(pick(["谢谢惠顾喵！","好眼光～","要好好用哦！"]));S.sold=i;S.soldT=1.2;const p=shelfPos(i);for(let k=0;k<it.p;k++)S.coinFx.push({x0:212,y0:34,x1:150,y1:VH-66,t:-k*.06})}

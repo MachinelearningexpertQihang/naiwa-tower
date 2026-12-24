@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>奶蛙·勇者之歌</title>
 <style>
-@font-face{font-family:YZB;src:url(assets/font/yzb.woff)}@font-face{font-family:YZS;src:url(assets/font/yzs.woff)}
+@font-face{font-family:YZB;src:url(assets/font/yzb.woff)}@font-face{font-family:YZM;src:url(assets/font/yzm.woff)}@font-face{font-family:YZS;src:url(assets/font/yzs.woff)}
 html,body{margin:0;height:100%;background:#0d0a12;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cv{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;background:#000}
 #app{position:fixed;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;--vw:1vw;--vh:1vh}
@@ -33,22 +33,21 @@ body.cs-twin .tb[data-k=dash]{right:calc(env(safe-area-inset-right,0px) + calc(5
 body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));bottom:calc(calc(9*var(--vh)) + min(calc(30*var(--vh)),150px))}
 .tb[data-k=ctrl]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)) + 64px);top:calc(3*var(--vh))}
 
-/* 0.8 按键：上了釉的圆钮，毛笔字 */
-.tb{border:3px solid #2b1a14;font-size:24px;color:#2b1a14;opacity:.86;box-shadow:0 4px 0 #2b1a14,inset 0 5px 0 rgba(255,255,255,.45),inset 0 -7px 0 rgba(80,30,10,.22)}.tb.on{transform:translateY(3px);box-shadow:0 1px 0 #2b1a14,inset 0 5px 0 rgba(255,255,255,.3)}
-.tb[data-k=jump]{background:#ffc93c;font-size:34px}.tb[data-k=shoot]{background:#fff3da;font-size:32px}.tb[data-k=dash]{background:#7fcbd6;font-size:27px}.tb[data-k=ex]{background:#ee5563;color:#fff5dc;font-size:20px}
-#stick{background:rgba(255,243,218,.13);border-color:rgba(255,243,218,.45)}#stick i{background:#fff3da;border:3px solid #2b1a14;box-shadow:inset 0 5px 0 #fff,inset 0 -6px 0 rgba(80,30,10,.2)}
-.tb.sm{font-size:16px;padding:3px 13px;height:auto;width:auto;border-width:2px;border-radius:14px;box-shadow:0 2px 0 #2b1a14}.tb[data-k=ctrl]{display:none}.tb[data-k=swap]{left:auto;right:calc(env(safe-area-inset-right,0px) + 3*var(--vw));top:calc(30*var(--vh))}.tb[data-k=auto]{left:43%;top:calc(3*var(--vh))}.tb[data-k=back]{right:auto;left:54%;top:calc(3*var(--vh))}
+/* 1.1 按键：平的，黑白黄 */
+.tb{border:3px solid #0b0b0f;color:#0b0b0f;opacity:.86;box-shadow:0 3px 0 #0b0b0f}.tb.on{transform:translateY(3px);box-shadow:none}
+.tb[data-k=jump]{background:#ffd400;font-size:28px}.tb[data-k=shoot]{background:#fff;font-size:26px}.tb[data-k=dash]{background:#7fd6e6;font-size:23px}.tb[data-k=ex]{background:#f0303c;color:#fff;font-size:18px}
+#stick{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5)}#stick i{background:#fff;border:3px solid #0b0b0f}
+.tb.sm{font-size:14px;padding:4px 14px;height:auto;width:auto;border:0;border-radius:0;box-shadow:none;background:#0b0b0f;color:#fff;transform:skewX(-8deg)}.tb.sm[data-k=auto]:not(.off){background:#ffd400;color:#0b0b0f}.tb[data-k=ctrl]{display:none}.tb[data-k=swap]{left:auto;right:calc(env(safe-area-inset-right,0px) + 3*var(--vw));top:calc(30*var(--vh))}.tb[data-k=auto]{left:43%;top:calc(3*var(--vh))}.tb[data-k=back]{right:auto;left:54%;top:calc(3*var(--vh))}
 
-/* 信箱、排行榜、赞赏：深蓝底金边，和游戏里一套 */
-#pg{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(6,8,24,.78);font-family:YZS,sans-serif;color:#fbeecb}#pg.on{display:flex}
-#pg .bx{box-sizing:border-box;width:min(calc(72*var(--vw)),660px);height:calc(88*var(--vh));margin-left:var(--sl,0px);padding:14px 20px 12px;display:flex;flex-direction:column;background:linear-gradient(#1f2a4c,#0b0f20);border:2px solid #d9a24a;outline:1px solid #6e4a1c;outline-offset:3px;border-radius:12px}
-#pg h2{margin:0;font:400 28px/1.2 YZB,serif;color:#ffdf86;text-align:center}#pg .hd{position:relative}#pg .x{position:absolute;right:0;top:0}
-#pg button{font:400 17px/1 YZB,serif;color:#fff3d6;background:linear-gradient(#2b3862,#141a34);border:1.5px solid #c8923f;border-radius:7px;padding:9px 15px;cursor:pointer}#pg button.on,#pg button.go{background:linear-gradient(#d3434a,#6e101c)}
-#pg .ls{flex:1;min-height:0;overflow-y:auto;margin:10px 0 0;touch-action:pan-y;-webkit-overflow-scrolling:touch}#pg.rot .ls{touch-action:pan-x}#pg .tb_{display:flex;justify-content:center;gap:9px;margin-top:9px}
-#pg .lt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:13px 14px;text-align:left;font:700 15px/1.3 YZS,sans-serif}#pg .lt i{font-style:normal;font-size:13px;opacity:.7;font-weight:400}#pg .lt.dt:before{content:"";width:9px;height:9px;border-radius:50%;background:#ff4a55;flex:none}#pg .lt b{flex:1}
-#pg p{margin:0 0 9px;font-size:15px;line-height:1.65}#pg .rk{display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid rgba(217,162,74,.25);font-size:15px}#pg .rk em{width:38px;font:400 19px YZB,serif;color:#ffdf86;text-align:center}#pg .rk img,#pg .rk u{width:30px;height:30px;border-radius:50%;background:#33406e;flex:none}#pg .rk b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pg .rk span{color:#ffd98a}#pg .me{margin-top:8px;padding:9px 12px;border-radius:8px;background:rgba(217,162,74,.18);font-size:15px;text-align:center}#pg .em{padding:28px 0;text-align:center;opacity:.75}
-#pg .zn{display:flex;align-items:center;justify-content:center;gap:26px;height:100%}#pg .zn img{height:min(100%,calc(62*var(--vh)));max-width:46%;object-fit:contain;border-radius:8px}#pg .zn p{max-width:210px}
-#bz{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0d1228;color:#ffe9bd;font-family:YZS,sans-serif}#bz img{height:120px}#bz h1{margin:0;font:400 30px YZB,serif}#bz p{margin:0}#bz a{padding:11px 24px;border-radius:9px;background:#b8262f;color:#fff3d6;text-decoration:none}
+/* 信箱、排行榜 */
+#pg{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(6,6,14,.6);font-family:YZS,sans-serif;color:#fff}#pg.on{display:flex}
+#pg .bx{box-sizing:border-box;width:min(calc(74*var(--vw)),680px);height:calc(90*var(--vh));margin-left:var(--sl,0px);padding:14px 22px 12px;display:flex;flex-direction:column;background:#0b0b0f;border-left:9px solid #ffd400}
+#pg h2{margin:0;font:400 26px/1.25 YZB,sans-serif;transform:skewX(-8deg);padding-right:80px}#pg .hd{position:relative}#pg .x{position:absolute;right:0;top:0}
+#pg button{font:400 16px/1 YZB,sans-serif;color:#fff;background:#25252e;border:0;padding:10px 17px;cursor:pointer;transform:skewX(-8deg)}#pg button.on,#pg button.go{background:#ffd400;color:#0b0b0f}
+#pg .ls{flex:1;min-height:0;overflow-y:auto;margin:10px 0 0;touch-action:pan-y;-webkit-overflow-scrolling:touch}#pg.rot .ls{touch-action:pan-x}#pg .tb_{display:flex;gap:9px;margin-top:9px}
+#pg .lt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:14px;text-align:left;transform:none;font:700 15px/1.3 YZS,sans-serif}#pg .lt i{font-style:normal;font-size:13px;color:#b9bac6;font-weight:400}#pg .lt.dt:before{content:"";width:9px;height:9px;background:#f0303c;flex:none}#pg .lt b{flex:1}
+#pg p{margin:0 0 9px;font-size:15px;line-height:1.65}#pg .rk{display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.12);font-size:15px}#pg .rk em{width:38px;font:400 19px YZB,sans-serif;color:#ffd400}#pg .rk img,#pg .rk u{width:30px;height:30px;background:#33343f;flex:none}#pg .rk b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pg .rk span{color:#ffd400}#pg .me{margin-top:8px;padding:9px 12px;background:#25252e;font-size:14px}#pg .em{padding:28px 0;text-align:center;color:#b9bac6}
+#bz{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b0b0f;color:#fff;font-family:YZS,sans-serif}#bz img{height:120px}#bz h1{margin:0;font:400 30px YZB,sans-serif}#bz p{margin:0}#bz a{padding:11px 24px;background:#ffd400;color:#0b0b0f;text-decoration:none}
 </style>
 </head><body>
 <div id="app"><canvas id="cv"></canvas>
@@ -91,6 +90,7 @@ body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*v
 <script src="src/ui3.js"></script>
 <script src="src/c2_flow.js"></script>
 <script src="src/side.js"></script>
+<script src="src/text.js"></script>
 <script src="src/main.js"></script>
 <script src="src/toy.js"></script>
 </body></html>
