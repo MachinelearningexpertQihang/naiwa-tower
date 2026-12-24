@@ -14,7 +14,7 @@ const AU={ctx:null,master:null,sfx:null,mus:null,buf:{},gate:{},on:true,bad:0,su
   try{c.resume().catch(()=>{})}catch(e){}if(typeof BGM!=="undefined"&&BGM.on){BGM.on=false;BGM.start()}return c},
  /* 每次点屏幕都调：没建就建，停了就 resume，resume 不动就重建（数字门的做法） */
  init(){if(!this.ctx){try{this.build()}catch(e){}return this.ctx}if(document.hidden)return this.ctx;
-  if(this.bad){this.bad=0;const o=this.ctx;this.ctx=null;try{o.close().catch(()=>{})}catch(e){}try{this.build()}catch(e){}return this.ctx}
+  if(this.ctx.state==="running")this.bk=0;/* 重建很重，一次点按会进来四回：第一次马上重建，之后越隔越久 */if(this.bad&&Date.now()>(this.nb||0)){this.bad=0;this.nb=Date.now()+Math.min(30000,2000<<(this.bk=(this.bk||0)+1));this.nr=(this.nr||0)+1;const o=this.ctx;this.ctx=null;try{o.close().catch(()=>{})}catch(e){}try{this.build()}catch(e){}return this.ctx}
   if(this.ctx.state!=="running"){this.ctx.resume().catch(()=>{});clearTimeout(this._chk);this._chk=setTimeout(()=>{if(this.ctx&&this.ctx.state!=="running"&&!document.hidden)this.bad=1},400)}return this.ctx},
  /* 声音提前一点点解（12-23：以前第一次点屏幕一口气解一百多段，手机整个卡住；声音被打断重建时又全部重来）。
     不用等点屏幕：OfflineAudioContext 就能解；解好的一直留着，重建 AudioContext 也不重解 */
