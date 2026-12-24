@@ -15,7 +15,7 @@ function parts(k){const R=rig(k),m=k.mus,f=k.fat,P=[],E=(c,r,b,s=.09,o={})=>P.pu
  E([0,.74,.03+f*.03],[.31+f*.2,.33+f*.09,.26+f*.21],"hip",.1);E([0,1.06,0],[.27+m*.13+f*.09,.27,.22+m*.06+f*.08],"chest",.14);C([0,1.22,0],[0,1.42,.02],.2+m*.08,.22,"chest","head",.1);
  if(m>.05){for(const d of[-1,1]){E([d*.15,1.13,.17+m*.05+f*.05],[.13*m+.03,.1*m+.02,.09*m+.02],"chest",.035);E([d*(R.armL[0]-.01),1.19,0],[.1+.09*m,.1+.08*m,.1+.08*m],"chest",.06)}if(f<.45)for(let i=0;i<3;i++)for(const d of[-1,1])E([d*.075,.94-i*.1,.225+f*.2],[.06*m,.045*m,.05*m],i?"hip":"chest",.02)}
  /* 头：又大又圆，两腮能鼓 */E([0,1.66,.02],[.455+ck*.05,.375,.37],"head",.1);for(const d of[-1,1]){E([d*(.23+ck*.08),1.53,.13],[.19+ck*.09,.17+ck*.05,.19],"head",.09);E([d*.082,1.505,.335+mz*.08],[.1,.082,.085+mz*.02],"head",.045)}E([0,1.435,.3+mz*.07],[.085,.06,.07],"head",.05);E([0,1.58,.33+mz*.06],[.07,.08,.08],"head",.07);
- for(const d of["L","R"]){const q=d==="L"?1:-1,e=R["ear"+d],h=.36*ea,fo=k.fold;C([e[0]-q*.01,e[1]-.07,e[2]],[e[0]+q*(.1-.02*fo),e[1]+h*(1-fo*.72),e[2]+fo*.2],.15*ea,.022,"ear"+d,"ear"+d,.05,{fz:.45,ear:1});
+ for(const d of["L","R"]){const q=d==="L"?1:-1,e=R["ear"+d],h=.27*ea,fo=k.fold;C([e[0]-q*.01,e[1]-.07,e[2]],[e[0]+q*(.1-.02*fo),e[1]+h*(1-fo*.72),e[2]+fo*.2],(.175)*ea,.036,"ear"+d,"ear"+d,.05,{fz:.45,ear:1});
   C(R["arm"+d],R["fore"+d],.105+m*.085+f*.03,.09+m*.04+f*.02,"arm"+d,"fore"+d,.05,{l0:0,l1:.5});if(m>.1){const a=R["arm"+d],b=R["fore"+d];E([(a[0]+b[0])/2,(a[1]+b[1])/2+.02,.05+m*.03],[.1*m+.03,.11*m+.03,.1*m+.02],"arm"+d,.03,{l0:.25,l1:.25})}C(R["fore"+d],R["paw"+d],.09+m*.05+f*.015,.095+m*.02,"fore"+d,"paw"+d,.04,{l0:.5,l1:.92});E([R["paw"+d][0],R["paw"+d][1]-.02,R["paw"+d][2]+.02],[.135,.125,.14],"paw"+d,.035,{l0:1,l1:1});
   C(R["leg"+d],R["shin"+d],.17+m*.05+f*.05,.115+m*.03+f*.02,"leg"+d,"shin"+d,.07,{l0:0,l1:.45});C(R["shin"+d],R["foot"+d],.11+m*.03,.1,"shin"+d,"foot"+d,.04,{l0:.45,l1:.9});E([R["foot"+d][0],.09,.12],[.125,.09,.19],"foot"+d,.04,{l0:1,l1:1})}
  const tr=.05+k.tl*.07;for(let i=0;i<4;i++)C(R["t"+i],R["t"+(i+1)],tr*(i?1:.9),tr,"t"+i,"t"+(i+1),.03,{t0:i/5,t1:(i+1)/5});{const a=R.t4;C(a,[0,a[1]+.24,a[2]+.05],tr,tr*.6,"t4","t4",.03,{t0:.8,t1:1})}
@@ -45,6 +45,7 @@ void main(){vP=position;vL=aL;vB=normal;
 vec3 objectNormal=normal;
 #include <skinnormal_vertex>
 float fl=ln*(1.-aL.x*.55)*(1.-aL.z*.75)*(1.+aL.y*.9)*(1.+.8*smoothstep(.25,.4,abs(position.x))*smoothstep(1.35,1.45,position.y)*smoothstep(1.7,1.55,position.y)*(1.-aL.z));
+float ey=length(vec3(abs(position.x)-.2,(position.y-1.655)*.95,(position.z-.36)*.6));fl*=mix(.12,1.,smoothstep(.13,.24,ey));fl*=mix(.3,1.,smoothstep(.08,.2,length(position-vec3(0.,1.52,.44))));
 vec3 transformed=position+normal*sh*fl;transformed.y-=sh*sh*fl*.55;
 #include <skinning_vertex>
 vec4 w=modelMatrix*vec4(transformed,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*objectNormal);gl_Position=projectionMatrix*viewMatrix*w;}`;
@@ -52,7 +53,7 @@ const FS=`precision highp float;uniform float sh,hurt,pt,wh,ln;uniform vec3 c0,c
 float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){
- if(sh>.01){vec3 q=vP*62.;q.y*=.8;vec3 c=floor(q),f=fract(q)-.5;float r=h1(c+7.);if(r<sh*.86+.1*dot(f,f))discard;}
+ if(sh>.01){vec3 q=vP*88.;q.y*=.72;vec3 c=floor(q),f=fract(q)-.5;float r=h1(c+7.);if(r<sh*.86+.1*dot(f,f))discard;}
  float n=ns(vP*7.),n2=ns(vP*24.),head=smoothstep(1.36,1.46,vP.y)*(1.-vL.x)*(1.-smoothstep(0.,.3,vL.y)),front=smoothstep(-.05,.35,vB.z);vec3 c=c0;
  float belly=front*(1.-smoothstep(.13,.27,abs(vP.x)+(n-.5)*.12))*(1.-head)*(1.-smoothstep(.1,.4,vL.x))*(1.-smoothstep(0.,.1,vL.y));
  float muz=head*smoothstep(.2,.32,vP.z)*(1.-smoothstep(1.5,1.6,vP.y+abs(vP.x)*.55+(n2-.5)*.04))*(1.-smoothstep(.2,.32,abs(vP.x)));
@@ -93,7 +94,7 @@ class Cat{
   this.dress(co,R,b);this.g.scale.setScalar(this.sc)}
  dress(co,R,b){const L=this.look,H=(m,x,y,z)=>{m.position.set(x-R.head[0],y-R.head[1],z-R.head[2]);b.head.add(m);return m},es=.8+L.ey*.42;
   const cap=(r,a)=>{const g=new THREE.SphereGeometry(r,24,16,0,7,0,a);g.rotateX(Math.PI/2);const p=g.attributes.position,uv=g.attributes.uv,R0=r*Math.sin(a);for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)/R0*.5,.5+p.getY(i)/R0*.5);g.translate(0,0,-r*Math.cos(a));return g};
-  this.eye=[1,-1].map(d=>{const m=new THREE.Mesh(cap(.17,.92),new THREE.MeshBasicMaterial({transparent:true,alphaTest:.05}));H(m,d*(.195+L.ck*.012),1.655,.345);m.rotation.set(-.06,d*.42,0);m.scale.set(es,es*1.04,1);m.renderOrder=20;return m});
+  this.eye=[1,-1].map(d=>{const m=new THREE.Mesh(cap(.17,.92),new THREE.MeshBasicMaterial({transparent:true,alphaTest:.05}));H(m,d*(.195+L.ck*.012),1.655,.345);m.rotation.set(-.06,d*.42,0);m.scale.set(es*1.06,es*1.1,1.12);m.renderOrder=20;return m});
   const nz=.445+L.mz*.105,no=new THREE.Mesh(new THREE.SphereGeometry(.043,16,12),toon(co[6],{shininess:120,specular:0x999999}));no.scale.set(1.25,.82,.7);H(no,0,1.572,nz-.008).renderOrder=21;
   this.mo=new THREE.Mesh(cap(.2,.72),new THREE.MeshBasicMaterial({transparent:true,alphaTest:.05,depthTest:true}));H(this.mo,0,1.475,nz-.052).renderOrder=20;this.mo.rotation.x=.12;
   const wm=new THREE.MeshBasicMaterial({color:L.c===8||L.c===10?0xd8d8e0:0xffffff});for(const d of[-1,1])for(let i=0;i<3;i++){const g=new THREE.CylinderGeometry(.0018,.0055,.46,5);g.translate(0,.23,0);const w=new THREE.Mesh(g,wm);H(w,d*.15,1.51-i*.028,nz-.09);w.rotation.set(.25,0,d*-(1.36+i*.17))}
