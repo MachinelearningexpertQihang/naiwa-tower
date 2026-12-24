@@ -1,7 +1,7 @@
 /* ===================== 引擎：横屏、镜头、时间、特效 ===================== */
 const $=s=>document.querySelector(s),app=$("#app"),ui=$("#ui"),fxl=$("#fx");let W=800,H=400,EM=10,ROT=false,PR=1;
 const R=new THREE.WebGLRenderer({canvas:$("#cv"),antialias:true,powerPreference:"high-performance",preserveDrawingBuffer:!!window.__shot});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,2,.1,200);PR=Math.min(2,devicePixelRatio||1);
-function size(){const w=innerWidth,h=innerHeight;ROT=h>w;W=ROT?h:w;H=ROT?w:h;EM=Math.min(H/40,W/72);app.style.width=W+"px";app.style.height=H+"px";app.style.fontSize=EM+"px";app.style.transform=`translate(-50%,-50%)${ROT?" rotate(90deg)":""}`;app.classList.toggle("rot",ROT);R.setPixelRatio(PR);R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix()}
+function size(){const w=innerWidth,h=innerHeight;ROT=h>w;W=ROT?h:w;H=ROT?w:h;/* 竖着拿：画面左边是手机顶，让出状态栏和 B站 按钮；真横屏：右上角让出胶囊 */const sf=window.SAFE?SAFE().t:0,sl=ROT?Math.max(0,sf-14):0,sr=!ROT&&window.toy&&h<520?84:0;EM=Math.min(H/40,(W-sl-sr)/72);app.style.setProperty("--sl",sl+"px");app.style.setProperty("--sr",sr+"px");app.style.width=W+"px";app.style.height=H+"px";app.style.fontSize=EM+"px";app.style.transform=`translate(-50%,-50%)${ROT?" rotate(90deg)":""}`;app.classList.toggle("rot",ROT);R.setPixelRatio(PR);R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix()}
 addEventListener("resize",size);addEventListener("orientationchange",()=>setTimeout(size,200));
 app.addEventListener("scroll",()=>{app.scrollLeft=app.scrollTop=0});
 /* 屏幕上的点 → 横屏里的点 */
@@ -16,6 +16,8 @@ const FXT={};{const t=(k,f)=>FXT[k]=TX(128,128,f);t("star",c=>{c.translate(64,64
 /* 临时东西都放这儿，换场景一次清掉 */const TMP=new THREE.Group();S.add(TMP);
 const PT=[];function spark(k,v,n=6,o={}){for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:FXT[k],transparent:true,depthTest:!o.top,depthWrite:false,fog:false,color:o.c||0xffffff}));s.renderOrder=60;s.position.copy(v);const a=rand(0,6.28),e=rand(.2,1)*(o.v||4);S.add(s);PT.push({s,v:V3(Math.cos(a)*e,Math.sin(a)*e*(o.up?.4:1)+(o.up||1.2),rand(-1,1)*e*.4),t:0,l:rand(.7,1.1)*(o.l||.55),z:rand(.7,1.2)*(o.z||.3),g:o.g==null?9:o.g,gr:o.gr||0,w:rand(-6,6)})}}
 const spT=d=>{for(let i=PT.length-1;i>=0;i--){const p=PT[i];p.t+=d;const u=p.t/p.l;if(u>=1){S.remove(p.s);p.s.material.dispose();PT.splice(i,1);continue}p.v.y-=p.g*d;p.s.position.addScaledVector(p.v,d);p.s.scale.setScalar(p.z*(1+p.gr*u)*(u<.12?u/.12:1));p.s.material.rotation+=p.w*d;p.s.material.opacity=u>.6?(1-u)/.4:1}};
+/* 重击那一瞬间：黑白速度线闪一下 */
+let imT=0;function imp(v,k){const e=$("#imp"),[x,y]=scr(v);e.style.setProperty("--x",x+"px");e.style.setProperty("--y",y+"px");e.className=k>1.9?"on b":"on";clearTimeout(imT);imT=setTimeout(()=>e.className="",k>1.9?170:110)}
 /* 字：跟着猫的位置炸出来 */
 function word(t,v,o={}){const e=document.createElement("div");e.className="wd "+(o.c||"");e.textContent=t;const[x,y]=v.isVector3?scr(v):v;const L=[...t].length*(o.z||6)*EM*.55;e.style.left=cl(x+(o.dx||0)*EM,L+EM,W-L-EM)+"px";e.style.top=cl(y+(o.dy||0)*EM,4*EM,H-4*EM)+"px";e.style.fontSize=(o.z||6)*EM+"px";e.style.setProperty("--r",(o.r==null?rand(-14,14):o.r)+"deg");e.style.animationDuration=(o.l||.75)+"s";fxl.append(e);setTimeout(()=>e.remove(),(o.l||.75)*1000)}
 /* ---------- 一只会打架的猫 ---------- */
@@ -39,13 +41,13 @@ const reach=(a,b,k=1)=>{const d=(.46*a.sz+.44*b.sz)*k+.10,dx=b.g.position.x-a.hx
 const hy=(a,b)=>cl(b.head().y/a.sz,.45,1.85);
 /* 打中：脸飞、身子扁、顿一下、出字、掉血 */
 function smash(a,b,dmg,o={}){dmg=Math.max(1,Math.round(dmg));const k=o.k||1,h=b.head();b.hp=Math.max(0,b.hp-dmg);if(F&&b===F.A&&!o.quiet)F.hurtN=(F.hurtN||0)+1;const s=o.s||1,v=V3(a.fx*1.6*k+a.fz*s*5.4*k,o.vy==null?1.6*k:o.vy,a.fz*1.6*k-a.fx*s*5.4*k);b.c.smack(v,(o.sq==null?13:o.sq)*k,s*13*k);b.c.sqv+=o.bs==null?2.2*k:o.bs;b.c.u.hurt.value=.5;b.mood("hurt",P(["o","a","flat"]),.42);b.set(UP({ry:s*.5,rx:-1.0,L:[.42,1.25,.05],R:[-.42,1.05,.1],hd:[.4,s*.7,s*.3],ea:1,tw:1,ts:14}),24);
- stopT=o.stop||.055*k;cam.sh=Math.max(cam.sh,.5*k);if(!o.quiet)spark("bang",h,1,{v:0,up:0,g:0,z:1.1*k,l:.2,top:1});spark("star",h,4+k*3|0,{v:4.5*k,z:.26});spark("fur",h,3,{v:2.6,g:3,z:.24,c:b.c.look.c0,l:.9});if(k>1.4)AU.heavy();AU.slap(k);AU.boing(rand(.8,1.4),.16+.08*k);if(Math.random()<.6)AU.yelp();
- word(o.w||P(["啪","邦","啪叽","Duang","砰"]),h,{c:"y",z:6+k*2.4,dx:s*5,dy:-3});word(String(dmg),h,{c:"n",z:5+k*1.5,dx:-s*4,dy:3,r:rand(-8,8),l:.9});if(F&&a===F.A&&F.run.vm&&!o.quiet)a.hp=Math.min(a.mx,a.hp+Math.round(dmg*F.run.vm));if(k>1.4&&WD.cheer)WD.cheer();bars();return dmg}
+ stopT=o.stop||.055*k;cam.sh=Math.max(cam.sh,.5*k);if(!o.quiet)spark("bang",h,1,{v:0,up:0,g:0,z:1.1*k,l:.2,top:1});spark("star",h,4+k*3|0,{v:4.5*k,z:.26});spark("fur",h,3,{v:2.6,g:3,z:.24,c:b.c.look.c0,l:.9});AU.hit(k,o.quiet);if(k>1.05)AU.boing(rand(.8,1.4),.08+.05*k);if(k>1.5&&!o.quiet)imp(h,k);if(Math.random()<.6)AU.yelp();
+ if(o.w||k>1.3)word(o.w||P(["啪","邦","啪叽","Duang","砰"]),h,{c:"y",z:5+k*2.2,dx:s*6,dy:-4});word(String(dmg),h,{c:"n",z:5+k*1.5,dx:-s*4,dy:3,r:rand(-8,8),l:.9});if(F&&a===F.A&&F.run.vm&&!o.quiet)a.hp=Math.min(a.mx,a.hp+Math.round(dmg*F.run.vm));if(k>1.4&&WD.cheer)WD.cheer();bars();return dmg}
 /* ---------- 卡点：圈合上时点 ---------- */
 let QT=null;const rg=$("#ring");
 function ring(v,T,win=.13,tip){return new Promise(r=>{QT={v,T,win,r,t:0};rg.className="on"+(tip?" t":"");rg.querySelector("b").textContent=tip||""})}
 function tap(){if(MASH){MASH.n++;MASH.f&&MASH.f();return}if(!QT)return;const e=Math.abs(QT.t-QT.T);if(QT.t<QT.T*.38)return;endQ(e<QT.win*.45?2:e<QT.win?1:0)}
-function endQ(q){const o=QT;QT=null;rg.className=q===2?"ok pf":q?"ok":"no";if(q===2){AU.ding();word("漂亮",o.v(),{c:"w",z:4.4,dy:-9,r:-6})}else if(q)AU.pop(1.4);o.r(q)}
+function endQ(q){const o=QT;QT=null;rg.className=q===2?"ok pf":q?"ok":"no";if(q===2){AU.ding();word("漂亮",o.v(),{c:"g",z:3.4,dy:-9,r:-4,l:.5})}else if(q)AU.pop(1.4);o.r(q)}
 const qT=d=>{if(!QT)return;QT.t+=d;const[x,y]=scr(QT.v()),u=1-QT.t/QT.T;rg.style.transform=`translate(${x}px,${y}px)`;rg.firstChild.style.transform=`translate(-50%,-50%) scale(${Math.max(.72,1+u*2.3)})`;rg.classList.toggle("hot",Math.abs(QT.t-QT.T)<QT.win);if(QT.t>QT.T+QT.win)endQ(0)};let MASH=null;
 app.addEventListener("pointerdown",e=>{if(!e.target.closest("button"))tap()});addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&!e.repeat&&(QT||MASH)){e.preventDefault();AU.unlock();tap()}});
 /* ---------- 主循环 ---------- */

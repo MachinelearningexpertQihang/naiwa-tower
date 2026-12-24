@@ -1,5 +1,5 @@
 /* ===================== 数据：招式、六座城、关卡、成长、存档 ===================== */
-const VER="0.2.0",KEY="hjm-save2";
+const VER="1.0.0",KEY="hjm-save2";
 const STN=["力量","速度","敏捷","肌肉"],STK=["pow","spd","agi","mus"],STD=["扇得更疼","连招更长","闪得更轻松","更扛揍，身板看得见变壮"];
 /* 绝招：t 属性，all 打全场；n0 打完第几关领悟 */
 const MV={
@@ -43,7 +43,7 @@ function stage(n){const c=n/PERC|0,q=n%PERC,lord=q===18,sp=lord?3:q/3|0,k=q%3,pl
  for(let i=0;i<cnt;i++){const head=boss&&i===0,b=head?(lord?CITY[c].lord:CITY[c].boss[sp]):null,P1=PLACE[pl];const br=b?b[1]:r()*25|0;foes.push(mkFoe(expS(n),{n:b?b[0]:P1.nm[(n*5+i*7+c)%12],br,boss:head?1:0,lord:head&&lord?1:0,say:b?b[2]:P1.say[(r()*P1.say.length)|0],v:b&&b[3],weak:ty[(r()*ty.length)|0],lv:n+1,cnt,r}))}
  return{n,c,sp:lord?6:sp,k,pl,lord,boss,foes,rec:power({pow:expS(n),spd:expS(n),agi:expS(n),mus:expS(n)},Object.values(MV).filter(m=>m.n0<n).length*.7+1)}}
 /* 照着「这一关该有的本事」定血量和手劲 */
-function mkFoe(e,o){const r=o.r,sg=2+[6,14,24,36].filter(v=>e>=v).length,turn=(7+e*2.1)*sg*.92*1.1,T=(o.lord?7.6:o.boss?5.6:3.7)*[1,.62,.48][o.cnt-1]*(1+Math.min(.5,o.lv*.0055)),hp=turn*T,hard=Math.min(1,o.lv/95),hit=(80+14*e)*(.080+.150*hard)*(o.lord?1.12:o.boss?1.05:1)*[1,.74,.6][o.cnt-1];const pool=o.lv<4?["one","one","two"]:o.lv<14?["one","two","two"]:o.lv<34?["two","one","three","slam"]:["two","three","slam","three","head"],seq=[];for(let i=0;i<4;i++)seq.push(pool[(r()*pool.length)|0]);if(o.boss&&o.lv>2){seq[1]="slam";if(o.lv>30)seq[3]="head"}return{...o,r:0,e,hp:Math.round(hp),hit,seq,spd:e*(.7+r()*.6)}}
+function mkFoe(e,o){const r=o.r,sg=2+[6,14,24,36].filter(v=>e>=v).length,turn=(7+e*2.1)*sg*.92*1.1,T=(o.lord?8.8:o.boss?6.5:4.3)*[1,.62,.48][o.cnt-1]*(1+Math.min(.5,o.lv*.0055)),hp=turn*T,hard=Math.min(1,o.lv/95),hit=(80+14*e)*(.095+.195*hard)*(o.lord?1.12:o.boss?1.05:1)*[1,.74,.6][o.cnt-1];const pool=o.lv<3?["one","one","two"]:o.lv<9?["one","two","two"]:o.lv<28?["two","one","three","slam"]:["two","three","slam","three","head"],seq=[];for(let i=0;i<4;i++)seq.push(pool[(r()*pool.length)|0]);if(o.boss&&o.lv>2){seq[1]="slam";if(o.lv>30)seq[3]="head"}return{...o,r:0,e,hp:Math.round(hp),hit,seq,spd:e*(.7+r()*.6)}}
 const SKN=n=>{const o=[];for(const k in MV)if(MV[k].n0===n)o.push(MV[k]);HA.forEach(h=>h.n0===n&&o.push(h));return o};
 /* ---------- 剧情 ---------- 谁：m 主角 x 小美 j 金链子 d 司机 其他直接写名字 */
 const TALK={
@@ -57,10 +57,10 @@ c5:[["j","……你打完了？"],["j","房子这么大，就我一只。我看�
 /* ---------- 每日三件事 ---------- */
 const DAY=[["win","打赢 4 场",4],["end","无尽模式打到第 5 层",5],["dg","躲开 8 下",8],["mash","一顿乱挠 2 次",2],["tr","练本事 5 下",5],["pf","打出 12 个漂亮",12],["ha","哈气 4 次",4]];
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-const S0=()=>({v:2,name:"咪咪",look:breed(19),st:{pow:2,spd:2,agi:2,mus:2},fish:0,pr:0,n:0,w:0,best:0,kn:{},sw:0,st0:0,day:null,t0:0});
+const S0=()=>({v:2,name:"咪咪",look:breed(19),st:{pow:2,spd:2,agi:2,mus:2},fish:0,pr:0,n:0,w:0,best:0,kn:{},sw:0,st0:0,day:null,t0:0,rev:0,tt:{},ml:[],gf:[],ac:[],it:{}});
 let SV=S0();try{const q=JSON.parse(localStorage.getItem(KEY)||"null");if(q&&q.look)SV={...S0(),...q};else{const o=JSON.parse(localStorage.getItem("hjm-save1")||"null");if(o&&o.look){SV.look=o.look;SV.name=o.name}}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
-const dayOf=()=>{const t=today();if(!SV.day||SV.day.d!==t){const r=RS(t);for(let i=0;i<4;i++)r();const a=DAY.map((x,i)=>i),L=[0];a.splice(0,1);while(L.length<3)L.push(a.splice((r()*a.length)|0,1)[0]);SV.day={d:t,L,p:{},g:[]};save()}return SV.day},did=(k,v=1,mx)=>{const D=dayOf();D.p[k]=mx?Math.max(D.p[k]||0,v):(D.p[k]||0)+v};
+const save=()=>{SV.rev=(SV.rev||0)+1;try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
+const dayOf=()=>{const t=today();if(!SV.day||SV.day.d!==t){const r=RS(t);for(let i=0;i<4;i++)r();const a=DAY.map((x,i)=>i),L=[0];a.splice(0,1);while(L.length<3)L.push(a.splice((r()*a.length)|0,1)[0]);SV.day={d:t,L,p:{},g:[]};save()}return SV.day},did=(k,v=1,mx)=>{SV.tt=SV.tt||{};SV.tt[k]=(SV.tt[k]||0)+(mx?1:v);const D=dayOf();D.p[k]=mx?Math.max(D.p[k]||0,v):(D.p[k]||0)+v};
 /* 打服过的老大：只在旁边看热闹，不进战斗（用户 12-24 19:54 定） */
 const beaten=()=>{const o=[];for(let c=0;c<6;c++)for(let s=0;s<7;s++)if(SV.pr>c*PERC+(s===6?18:s*3+2))o.push(s===6?CITY[c].lord:CITY[c].boss[s]);return o};
 /* 脸上的肿：0–1，放着十分钟自己消 */
