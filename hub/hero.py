@@ -109,7 +109,16 @@ def history():
     c=rays((92,40,34),(20,14,20),a=.0);m=Image.open('/tmp/hero/map.png').convert('RGBA');m=m.crop(m.getchannel('A').getbbox());m=m.resize((int(m.width*545/m.height),545),Image.LANCZOS);glow(c,1130,360,480,(210,80,40),.6);ov(c,m,1130-m.width/2,120);put(c,ch('nw',300),730,722,1,(255,230,170));fin(c,'history',.4)
 def pool():
     im=Image.open('/tmp/hero/pool.png').convert('RGB');w=1040;h=int(w*HH/W);x=200;y=250;im=im.crop((x,y,x+w,y+h)).resize((W,HH),Image.LANCZOS).filter(ImageFilter.UnsharpMask(2,60)).convert('RGBA');put(im,ch('nw',560),1290,735,1,(255,240,190));fin(im,'pool',.62)
-def shengsi():c=bgi(OUT+'shengsi.webp',1.2,.95);fin(c,'shengsi',.4)
+def yongzhe():
+    """勇者之歌：黑龙的熔炉洞，前面站着拿号角的奶蛙，后面黑龙、雷霆、海盗"""
+    A=H+'naiwa-tower/shengsi/assets/hd/'
+    def P(k,h,flip=0):
+        im=Image.open(A+k+'.webp').convert('RGBA');im=im.crop(im.getchannel('A').getbbox());im=im.resize((int(im.width*h/im.height),h),Image.LANCZOS);return im.transpose(0) if flip else im
+    c=bgi(A+'bg_low3.webp',1.4,1.0,fy=.7);glow(c,1330,300,560,(120,70,255),.6)
+    d=P('pt_dragon',930);a=np.array(d);n=int(d.width*.13);a[:,:n,3]=(a[:,:n,3]*np.linspace(0,1,n)**1.3).astype(np.uint8);d=Image.fromarray(a);put(c,d,1360,940,0)
+    put(c,P('pt_v_bthunder',500),845,690,1,(255,220,120));put(c,ch('nw',350),1035,738,1,(255,230,140))
+    h=Image.open(A+'horn.webp').convert('RGBA');h=h.crop(h.getchannel('A').getbbox());h=h.resize((190,int(190*h.height/h.width)),Image.LANCZOS).transpose(0).rotate(14,Image.BICUBIC,expand=True);ov(c,h,1075,520);fin(c,'yongzhe',.5)
+    q=c.convert('RGB').crop((560,60,1600,645)).resize((640,360),Image.LANCZOS);q.save(OUT+'yongzhe.webp',quality=86,method=6)
 def persona():
     """四条斜色带，一条一只奶蛙：人格测试的结果页就是一只一个颜色"""
     c=Image.new('RGBA',(W*2,HH*2),(36,24,16,255));d=ImageDraw.Draw(c);B=[('ct',(255,157,107)),('m5',(127,209,199)),('xsr',(255,138,216)),('n1',(143,183,255))]
@@ -122,4 +131,4 @@ def persona():
         put(c,im,x0+i*w+[70,92,96,70][i],[728,735,728,735][i],1)
     c.convert('RGB').crop((560,60,1600,645)).resize((640,360),Image.LANCZOS).save(OUT+'persona.webp',quality=86,method=6);fin(c,'persona',.55)
 if __name__=='__main__':
-    for n in(sys.argv[1:] or 'brawl adventure lottery merge survivor cash unbox tower gates poker pusher zhua shengsi'.split()):globals()[n]();print(n,os.path.getsize(OUT+f'h_{n}.webp')//1024,'KB',flush=True)
+    for n in(sys.argv[1:] or 'brawl adventure lottery merge survivor cash unbox tower gates poker pusher zhua yongzhe'.split()):globals()[n]();print(n,os.path.getsize(OUT+f'h_{n}.webp')//1024,'KB',flush=True)
