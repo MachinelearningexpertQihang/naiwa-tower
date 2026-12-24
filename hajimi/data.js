@@ -1,24 +1,69 @@
-/* ===================== 数据：招式、地盘、对手、存档 ===================== */
-const VER="0.1.0",KEY="hjm-save1";
-const STN=["力量","速度","敏捷","肌肉"],STK=["pow","spd","agi","mus"],STD=["扇得更疼","连招更长","闪得更轻松，弱点更疼","更扛揍，身板看得见变壮"];
-/* 绝招：t 属性；need 学会的门槛 */
+/* ===================== 数据：招式、六座城、关卡、成长、存档 ===================== */
+const VER="0.2.0",KEY="hjm-save2";
+const STN=["力量","速度","敏捷","肌肉"],STK=["pow","spd","agi","mus"],STD=["扇得更疼","连招更长","闪得更轻松","更扛揍，身板看得见变壮"];
+/* 绝招：t 属性，all 打全场；n0 打完第几关领悟 */
 const MV={
- chin:{n:"挠下巴",t:"痒",sp:14,k:1.5,need:{agi:2},d:"谁都顶不住"},
- kick:{n:"兔子蹬",t:"快",sp:18,k:1.8,need:{spd:4},d:"抱住了连蹬八脚"},
- slam:{n:"泰山压顶",t:"重",sp:20,k:2.1,need:{mus:4},d:"跳起来坐他脸上"},
- spin:{n:"旋风尾巴",t:"扫",sp:20,k:2.0,need:{pow:5},d:"转起来自己也晕"},
- head:{n:"弹射头槌",t:"重",sp:28,k:2.8,need:{pow:9,mus:6},d:"往后拉，松手"},
- cry:{n:"那个那个",t:"吵",sp:24,k:2.4,need:{agi:9},d:"念到他捂耳朵"}};
-const okMv=(k,st)=>Object.entries(MV[k].need).every(([a,v])=>st[a]>=v),segN=st=>2+[4,8,12,16].filter(v=>st.spd>=v).length;
+ chin:{n:"挠下巴",t:"痒",sp:14,k:1.5,n0:0,d:"谁都顶不住"},
+ wu1:{n:"小吴",t:"吵",sp:22,k:.75,n0:2,all:1,w:1,d:"试着嗷一嗓子"},
+ kick:{n:"兔子蹬",t:"快",sp:18,k:1.8,n0:8,d:"抱住了连蹬八脚"},
+ slam:{n:"泰山压顶",t:"重",sp:20,k:2.0,n0:25,d:"跳起来坐他脸上"},
+ wu2:{n:"中吴",t:"吵",sp:24,k:1.05,n0:37,all:1,w:2,d:"楼上开始骂了"},
+ spin:{n:"旋风尾巴",t:"扫",sp:22,k:2.1,n0:44,d:"转起来自己也晕"},
+ cry:{n:"那个那个",t:"吵",sp:24,k:2.4,n0:63,d:"念到他捂耳朵"},
+ wu3:{n:"老吴",t:"吵",sp:26,k:1.4,n0:75,all:1,w:3,d:"整条街的灯都亮了"},
+ head:{n:"弹射头槌",t:"重",sp:28,k:2.9,n0:82,d:"往后拉，松手"},
+ wu4:{n:"特大吴",t:"吵",sp:32,k:1.9,n0:100,all:1,w:4,d:"听过的都搬走了"}};
+const HA=[{n:"小哈",k:.12,sc:.18,n0:-1,d:"哈。"},{n:"中哈",k:.30,sc:.26,n0:18,d:"哈——"},{n:"大哈",k:.55,sc:.34,n0:56,d:"毛全炸起来"},{n:"特大哈",k:.85,sc:.42,n0:94,d:"路过的狗绕道走"},{n:"哈牛魔",k:2.0,sc:.6,n0:109,d:"头上长角的那种"}];
+const got=n0=>n0<SV.pr,haL=()=>HA.reduce((a,h,i)=>got(h.n0)||h.n0<0?i:a,0),myMv=()=>{const w=Object.keys(MV).filter(k=>got(MV[k].n0)),b=w.filter(k=>MV[k].w).pop();return w.filter(k=>!MV[k].w||k===b)};
+const segN=st=>2+[6,14,24,36].filter(v=>st.spd>=v).length;
+/* ---------- 地点：小怪名字、开场白 ---------- */
 const PLACE={
- roof:{n:"天台",foes:[{n:"晾衣架",br:10,lv:1,weak:"痒",say:"这条绳子上的鱼，都是我的。",st:[2,1,1,2],seq:["one","one","two"]},{n:"橘座",br:0,lv:2,boss:1,weak:"痒",say:"我不胖，我是毛蓬。",st:[3,2,1,5],seq:["one","two","slam"],v:"wu"}]},
- park:{n:"公园",foes:[{n:"遛弯的",br:1,lv:3,weak:"快",say:"散步呢？此路不通。",st:[4,4,4,3],seq:["two","one","two"]},{n:"雪糕",br:8,lv:4,boss:1,weak:"重",say:"别碰我毛，刚洗的。",st:[5,4,5,6],seq:["two","slam","three"]}]},
- school:{n:"学校",foes:[{n:"课代表",br:5,lv:5,weak:"扫",say:"作业交了吗？",st:[6,5,4,8],seq:["one","slam","two"]},{n:"二愣子",br:2,lv:6,boss:1,weak:"痒",say:"那个……那个……",st:[7,8,7,6],seq:["three","two","three","head"],v:"nage"}]},
- street:{n:"街道",foes:[{n:"奶茶店长",br:3,lv:7,weak:"快",say:"三分糖，七分揍。",st:[8,8,8,7],seq:["two","three","one"]},{n:"大脸",br:11,lv:8,boss:1,weak:"重",say:"看什么看，我天生这样。",st:[10,6,6,12],seq:["slam","two","slam","three"]}]},
- alley:{n:"小巷",foes:[{n:"夜班",br:13,lv:9,weak:"吵",say:"你看得见我？",st:[10,12,12,8],seq:["three","head","two"]},{n:"法老",br:17,lv:10,boss:1,weak:"扫",say:"冷。打一架暖和暖和。",st:[13,12,11,10],seq:["head","three","slam","two"]}]},
- market:{n:"菜市场",foes:[{n:"煤老板",br:4,lv:11,weak:"重",say:"这一筐，我全要了。",st:[13,14,12,12],seq:["two","head","three"]},{n:"老吴",br:23,lv:12,boss:1,weak:"吵",say:"嗷——呜——嗷呜——",st:[15,12,11,16],seq:["slam","three","head","three","slam"],v:"wu"}]}};
-const ORD=["roof","park","school","street","alley","market"];
-const S0=()=>({v:1,name:"咪咪",look:breed(19),st:{pow:2,spd:2,agi:2,mus:2},pt:0,win:{},n:0,w:0,made:0});
-let SV=S0();try{const q=JSON.parse(localStorage.getItem(KEY)||"null");if(q&&q.look)SV={...S0(),...q}}catch(e){}
+roof:{n:"天台",nm:["晾衣架","热水器","天线","六楼那只","花盆","晒被子的","避雷针","水箱","鸽子王","信号塔","小卖部顶上","阳台哥"],say:["绳子上的鱼都是我的。","这儿风大，你站稳。","我在这晒太阳，你挡光了。","上来要交过路费。","鸽子我都打跑了，还怕你？"],w:["咸鱼","晾衣杆"]},
+park:{n:"公园",nm:["遛弯的","长椅","喷泉","跳舞那只","树上那只","滑梯","蹲草丛的","钓鱼佬","放风筝的","打太极的","占座的","小黄花"],say:["散步呢？此路不通。","这张椅子有主了。","你踩我草了。","别吵，鱼要上钩了。","来，先热个身。"],w:["气球","树枝"]},
+school:{n:"学校",nm:["课代表","体育委员","值日生","转学生","后排那只","广播站","小卖部","门口保安","补课的","逃课的","校篮球队","教导主任"],say:["作业交了吗？","上课呢，小点声打。","放学别走。","我替老师管管你。","你哪个班的？"],w:["篮球","课本"]},
+street:{n:"街道",nm:["奶茶店员","理发师","外卖小哥","贴膜的","收银台","发传单的","夜宵摊","修车的","等红灯的","抽奖的","便利店","开锁的"],say:["三分糖，七分揍。","办卡吗？不办挨打。","超时了，我正烦着呢。","这条街我罩的。","剪个头再走。"],w:["路锥","招牌"]},
+alley:{n:"小巷",nm:["夜班","翻垃圾的","墙头那只","纸箱","下水道","独眼","收破烂的","放哨的","打呼噜的","黑影","摸黑的","二楼窗户"],say:["你看得见我？","把身上的鱼干交出来。","走错路了吧。","嘘，别出声。","这垃圾桶是我家。"],w:["垃圾桶盖","纸箱"]},
+market:{n:"菜市场",nm:["卖鱼的","剁骨头的","讨价还价的","缺斤少两","早市那只","送货的","豆腐摊","葱姜蒜","水产老板","称重的","卖鸡蛋的","收摊的"],say:["这一筐我全要了。","不买别捏。","刚杀的，新鲜。","便宜点？门都没有。","今天的鱼归我。"],w:["大带鱼","大葱"]}};
+const ORD=["roof","park","school","street","alley","market"],SAF=["one","two"];
+/* ---------- 六座城：老大名字按地点排，最后一个是城主 ---------- */
+const CITY=[
+{n:"桂花镇",boss:[["橘座",0,"我不胖，我是毛蓬。","wu"],["大花",3,"我刚睡醒，别惹我。"],["二愣子",2,"那个……那个……","nage"],["大脸",11,"看什么看，我天生这样。"],["瘸腿老狸",1,"年轻猫，不讲规矩。"],["鱼摊老板",5,"欠我三条鱼，先还了。"]],lord:["收废品的",23,"白猫？卖给开面包车的了。","wu"]},
+{n:"咸鱼湾",boss:[["海风",14,"海风一吹，我就想打架。"],["沙子",7,"我在这埋了东西，别乱踩。"],["救生员",0,"你会游泳吗？"],["冰棒车",6,"最后一根是我的。"],["渔网",16,"进来了就别想出去。"],["带鱼哥",4,"我这带鱼比你长。"]],lord:["船老大",9,"面包车上船了。想追？先过我这关。","wu"]},
+{n:"辣椒城",boss:[["爬楼梯的",18,"这一层是一楼，也是八楼。"],["火盆",16,"你冒烟了。"],["麻将桌",3,"三缺一，来，坐下。"],["小面",24,"加辣还是加揍？"],["缆车",10,"上来就下不去了。"],["花椒",15,"嘴麻不麻？"]],lord:["火锅底料",16,"他们吃完火锅刚走，锅还是热的。","wu"]},
+{n:"冰棍市",boss:[["暖气片",7,"过来贴着，暖和。"],["雪人",6,"我不是堆的，我是坐这儿没动。"],["铲雪的",1,"铲你跟铲雪一样。"],["冻梨",13,"外面硬，里面更硬。"],["澡堂子",17,"搓澡吗？"],["大棉袄",9,"就这点冷，你抖什么？"]],lord:["冰箱",5,"小美让我带句话：她快冻感冒了。","wu"]},
+{n:"不夜城",boss:[["霓虹灯",4,"我三天没睡了，精神得很。"],["喷泉池",14,"音乐一响我就动手。"],["补习班",18,"十二点了，还不回家？"],["代驾",13,"你车停哪了？我帮你开走。"],["霸王",15,"我出场是要配音乐的。"],["烤串",11,"再来二十串。"]],lord:["经纪人",8,"小美要出道了，你别耽误她。","wu"]},
+{n:"云顶",boss:[["保镖甲",13,"里面请。请你躺着出来。"],["园丁",22,"我养的花比你贵。"],["家教",6,"站直了再说话。"],["司机",1,"对，面包车是我开的。"],["管家",5,"少爷在忙，由我来招待你。"],["大厨",24,"正好，缺个锅底。"]],lord:["金链子",23,"我就想有只猫陪我。谁让你追六座城的？","wu"]}];
+/* ---------- 成长 ---------- */
+const PERC=19,ALL=CITY.length*PERC,expS=n=>2+n*.42,cost=v=>Math.round((12+v*5)*Math.pow(1.035,v)),coin=n=>Math.round(1.55*cost(expS(n)));
+const power=(st,x=0)=>Math.round(STK.reduce((a,k)=>a+st[k]*(k==="pow"?14:12),0)+x*30),myPow=()=>power(SV.st,myMv().length+haL());
+const RANK=[[0,"奶猫"],[180,"街溜子"],[360,"小区一霸"],[620,"片区老大"],[900,"镇长见了绕道"],[1250,"全城通缉"],[1600,"夜里不敢提名字"],[2000,"传说中的那只"],[2600,"哈基米本米"]],rankN=p=>RANK.filter(r=>p>=r[0]).pop()[1];
+const muz=v=>cl((v-2)/46,0,1),RS=s=>()=>(s=(s*16807+11)%2147483647)/2147483647;
+/* 关卡：第 n 关打谁 */
+function stage(n){const c=n/PERC|0,q=n%PERC,lord=q===18,sp=lord?3:q/3|0,k=q%3,pl=lord?["market","roof","street","park","alley","roof"][c]:ORD[sp],r=RS(n*7919+13);for(let i=0;i<5;i++)r();const boss=lord||k===2,cnt=boss?(lord&&c>=3?2:1):c>=3&&r()<.42?3:c>=1&&r()<.55?2:(c===0&&q===13)?2:1;const foes=[];const ty=["痒",...new Set(Object.values(MV).filter(m=>m.n0<n-1).map(m=>m.t))];
+ for(let i=0;i<cnt;i++){const head=boss&&i===0,b=head?(lord?CITY[c].lord:CITY[c].boss[sp]):null,P1=PLACE[pl];const br=b?b[1]:r()*25|0;foes.push(mkFoe(expS(n),{n:b?b[0]:P1.nm[(n*5+i*7+c)%12],br,boss:head?1:0,lord:head&&lord?1:0,say:b?b[2]:P1.say[(r()*P1.say.length)|0],v:b&&b[3],weak:ty[(r()*ty.length)|0],lv:n+1,cnt,r}))}
+ return{n,c,sp:lord?6:sp,k,pl,lord,boss,foes,rec:power({pow:expS(n),spd:expS(n),agi:expS(n),mus:expS(n)},Object.values(MV).filter(m=>m.n0<n).length*.7+1)}}
+/* 照着「这一关该有的本事」定血量和手劲 */
+function mkFoe(e,o){const r=o.r,sg=2+[6,14,24,36].filter(v=>e>=v).length,turn=(7+e*2.1)*sg*.92*1.1,T=(o.lord?6.2:o.boss?4.6:3.0)*[1,.62,.48][o.cnt-1]*(1+Math.min(.35,o.lv*.004)),hp=turn*T,hard=Math.min(1,o.lv/95),hit=(80+14*e)*(.075+.085*hard)*(o.lord?1.12:o.boss?1.05:1)*[1,.74,.6][o.cnt-1];const pool=o.lv<4?["one","one","two"]:o.lv<14?["one","two","two"]:o.lv<34?["two","one","three","slam"]:["two","three","slam","three","head"],seq=[];for(let i=0;i<4;i++)seq.push(pool[(r()*pool.length)|0]);if(o.boss&&o.lv>2){seq[1]="slam";if(o.lv>30)seq[3]="head"}return{...o,r:0,e,hp:Math.round(hp),hit,seq,spd:e*(.7+r()*.6)}}
+const SKN=n=>{const o=[];for(const k in MV)if(MV[k].n0===n)o.push(MV[k]);HA.forEach(h=>h.n0===n&&o.push(h));return o};
+/* ---------- 剧情 ---------- 谁：m 主角 x 小美 j 金链子 d 司机 其他直接写名字 */
+const TALK={
+start:[["x","你看，今天的鱼干分你一半。"],["m","喵。"],["d","就这只白的，抓走。"],["x","哎？你谁呀——"],["m","！！！"],["d","开车开车！"],["m","（面包车往镇口跑了。）"],["m","哈——！"]],
+c0:[["收废品的","别打了别打了！面包车去咸鱼湾了，说要坐船。"],["m","喵。"],["收废品的","你一只猫，想去咸鱼湾？……那你带条鱼路上吃。"]],
+c1:[["船老大","行，我服。他们下了船往山里开，去辣椒城。"],["船老大","那白猫一路都在骂人，嗓门挺大。"],["m","（小美没事。）"]],
+c2:[["火锅底料","咳咳……他们往北走了，冰棍市。"],["火锅底料","抓她那个戴大金链子，脖子上挂的比我锅还沉。"],["m","喵！"]],
+c3:[["冰箱","化了，我化了。去不夜城吧，她在那儿拍广告。"],["m","？"],["冰箱","我也不懂，反正海报贴得到处都是。"]],
+c4:[["经纪人","广告她不肯拍，把摄像机挠了。"],["经纪人","老板把她带回云顶的大房子，你自己去要。"],["m","哈——！"]],
+c5:[["j","……你打完了？"],["j","房子这么大，就我一只。我看她老跟你分鱼干，就想也有只猫跟我分。"],["x","你早说呀。我们镇上天天有晒鱼的。"],["m","喵。"],["x","他说：来可以，链子别戴，硌得慌。"],["j","……那我把面包车也开来。"],["x","走吧，回家。鱼干还是分你一半。"]]};
+/* ---------- 每日三件事 ---------- */
+const DAY=[["win","打赢 4 场",4],["end","无尽模式打到第 5 层",5],["dg","躲开 8 下",8],["mash","一顿乱挠 2 次",2],["tr","练本事 5 下",5],["pf","打出 12 个漂亮",12],["ha","哈气 4 次",4]];
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const S0=()=>({v:2,name:"咪咪",look:breed(19),st:{pow:2,spd:2,agi:2,mus:2},fish:0,pr:0,n:0,w:0,best:0,kn:{},sw:0,st0:0,day:null,t0:0});
+let SV=S0();try{const q=JSON.parse(localStorage.getItem(KEY)||"null");if(q&&q.look)SV={...S0(),...q};else{const o=JSON.parse(localStorage.getItem("hjm-save1")||"null");if(o&&o.look){SV.look=o.look;SV.name=o.name}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
-const power=st=>STK.reduce((a,k)=>a+st[k]*(k==="pow"?14:12),0),muz=v=>cl((v-2)/18,0,1);
+const dayOf=()=>{const t=today();if(!SV.day||SV.day.d!==t){const r=RS(t);for(let i=0;i<4;i++)r();const a=DAY.map((x,i)=>i),L=[0];a.splice(0,1);while(L.length<3)L.push(a.splice((r()*a.length)|0,1)[0]);SV.day={d:t,L,p:{},g:[]};save()}return SV.day},did=(k,v=1,mx)=>{const D=dayOf();D.p[k]=mx?Math.max(D.p[k]||0,v):(D.p[k]||0)+v};
+/* 打服过的老大：只在旁边看热闹，不进战斗（用户 12-24 19:54 定） */
+const beaten=()=>{const o=[];for(let c=0;c<6;c++)for(let s=0;s<7;s++)if(SV.pr>c*PERC+(s===6?18:s*3+2))o.push(s===6?CITY[c].lord:CITY[c].boss[s]);return o};
+/* 脸上的肿：0–1，放着十分钟自己消 */
+const puffy=()=>cl((SV.sw||0)-(Date.now()-(SV.st0||0))/600000,0,1),setPuff=v=>{SV.sw=cl(v,0,1);SV.st0=Date.now();save()};
+/* ---------- 无尽：三选一 ---------- */
+const BUFF=[["pw","手劲 ＋18%",r=>r.pw+=.18],["hp","回血三成五",(r,A)=>{A.hp=Math.min(A.mx,A.hp+Math.round(A.mx*.35))}],["sg","猫猫拳多一下",r=>r.sg++],["df","少挨 14% 的疼",r=>r.df*=.86],["wn","圈更好点",r=>r.wn+=.03],["sp","每回合多攒精神",r=>r.sp+=7],["sn","多两根零食",r=>r.sn+=2],["vm","打中就回一点血",r=>r.vm+=.05],["ha","哈气多两成",r=>r.ha+=.2]];
