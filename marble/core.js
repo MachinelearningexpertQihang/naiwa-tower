@@ -1,21 +1,21 @@
 /* ===================== 奶蛙弹珠赛跑 · 存档、云存档、参赛者、赔率、结算 ===================== */
-const VER="0.1.1",SKEY="nwmarble1",FREE=5,SN={sp:"速度",wt:"重量",bn:"弹性",st:"耐力"},SKS=["sp","wt","bn","st"];
+const VER="0.1.2",SKEY="nwmarble1",FREE=5,SN={sp:"速度",wt:"重量",bn:"弹性",st:"耐力"},SKS=["sp","wt","bn","st"];
 const NAME={archer:"神射手",bishop:"骸骨主教",coco:"角斗士",frost:"冰霜奶蛙",general:"赤纹将军",hat:"礼帽先生",king:"奶蛙大魔王",kn:"骑士",kungfu:"功夫奶蛙",mg:"魔法师",naiwa:"奶蛙",ninja:"影子忍者",rainbow:"彩虹奶蛙",shield:"盾卫",vamp:"伯爵"},
 /* 对手的长处：加在联赛平均水平上 */
 BIAS={archer:[7,-5,-2,0],bishop:[-3,5,-4,3],frost:[-1,1,6,-5],general:[4,3,-4,-3],hat:[2,-6,7,-2],king:[3,5,0,0],kn:[-6,9,-4,2],kungfu:[-2,-3,8,0],mg:[3,-7,2,4],ninja:[8,-7,3,-4],vamp:[0,-1,-3,8]},RIV=Object.keys(BIAS),
 TIER=["新秀赛","铜杯","银杯","金杯","钻石杯","大师赛","世界杯","宇宙杯"],NEEDP=8,mul=t=>Math.pow(1.9,t),PRZ=[400,200,100],
 COL=[[0xffd21f,0xff9d1f],[0xf0483a,0xffc27a],[0x2f8df0,0xbfe6ff],[0x24b88a,0xd4ffd9],[0x9a4de0,0xffb8f0],[0xff7ab8,0xfff0a8],[0x2b2f3a,0xffd21f],[0xe8eef6,0x8fb6e0]],LOOK=[["naiwa",0],["rainbow",1],["shield",2],["coco",3]];
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()},R10=n=>Math.max(1,Math.round(n/10)*10);
-const defS=()=>({v:1,rev:0,co:0,day:0,free:0,me:{sp:12,wt:12,bn:12,st:12},look:"naiwa",col:0,tier:0,pt:0,n:0,hit:0,champ:0,peak:0,big:0,win1:0,hist:{},next:null,pend:null,coin:0,ml:[],gift:[],tut:0});
+const defS=()=>({v:1,rev:0,co:0,day:0,free:0,me:{sp:12,wt:12,bn:12,st:12},look:"naiwa",col:0,tier:0,pt:0,n:0,hit:0,champ:0,peak:0,big:0,win1:0,hist:{},next:null,pend:null,coin:0,fav:0,ml:[],gift:[],tut:0});
 let S=defS();try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.v===1)S=Object.assign(defS(),o)}catch(e){}
 function save(){S.rev++;S.peak=Math.max(S.peak,S.co);try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}CL.dirty=1}
-function newDay(){const d=today();if(d>S.day){S.day=d;S.free=FREE;save();return 1}return 0}
+function newDay(){const d=today();if(d>S.day){S.day=d;S.free=dayN();save();return 1}return 0}
 const fmt=n=>{n=Math.floor(n);return n>=1e8?(n/1e8).toFixed(n>=1e10?0:2).replace(/\.?0+$/,"")+"亿":n>=1e5?(n/1e4).toFixed(n>=1e6?0:1).replace(/\.0$/,"")+"万":String(n)};
 const fbase=()=>R10(100*mul(S.tier)),cap=()=>R10(2000*Math.pow(2.6,S.tier)),cost=l=>R10(40*Math.pow(1.075,l));
 /* ---------- 云存档：先读再写；次数多的那份算数，领过的、打到的级别只往前 ---------- */
 const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
 const CL={st:"off",dirty:0,last:"",async init(){for(let i=0;i<60&&!window.toy;i++)await new Promise(r=>setTimeout(r,300));coins();if(!window.toy||!toy.getCloudStorage){this.st="none";return}
- for(let t=0;t<4;t++){try{const r=await TO(toy.getCloudStorage(["mb_s"]),8000);let c=null;try{c=JSON.parse(r&&r.mb_s)}catch(e){}if(c&&c.v===1){const m=S,nw=(c.n||0)>m.n||((c.n||0)===m.n&&(c.rev||0)>m.rev);if(nw&&!G.on){S=Object.assign(defS(),c);S.day=Math.max(m.day,c.day||0)}for(const k of["peak","big","champ","hit","coin"])S[k]=Math.max(m[k]||0,c[k]||0);S.ml=[...new Set([...m.ml,...(c.ml||[])])];S.gift=[...new Set([...m.gift,...(c.gift||[])])];if((c.day||0)===m.day&&m.day)S.free=Math.min(m.free,c.free);S.rev=Math.max(m.rev,c.rev||0);newDay();save();if(nw&&!G.on){settleOld();UI.home()}}this.st="on";break}catch(e){await new Promise(r=>setTimeout(r,[2000,6000,15000,1][t]))}}
+ for(let t=0;t<4;t++){try{const r=await TO(toy.getCloudStorage(["mb_s"]),8000);let c=null;try{c=JSON.parse(r&&r.mb_s)}catch(e){}if(c&&c.v===1){const m=S,nw=(c.n||0)>m.n||((c.n||0)===m.n&&(c.rev||0)>m.rev);if(nw&&!G.on){S=Object.assign(defS(),c);S.day=Math.max(m.day,c.day||0)}for(const k of["peak","big","champ","hit","coin","fav"])S[k]=Math.max(m[k]||0,c[k]||0);S.ml=[...new Set([...m.ml,...(c.ml||[])])];S.gift=[...new Set([...m.gift,...(c.gift||[])])];if((c.day||0)===m.day&&m.day)S.free=Math.min(m.free,c.free);S.rev=Math.max(m.rev,c.rev||0);newDay();save();if(nw&&!G.on){settleOld();UI.home()}}this.st="on";break}catch(e){await new Promise(r=>setTimeout(r,[2000,6000,15000,1][t]))}}
  if(this.st!=="on"){this.st="none";return}this.dirty=1;this.up();setInterval(()=>this.up(),15000);addEventListener("pagehide",()=>this.up());document.addEventListener("visibilitychange",()=>document.hidden&&this.up())},
  async up(){if(this.st!=="on"||!this.dirty)return;const s=JSON.stringify(S);if(s===this.last)return;this.dirty=0;try{await TO(toy.setCloudStorage({mb_s:s}),8000);this.last=s}catch(e){this.dirty=1;return}
   for(const[b,v]of[[1,Math.floor(S.peak/100)],[2,S.tier*1000+Math.min(999,S.champ)],[3,Math.round(S.big*100)]])if(v>0&&this["b"+b]!==v)try{await TO(toy.submitScore({board:b,score:Math.min(16777215,v)}),6000);this["b"+b]=v}catch(e){}}};
@@ -27,9 +27,11 @@ function odds(){const N=S.next,id=++OD.job;OD.p=0;if(N.od){OD.p=1;return}const R
  const tick=()=>{if(id!==OD.job)return;const t0=performance.now();while(performance.now()-t0<(G.on?0:9)){if(!Q)Q=PX.race(N.L,r()*2e9|0,"dry");for(let i=0;i<60;i++)PX.step(Q,PX.STP);if(Q.rank.length>=3&&(Q.rank.length===n||Q.t>85||k>=5)){const R=Q.rank;W[R[0]]++;T[R[0]]++;T[R[1]]++;T[R[2]]++;if(k<5)lr.push(R.concat(Q.M.filter(m=>!m.fin).sort((a,b)=>b.s-a.s).map(m=>m.i)));Q=null;if(++k>=RUN)return done()}}OD.p=k/RUN;UI.odp&&UI.odp();setTimeout(tick,8)};
  const done=()=>{N.od=PX.price(N.L,W,T,RUN);
   N.L.forEach((b,i)=>{if(!S.hist[b.k])S.hist[b.k]=lr.map(R=>R.indexOf(i)+1)});save();OD.p=1;UI.odp&&UI.odp()};setTimeout(tick,30)}
-/* 给我们视频投过的硬币：每枚全属性 +1，最多 4（只加我的弹珠；照样算进运气六成的封顶里） */
-const CV=["BV1vNSAzgEPR","BV1bcmUzXEeJ"],CMAX=4,mine=()=>{const o={k:"me"};SKS.forEach(k=>o[k]=S.me[k]+S.coin);return o};
-async function coins(){const t=window.toy;if(!t||!t.getVideoUserActions)return null;try{const r=await TO(t.getVideoUserActions({videos:CV.map(b=>({bvid:b}))}),7000);let n=0,ok=0;for(const v of(r&&r.items)||[])if(v.status==="ok"){ok=1;n+=Math.max(0,+v.coinCount||0)}if(!ok)return null;n=Math.min(CMAX,n);if(n>S.coin){S.coin=n;relist();save();CL.up();return 1}return 0}catch(e){return null}}
+/* 宣传片的投币和收藏（用户 12-23 23:52 定，只认宣传片这一条）：每枚硬币全属性 +1，最多 +2；收藏了每天多送 2 颗免费弹珠。
+   宣传片发布后把 BV 号填进 PV；没填之前先用下面这条老视频顶着 */
+const PV="",CV=PV||"BV1vNSAzgEPR",CMAX=2,FAV=2,dayN=()=>FREE+(S.fav?FAV:0),mine=()=>{const o={k:"me"};SKS.forEach(k=>o[k]=S.me[k]+S.coin);return o};
+/* 返回 null 查不到，否则是这次新到手的东西 */
+async function coins(){const t=window.toy;if(!t||!t.getVideoUserActions)return null;try{const r=await TO(t.getVideoUserActions({videos:[{bvid:CV}]}),7000),v=((r&&r.items)||[])[0];if(!v||v.status!=="ok")return null;const n=Math.min(CMAX,Math.max(0,+v.coinCount||0)),g=[];if(n>S.coin){S.coin=n;relist();g.push(`全属性 +${n}`)}if(v.favorited&&!S.fav){S.fav=1;S.free+=FAV;g.push(`免费弹珠 +${FAV}，以后每天都多送 ${FAV} 颗`)}if(g.length){save();CL.up()}return g.join("，")}catch(e){return null}}
 /* 我的弹珠变了：下一场名单跟着变，赔率重算 */
 function relist(){const N=S.next;if(!N||S.pend)return;Object.assign(N.L[N.L.length-1],mine());N.od=null;OD.job++;clearTimeout(relist.t);relist.t=setTimeout(odds,700)}
 const nm=k=>k==="me"?"我的弹珠":NAME[k],hk=k=>k==="me"?S.look:k,hc=k=>k==="me"?COL[S.col]:HC[k];
