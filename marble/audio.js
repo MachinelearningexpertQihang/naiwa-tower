@@ -2,17 +2,17 @@
    合成音效 + 奶蛙语音（vox.js 里的 mp3：笑声、「安迪」） */
 const pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 /* ---------- 声音：合成音效 + 奶蛙语音（vox.js 里的 mp3） ---------- */
-const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwtennis-mute")}catch(e){return false}})(),
+const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwmarble-mute")}catch(e){return false}})(),
  unlock(){if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume();return}try{this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=.8;this.master.connect(this.ctx.destination);this.sfx=this.ctx.createGain();this.sfx.gain.value=this.sfxVol;this.sfx.connect(this.master);setTimeout(()=>this.smpLoad(),0);this.loadVox()}catch(e){}},
  loadVox(){const V=window.__PV||{};for(const k in V){try{const b=Uint8Array.from(atob(V[k]),c=>c.charCodeAt(0)).buffer;this.ctx.decodeAudioData(b,d=>{this.bufs[k]=d},()=>{})}catch(e){}}},
  ok(){return this.ctx&&!this.mute},
  tone(f,d,type="square",v=.15,t0=0,slide=0){if(!this.ok())return;const c=this.ctx,t=c.currentTime+t0,o=c.createOscillator(),gn=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn);gn.connect(this.sfx);o.start(t);o.stop(t+d+.02)},
  noise(d,v=.2,t0=0,f=2000,q=1,type="bandpass",f2){if(!this.ok())return;const c=this.ctx,t=c.currentTime+t0,n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q;const gn=c.createGain();gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(gn);gn.connect(this.sfx);s.start(t)},
  /* ---------- 背景音乐：合成的 lo-fi 小店循环（84 BPM） ---------- */
- bgOn:false,bgMode:"shop",
+ bgOn:false,bgMode:"hall",
  /* 音量：音乐、音效分开（设置里调，存在本机） */
- ...(()=>{let v={m:.42,s:.85};try{Object.assign(v,JSON.parse(localStorage.getItem("nwtennis-vol")||"{}"))}catch(e){}return{bgVol:v.m,sfxVol:v.s}})(),
- setVol(m,s){if(m!=null)this.bgVol=m;if(s!=null)this.sfxVol=s;try{localStorage.setItem("nwtennis-vol",JSON.stringify({m:this.bgVol,s:this.sfxVol}))}catch(e){}if(this.ctx){if(this.bg)this.bg.gain.setTargetAtTime(this.mute?0:this.bgVol,this.ctx.currentTime,.1);if(this.sfx)this.sfx.gain.setTargetAtTime(this.sfxVol,this.ctx.currentTime,.05)}},
+ ...(()=>{let v={m:.42,s:.85};try{Object.assign(v,JSON.parse(localStorage.getItem("nwmarble-vol")||"{}"))}catch(e){}return{bgVol:v.m,sfxVol:v.s}})(),
+ setVol(m,s){if(m!=null)this.bgVol=m;if(s!=null)this.sfxVol=s;try{localStorage.setItem("nwmarble-vol",JSON.stringify({m:this.bgVol,s:this.sfxVol}))}catch(e){}if(this.ctx){if(this.bg)this.bg.gain.setTargetAtTime(this.mute?0:this.bgVol,this.ctx.currentTime,.1);if(this.sfx)this.sfx.gain.setTargetAtTime(this.sfxVol,this.ctx.currentTime,.05)}},
  /* 切换曲子：shop 小店 lo-fi / duel 对战 */
  /* 曲目：店铺三首轮换（圣诞期间多一首铃儿响叮当），拆包、交易所、擂台大厅、对战、擂主战各一首 */
  /* 2.3 对战曲的主旋律：两个轻微跑调的锯齿波 + 方波低八度，低通滤波，颤音 + 老磁带那样的慢摇晃 */
@@ -73,7 +73,7 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwtennis
     this.bgStep++;this.bgT+=spb;if(this.bgStep>=256)this.shopNext()}this.bgTimer=setTimeout(tick,90)};tick()},
  bgmStop(){this.bgOn=false;clearTimeout(this.bgTimer);if(this.bg)this.bg.gain.setTargetAtTime(0,this.ctx.currentTime,.3)},
  duck(sec=2){if(!this.bg)return;const c=this.ctx,g=this.bg.gain;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(.04,c.currentTime,.05);g.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime+sec,.6)},
- setMute(m){this.mute=m;try{localStorage.setItem("nwtennis-mute",m?"1":"")}catch(e){}if(this.bg)this.bg.gain.setTargetAtTime(m?0:this.bgVol,this.ctx.currentTime,.1)},
+ setMute(m){this.mute=m;try{localStorage.setItem("nwmarble-mute",m?"1":"")}catch(e){}if(this.bg)this.bg.gain.setTargetAtTime(m?0:this.bgVol,this.ctx.currentTime,.1)},
  /* ---------- 采样引擎（做法和奶蛙之塔一样） ----------
    采样每种有多个变体轮着放，音高微微浮动；同一个声音 30 毫秒内最多叠两层；带一点小混响；
    乐器采样按 MIDI 音高弹（就近取样再变速） */
@@ -100,6 +100,12 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwtennis
 
 /* ---------- 曲库（8 步一小节；旋律里 0 休止、-1 延长） ---------- */
 AU.SONGS={
+ /* 奶蛙弹珠赛跑：大厅，钢鼓 + 拨弦，轻快 */
+ hall:{bpm:118,sw:.06,ch:[[60,64,67],[57,60,64],[53,57,60],[55,59,62],[60,64,67],[52,55,59],[53,57,60],[55,59,62]],bs:[36,33,41,43,36,40,41,43],bp:[0,null,7,null,12,null,7,null],bd:1.1,bv:.16,ci:"pizzicato_strings",cp:[2,3,6],cd:.5,cv:.2,mi:"steel_drums",mv:.3,mi2:"vibraphone",mo2:0,mv2:.36,
+  mel:[[67,0,72,0,76,-1,74,72],[69,-1,72,0,76,0,0,0],[77,0,76,0,72,-1,69,72],[74,-1,-1,0,71,72,74,0],[79,0,76,0,72,-1,74,76],[71,-1,74,0,79,0,76,0],[77,76,72,0,69,0,72,74],[71,-1,74,-1,67,0,0,0]],dr:{k:"x..x..x.",s:"..x...x.",h:"xoxoxoxo",w:"x..x..x."}},
+ /* 比赛：E 小调快跑，定音鼓推着走，小号吹主题 */
+ race:{bpm:158,ch:[[52,55,59,64],[48,52,55,60],[50,54,57,62],[47,51,54,59],[52,55,59,64],[55,59,62,67],[48,52,55,60],[47,51,54,59]],bs:[40,36,38,35,40,43,36,35],bp:[0,0,12,0,0,12,0,7],bd:.75,bv:.17,pad:"string_ensemble_1",pv:.1,ci:"pizzicato_strings",cp:[0,2,3,6],cd:.45,cv:.18,mi:"trumpet",mv:.3,mi2:"string_ensemble_1",mo2:12,mv2:.2,tp:"x..x..x.",
+  mel:[[76,-1,0,71,76,-1,79,-1],[79,-1,76,-1,72,-1,0,0],[74,-1,0,69,74,-1,78,-1],[75,-1,-1,-1,71,0,71,0],[76,-1,79,-1,83,-1,-1,81],[79,-1,-1,74,0,74,76,79],[79,-1,76,-1,72,-1,74,76],[75,-1,-1,-1,78,-1,83,-1]],dr:{k:"x.x.x.x.",s:"..x...xo",h:"xxxxxxxx"}},
  /* 爵士小店：颤音琴 + 电钢琴，摇摆 */
  jazz:{bpm:96,sw:.3,ch:[[53,57,60,64],[54,57,60,62],[55,58,62,65],[52,55,58,60],[55,57,60,64],[54,57,60,62],[55,58,62,65],[53,57,60,62]],bs:[29,26,31,24,33,26,31,24],
   bp:[0,null,4,null,7,null,9,null],bd:1.8,bv:.15,ci:"electric_piano_1",cp:[1,5],cd:1.2,cv:.16,mi:"vibraphone",mv:.4,mi2:"electric_piano_1",mo2:0,mv2:.34,
