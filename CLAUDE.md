@@ -96,7 +96,7 @@
 ## 待办
 - **交分失败不补交的老毛病**（12-24 查出）：数字门 2、网球、大乱斗的 up() 还是先记 last 再交分，失败要等下次存档才补，下次发版照 shengsi/src/net.js 的 up() 改。
 - **知识库**：已建 `知识库/`（12-24），新坑和每款的迭代往里加；skill 改动已发给用户，存没存不知道，备份在 知识库/skill-naiwa-studio.md。
-- **哈基米视频**：分镜 promo/hajimi/ 写好，还没出成片；用户 23:01 要先发一版没人声、有字幕的。
+- **哈基米视频**：横屏 37.8 秒已出，naiwa 11-20/hajimi-trailer.mp4（带合成人声，等用户听）和 hajimi-trailer-no-voice.mp4（只有字幕），各带 -720p；工程 promo/hajimi/（film.cjs 拍、tts.py 配音、mix.py 合成）。发布后把 BV 号填进哈基米和三连门。
 - **成就：每个游戏都要有（用户 12-24 00:30）**。勇者之歌已做（src/ach.js，可照抄）；修仙传 1.2.1 已补，其余游戏下次发版补。
 - **弹珠赛跑宣传片**：12-24 已出，竖屏 33 秒，naiwa 11-20/naiwa-marble-trailer.mp4，工程 promo/marble/（shots.cjs 分镜，film.cjs p 预览 / r 镜号 渲染 / e 音效时刻，music.py，mix.py）。已发布 BV16BStz9ErC，0.2.2 已填好打包；已上线，游戏厅 5.8 已填。
 - **奶蛙音游（用户 12-23 23:39 提出，探讨中，别自己开工）**：docs/奶蛙音游.md。
