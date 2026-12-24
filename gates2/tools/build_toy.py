@@ -11,7 +11,7 @@ for m in re.finditer(r'@font-face\{([^}]*)\}',css):
 D='/tmp/gates2_dist';shutil.rmtree(D,ignore_errors=True);os.makedirs(D+'/fonts')
 for f in fs:shutil.copy('fonts/'+f,D+'/fonts')
 open(D+'/fonts.css','w',encoding='utf8').write('\n'.join(keep))
-for f in T+['audio.js','sx.js','three.min.js','frogmesh.js','frog.js','lod.js','zanshang.jpg']:shutil.copy(f,D)
+for f in T+['audio.js','sx.js','three.min.js','frogmesh.js','frog.js','lod.js']:shutil.copy(f,D)
 shutil.copytree('img',D+'/img');os.makedirs('download',exist_ok=True);o=f'download/naiwa-gates2-v{V}.zip'
 with zipfile.ZipFile(o,'w',zipfile.ZIP_DEFLATED) as z:
     for r,_,q in os.walk(D):

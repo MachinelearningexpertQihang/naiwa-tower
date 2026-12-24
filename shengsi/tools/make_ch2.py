@@ -5,7 +5,7 @@ Q=lambda n,a,q=86:cv2.imwrite('assets/hd/'+n+'.webp',a,[cv2.IMWRITE_WEBP_QUALITY
 for n in 'lava gears arena low3 castle gate dream sky final'.split():
     a=cv2.imread(I+'bg/'+n+'.jpg');Q('bg_'+n,a,78)
 s=open('src/pupdata.js',encoding='utf8').read();J=json.loads(s[s.index('{'):s.rindex('}')+1])
-O=dict(default=['armF','body','jaw','armN'],dragon=['wing','armF','body','jaw','armN'],hat=['wing','armF','body','jaw','armN'],bishop=['wing','armF','body','jaw','armN'],fallen=['wing','armF','body','jaw','armN'])
+O=dict(default=['armF','body','jaw','armN'],gdragon=['wing','armF','body','jaw','armN'],hat=['wing','armF','body','jaw','armN'],bishop=['wing','armF','body','jaw','armN'],fallen=['wing','armF','body','jaw','armN'])
 T=[]
 def comp(k):
     D=J[k];im=cv2.imread(f'assets/pup/{k}.webp',-1);C=np.zeros((D['h'],D['w'],4),np.float32)
@@ -13,7 +13,7 @@ def comp(k):
         if n not in D['p']:continue
         x,y,w,h,dx,dy=map(int,D['p'][n]);p=im[y:y+h,x:x+w].astype(np.float32);x0,y0=max(0,-dx),max(0,-dy);p=p[y0:,x0:];dx,dy=max(0,dx),max(0,dy);p=p[:C.shape[0]-dy,:C.shape[1]-dx];R_=C[dy:dy+p.shape[0],dx:dx+p.shape[1]];a=p[...,3:]/255.;b=R_[...,3:]/255.;o=a+b*(1-a);R_[...,:3]=(p[...,:3]*a+R_[...,:3]*b*(1-a))/np.maximum(o,1e-4);R_[...,3:]=o*255
     C=np.clip(C,0,255).astype(np.uint8);n,l,st,_=cv2.connectedComponentsWithStats((C[...,3]>30).astype(np.uint8));big=[i for i in range(1,n) if st[i,4]>260];C[...,3]*=np.isin(l,big).astype(np.uint8);ys,xs=np.where(C[...,3]>30);C=C[ys.min():ys.max()+1,xs.min():xs.max()+1];s=430/C.shape[0];return cv2.resize(C,None,fx=s,fy=s,interpolation=cv2.INTER_AREA)
-P=[(k,comp(k)) for k in 'lava general time plague snake fist dragon hat count bishop witch four fallen king curser archer shield twinw twinb'.split()];D_=dict(P)
+P=[(k,comp(k)) for k in 'lava general time plague snake fist dragon hat count bishop witch four fallen king curser pirate gdragon archer shield twinw twinb'.split()];D_=dict(P)
 def duo(a,b,ov=.62):
     b=b[:,::-1] if 0 else b;h=430;w=int(a.shape[1]*ov)+b.shape[1];C=np.zeros((h,w,4),np.uint8)
     for im,x in((b[:,::-1],0),(a,w-a.shape[1])):

@@ -8,7 +8,7 @@ let R=null;
 function newRunState(){R={fight:1,cur:"brock",fmods:[null],mods:{},maxhp:3,weps:["pea"],ex0:0,b:{},sup:"beam",quip:pick(QUIPS),deadLine:"",last:null,picks:[],lost:0}}
 const _bl=buildLoadout;buildLoadout=function(){SAVE.bless=[];_bl();R.maxhp=DF().hp+(SAVE.eq.charm==="heart"?1:0)};
 function startFight(key){key=key||R.cur;R.cur=key;const S=STAGES[key];PB.length=0;EB.length=0;FX.length=0;CAM.x=0;CAM.W=0;CAM.auto=0;hMix={};S.init(null);if(key==="sea"){B.max=Math.round(2000*DF().bh);B.hp=B.max;B.spd=DF().sp}
- buildLoadout();P=newPlayer(R);P.x=S.px||(S.kind==="run"?60:TOUCH.on?110:70);P.y=FLOOR;R.quip=pick(QUIPS);G.mode="intro";G.mt=0;G.fightT=0;G.say=null;G.sayPh=1;G.rd=G.gd=0;const v=S.voice;if(v)setTimeout(()=>vox(v[0],v[1],.85),700);MUS.set(S.song||"sea",1);MENU.i=0}
+ buildLoadout();P=newPlayer(R);P.x=S.px||(S.kind==="run"?60:TOUCH.on?110:70);P.y=FLOOR;R.quip=S.quip||pick(QUIPS);G.mode="intro";G.mt=0;G.fightT=0;G.say=null;G.sayPh=1;G.rd=G.gd=0;const v=S.voice;if(v)setTimeout(()=>vox(v[0],v[1],.85),700);MUS.set(S.song||"sea",1);MENU.i=0}
 function playerDie(){G.mode="dead";G.mt=0;R.deadLine=pick(DEAD_LINES);SFX.die();MUS.set("none");MENU.i=0;slowmo(.3,.6)}
 function winFight(){const k=R.cur,S=STAGES[k],st=P.stats,time=G.fightT,gr=gradeOf(st,time,P.hp),pg=PG(),lines=[];let c=0;const first=!pg[k],was3=dfOpen(2),was4=dfOpen(3);if(first){c+=S.kind?1:3;lines.push((S.kind?"头一回闯过去":"头一回打赢")+"：奶蛙币 +"+c)}if(!pg[k]||GRK.indexOf(gr.gr)>GRK.indexOf(pg[k]))pg[k]=gr.gr;SAVE.cleared[k]=1;SAVE.coins+=c;NET.win(k,time);if(S.kind==="run")lines.push(`路上捡到奶蛙币 ${RG.coins.filter(q=>q.got).length}/5`);
  if(k==="king"){if(!was3&&dfOpen(2))lines.push("「困难」开了：每座岛多一段「那一晚」");if(!was4&&dfOpen(3))lines.push("「恶魔」开了：这一次，他不坐")}else if(k==="thunder"&&first&&SAVE.o2!==undefined&&!SAVE.sh2){SAVE.sh2=1;lines.push("商人那里来了新货")}saveMeta();
@@ -21,7 +21,7 @@ function beginGame(){SAVE.talked.andi=1;if(!SAVE.seen0){startTale(TALE0,()=>star
 
 function step(dt){G.mt+=dt;
  switch(G.mode){
-  case"title":{const r=menuInput();if(r===0){beginGame();vox("andi",.8)}else if(r===1)go("help");else if(r>1)NET.page(["mail","rank","zan"][r-2]);break}
+  case"title":{const r=menuInput();if(r===0){beginGame();vox("andi",.8)}else if(r===1)go("help");else if(r>1)NET.page(["mail","rank"][r-2]);break}
   case"tale":taleStep(dt);break;case"load":case"wait":case"page":break;case"voy":voyStep(dt);break;case"horn":hornStep(dt);fxUpdate(dt);break;case"scene":sceneStep(dt);break;case"chart":chartStep(dt);break;
   case"diff":{if(PR.l||PR.r){MENU.i=(MENU.i+(PR.r?1:3))%4;SFX.ui()}const r=menuInput();if(PR.back&&SAVE.seen0)mapEnter();else if(r>=0){if(dfOpen(r)){SAVE.diff=r;saveMeta();CM.last="";mapEnter()}else SFX.tele()}break}
   case"help":if(PR.jump||PR.start||PR.back||TAP){TAP=null;consume("jump");go("title")}break;

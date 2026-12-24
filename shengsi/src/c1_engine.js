@@ -23,10 +23,10 @@ function gPup(ctx,key,p,o){const C=GP[key],D=PUPD[key];if(!C||!D||!PUP)return;{c
   const L=lg(X,Y);return[L[0],L[1]+p.y*s*(1-sst(hy,H,y)*.0)]};
  const at=(A,f)=>{const q=B_(A[0]*s,A[1]*s),dx=q[0]-A[0]*s,dy=q[1]-A[1]*s;return(x,y)=>{const r=f(x,y);return[r[0]+dx,r[1]+dy]}},S=a=>[a[0]*s,a[1]*s];
  const arm=(L,a,b,l)=>at(L.A,limb2(S(L.A),S(L.B),-d*a,-d*b,{w:L.w*s,end:S(L.end),len:l}));
- const fn={body:B_};const nq=C.nq||1,N1=C.N&&C.N.part?Math.abs(p.n1)*.3:p.n1<0?p.n1*nq:p.n1*(nq<1?.2:1),N2=C.N&&C.N.part?Math.abs(p.n2)*.3:p.n1<0?p.n2*nq:p.n2;if(C.N)fn[C.N.part||"armN"]=arm(C.N,N1+p.lean*.4,N2,o.noGlove?.16:p.nl);if(C.F)fn.armF=arm(C.F,p.f1+p.lean*.4,p.f2,p.fl);
+ const fn={body:B_};const nq=C.nq||1,N1=C.N&&C.N.part?Math.abs(p.n1)*.3:p.n1<0?p.n1*nq:p.n1*(nq<1?.2:1),N2=C.N&&C.N.part?Math.abs(p.n2)*.3:p.n1<0?p.n2*nq:p.n2;if(C.N&&C.N.sw)/* 握着长家伙的手：整条转，不弯，抬手时刀尖往上 */fn.armN=arm(C.N,(p.n1<0?p.n1*C.N.sw:p.n1*-.5)+p.lean*.3,0,1);else if(C.N)fn[C.N.part||"armN"]=arm(C.N,N1+p.lean*.4,N2,o.noGlove?.16:p.nl);if(C.F)fn.armF=arm(C.F,p.f1*(C.fq||1)+p.lean*.4,p.f2,p.fl);
  if(C.jaw&&C.jaw[2])fn.jaw=(x,y)=>B_(x,y+p.jaw*C.md*s*sst(C.jaw[0]*s-2,(C.jaw[0]+C.jaw[2]*.5)*s,y));if(C.wing)fn.wing=at(C.wing,(x,y)=>rotA(x,y,C.wing[0]*s,C.wing[1]*s,-d*p.wing));
  if(C.lid)fn.lid=(x,y)=>{const A=S(C.lid[0]),q=B_(...A),r=rotA(x,y-p.ly*s,A[0],A[1],p.lid);return[r[0]+q[0]-A[0],r[1]+q[1]-A[1]]};
- const hide=o.hide||{};PUP.draw(ctx,key,C.order.filter(n=>!hide[n]),fn,{...o,face:-d*(o.dir||1),rot:p.rot*(1),cx:hx,over:c=>{if(C.mouth)maw(c,B_,s,C.mouth,p.jaw,C.md*1.05);if(o.over)o.over(c,fn,s,B_)}})}
+ const hide=o.hide||{};PUP.draw(ctx,key,C.order.filter(n=>!hide[n]),fn,{...o,face:-d*(o.dir||1),rot:p.rot*(1),cx:hx,over:c=>{if(C.mouth)maw(c,B_,s,C.mouth,p.jaw,C.md*1.05);if(o.over)o.over(c,fn,s,B_);if(o.lk&&!hide.body)lookOver(c,s,B_,o.lk,key)}})}
 /* ---------- 姿势 ---------- k 弹簧硬度，z 阻尼（小=弹得多） */
 const PS={idle:{k:70,z:.7},roar:{lean:-.14,hr:-.3,sy:1.07,sx:.97,n1:-1.5,n2:-.75,f1:.8,f2:.6,jaw:1,wing:.35,lid:-.7,ly:-14,k:260,z:.45},
  wind:{lean:-.26,hr:.06,sy:.93,sx:1.05,n1:-1.5,n2:-.4,f1:.5,f2:.3,wing:-.2,lx:6,k:110,z:.75},throw:{lean:.34,hr:-.1,sy:1.02,n1:.95,n2:.15,nl:1.22,f1:-.7,jaw:1,wing:.25,k:620,z:.42},
@@ -68,8 +68,8 @@ const _phaseTo=phaseTo;phaseTo=function(n){if(B.D){B.phase=n;B.state="trans";B.t
 function madGo(){EB.length=0;B.wind=0;ST.spot=null;B.curl=0;B.fly=0;SFX.roar();shake(14);flash(.7,"#ff2a3a");slowmo(.25,.6);hitstop(.25);G.say={s:STAGES[B.id].lines.mad||"还没完。",t:2.4};MUS.set("fight",3);if(B.D){B.state="trans";B.co=null;B.tw=null;B.hide={};B.gone=0;B.alpha=1;B.touch=1;B.w=0;B.pose("roar");B.co=function*(b){if(b.y<FLOOR&&!b.D.fly)b.move(b.x,FLOOR,.4);yield 1.7}(B)}else B.cd=1.2}
 /* ---------- 画首领 ---------- */
 function c1BossDraw(){const b=B,D=b.D;if(D.under)D.under(b);if(b.gone)return;const T_=b.state==="trans",fl=b.dead&&Math.floor(G.t*18)%3===0?[1,1,1,.8]:b.hit>0&&!b.dead?[1,1,.9,.2]:b.mad?[1,.1,.1,.12+.08*Math.sin(G.t*9)]:null,sh=b.dead||T_?Math.sin(G.t*70)*1.8:0;g.save();g.globalAlpha=(b.dead?clamp(1-(b.koT-2.1),0,1):1)*b.alpha;const a=g.globalAlpha,q=clamp(1-(FLOOR-b.y)/170,.15,1);g.globalAlpha=a*.5*q;oval(b.x,FLOOR+3,b.D.w*.62*(b.h/D.h)*(1.4-q*.4),7*q,0,"#02060c");g.globalAlpha=a;
- glow(b.x,b.y-b.h*.5,b.h*.85,b.mad?"#ff3040":D.c,b.mad?.34:.2);if(D.pre)D.pre(b);for(const t of b.trail||[]){g.globalAlpha=a*.3*(1-t.t/.22);gPup(g,b.skin||D.key,t.q,{x:t.x,y:t.y+4,h:b.h,dir:t.d,flash:[...hexF(D.c),.9],res:HS*.5})}g.globalAlpha=a;
- if(b.mate)mateDraw(b);gPup(g,b.skin||D.key,poseOut(b),{mul:b.mul,x:b.x+sh,y:b.y+4,h:b.h,dir:b.dir,flash:fl,res:HS*1.15,hide:b.hide,noGlove:b.glove,over:D.over?(c,f,s,B_)=>D.over(b,c,f,s,B_):null});if(D.post)D.post(b);g.restore()}
+ glow(b.x,b.y-b.h*.5,b.h*.85,b.mad?"#ff3040":D.c,b.mad?.34:.2);if(D.pre)D.pre(b);aura(b);for(const t of b.trail||[]){g.globalAlpha=a*.3*(1-t.t/.22);gPup(g,b.skin||D.key,t.q,{x:t.x,y:t.y+4,h:b.h,dir:t.d,flash:[...hexF(D.c),.9],res:HS*.5})}g.globalAlpha=a;
+ if(b.mate)mateDraw(b);gPup(g,b.skin||D.key,poseOut(b),{lk:b.skin?null:b.lk,mul:b.mul,x:b.x+sh,y:b.y+4,h:b.h,dir:b.dir,flash:formFlash(b,fl),res:HS*1.15,hide:b.hide,noGlove:b.glove,over:D.over?(c,f,s,B_)=>D.over(b,c,f,s,B_):null});auraF(b);if(D.post)D.post(b);g.restore()}
 const hexF=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
 function trailOn(b,dt){b.trail=b.trail||[];b.tt=(b.tt||0)+dt;for(const t of b.trail)t.t+=dt;b.trail=b.trail.filter(t=>t.t<.22);if(b.fast&&b.tt>.045){b.tt=0;b.trail.push({x:b.x,y:b.y,d:b.dir,t:0,q:poseOut(b)})}}
 /* ============ 招式零件 ============ */

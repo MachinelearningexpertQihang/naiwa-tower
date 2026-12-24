@@ -18,17 +18,18 @@ static float ridge(float x,float y,int o){float s=0,a=.5;for(int i=0;i<o;i++){fl
 #define MH 208
 #define EL .80f
 static float SE,CE;
-enum{PORT,LOTUS,WOOD,BELL,TEA,ROAD,ICE,RIDGE,STORM,VOLC,LROCK,GEAR,TOXR,MUSH,DOJO,SIEGE,FORGE,CASTLE,CROCK,GRAVE,SROCK,MIRROR,STAIR,SKY,FINAL,NI};static int CH=1;
+enum{PORT,LOTUS,WOOD,BELL,TEA,ROAD,ICE,RIDGE,STORM,COVE,VOLC,LROCK,GEAR,TOXR,MUSH,DOJO,SIEGE,FORGE,NEST,CASTLE,CROCK,GRAVE,SROCK,MIRROR,STAIR,SKY,FINAL,NI};static int CH=1;
 /* 岛心：屏幕坐标（海图像素），半径 */
-static float C[NI][3]={{66,146,35},{190,98,51},{294,160,27},{398,96,46},{534,142,55},{648,82,28},{770,140,58},{888,82,30},{1024,134,61},
- /* 第二章 */{150,112,58},{282,166,28},{404,98,52},{522,164,28},{644,104,55},{780,150,48},{892,86,36},{1034,132,60},
+static float C[NI][3]={{66,146,35},{190,98,51},{294,160,27},{398,96,46},{534,142,55},{648,82,28},{770,140,58},{888,82,30},{1024,134,61},{378,172,15},
+ /* 第二章 */{150,112,58},{282,166,28},{404,98,52},{522,164,28},{644,104,55},{780,150,48},{892,86,36},{1034,132,60},{912,166,22},
  /* 第三章 */{126,120,56},{252,72,28},{372,138,54},{492,78,28},{608,136,52},{722,74,28},{836,128,52},{1010,118,64}};
-static const int CR[4][2]={{0,0},{PORT,STORM},{VOLC,FORGE},{CASTLE,FINAL}};
+static const int CR[4][2]={{0,0},{PORT,COVE},{VOLC,NEST},{CASTLE,FINAL}};
 static float CX[NI],CZ[NI],R[NI];
 #define HS_ 2
 static float *HF;static unsigned char *MT;static int HX,HZ;
 static inline float hraw(float x,float z){float fx=x*HS_,fz=z*HS_;int i=fx,j=fz;if(i<0||j<0||i>=HX-1||j>=HZ-1)return -14;fx-=i;fz-=j;float*p=HF+j*HX+i;return p[0]*(1-fx)*(1-fz)+p[1]*fx*(1-fz)+p[HX]*(1-fx)*fz+p[HX+1]*fx*fz;}
-static float isle(int k,float x,float z,float*dn){float dx=(x-CX[k])/1.22f,dz=(z-CZ[k])/1.02f,d=sqrtf(dx*dx+dz*dz),a=atan2f(dz,dx);float w=(fbm(x*.045f+k*9,z*.045f,4)-.47f)*R[k]*1.05f+sinf(a*3+k*2)*R[k]*.07f+(fbm(x*.16f,z*.16f+k*5,3)-.45f)*R[k]*.22f;*dn=d/R[k];return R[k]-d+w;}
+/* 支线两座岛是后加的，别的岛的形状不能跟着变 */static inline int KN(int k){return k==COVE?41:k==NEST?47:k-(k>COVE)-(k>NEST);}
+static float isle(int k,float x,float z,float*dn){float dx=(x-CX[k])/1.22f,dz=(z-CZ[k])/1.02f,d=sqrtf(dx*dx+dz*dz),a=atan2f(dz,dx);float w=(fbm(x*.045f+KN(k)*9,z*.045f,4)-.47f)*R[k]*1.05f+sinf(a*3+KN(k)*2)*R[k]*.07f+(fbm(x*.16f,z*.16f+KN(k)*5,3)-.45f)*R[k]*.22f;*dn=d/R[k];return R[k]-d+w;}
 static float height(float x,float z,int*id){float best=-1e9;int b=0;float dn=0,bd=9;for(int k=0;k<NI;k++){float dx=x-CX[k],dz=z-CZ[k];if(dx*dx+dz*dz>R[k]*R[k]*7)continue;float m=isle(k,x,z,&dn);if(m>best){best=m;b=k;bd=dn;}}
  *id=b;if(best<-60)return -14-3*fbm(x*.03f,z*.03f,3);float m=best;float h;float n=fbm(x*.07f,z*.07f,5),n2=fbm(x*.25f,z*.25f,4);
  if(m<0)h=-14*(1-expf(m*.055f))-2*n*ss(0,-20,m);else h=ss(0,9,m)*2.6f+m*.06f;
@@ -36,7 +37,7 @@ static float height(float x,float z,int*id){float best=-1e9;int b=0;float dn=0,b
   case TEA:h+=in*(3+3*n);{/* 台地 */float t=ss(8,26,m)*4.5f;h+=t*ss(.42f,.5f,n);}break;case ROAD:h+=in*(6+12*ridge(x*.06f,z*.06f,4));break;
   case ICE:{float p=ridge(x*.034f+4,z*.034f,6);float e=ss(6,40,m);h+=e*(10+58*p*p)*(.45f+.75f*ss(10,-22,z-CZ[b]));}break;case RIDGE:{float p=ridge(x*.055f,z*.055f+9,5);h+=ss(2,20,m)*(8+42*p*p);}break;
   case VOLC:{float dx=x-CX[b]-4,dz=z-CZ[b]+6,q=sqrtf(dx*dx+dz*dz);float c=expf(-q*q/680)*52;if(q<13)c=fminf(c,30+q*1.15f);float p=ridge(x*.05f,z*.05f,5);h+=ss(2,22,m)*(4+15*p*p)+c*ss(4,24,m);}break;
-  case LROCK:case SROCK:case CROCK:{float p=ridge(x*.06f+b,z*.06f,5);h+=ss(1,16,m)*(5+28*p*p);}break;case GEAR:h+=in*(3+3*n);{float t=ss(10,24,m)*3.5f;h+=t*ss(.4f,.48f,n);}h+=ss(4,20,m)*2*sinf(x*.35f+n*9)*.4f;break;
+  case LROCK:case SROCK:case CROCK:case NEST:{float p=ridge(x*.06f+KN(b),z*.06f,5);h+=ss(1,16,m)*(5+28*p*p);}break;case GEAR:h+=in*(3+3*n);{float t=ss(10,24,m)*3.5f;h+=t*ss(.4f,.48f,n);}h+=ss(4,20,m)*2*sinf(x*.35f+n*9)*.4f;break;
   case TOXR:case MUSH:{float c=ss(.45f,.6f,fbm(x*.05f+7,z*.05f,4));h+=in*(3+6*n)+ss(8,26,m)*7*c;}break;case DOJO:h+=in*3+ss(8,14,m)*3+ss(18,22,m)*3+ss(27,31,m)*3;break;case SIEGE:h+=in*(4+7*n);break;
   case FORGE:{float p=ridge(x*.045f+5,z*.045f,6);h+=ss(3,22,m)*(6+30*p*p)*ss(.18f,.6f,bd)+ss(4,20,m)*6;}break;case CASTLE:{float dx=x-CX[b],dz=z-CZ[b]+5,q=sqrtf(dx*dx*.7f+dz*dz);float p=ridge(x*.06f,z*.06f+3,5);h+=ss(3,20,m)*(5+10*p)+ss(30,17,q)*13;}break;
   case GRAVE:h+=in*(3+7*n);break;case MIRROR:h=fminf(h,1.2f)+ss(6,9,m)*2.2f+ss(16,19,m)*2.2f;break;case STAIR:h+=in*2;break;case SKY:h+=in*(3+5*n);break;
@@ -73,10 +74,12 @@ static void build1(void){
  /* 贡道：断桥 */x=CX[ROAD];z=CZ[ROAD];for(int i=-7;i<=7;i++){float X=x+i*7,H=hraw(X,z+6);if(i==2||i==-4)continue;put(0,9,X,10+ (i==3?-1.5f:0),z+6,3.7f,.8f,2.4f,0);if(i%2==0)put(0,9,X,-10,z+6,1.3f,10.4f,1.9f,0);}
  /* 极光岛：冰晶、王座塔 */x=CX[ICE];z=CZ[ICE];for(int i=0;i<34;i++){float a=h2(i,41)*6.28f,d=(.45f+.55f*h2(i,42))*R[ICE],X=x+cosf(a)*d*1.2f,Z=z+sinf(a)*d*.95f,H=hraw(X,Z);if(H<.6f||H>20)continue;float s=1.1f+2.2f*h2(i,43);put(5,11,X,H-s*.6f,Z,s,s*(2+h2(i,44)*1.6f),0,h2(i,45)*3);}{float X=x+10,Z=z+21,H=hraw(X,Z);put(0,11,X,H-2,Z,6,3,5,.2f);put(0,11,X,H+3,Z-3.4f,4.4f,5.5f,1.2f,.2f);put(5,11,X-4,H+8,Z-3,1.7f,6,0,0);put(5,11,X+4,H+8,Z-3.6f,1.7f,6,0,0);put(5,11,X,H+10,Z-3.4f,2,7.5f,0,0);}
  x=CX[RIDGE];z=CZ[RIDGE];for(int i=0;i<18;i++){float a=h2(i,51)*6.28f,d=(.3f+.8f*h2(i,52))*R[RIDGE],X=x+cosf(a)*d*1.2f,Z=z+sinf(a)*d,H=hraw(X,Z);if(H<.5f)continue;put(5,11,X,H-1.4f,Z,1.4f,3+4*h2(i,53),0,h2(i,54)*3);}
+ /* 黑帆礁：一条海盗船靠着小沙洲 */{x=CX[COVE];z=CZ[COVE];float X=x+29,Z=z+3,H;put(4,13,X,.5f,Z,13.5f,.62f,0,0);put(0,13,X,2.2f,Z,12.5f,1.7f,3.6f,0);put(0,3,X,4.6f,Z,12.8f,.4f,3.9f,0);put(0,13,X+10.5f,4.8f,Z,2.8f,2.4f,3.4f,0);put(0,4,X+13.2f,6.2f,Z,.35f,.7f,1.6f,0);for(int i=0;i<3;i++){float mx=X-8+i*8,hh=i==1?16:12.5f;put(1,3,mx,3,Z,.42f,hh*.5f+3,0,0);put(0,22,mx,6+hh*.18f,Z,.5f,hh*.27f,5.4f-(i!=1),0);put(0,3,mx,6+hh*.75f,Z,.4f,.22f,6-(i!=1),0);}put(4,1,X+.7f,14.6f,Z,1.5f,1.5f,0,0);H=hraw(x-3,z);put(0,3,x-3,H-.4f,z,1.7f,1.1f,1.2f,.3f);put(0,8,x-3,H+1.5f,z,1.8f,.4f,1.3f,.3f);}
  /* 雷云岛：黑岩尖塔围着一座悬空的方尖碑 */x=CX[STORM];z=CZ[STORM];{float H=hraw(x,z);put(0,13,x,H-3,z,11,3,9,.3f);put(0,13,x,H+2,z,8,1.4f,6.4f,.3f);put(5,13,x,H+10,z,7.6f,31,0,.6f);put(4,14,x,H+6.6f,z,2.3f,1,0,0);for(int i=0;i<15;i++){float a=i*.4189f,d=R[STORM]*(.48f+.3f*h2(i,61)),X=x+cosf(a)*d*1.2f,Z=z+sinf(a)*d*.95f,h=hraw(X,Z);if(h<1)continue;put(5,13,X,h-6,Z,2.6f+h2(i,62)*1.6f,9+13*h2(i,63),0,h2(i,64)*3);}for(int i=0;i<9;i++){float a=i*.698f;put(5,13,x+cosf(a)*13,H+16+7*sinf(i*2.3f),z+sinf(a)*10,1.1f,1.8f,0,i);}}
 }
 static void tower(float x,float y,float z,float r,float h,int m,int roof){put(1,m,x,y,z,r,h,0,0);put(3,roof,x,y+h*2,z,r*1.35f,r*2.6f,0,0);}
 static void build2(void){float x,z,H;
+ /* 青鳞礁：尖岩、发绿光的石头、一个窝 */x=CX[NEST];z=CZ[NEST];for(int i=0;i<13;i++){float a=i*.483f,d=R[NEST]*(.42f+.34f*h2(i,161)),X=x+cosf(a)*d*1.2f,Z=z+sinf(a)*d*.95f;H=hraw(X,Z);if(H<1)continue;put(5,i%3?13:21,X,H-3,Z,1.5f+h2(i,162)*1.4f,(i%3?8:5)+7*h2(i,163),0,h2(i,164)*3);}
  /* 熔岩岛：火山口、焦黑的引线桩、营帐 */x=CX[VOLC];z=CZ[VOLC];for(int i=0;i<16;i++){float a=h2(i,71)*6.28f,d=(.62f+.3f*h2(i,72))*R[VOLC],X=x+cosf(a)*d*1.15f,Z=z+sinf(a)*d*.95f;H=hraw(X,Z);if(H<1.5f)continue;put(5,13,X,H-3,Z,2+h2(i,73)*1.6f,6+6*h2(i,74),0,i);}for(int i=0;i<7;i++){float X=x-30+i*8,Z=z+34-fabsf(i-3)*2;H=hraw(X,Z);if(H<1)continue;put(3,2,X,H-.4f,Z,3.2f,4.6f,0,0);put(1,3,X,H,Z,.2f,3.4f,0,0);}
  x=CX[LROCK];z=CZ[LROCK];for(int i=0;i<9;i++){float X=x-26+i*6.4f;put(0,13,X,8+2*sinf(i*1.3f),z+5,3.4f,.7f,2.4f,.1f*(i%3));}
  /* 齿轮岛：半埋的大齿轮、钟楼、窄峡两边的塔 */x=CX[GEAR];z=CZ[GEAR];H=fmaxf(hraw(x,z-6),5);put(7,9,x+2,H+13,z-12,21,2.2f,0,0);put(7,8,x-25,H+3,z+10,9,1.5f,0,0);put(7,8,x+28,H+2,z+14,7,1.3f,0,.5f);put(0,9,x+2,H-2,z-4,7,5,6,0);put(0,10,x+2,H+8,z-4,8,1,7,0);tower(x-34,H-3,z-10,4,11,9,10);tower(x+40,H-3,z-8,4,11,9,10);for(int i=0;i<18;i++){float a=h2(i,81)*6.28f,d=(.4f+.5f*h2(i,82))*R[GEAR],X=x+cosf(a)*d*1.15f,Z=z+sinf(a)*d*.9f,q=hraw(X,Z);if(q<2.5f||fabsf(X-x)<16&&Z<z+6)continue;float w=1.5f+h2(i,83)*1.6f;put(0,i%4?9:10,X,q-1,Z,w,1.6f+h2(i,84)*2,w,h2(i,85));}
@@ -108,7 +111,7 @@ static V albedo(int m,V p,V n){float a=fbm(p.x*.35f,p.z*.35f,4),b=fbm(p.x*1.3f,p
  case 0:{V c;float s=n.y;V sand=v3(.78f,.66f,.44f),grass=mixv(v3(.20f,.36f,.13f),v3(.42f,.47f,.17f),a*1.4f),rock=mixv(v3(.30f,.26f,.23f),v3(.46f,.40f,.34f),b);
   switch(id){case ICE:case RIDGE:{V snow=v3(.93f,.96f,1),ice=v3(.40f,.62f,.80f);c=mixv(mixv(v3(.24f,.32f,.42f),ice,b),snow,ss(.62f,.80f,s+.12f*(a-.5f)));if(p.y<3)c=mixv(v3(.62f,.82f,.92f),c,ss(.8f,3,p.y));return c;}
    case STORM:c=mixv(v3(.07f,.075f,.10f),v3(.20f,.20f,.25f),b);return mixv(c,v3(.26f,.26f,.33f),ss(.8f,.95f,s)*a);case TEA:c=mixv(v3(.72f,.52f,.28f),v3(.86f,.68f,.40f),a);c=mixv(v3(.50f,.32f,.18f),c,ss(.55f,.8f,s));return mixv(v3(.86f,.74f,.50f),c,ss(1.5f,4,p.y));
-   case VOLC:case LROCK:case FORGE:c=mixv(v3(.09f,.075f,.075f),v3(.25f,.20f,.19f),b);return mixv(c,v3(.34f,.27f,.24f),ss(.8f,.96f,s)*a);case GEAR:c=mixv(v3(.70f,.47f,.24f),v3(.88f,.66f,.38f),a);c=mixv(v3(.46f,.28f,.16f),c,ss(.55f,.8f,s));return c;
+   case NEST:c=mixv(v3(.05f,.075f,.065f),v3(.15f,.21f,.17f),b);return mixv(c,v3(.13f,.34f,.19f),ss(.72f,.95f,s)*a);case VOLC:case LROCK:case FORGE:c=mixv(v3(.09f,.075f,.075f),v3(.25f,.20f,.19f),b);return mixv(c,v3(.34f,.27f,.24f),ss(.8f,.96f,s)*a);case GEAR:c=mixv(v3(.70f,.47f,.24f),v3(.88f,.66f,.38f),a);c=mixv(v3(.46f,.28f,.16f),c,ss(.55f,.8f,s));return c;
    case MUSH:case TOXR:c=mixv(v3(.13f,.20f,.13f),v3(.30f,.34f,.18f),a);c=mixv(v3(.24f,.20f,.26f),c,ss(.6f,.85f,s));return mixv(v3(.42f,.40f,.34f),c,ss(1.5f,4,p.y));case CASTLE:case CROCK:c=mixv(v3(.13f,.10f,.12f),v3(.27f,.21f,.22f),b);return mixv(c,v3(.20f,.21f,.16f),ss(.8f,.95f,s)*a);
    case GRAVE:case SROCK:c=mixv(v3(.17f,.20f,.19f),v3(.34f,.37f,.31f),a);return mixv(v3(.25f,.24f,.28f),c,ss(.6f,.85f,s));case MIRROR:c=p.x<CX[id]?v3(.52f,.57f,.68f):v3(.13f,.13f,.19f);return mul(c,.75f+.4f*b);case SKY:case STAIR:c=mixv(v3(.26f,.30f,.38f),v3(.46f,.50f,.56f),b);return mixv(c,v3(.36f,.50f,.36f),ss(.85f,.97f,s)*a);case FINAL:c=mixv(v3(.055f,.055f,.075f),v3(.16f,.15f,.19f),b);return c;
    case BELL:c=mixv(v3(.20f,.42f,.40f),v3(.55f,.62f,.48f),a);if(p.y>1)c=mixv(rock,v3(.25f,.38f,.22f),ss(.7f,.9f,s));return c;case ROAD:c=mixv(rock,v3(.44f,.42f,.24f),ss(.7f,.9f,s));return mixv(v3(.70f,.58f,.38f),c,ss(1.5f,4,p.y));case LOTUS:{float dx=(p.x-CX[id])*.84f,dz=p.z-CZ[id];c=grass;if(dx*dx+dz*dz<R[id]*R[id]*.42f){c=mixv(v3(.16f,.26f,.14f),v3(.26f,.36f,.16f),a);c=mixv(v3(.10f,.20f,.20f),c,ss(.40f,.52f,fbm(p.x*.12f,p.z*.12f,3)));}}break;case WOOD:c=mul(grass,.8f);break;default:c=grass;}
