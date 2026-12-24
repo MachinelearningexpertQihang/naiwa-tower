@@ -112,6 +112,9 @@ def pool():
 def yongzhe():
     """勇者之歌：和游戏主页同一张黑龙图，底图由 shengsi/tools/make_title.py 出"""
     fin(Image.open(OUT+'h_yongzhe_src.webp'),'yongzhe',.45)
+def marble():
+    """弹珠赛跑：游戏里实拍，node hub/marble_hero.cjs 3:dry:44:6.5:4.2"""
+    c=Image.open(OUT+'h_marble_src.jpg').convert('RGB');c.crop((560,60,1600,645)).resize((640,360),Image.LANCZOS).save(OUT+'marble.webp',quality=86,method=6);fin(c,'marble',.5)
 def persona():
     """四条斜色带，一条一只奶蛙：人格测试的结果页就是一只一个颜色"""
     c=Image.new('RGBA',(W*2,HH*2),(36,24,16,255));d=ImageDraw.Draw(c);B=[('ct',(255,157,107)),('m5',(127,209,199)),('xsr',(255,138,216)),('n1',(143,183,255))]

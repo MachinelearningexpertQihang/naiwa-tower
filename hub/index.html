@@ -5,7 +5,7 @@
 <title>奶蛙游戏厅</title>
 <script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <style>
-/* ===== 奶蛙游戏厅 5.6：一屏只放一个游戏，左右滑一张换一张 =====
+/* ===== 奶蛙游戏厅 5.7：一屏只放一个游戏，左右滑一张换一张 =====
    画布高约 400（手机横屏就这么高，几乎 1:1），宽度跟着屏幕走、铺满不留黑边。竖着拿就整块转 90°。
    上：分区 + 三个按钮；中：一排大方块；下：名字、一句话、启动。背景是选中游戏的封面。圣诞装饰 1 月 7 日自动收。 */
 :root{--ink:#F5F5F7;--ink2:rgba(235,235,245,.66);--ink3:rgba(235,235,245,.4);--bg:#06070a;--c1:120,90,255;--c2:255,110,170;--ease:cubic-bezier(.22,1,.36,1);
@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
  <section class="log" id="log" hidden><div class="logIn" id="logIn"></div></section>
  <div class="zbox" id="zbox" hidden><div class="card"><img src="zanshang.jpg" alt="微信赞赏码"><h3>请作者喝杯奶茶</h3><p>在微信里打开：长按二维码识别<br>在别的地方：截图后用微信扫一扫，从相册选图</p><button class="go2" id="zX">好的</button></div></div>
  <div class="toast" id="toast"></div>
- <div class="ver">v5.6</div>
+ <div class="ver">v5.7</div>
 </div>
 <script src="vox.js"></script><script src="sx.js"></script><script src="audio.js"></script>
 <script>
@@ -98,6 +98,10 @@ const GAMES=[
  /* 奶蛙跳动：顶上单独一个标签，不混在「全部」里；toy 过审拿到链接后填 */
  {k:"jump",n:"奶蛙跳动",v:"0.3.0",nw:"新",hot:1,toy:"",q:"奶蛙跳动",cat:["jump"],go:"开始刷",gn:"上下滑 · 120 款奶蛙游戏",dt:"12-23",
   ds:"上下滑着刷游戏，滑到就能玩。B站 上的奶蛙游戏，收了 120 多款。",up:"0.3.0：刷的时候有音乐了，下一款提前装好。0.2.1：收进奶蛙数字门 2。0.2.0：120 款奶蛙游戏，滑到哪个玩哪个；双击喜欢，中间那只奶蛙随便挑一款"},
+ {k:"marble",n:"奶蛙弹珠赛跑",v:"0.2.2",nw:"新游戏",hot:1,toy:"",q:"奶蛙弹珠赛跑",cat:["new","casual"],go:"去看比赛",gn:"3D 弹珠 · 猜冠军 · 养弹珠",dt:"12-24",
+  hl:"十二颗弹珠从浮岛上一起滚下来，撞人、掉坑、挨大锤。猜猜谁第一，再养一颗自己的去跑。",
+  ds:"十二颗弹珠滚下赛道，猜谁跑第一。每场赛道都不一样。",
+  up:"0.2.2：给宣传片投 1 枚硬币送 3 颗弹珠，最多 2 枚；收藏了每天多送 2 颗。0.2：赛道每场重新拼，十种机关、八套场景、八种天气；弹珠榜前十二名能打大乱斗；24 个成就。"},
  {k:"yongzhe",n:"奶蛙勇者之歌",v:"1.2.0",nw:"新游戏",hot:1,toy:"naiwa-shengsi",q:"奶蛙勇者之歌",cat:["new","act"],go:"出海",gn:"横屏动作 · 27 个首领 · 真结局",dt:"12-24",
   hl:"扛上号角出海，二十七个首领守在三片海上。看清它们的招式，闪开，再一炮打回去。",
   ds:"横屏动作闯关：三片海、27 个首领、9 段险路，四档难度，恶魔难度里有真结局。",
