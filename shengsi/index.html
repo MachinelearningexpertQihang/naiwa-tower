@@ -10,34 +10,28 @@ html,body{margin:0;height:100%;background:#0d0a12;overflow:hidden;touch-action:n
 #app{position:fixed;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;--vw:1vw;--vh:1vh}
 #touch{position:absolute;inset:0;pointer-events:none;z-index:5;font-family:YZB,sans-serif}
 #touch>*{pointer-events:auto;position:absolute}
-#stick{left:calc(var(--sl,0px) + env(safe-area-inset-left,0px) + calc(3*var(--vw)));bottom:calc(5*var(--vh));width:min(calc(30*var(--vh)),150px);height:min(calc(30*var(--vh)),150px);border-radius:50%;background:rgba(243,234,214,.12);border:3px solid rgba(243,234,214,.35);touch-action:none}
-#stick i{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(243,234,214,.55);border:3px solid rgba(29,26,34,.6)}
-.tb{width:min(calc(16*var(--vh)),78px);height:min(calc(16*var(--vh)),78px);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#1d1a22;font-size:16px;border:3px solid #1d1a22;box-shadow:0 4px 0 rgba(0,0,0,.5);touch-action:none;opacity:.82}
-.tb.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.5);opacity:1}
-.tb[data-k=jump]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));bottom:calc(5*var(--vh));background:#e9b44c;width:min(calc(20*var(--vh)),96px);height:min(calc(20*var(--vh)),96px);font-size:20px}
-.tb[data-k=dash]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)) + min(calc(22*var(--vh)),106px));bottom:calc(3*var(--vh));background:#9fc3c6}
-.tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)) + min(calc(4*var(--vh)),18px));bottom:calc(calc(5*var(--vh)) + min(calc(22*var(--vh)),106px));background:#e58aa0}
-.tb[data-k=shoot]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)) + min(calc(25*var(--vh)),120px));bottom:calc(calc(5*var(--vh)) + min(calc(22*var(--vh)),106px));background:#f3ead6;font-size:18px;width:min(calc(19*var(--vh)),90px);height:min(calc(19*var(--vh)),90px)}
-.sm{width:auto;height:auto;padding:6px 12px;border-radius:12px;font-size:13px;background:rgba(243,234,214,.8)}
-.tb[data-k=swap]{left:calc(env(safe-area-inset-left,0px) + calc(3*var(--vw)));top:calc(3*var(--vh))}
-.tb[data-k=auto]{left:calc(env(safe-area-inset-left,0px) + calc(3*var(--vw)) + 70px);top:calc(3*var(--vh))}.tb[data-k=auto].off{background:rgba(120,110,130,.8);color:#eee}
-.tb[data-k=back]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));top:calc(3*var(--vh))}
 body.nofight #touch{display:none}
 body.mapmode #touch .tb:not([data-k=jump]),body.mapmode #aim{display:none!important}
 #aim{display:none;right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));bottom:calc(5*var(--vh));width:min(calc(30*var(--vh)),150px);height:min(calc(30*var(--vh)),150px);border-radius:50%;background:rgba(200,50,58,.16);border:3px solid rgba(233,180,76,.55);touch-action:none}
+#stick{position:absolute;left:calc(var(--sl,0px) + env(safe-area-inset-left,0px) + calc(3*var(--vw)));bottom:calc(5*var(--vh));border-radius:50%;touch-action:none}
+#stick i{position:absolute;left:50%;top:50%;border-radius:50%}
+.tb{border-radius:50%;display:flex;align-items:center;justify-content:center;touch-action:none}
 #aim i{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(233,180,76,.6);border:3px solid rgba(29,26,34,.6)}
 #aim b{position:absolute;left:0;right:0;top:-22px;text-align:center;color:rgba(243,234,214,.8);font-size:12px;font-weight:normal}
 body.cs-twin #aim{display:block}body.cs-twin .tb[data-k=shoot]{display:none}
-body.cs-twin .tb[data-k=jump]{right:calc(env(safe-area-inset-right,0px) + calc(5*var(--vw)) + min(calc(30*var(--vh)),150px));bottom:calc(4*var(--vh))}
-body.cs-twin .tb[data-k=dash]{right:calc(env(safe-area-inset-right,0px) + calc(5*var(--vw)) + min(calc(30*var(--vh)),150px));bottom:calc(calc(7*var(--vh)) + min(calc(20*var(--vh)),96px))}
-body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)));bottom:calc(calc(9*var(--vh)) + min(calc(30*var(--vh)),150px))}
-.tb[data-k=ctrl]{right:calc(env(safe-area-inset-right,0px) + calc(3*var(--vw)) + 64px);top:calc(3*var(--vh))}
 
-/* 1.1 按键：平的，黑白黄 */
-.tb{border:3px solid #0b0b0f;color:#0b0b0f;opacity:.86;box-shadow:0 3px 0 #0b0b0f}.tb.on{transform:translateY(3px);box-shadow:none}
-.tb[data-k=jump]{background:#ffd400;font-size:28px}.tb[data-k=shoot]{background:#fff;font-size:26px}.tb[data-k=dash]{background:#7fd6e6;font-size:23px}.tb[data-k=ex]{background:#f0303c;color:#fff;font-size:18px}
-#stick{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5)}#stick i{background:#fff;border:3px solid #0b0b0f}
-.tb.sm{font-size:14px;padding:4px 14px;height:auto;width:auto;border:0;border-radius:0;box-shadow:none;background:#0b0b0f;color:#fff;transform:skewX(-8deg)}.tb.sm[data-k=auto]:not(.off){background:#ffd400;color:#0b0b0f}.tb[data-k=ctrl]{display:none}.tb[data-k=swap]{left:auto;right:calc(env(safe-area-inset-right,0px) + 3*var(--vw));top:calc(30*var(--vh))}.tb[data-k=auto]{left:43%;top:calc(3*var(--vh))}.tb[data-k=back]{right:auto;left:54%;top:calc(3*var(--vh))}
+/* 1.3 按键：暗玻璃圆钮、细金边、白图标，绕着「跳」排一圈；u 是尺寸单位 */
+#touch{--u:min(var(--vh),4.6px);--ra:calc(env(safe-area-inset-right,0px) + 2.6*var(--vw));--ba:calc(4*var(--vh))}
+.tb{width:calc(var(--s)*var(--u))!important;height:calc(var(--s)*var(--u))!important;right:calc(var(--ra) + (var(--x) - var(--s)/2)*var(--u))!important;bottom:calc(var(--ba) + (var(--y) - var(--s)/2)*var(--u))!important;left:auto!important;top:auto!important;box-sizing:border-box;padding:0;border:0;opacity:1;color:#f7efdc;background:radial-gradient(circle at 50% 34%,rgba(58,50,66,.34),rgba(8,7,12,.60) 74%);box-shadow:inset 0 0 0 1.5px rgba(236,208,146,.72),inset 0 0 0 4px rgba(8,7,12,.34),inset 0 0 14px rgba(236,208,146,.14),0 2px 10px rgba(0,0,0,.35);transition:transform .07s}
+.tb svg.ic{width:52%;height:52%;fill:currentColor;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}.tb svg.rg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:5;stroke-linecap:round;pointer-events:none}.tb u{position:absolute;left:0;right:0;bottom:9%;text-align:center;text-decoration:none;font-size:calc(2.5*var(--u));line-height:1;opacity:.82;text-shadow:0 1px 2px #000}.tb u+svg,.tb svg.ic{margin-top:-9%}
+.tb.on{transform:scale(.92);box-shadow:inset 0 0 0 2px #ffe6a8,0 0 18px rgba(255,214,120,.55);color:#1a1206;background:radial-gradient(circle at 50% 36%,#ffeebc,#e0a637)}.tb.on u{text-shadow:none}
+.tb[data-k=jump]:not(.on){color:#ffdc86}.tb[data-k=dash]:not(.on){color:#a9e4f0}.tb[data-k=jump]{--s:21;--x:10.5;--y:11}.tb[data-k=dash]{--s:16.5;--x:31;--y:9}.tb[data-k=shoot]{--s:18;--x:27.5;--y:29}.tb[data-k=ex]{--s:16;--x:9;--y:32.5}.tb[data-k=swap]{--s:12;--x:27.5;--y:46.5}.tb[data-k=ex]:not(.on){color:#a59c8c}.tb[data-k=ex].rdy:not(.on){color:#ff9d6a}.tb[data-k=ex].max:not(.on){color:#ffd76a}.tb[data-k=ex].max{animation:exm .7s infinite alternate}@keyframes exm{to{box-shadow:inset 0 0 0 2px #ffe6a8,0 0 22px rgba(255,180,70,.9)}}.tb[data-k=swap]{display:none}.w2 .tb[data-k=swap]{display:flex}.tb[data-k=shoot].dim{opacity:.4}
+.tb.sm{transform:none;border-radius:50%;--s:10.5;top:calc(3*var(--vh))!important;bottom:auto!important;right:auto!important}.tb.sm[data-k=swap]{--s:12;top:auto!important;bottom:calc(var(--ba) + 40.5*var(--u))!important;right:calc(var(--ra) + 21.5*var(--u))!important}.tb.sm[data-k=auto]{left:calc(50*var(--vw) + var(--sl,0px)*.62 - 13*var(--u))!important}.tb.sm[data-k=back]{left:calc(50*var(--vw) + var(--sl,0px)*.62 + 1*var(--u))!important}.tb.sm u{font-size:calc(2.1*var(--u))}.tb.sm.on{transform:scale(.92)}.tb[data-k=ctrl]{display:none!important}
+.tb.sm[data-k=auto]:not(.off){color:#1a1206;background:radial-gradient(circle at 50% 36%,#ffeebc,#e0a637)}.tb.sm[data-k=auto]:not(.off) u{text-shadow:none}.tb.sm[data-k=auto].off{background:radial-gradient(circle at 50% 34%,rgba(58,50,66,.34),rgba(8,7,12,.60) 74%);color:#cfc6b4}
+#stick,#aim{width:calc(33*var(--u));height:calc(33*var(--u));box-sizing:border-box;border:0;background:radial-gradient(circle,rgba(8,7,12,.06) 30%,rgba(8,7,12,.46) 72%);box-shadow:inset 0 0 0 1.5px rgba(236,208,146,.62),inset 0 0 0 5px rgba(8,7,12,.22)}
+#stick b{position:absolute;left:50%;top:50%;width:0;height:0;margin:calc(-1*var(--u));border:var(--u) solid transparent;border-bottom:calc(1.4*var(--u)) solid rgba(247,239,220,.7);border-top:0}
+#stick i,#aim i{width:42%;height:42%;margin:-21% 0 0 -21%;box-sizing:border-box;border:0;background:radial-gradient(circle at 50% 32%,#5b5262,#1a1720 78%);box-shadow:inset 0 0 0 2px rgba(236,208,146,.9),inset 0 0 0 5px rgba(8,7,12,.4),0 3px 10px rgba(0,0,0,.5)}
+body.cs-twin .tb[data-k=jump]{--x:44;--y:10}body.cs-twin .tb[data-k=dash]{--x:44;--y:30;--s:16}body.cs-twin .tb[data-k=ex]{--x:12;--y:44}body.cs-twin .tb.sm[data-k=swap]{right:calc(var(--ra) + 26*var(--u))!important;bottom:calc(var(--ba) + 38*var(--u))!important}
 
 /* 信箱、排行榜 */
 #pg{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(6,6,14,.6);font-family:YZS,sans-serif;color:#fff}#pg.on{display:flex}
@@ -54,9 +48,9 @@ body.cs-twin .tb[data-k=ex]{right:calc(env(safe-area-inset-right,0px) + calc(3*v
 <div id="app"><canvas id="cv"></canvas>
 <div id="pg"></div>
 <div id="touch">
- <div id="stick"><i></i></div>
- <div class="tb" data-k="jump">跳</div><div class="tb" data-k="dash">冲</div><div class="tb" data-k="ex">大招</div><div class="tb" data-k="shoot">射</div>
- <div class="tb sm" data-k="swap">换枪</div><div class="tb sm off" data-k="auto">自动射</div><div class="tb sm" data-k="back">暂停</div><div class="tb sm" data-k="ctrl">操作</div>
+ <div id="stick"><b style="transform:rotate(0deg) translateY(calc(-13.4*var(--u)))"></b><b style="transform:rotate(90deg) translateY(calc(-13.4*var(--u)))"></b><b style="transform:rotate(180deg) translateY(calc(-13.4*var(--u)))"></b><b style="transform:rotate(270deg) translateY(calc(-13.4*var(--u)))"></b><i></i></div>
+ <div class="tb" data-k="jump"><svg class="ic" viewBox="0 0 100 100"><path d="M50 6 90 48H66v18H34V48H10z"/><path d="M34 74h32v16H34z" opacity=".6"/></svg><u>跳</u></div><div class="tb" data-k="dash"><svg class="rg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="#ffd76a" pathLength="100" stroke-dasharray="0 200"/></svg><svg class="ic" viewBox="0 0 100 100"><path d="M44 14 92 50 44 86l10-28H30V42h24z"/><path d="M6 24h26v9H6zM2 46h20v9H2zM6 68h26v9H6z" opacity=".65"/></svg><u>冲</u></div><div class="tb" data-k="ex"><svg class="rg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="#ffd76a" pathLength="100" stroke-dasharray="0 200"/></svg><svg class="ic" viewBox="0 0 100 100"><path d="M50 2c5 29 19 43 48 48-29 5-43 19-48 48C45 69 31 55 2 50 31 45 45 31 50 2z"/></svg><u>大招</u></div><div class="tb" data-k="shoot"><svg class="ic" viewBox="0 0 100 100"><circle cx="68" cy="50" r="25"/><circle cx="30" cy="50" r="13" opacity=".75"/><circle cx="8" cy="50" r="7" opacity=".5"/></svg><u>射</u></div>
+ <div class="tb sm" data-k="swap"><svg class="ic" viewBox="0 0 100 100"><path d="M28 12v16h54v15H28v16L4 35.500zM72 46v12H18v15h54v16l24-23.500z"/></svg><u>换枪</u></div><div class="tb sm off" data-k="auto"><svg class="ic" viewBox="0 0 100 100"><path d="M50 8a42 42 0 100 84 42 42 0 000-84zm0 13a29 29 0 110 58 29 29 0 010-58z" fill-rule="evenodd"/><circle cx="50" cy="50" r="13"/></svg><u>自动射</u></div><div class="tb sm" data-k="back"><svg class="ic" viewBox="0 0 100 100"><path d="M22 14h19v72H22zM59 14h19v72H59z"/></svg><u>暂停</u></div><div class="tb sm" data-k="ctrl"></div>
  <div id="aim"><b>按住瞄准射击</b><i></i></div>
 </div>
 </div>

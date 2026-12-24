@@ -119,6 +119,11 @@ function setupTouch(){const box=document.getElementById("touch");
  for(const b of box.querySelectorAll("[data-k]")){const k=b.dataset.k;b.addEventListener("pointerdown",e=>{e.preventDefault();AU.unlock();b.setPointerCapture(e.pointerId);b.classList.add("on");if(k==="auto"){autoFire=!autoFire;b.classList.toggle("off",!autoFire);return}if(k==="ctrl"){pop(P?P.x:VW/2,P?P.y-40:VH/2,"操作："+nextCtrl(),"#ffe27a");SFX.ui();return}TOUCH[k]=1});
   const up=e=>{b.classList.remove("on");if(k!=="auto"&&k!=="ctrl")TOUCH[k]=0};b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up)}}
 
+/* 按键上的提示：大招攒了多少、冲刺还要等多久、有两把枪才出「换枪」。只在变了的时候改网页 */
+const PADQ={};function padTick(){if(!TOUCH.on||!P)return;const q=(k,v,f)=>{if(PADQ[k]!==v){PADQ[k]=v;f(v)}},el=k=>PADQ["_"+k]||(PADQ["_"+k]=document.querySelector("#touch [data-k="+k+"]")),rg=(k,v)=>q("r"+k,Math.round(v*50)*2,n=>{const c=el(k).querySelector(".rg circle");c.setAttribute("stroke-dasharray",n+" 200");c.style.opacity=n?1:0});
+ const n=Math.floor(P.ex/CARD);rg("ex",P.ex>=MAXEX?1:P.ex%CARD/CARD||(n?1:0));q("n",n,v=>{el("ex").classList.toggle("rdy",v>0);el("ex").classList.toggle("max",P.ex>=MAXEX);el("ex").querySelector("u").textContent=v>0&&P.ex<MAXEX?"大招 "+v:"大招"});
+ const cd=PH.dashCD+PH.dashT;rg("dash",P.dashCD>0?1-P.dashCD/cd:0);q("w",P.wep.length>1,v=>document.getElementById("touch").classList.toggle("w2",v));q("af",autoFire,v=>el("shoot").classList.toggle("dim",v))}
+
 /* Boss 台词气泡：在 Boss 头的左上方，尾巴指向头 */
 var sayDraw=function(s){if(!B)return;const hb=B.hurtBox(),hx=hb.x+hb.w*.35,hy=hb.y+6;g.font=`12px ${FONT}`;const w=Math.ceil(g.measureText(s).width)+14,h=18;
  const x=clamp(hx-w-4,6,VW-w-6),y=G.mode==="intro"?Math.min(hy-h-20,VH/2-36-h-8):clamp(hy-h-20,24,VH-60);

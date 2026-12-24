@@ -6,7 +6,7 @@
    - 不在 B站、没登录、接口查不到：放行，别因为网络把人卡死
    - 只想要三连、不要关注：把 NEED_FOLLOW 改成 false */
 (function(){
- var MID="411229659",VIDS=["BV1vNSAzgEPR","BV1bcmUzXEeJ"],NEED_FOLLOW=true,LK="nw_tri_ok",CK="tri_ok";
+ var MID="411229659",VIDS=["BV1vNSAzgEPR","BV1bcmUzXEeJ","BV16BStz9ErC"],NEED_FOLLOW=true,LK="nw_tri_ok",CK="tri_ok";
  var pass=false,sess=false,box=null,root=null,cb=null,st=null,busy=false;try{pass=localStorage.getItem(LK)==="1"}catch(e){}
  function T(){return window.toy||null}
  function tmo(p,ms){return Promise.race([Promise.resolve(p),new Promise(function(_,j){setTimeout(function(){j(new Error("timeout"))},ms)})])}

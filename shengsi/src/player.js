@@ -24,9 +24,11 @@ function playerUpdate(dt){const p=P;if(p.dead)return;frostUpdate(dt);if(p.frozen
  // 超必杀进行中：原地发功
  if(p.superT>0){p.superT-=dt;p.vx=0;p.vy=0;superUpdate(dt);return}
  // 冲刺
- if(PR.dash&&p.dashCD<=0&&p.dashT<=0&&(p.ground||p.airDash)){p.dashT=PH.dashT;p.dashCD=PH.dashCD*(1-((R.b&&R.b.dash)||0))+PH.dashT;if(!p.ground)p.airDash=false;p.face=L?-1:Rr?1:p.face;p.vy=0;SFX.dash();smoke(p.x-p.face*6,p.y-8,5);p.inv=Math.max(p.inv,PH.dashT+(R.mods.dashInv?.3:.03));if(R.mods.dashInv)p.dashCD=PH.dashT+.12}
+ if(PR.dash&&p.dashCD<=0&&p.dashT<=0&&(p.ground||p.airDash)){p.dashT=PH.dashT;p.dashCD=PH.dashCD*(1-((R.b&&R.b.dash)||0))+PH.dashT;if(!p.ground)p.airDash=false;p.face=L?-1:Rr?1:p.face;/* 1.3：空中推着上再冲 = 斜着往上冲 */p.dashUp=U&&!p.ground?1:0;p.ground=false;p.vy=0;p.mom=0;SFX.dash();smoke(p.x-p.face*6,p.y-8,5);p.inv=Math.max(p.inv,PH.dashT+(R.mods.dashInv?.3:.03));if(R.mods.dashInv)p.dashCD=PH.dashT+.12}
  p.land=Math.max(0,p.land-dt);p.shHold=IN.shoot?.25:Math.max(0,(p.shHold||0)-dt);
- if(p.dashT>0){p.dashT-=dt;p.vx=p.face*PH.dash;p.vy=0;p.trail.push({x:p.x,y:p.y,t:0,f:p.face});if(p.dashT<=0)p.vx=p.face*PH.run*.6}
+ /* 1.3：地上冲到一半起跳 = 冲跳，带着冲劲飞出去 */if(p.dashT>0&&p.buf>0&&!p.dashUp&&p.coy>0){p.dashT=0;p.vy=-PH.jump;p.vx=p.face*PH.dash*.94;p.mom=.5;p.ground=false;p.coy=0;p.buf=0;p.jumps=1;p.sx=.7;p.sy=1.35;SFX.jump();smoke(p.x,p.y,6)}
+ p.mom=p.ground?0:Math.max(0,(p.mom||0)-dt);
+ if(p.dashT>0){p.dashT-=dt;p.vx=p.face*PH.dash*(p.dashUp?.76:1);p.vy=p.dashUp?-PH.dash*.68:0;p.trail.push({x:p.x,y:p.y,t:0,f:p.face});if(p.dashT<=0){p.vx=p.face*PH.run*(p.dashUp?.8:.6);if(p.dashUp)p.vy=-90}}
  else{
   // 蹲 / 锁定
   p.duck=D&&p.ground&&!IN.lock;const lock=IN.lock&&p.ground;
@@ -35,6 +37,7 @@ function playerUpdate(dt){const p=P;if(p.dead)return;frostUpdate(dt);if(p.frozen
   const tgt=mx*PH.run*(R.mods.wind&&!p.ground?1:1);let acc=p.ground?PH.acc:PH.airAcc;
   // 冰面：加速、刹车都很慢（暖暖围巾护符能抓地一点）
   if(p.ground&&(STAGES[R.cur].ice||(DG.iceF&&(R.cur==="icedrag"||R.cur==="forge")))&&(!p.rider||!p.rider.grip))acc*=R.mods.scarf?.45:.16;
+  if(p.mom>0&&!p.ground){p.trail.push({x:p.x,y:p.y,t:.06,f:p.face});if(mx!==-Math.sign(p.vx))acc*=.12}
   p.vx+=clamp(tgt-p.vx,-acc*dt,acc*dt);
   // 跳：土狼时间 + 缓冲；空中再按 = 弹反 / 二段跳
   if(p.buf>0&&(p.ground||p.coy>0)){p.vy=-PH.jump;p.ground=false;p.coy=0;p.buf=0;p.jumps=1;p.sx=.7;p.sy=1.35;SFX.jump();smoke(p.x,p.y,4)}

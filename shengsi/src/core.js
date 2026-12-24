@@ -51,7 +51,7 @@ const TOUCH={};   // 触屏按钮状态，由 ui 设置
 let autoFire=false;  // 和老式横版射击一样：默认不自动射，按住「射」才攻击（右上角「自动射」可以打开）
 // 手机操作方案：auto=自动瞄准（左摇杆只管走，子弹自己对准 Boss）；twin=双摇杆（右边摇杆按住=朝那边射）；classic=经典（射击方向跟着移动方向）
 const CTRLS={classic:"经典",auto:"自动瞄准",twin:"双摇杆"};let CTRL="classic";try{CTRL=localStorage.getItem("nwy_ctrl2")||"classic";if(!CTRLS[CTRL])CTRL="classic"}catch(e){}
-function setCtrl(k){CTRL=k;try{localStorage.setItem("nwy_ctrl2",k)}catch(e){}document.body.classList.toggle("cs-twin",k==="twin");const b=document.querySelector('[data-k=ctrl]');if(b)b.textContent="操作："+CTRLS[k]}
+function setCtrl(k){CTRL=k;try{localStorage.setItem("nwy_ctrl2",k)}catch(e){}document.body.classList.toggle("cs-twin",k==="twin");const b=document.querySelector('[data-k=ctrl]');}
 function nextCtrl(){const ks=Object.keys(CTRLS);setCtrl(ks[(ks.indexOf(CTRL)+1)%ks.length]);return CTRLS[CTRL]}
 function pollInput(){const gp=navigator.getGamepads?[...navigator.getGamepads()].find(x=>x):null;const gb=i=>gp&&gp.buttons[i]&&gp.buttons[i].pressed;const ax=gp?gp.axes[0]:0,ay=gp?gp.axes[1]:0;
  const v={l:kd.l||ax<-.4||gb(14)||TOUCH.l,r:kd.r||ax>.4||gb(15)||TOUCH.r,u:kd.u||ay<-.5||gb(12)||TOUCH.u,d:kd.d||ay>.5||gb(13)||TOUCH.d,

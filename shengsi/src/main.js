@@ -32,7 +32,7 @@ function step(dt){G.mt+=dt;
   case"pause":{const r=menuInput();if(r===0||PR.back)G.mode="fight";else if(r===1)startFight();else if(r===2&&TOUCH.on){nextCtrl();SFX.ui()}else if(r===2||r===3)mapEnter();break}
   case"result":if(G.mt>1.7&&menuInput()===0)afterWin();break}
  TAP=null}
-function render(){const m=G.mode,f=m==="fight"||m==="intro"&&G.mt>1.86||m==="ko";if(document.body._f!==f){document.body._f=f;document.body.classList.toggle("nofight",!f)}g.save();
+function render(){const m=G.mode,f=m==="fight"||m==="intro"&&G.mt>1.86||m==="ko";if(document.body._f!==f){document.body._f=f;document.body.classList.toggle("nofight",!f)}if(f)padTick();g.save();
  const solo={title(){titleDraw(G.mt)},help(){titleDraw(G.mt);helpDraw()},tale:taleDraw,load:loadDraw,wait:()=>chartDraw(),page:()=>titleDraw(9),voy:voyDraw,scene:sceneDraw,chart:chartDraw,diff:diffDraw}[m];if(solo){solo();ACH.draw();g.restore();return}
  if(!B){g.restore();return}const S=STAGES[B.id],sh=G.shake;g.translate(rnd(-sh,sh),rnd(-sh,sh));S.back();g.save();g.translate(-CAM.x,0);if(B.D){S.mid();S.bossD()}else{S.bossD();S.mid()}drawBullets();if(m!=="horn"||HN.s===3)drawPlayer();fxDraw();S.front();g.restore();if(S.hud)S.hud();g.restore();g.fillStyle=VIG;g.fillRect(0,0,VW,VH);
  if(G.flash>0){g.globalAlpha=Math.min(1,G.flash)*.8;rect(0,0,VW,VH,G.flashC);g.globalAlpha=1}if(f&&G.say&&G.say.t>0)sayDraw(G.say.s);if(f)hud();if(f)teachDraw();if(P&&P.freezeT>0){g.globalAlpha=.2;rect(0,0,VW,VH,"#bfe4ff");g.globalAlpha=1}
