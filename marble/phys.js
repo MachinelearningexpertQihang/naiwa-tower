@@ -25,7 +25,10 @@ const NEAR=[];for(const o of OB)for(let i=(o.s-6)>>2;i<=(o.s+6)>>2;i++)(NEAR[i]=
 /* 今天的赛道状况：影响哪样属性吃香；赔率按「干爽」算，看懂的人能占便宜 */
 const COND=[{k:"dry",n:"干爽",d:"不偏谁"},{k:"wet",n:"下过雨",d:"打滑，弹性好的吃香"},{k:"wind",n:"顶风",d:"轻的跑不动，重的吃香"},{k:"hot",n:"大热天",d:"后半程累得快，耐力好的吃香"}];
 function mk(b,i,r){const v=k=>cl(b[k]/80,0,1.25);return{i,b,s:0,u:0,h:0,vs:0,vu:0,vh:0,m:1+v("wt")*1.3,cq:.0268-v("sp")*.0088,e:.36+v("bn")*.34,rf:v("bn"),bk:-2.6+v("bn")*4.6,st:v("st"),j:(r()-.5)*.0016,fin:0,out:0,fell:0,hit:0,best:0}}
-function race(B,seed,cond="dry"){const r=rng(seed),o=B.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=r()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
+/* 运气至少占六成（用户 12-23 23:42 定）：属性比全场平均高出再多，优势也封在 EDGE 点以内。怎么量见 tools/luck.cjs */
+let EDGE=5;const KS=["sp","wt","bn","st"];
+function eff(L){const o=L.map(b=>({...b}));for(const k of KS){const m=L.reduce((a,b)=>a+b[k],0)/L.length;o.forEach((b,i)=>b[k]=m+EDGE*Math.tanh((L[i][k]-m)/EDGE))}return o}
+function race(B,seed,cond="dry"){B=eff(B);const r=rng(seed),o=B.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=r()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
  const Q={t:0,go:0,M:B.map((b,i)=>mk(b,i,r)),r,cond,seed,rank:[],ev:[]};o.forEach((id,n)=>{const m=Q.M[id];m.s=7.4-Math.floor(n/4)*1.25-(n%2)*.12;m.u=((n%4)-1.5)*1.5+(r()-.5)*.16});return Q}
 function step(Q,d){Q.t+=d;const M=Q.M,F=TRK.F,NF=TRK.N,c=Q.cond;Q.go=Q.t>0;
  for(const m of M){if(m.out>0){m.out-=d;if(m.out<=0){m.s=GAP[1]+1.2;m.u=(Q.r()-.5)*2;m.h=3.2;m.vh=0;m.vs=4;m.vu=0}continue}
@@ -53,6 +56,6 @@ const STP=1/60;
 /* 直接跑完一场，返回名次表（第几名是谁） */
 function run(B,seed,cond){const Q=race(B,seed,cond);while(Q.rank.length<B.length&&Q.t<90)step(Q,STP);const left=Q.M.filter(m=>!m.fin).sort((a,b)=>b.s-a.s).map(m=>m.i);return{rank:Q.rank.concat(left),Q}}
 /* 跑了 n 遍的夺冠、前三次数 → 赔率；掺一点按属性估的，免得跑得少时太飘 */
-const price=(L,W,T,n)=>{const e=L.map(b=>Math.exp((b.sp*.032+b.wt*.02+b.bn*.034+b.st*.02)*.55)),s=e.reduce((a,b)=>a+b,0),pw=95;return L.map((b,i)=>{const q=e[i]/s,w=(W[i]+pw*q)/(n+pw),t=(T[i]+pw*Math.min(.85,q*2.9))/(n+pw);return[Math.min(45,Math.max(1.3,.9/w)),Math.min(12,Math.max(1.08,.9/t))].map(v=>v>=10?Math.round(v):Math.round(v*10)/10)})};
-return{price,TRK,DS,R,G,FIN,END,OB,SPIN,HAM,PAD,MUD,GAP,COND,STP,race,step,run,rng,at}})();
+const price=(L0,W,T,n)=>{const L=eff(L0),e=L.map(b=>Math.exp((b.sp*.032+b.wt*.02+b.bn*.034+b.st*.02)*.55)),s=e.reduce((a,b)=>a+b,0),pw=95;return L.map((b,i)=>{const q=e[i]/s,w=(W[i]+pw*q)/(n+pw),t=(T[i]+pw*Math.min(.85,q*2.9))/(n+pw);return[Math.min(45,Math.max(1.3,.9/w)),Math.min(12,Math.max(1.08,.9/t))].map(v=>v>=10?Math.round(v):Math.round(v*10)/10)})};
+return{edge(v){EDGE=v},price,TRK,DS,R,G,FIN,END,OB,SPIN,HAM,PAD,MUD,GAP,COND,STP,race,step,run,rng,at}})();
 if(typeof module!=="undefined")module.exports=PX;
