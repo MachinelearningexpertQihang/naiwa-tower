@@ -1,0 +1,13 @@
+// 拍体力槽、趴下、级别测试、首页、级别榜。node tools/lvshots.cjs → /tmp/lv.jpg
+const pw=require('playwright');(async()=>{const b=await pw.chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']}),p=await b.newPage({userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile BiliApp',viewport:{width:390,height:844}});p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n')[1]));await p.route('**/toy-sdk.js',r=>r.fulfill({contentType:'text/javascript',body:`window.toy={getAuthorRelation:async()=>({status:'ok',data:{isFollowing:true}}),getRankList:async q=>q.board===4?[655,512,430,388,301].map((s,i)=>({rank:i+1,score:s,nickname:['荷叶饭','龙井茉莉','薄荷','呱呱','小冻梨'][i],avatar:''})):[],getMyRank:async()=>({ranked:true,rank:3,score:430})}`}));await p.addInitScript(()=>{window.requestAnimationFrame=f=>0;window.__t=0});await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(700);
+await p.evaluate(()=>{S.wins=3;S.tut=2;S.ml=['v140'];S.gold=1;window.quiet=(n,f)=>{const r=R.render;R.render=()=>{};for(let i=0;i<n;i++){tickF(1/60,__t+=1/60);if(f&&f())break}R.render=r;tickF(1/600,__t)};window.bot=()=>{if(G.phase==='serve'&&!G.srv&&G.phT>.2)toss();if(G.phase==='toss'&&!G.srv&&G.phT>.55)input({type:'up',dx:.3,pw:.8});if(G.phase==='rally'&&G.by===1){const q=G.plans.find(q=>!q.act&&q.t-G.t<.075);if(q)input({type:'up',dx:Math.random()*1.6-.8,pw:.8})}}});
+const T=[],shot=async()=>{const f=`/tmp/lv_${T.length}.jpg`;await p.screenshot({path:f,type:'jpeg',quality:90});T.push(f)};
+await p.evaluate(()=>{UI.home();quiet(90)});await shot();await p.evaluate(()=>UI.level());await shot();
+await p.evaluate(()=>{UI.lvGo();$('#pop').className='';quiet(3000,()=>{bot();return G.phase==='rally'&&G.rally>=3&&G.by===0});G.P[0].sta=52;tickF(1/600,__t)});await shot();
+await p.evaluate(()=>{const o=G.P[0];o.dv=1;o.sta=0;o.wk=3;tire(o);G.weak=1;fin(o,0,0);quiet(34)});await shot();
+await p.evaluate(()=>{quiet(3000,()=>{bot();return G.phase==='rally'&&G.rally>=3&&G.by===0});const o=G.P[2];o.dv=1;o.sta=1;o.rn=8;chase(o);UI.call(['对手趴了！','p']);quiet(34)});await shot();
+await p.evaluate(()=>{quiet(60*600,()=>{bot();return G.phase==='end'})});await p.waitForTimeout(3200);await p.evaluate(()=>quiet(60));await shot();await p.evaluate(()=>document.querySelector('#c').click());await p.waitForTimeout(600);await shot();await p.evaluate(()=>UI.mail());await p.waitForTimeout(300);await shot();
+await b.close();require('child_process').execSync(`python3 -c "
+import cv2,numpy as np
+I=[cv2.imread(f) for f in ${JSON.stringify(T).replace(/"/g,"'")}]
+cv2.imwrite('/tmp/lv.jpg',np.vstack([np.hstack(I[:4]),np.hstack(I[4:8])]))"`)})()

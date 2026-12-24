@@ -89,3 +89,9 @@ nav{display:flex;margin-top:1.1em;border-radius:1.6em;background:#12466b;overflo
 .fcs{margin:.8em 0}.fcs .av{width:11em;height:11em;box-shadow:0 0 0 .4em #ff5249}
 
 #sup.tt{animation:tt .6s infinite alternate ease-in-out}@keyframes tt{to{filter:brightness(1.3) drop-shadow(0 0 1em #ffe14a)}}
+
+/* 1.4 体力槽、级别测试 */
+.row2.r4{flex-wrap:wrap}.row2.r4 button{flex:1 1 40%}
+.stb{position:absolute;left:0;top:0;width:6.4em;height:1.05em;margin:-.5em 0 0 -3.2em;border-radius:.6em;background:#0d2747;box-shadow:0 0 0 .2em #0d2747;pointer-events:none;opacity:0;will-change:transform}.stb.on{opacity:1}.stb.sl2{width:4.6em;height:.8em;margin-left:-2.3em}.stb i{display:block;height:100%;border-radius:.5em;background:#5fe07a;transform-origin:0 50%}.stb.md i{background:#ffd21f}.stb.lo i{background:#ff5249}.stb.lo i{animation:stl .35s infinite alternate}@keyframes stl{to{background:#ffb0aa}}.stb b{position:absolute;left:-6em;right:-6em;bottom:.75em;text-align:center;line-height:1.5;overflow:visible;white-space:nowrap;font:900 1.7em "NW Black";color:#ffd21f;-webkit-text-stroke:.2em #0d2747;paint-order:stroke}
+.lvs{display:grid;grid-template-columns:1fr 1fr;gap:.9em 2em;margin:1.5em 0 1.2em}.lvs div{display:flex;align-items:center;gap:.7em;font-size:1.45em}.lvs u{flex:1;height:.6em;border-radius:.3em;background:rgba(255,255,255,.16);text-decoration:none;overflow:hidden}.lvs s{display:block;height:100%;background:#ffd21f}
+.lvt{margin-top:.2em;text-align:center;font-size:2.1em;font-weight:900}.lvh{display:flex;align-items:flex-end;gap:.35em;height:5.2em;margin:1em 0 0}.lvh i{flex:1;border-radius:.3em .3em 0 0;background:#ff5249}.lvh i.w{background:#38a2ff}
