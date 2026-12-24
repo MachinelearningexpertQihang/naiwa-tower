@@ -1,4 +1,3 @@
-// 每一段花了几秒、最慢的弹珠堵在哪。node tools/where.cjs
-const P=require('../phys.js'),n=22,T=Array(n).fill(0),C=Array(n).fill(0),S=Array(n).fill(0),N=12;let fell=0,stk=0;
-for(let i=0;i<N;i++){const Q=P.race(Array.from({length:12},()=>({sp:20,wt:20,bn:20,st:20})),i+1,'dry');while(Q.rank.length<12&&Q.t<120){P.step(Q,P.STP);for(const m of Q.M){if(m.fin)continue;let k=0;while(k<n-1&&P.at(k+1)<=m.s)k++;T[k]+=P.STP;C[k]++;S[k]+=m.vs}}fell+=Q.M.reduce((a,m)=>a+m.fell,0)}
-console.log('掉坑/场',fell/N);for(let k=0;k<n;k++)console.log(k,'s',P.at(k),'每颗',(T[k]/N/12).toFixed(2)+'秒','均速',(S[k]/C[k]||0).toFixed(1))
+// 每种机关段平均花几秒、均速多少。node tools/where.cjs [场数]
+const P=require('../phys.js'),N=+process.argv[2]||24,A={};let fell=0;for(let i=0;i<N;i++){const K=P.track(i*131+3),Q=P.race(Array.from({length:12},()=>({sp:20,wt:20,bn:20,st:20})),i+1,'dry',K);while(Q.rank.length<12&&Q.t<110){P.step(Q,P.STP);for(const m of Q.M){if(m.fin)continue;const z=K.mods.filter(z=>z.s<=m.s).pop(),n=z&&m.s<z.s+30?z.n:'连接弯道',a=A[n]=A[n]||{t:0,v:0,c:0};a.t+=P.STP;a.v+=m.vs;a.c++}}for(const z of K.mods)(A[z.n].k=(A[z.n].k||0)+1);fell+=Q.M.reduce((a,m)=>a+m.fell,0)}
+for(const n in A)console.log(n,'均速',(A[n].v/A[n].c).toFixed(1),A[n].k?'每颗'+(A[n].t/A[n].k/12).toFixed(1)+'秒':'');console.log('掉坑/场',(fell/N).toFixed(1));
