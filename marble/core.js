@@ -1,5 +1,5 @@
 /* ===================== 奶蛙弹珠赛跑 · 存档、云存档、参赛者、赔率、结算 ===================== */
-const VER="0.2.0",SKEY="nwmarble1",FREE=5,SN={sp:"速度",wt:"重量",bn:"弹性",st:"耐力"},SKS=["sp","wt","bn","st"];
+const VER="0.2.1",SKEY="nwmarble1",FREE=5,SN={sp:"速度",wt:"重量",bn:"弹性",st:"耐力"},SKS=["sp","wt","bn","st"];
 const NAME={archer:"神射手",bishop:"骸骨主教",coco:"角斗士",frost:"冰霜奶蛙",general:"赤纹将军",hat:"礼帽先生",king:"奶蛙大魔王",kn:"骑士",kungfu:"功夫奶蛙",mg:"魔法师",naiwa:"奶蛙",ninja:"影子忍者",rainbow:"彩虹奶蛙",shield:"盾卫",vamp:"伯爵"},
 /* 对手的长处：加在联赛平均水平上 */
 BIAS={archer:[7,-5,-2,0],bishop:[-3,5,-4,3],frost:[-1,1,6,-5],general:[4,3,-4,-3],hat:[2,-6,7,-2],king:[3,5,0,0],kn:[-6,9,-4,2],kungfu:[-2,-3,8,0],mg:[3,-7,2,4],ninja:[8,-7,3,-4],vamp:[0,-1,-3,8]},RIV=Object.keys(BIAS),

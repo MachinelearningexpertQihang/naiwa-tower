@@ -1,0 +1,2 @@
+/* 游戏里的音效拿出来存成 mp3：node sfx.cjs */
+const fs=require('fs');global.window=global;for(const f of['sfx','vox'])eval(fs.readFileSync(__dirname+'/../../marble/'+f+'.js','utf8'));fs.mkdirSync('/tmp/mf/s',{recursive:true});for(const o of[__PS,__PV])for(const k in o)if(typeof o[k]==='string')fs.writeFileSync('/tmp/mf/s/'+k+'.mp3',Buffer.from(o[k],'base64'));console.log(Object.keys(__PS).filter(k=>typeof __PS[k]!=='string'))

@@ -1,16 +1,16 @@
 /* ===================== 奶蛙弹珠赛跑 · 大乱斗、排行榜、成就 ===================== */
 /* ---------- 成就：条件从存档现算；领过的记在 S.ac。[id, 名字, 说明, 现在/目标, 送几颗弹珠] ---------- */
-const sn=p=>Object.keys(S.seen).filter(k=>k.startsWith(p)).length,ACV=[["n1","开跑","看完 1 场",()=>[S.n,1],1],["n2","常客","看完 30 场",()=>[S.n,30],5],["n3","赛道边长大的","看完 200 场",()=>[S.n,200],20],
-["h1","猜中了","猜中 1 场",()=>[S.hit,1],1],["h2","有点东西","猜中 20 场",()=>[S.hit,20],5],["h3","预言家","猜中 100 场",()=>[S.hit,100],20],["r3","三连中","连续猜中 3 场",()=>[S.runb,3],5],["b1","爆冷","猜中赔率 ×10 以上的",()=>[S.big,10],5],["b2","全场就我信","猜中赔率 ×30 以上的",()=>[S.big,30],15],
-["c1","自家冠军","自己的弹珠拿 1 次冠军",()=>[S.champ,1],3],["c2","常胜","自己的弹珠拿 20 次冠军",()=>[S.champ,20],15],["t2","送回来了","前两名送弹珠 10 次",()=>[S.top2,10],5],
-["m1","开始有钱","手里有过 1 万金币",()=>[S.peak,1e4],3],["m2","百万富蛙","手里有过 100 万金币",()=>[S.peak,1e6],15],["l3","铜杯出线","联赛升到银杯",()=>[S.tier,2],5],["l8","宇宙杯","联赛升到最高一级",()=>[S.tier,7],30],
-["s1","练起来","随便一样属性到 30",()=>[Math.max(...SKS.map(k=>S.me[k])),30],5],["s2","练满","四样属性都到 100",()=>[Math.min(...SKS.map(k=>S.me[k])),100],50],
-["w1","什么都见过","10 种机关都跑过",()=>[sn("m_"),10],5],["w2","游遍八方","8 套场景都跑过",()=>[Math.min(8,sn("t")),8],5],["w3","风雨无阻","8 种天气都跑过",()=>[sn("c_"),8],5],["z1","雷下夺冠","打雷天猜中冠军",()=>[S.zap,1],5],
-["f1","打进大乱斗","大乱斗打 1 场",()=>[S.f1,1],3],["f2","站上领奖台","大乱斗进 1 次前三",()=>[S.fw,1],10]];
+const sn=p=>Object.keys(S.seen).filter(k=>k.startsWith(p)).length,ACV=[["n1","开跑","看完 1 场",()=>[S.n,1],1],["n2","常客","看完 30 场",()=>[S.n,30],2],["n3","赛道边长大的","看完 200 场",()=>[S.n,200],5],
+["h1","猜中了","猜中 1 场",()=>[S.hit,1],1],["h2","有点东西","猜中 20 场",()=>[S.hit,20],2],["h3","预言家","猜中 100 场",()=>[S.hit,100],5],["r3","三连中","连续猜中 3 场",()=>[S.runb,3],2],["b1","爆冷","猜中赔率 ×10 以上的",()=>[S.big,10],2],["b2","全场就我信","猜中赔率 ×30 以上的",()=>[S.big,30],3],
+["c1","自家冠军","自己的弹珠拿 1 次冠军",()=>[S.champ,1],1],["c2","常胜","自己的弹珠拿 20 次冠军",()=>[S.champ,20],3],["t2","送回来了","前两名送弹珠 10 次",()=>[S.top2,10],2],
+["m1","开始有钱","手里有过 1 万金币",()=>[S.peak,1e4],1],["m2","百万富蛙","手里有过 100 万金币",()=>[S.peak,1e6],3],["l3","铜杯出线","联赛升到银杯",()=>[S.tier,2],2],["l8","宇宙杯","联赛升到最高一级",()=>[S.tier,7],5],
+["s1","练起来","随便一样属性到 30",()=>[Math.max(...SKS.map(k=>S.me[k])),30],2],["s2","练满","四样属性都到 100",()=>[Math.min(...SKS.map(k=>S.me[k])),100],10],
+["w1","什么都见过","10 种机关都跑过",()=>[sn("m_"),10],2],["w2","游遍八方","8 套场景都跑过",()=>[Math.min(8,sn("t")),8],2],["w3","风雨无阻","8 种天气都跑过",()=>[sn("c_"),8],2],["z1","雷下夺冠","打雷天猜中冠军",()=>[S.zap,1],2],
+["f1","打进大乱斗","大乱斗打 1 场",()=>[S.f1,1],1],["f2","站上领奖台","大乱斗进 1 次前三",()=>[S.fw,1],10]];
 const aDone=a=>{const[x,n]=a[3]();return x>=n},achRed=()=>ACV.some(a=>aDone(a)&&!S.ac.includes(a[0]));
 /* ---------- 大乱斗：弹珠榜这一期的前十二名，照榜上的人各出一颗。接口只看得到当下这一期，所以每个上榜的人自己开一场 ---------- */
-const FP={day:["每日","今天",1,[30,20,12],3000],week:["每周","这周",2,[80,50,30],10000],month:["每月","这个月",3,[200,120,80],30000]};
-function fightEnd(rank,F=S.fp){S.fp=null;const pl=rank.indexOf(F.me)+1,p=FP[F.p],fr=pl<=3?p[3][pl-1]:3,co=pl<=3?R10(p[4]*[1,.6,.4][pl-1]*mul(S.tier)):0;S.free+=fr;S.co+=co;S.f1++;if(pl<=3)S.fw++;save();CL.up();if(pl<=3&&window.toy&&toy.submitScore)TO(toy.submitScore({board:2,score:p[2]*1e6+(13-pl)*1000}),7000).catch(()=>{});return{rank:rank.slice(),L:F.L,pl,fr,co,p:F.p,me:F.me}}
+const FP={day:["每日","今天",1,[3,2,1],3000],week:["每周","这周",2,[10,6,3],10000],month:["每月","这个月",3,[20,12,6],30000]};
+function fightEnd(rank,F=S.fp){S.fp=null;const pl=rank.indexOf(F.me)+1,p=FP[F.p],fr=pl<=3?p[3][pl-1]:0,co=pl<=3?R10(p[4]*[1,.6,.4][pl-1]*mul(S.tier)):0;S.free+=fr;S.co+=co;S.f1++;if(pl<=3)S.fw++;save();CL.up();if(pl<=3&&window.toy&&toy.submitScore)TO(toy.submitScore({board:2,score:p[2]*1e6+(13-pl)*1000}),7000).catch(()=>{});return{rank:rank.slice(),L:F.L,pl,fr,co,p:F.p,me:F.me}}
 const PER=[["day","今天"],["week","这周"],["month","这个月"],["all","总榜"]],av=x=>`<img referrerpolicy="no-referrer" src="${es(x.avatar).replace(/^\/\//,"https://")}" alt="" onerror="this.style.opacity=0">`;
 Object.assign(UI,{
  /* 读这一期弹珠榜前十二和我的名次 */
@@ -28,7 +28,7 @@ Object.assign(UI,{
   /* 榜上不满十二个人，拿老面孔补齐 */while(L.length<12){const o={k:sk[(L.length-1)%sk.length]};SKS.forEach(z=>o[z]=Math.max(2,Math.round(A+(q()-.5)*12)));L.push(o)}
   S.fk={...S.fk,[p]:k};S.fp={p,k,seed,cond:PX.COND[q()*PX.COND.length|0].k,L,me:i};save();CL.up();SF.coin(4);raceStart(S.fp);this.race()},
  fightRes(o){this.scr="res";$("#hud").innerHTML="";const w=o.pl<=3;setTimeout(()=>w?(SF.win(),SF.coin(8)):SF.lose(),200);AU.bgmMode("hall");showBalls(o.L);BL.forEach((b,i)=>{b.g.visible=b.sh.visible=o.rank.indexOf(i)<3});cP.copy(at3(TK.FIN-6,0,7));cT.copy(at3(TK.FIN+9,0,0));
-  $("#ui").className="res";$("#ui").innerHTML=`<div class="pdn">${[1,0,2].map(r=>`<span class="p${r}"><b>${r+1}</b>${bn(o.L[o.rank[r]])}</span>`).join("")}</div><div class="rp ${w?"w":""}"><h2>${FP[o.p][0]}大乱斗 第 ${o.pl}</h2><div class="mn">${FB}<b>+${o.fr}</b>${o.co?`${CO}<b>+${fmt(o.co)}</b>`:""}</div><p>${w?`你上了${FP[o.p][1]}的大乱斗榜`:"前三名才上榜，这次送你 3 颗弹珠"}</p><button class="go" id="a"><b>看榜单</b></button><div class="nv"><button id="c"><b>回首页</b></button></div></div>`;this.on("#a",()=>this.rank(2,o.p));this.on("#c",()=>this.home())},
+  $("#ui").className="res";$("#ui").innerHTML=`<div class="pdn">${[1,0,2].map(r=>`<span class="p${r}"><b>${r+1}</b>${bn(o.L[o.rank[r]])}</span>`).join("")}</div><div class="rp ${w?"w":""}"><h2>${FP[o.p][0]}大乱斗 第 ${o.pl}</h2>${w?`<div class="mn">${FB}<b>+${o.fr}</b>${CO}<b>+${fmt(o.co)}</b></div>`:""}<p>${w?`你上了${FP[o.p][1]}的大乱斗榜`:"前三名才有奖励，下次再来"}</p><button class="go" id="a"><b>看榜单</b></button><div class="nv"><button id="c"><b>回首页</b></button></div></div>`;this.on("#a",()=>this.rank(2,o.p));this.on("#c",()=>this.home())},
  /* ---------- 排行榜 ---------- */
  async rank(b=1,p="day"){if(this.scr!=="rank"){homeBall()}this.scr="rank";const N=["","弹珠榜","大乱斗","爆冷榜"],f2=v=>v<1e6?"":["","日赛","周赛","月赛"][v/1e6|0]+" 第 "+(13-(v%1e6/1000|0)),fm=[0,v=>v-B1+" 颗",f2,v=>"×"+v/100],mine=[0,S.free+" 颗",S.fw?`进过 ${S.fw} 次前三`:"还没上过",S.big?"×"+S.big:"还没猜中过"][b],d=["","手里攒着的弹珠","大乱斗前三名才上榜","猜中过的最高赔率"];
   $("#ui").className="page rk";$("#ui").innerHTML=this.top("排行榜")+`<div class="tb">${[1,2,3].map(k=>`<button data-b="${k}" class="${k===b?"on":""}">${N[k]}</button>`).join("")}</div><div class="tb sm">${PER.map(([k,t])=>`<button data-p="${k}" class="${k===p?"on":""}">${t}</button>`).join("")}</div><div class="pg" id="rkl"><p class="wmsg">正在读取</p></div><div class="mi">${hd("me")}<p><span id="mr">${d[b]}</span><b>${mine}</b></p></div>`;this.on("#bk",()=>this.home());$$("[data-b]").forEach(e=>e.onclick=()=>{SF.ui();this.rank(+e.dataset.b,p)});$$("[data-p]").forEach(e=>e.onclick=()=>{SF.ui();this.rank(b,e.dataset.p)});
