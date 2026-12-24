@@ -73,9 +73,9 @@
  function mark(){pass=true;try{localStorage.setItem(LK,"1")}catch(e){}var t=T();if(t&&t.setCloudStorage){var o={};o[CK]="1";try{tmo(t.setCloudStorage(o),8000).catch(function(){})}catch(e){}}}
  function cloud(){var t=T();if(!t||!t.getCloudStorage)return Promise.resolve(false);try{return tmo(t.getCloudStorage([CK]),5000).then(function(r){return !!(r&&r[CK]==="1")},function(){return false})}catch(e){return Promise.resolve(false)}}
  /* 1 做了 0 没做 null 查不到 */
- function fol(){var t=T();if(!NEED_FOLLOW)return Promise.resolve(1);if(!t||!t.getAuthorRelation)return Promise.resolve(null);try{return tmo(t.getAuthorRelation(),6000).then(function(r){return r&&r.status==="ok"&&r.data?((r.data.isFollowing||r.data.isAuthor)?1:0):null},function(){return null})}catch(e){return Promise.resolve(null)}}
+ function fol(){var t=T();if(!NEED_FOLLOW)return Promise.resolve(1);if(!t||!t.getAuthorRelation)return Promise.resolve(null);try{return tmo(t.getAuthorRelation(),6000).then(function(r){return r&&r.status==="ok"&&r.data?(r.data.isAuthor?2:r.data.isFollowing?1:0)/* 2 = 作者本人：没法给自己的视频投币，直接放行（12-24 用户自己被拦住） */:null},function(){return null})}catch(e){return Promise.resolve(null)}}
  function tri(){var t=T();if(!t||!t.getVideoUserActions)return Promise.resolve(null);try{return tmo(t.getVideoUserActions({videos:VIDS.map(function(b){return{bvid:b}})}),7000).then(function(r){var a=null;((r&&r.items)||[]).forEach(function(v){if(v.status!=="ok")return;a=a||{l:0,c:0,s:0};if(v.liked)a.l=1;if(v.coinCount>0)a.c=1;if(v.favorited)a.s=1});return a},function(){return null})}catch(e){return Promise.resolve(null)}}
- function look(){return Promise.all([fol(),tri()]).then(function(r){return{f:r[0],l:r[1]?r[1].l:null,c:r[1]?r[1].c:null,s:r[1]?r[1].s:null}})}
+ function look(){return Promise.all([fol(),tri()]).then(function(r){if(r[0]===2)return{f:1,l:1,c:1,s:1};return{f:r[0],l:r[1]?r[1].l:null,c:r[1]?r[1].c:null,s:r[1]?r[1].s:null}})}
  function miss(s){return["f","l","c","s"].filter(function(k){return s[k]===0})}
  function known(s){return["f","l","c","s"].every(function(k){return s[k]===1})}
  var NM={f:"关注",l:"点赞",c:"投币",s:"收藏"};
