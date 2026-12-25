@@ -47,7 +47,7 @@
 - **旧手机内核没有 ctx.roundRect**：bili.js 开头有兜底，新游戏必须先加载 bili.js；百度包不带 bili.js，要另外补。
 - **「圆滚滚、可爱」怎么捏（用户 12-22 22:25）**：不许把肚子横着撑大压扁、不许长手，用户说「太恶心了」；要靠短腿、短手、大脑袋、大眼睛、宽肩。
 - 每个游戏都要有奶蛙笑声和安迪。默认只打 B站 包，用手机竖屏视口测试。
-- 每次改动都推到本仓库；最新 B站 包和宣传视频放 `naiwa 11-20/`。
+- 每次改动都推到本仓库；最新 B站 包和宣传视频放 `naiwa 11-20/`。**视频只出 1080P，不用再发 720p 小版（用户 12-25 11:49）**。
 - 抓奶蛙的源码以 /home/claude/zw/（= 最新 zip 解开）为准，仓库根 index.html 停在 12.02，别在它上面改。
 - 发奖励的记录（签到、教程看过、礼物领过）要单独上云、立刻上云、合并只往前走（抓奶蛙 12.21）。
 - **声音一律照数字门 audio.js 的做法**：`navigator.audioSession.type="playback"`（不然 iPhone 静音键会把网页声音静掉）、pointerdown/touchend/click 每次都检查 AudioContext 并 resume、不行就重建；音效 base64 放进 js，不要 fetch 本地 mp3（彩票店 0.4.3 踩过：B站 里没声音）。
@@ -55,7 +55,7 @@
 - iOS 上舞台被 transform 缩放时，`position:sticky` 会算错位置（幸存者 2.0.2 修过），别再用 sticky。
 
 - **B站 官方 FAQ（12-01 版）合规 12：Toy 里不得放微信、支付宝收款码**，违规会限流或下线；我们每个包都带赞赏码，12-22 已提醒用户，等他定，没定之前别擅自删。
-- 百度官方自检技能：https://bjh-ai-app.cdn.bcebos.com/ai-check-skill/checker/aiapp-package-check.zip，打百度包后跑 `python3 -I scripts/check.py 包.zip`，要点见 docs/经验总结.md。
+- 百度官方自检技能：https://bjh-ai-app.cdn.bcebos.com/ai-check-skill/checker/aiapp-package-check.zip，打百度包后跑 `python3 -I scripts/check.py 包.zip`，要点见 docs/经验总结.md。12-25 用 v15 把以前五款的包全跑了一遍，**全都过不了**，清单在经验总结「百度」一节；它会把结果写回 zip，只拿复制件跑。
 
 ## 安全红线
 - 不要向用户要密码、cookie、token；凭证在 `$HOME/.233-agent/`，不要读也不要打印。AppSecret、模型 API Key 只放服务端（云函数环境变量），不进客户端包和仓库。
