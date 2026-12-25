@@ -26,6 +26,6 @@ titleDraw=function(t){const u=G.t,im=SP.title;rect(-9,-9,VW+18,VH+18,"#0a0c18");
  g.save();g.globalCompositeOperation="lighter";glow(352,92,120,"#7a5cff",.16+.07*Math.sin(u*1.3));for(let i=0;i<30;i++){const s=.5+rn(i,2),y=VH+8-(rn(i,3)*VH*1.1+u*(10+16*s))%(VH*1.1),x=200+rn(i,1)*290+Math.sin(u*.8+i)*9;glow(x,y,3+rn(i,5)*3.4,i%3?"#ffb14a":"#9a7bff",.35+.4*Math.sin(u*2.2+i)**2)}g.restore();
  if(PUP){const b=Math.sin(u*2);heroPup(g,{sy:1+b*.012,hr:-.16+b*.015,a1:-.1,a2:-.52+b*.02,al:.86,blink:u%3.6<.13?1:0},{x:222,y:253,h:96,res:HS*1.3,gun:(c,x,y,a,s)=>HORN(c,x,y,a,s,0)})}
  const k=easeOut(clamp(t/.35,0,1));g.save();g.translate(-(1-k)*330,0);const P_=(a,b,f)=>{g.fillStyle=f;g.beginPath();g.moveTo(-9,-9);g.lineTo(a,-9);g.lineTo(b,VH+9);g.lineTo(-9,VH+9);g.fill()};P_(232,164,"#fff");P_(222,154,YL);P_(206,138,BK);slab(28,20,56,24,YL);big("奶蛙",56,23.4,17,BK,"center");big("勇者",24,48,50);big("之歌",17,98,50);g.restore();
- menuDraw([SAVE.seen0?"继续航行":"出海","新手教程"],88,162);homeRow();bt_("v"+VER,VW-40-CR,VH-15,10,"#c9cada");if(!TOUCH.on)txt("方向键移动　Z 跳　X 射　C 冲　V 大招",316,VH-18,{align:"center",size:11})};
+ menuDraw([SAVE.seen0?"继续航行":"出海","新手教程"],88,162);homeRow();txt(NET.w0?"正在找你的存档……":NET.say(),20,VH-15,{size:NET.w0?13:10,c:NET.w0?"#ffe08a":"#c9cada"});bt_("v"+VER,VW-40-CR,VH-15,10,"#c9cada");if(!TOUCH.on)txt("方向键移动　Z 跳　X 射　C 冲　V 大招",316,VH-18,{align:"center",size:11})};
 /* 地图、卡片、结算里的小像也用原图 */
 function redrawSprites(){for(const[k,o,h]of[["hero","nw",38],["boss","keeper",150]])for(const q of["","_w","_r"]){SP[k+q]=SP[o+q];if(SP[k+q])SP[k+q].hdK=h/SP[k+q].height}}

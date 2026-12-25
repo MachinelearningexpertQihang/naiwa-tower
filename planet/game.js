@@ -1,6 +1,6 @@
 /* 奶蛙星球扩张 · 主流程和界面（0.3：整套界面重做，只比多大、不比多重） */
 "use strict";
-const VER="1.0.0",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],KEY="naiwa-planet",IM=k=>window.IMG?IMG[k]:"img/"+k+".webp",pic=k=>`<img src="${IM(k)}" draggable="false" alt=""${k==="frog"||k.startsWith("i_")?' class="f"':""}>`;
+const VER="1.0.1",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],KEY="naiwa-planet",IM=k=>window.IMG?IMG[k]:"img/"+k+".webp",pic=k=>`<img src="${IM(k)}" draggable="false" alt=""${k==="frog"||k.startsWith("i_")?' class="f"':""}>`;
 let S=N.fresh();try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.m>0&&Array.isArray(o.n))S=N.load(o)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};S.k=S.k||{};const cnt=k=>{S.k=S.k||{};S.k[k]=(S.k[k]||0)+1};
 const put=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t},cls=(e,c,v)=>{if(e&&e.classList.contains(c)!==!!v)e.classList.toggle(c,!!v)},idx=m=>{let i=0;while(i<N.B.length&&m>=N.B[i].M*(1-1e-9))i++;return i},css=(e,k,v)=>{if(e&&e["_"+k]!==v){e["_"+k]=v;e.style.setProperty(k,v)}};

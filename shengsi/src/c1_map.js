@@ -10,7 +10,7 @@ SAVE.pg=SAVE.pg||[{},{},{},{}];if(SAVE.diff==null)SAVE.diff=0;if(!SAVE.v10){SAVE
 const PG=()=>SAVE.pg[dfI()],nOpen=k=>{const q=prevK(k);return !q||!!PG()[q]},chClear=c=>!!PG()[LASTK[c]],isOpen=n=>n.k==="port"||n.k==="in"||(n.fog?chClear(CM.ch):n.k==="desk"?dfI()===3&&!!PG().king:nOpen(n.s[0])),chDone=d=>!!SAVE.pg[d].king;
 const dfOpen=i=>i<2||(i===2?SAVE.o2||chDone(0)||chDone(1):SAVE.o3||chDone(2));
 const nextK=c=>CHF[c].find(k=>!PG()[k])||(c===3&&dfI()===3&&PG().king?"curser":LASTK[c]);
-function mapEnter(){let c=SAVE.ch;while(c>1&&!chClear(c-1))c--;if(c!==CM.ch||!CN.length||!packOK(c)){setCh(c);return}G.mode="chart";G.mt=0;CM.card=null;MUS.set(["","map","map2","map3"][c],1);const nx=nextK(c),n=CN.find(q=>q.s&&q.s.includes(nx));if(CM.last!==nx+dfI()){CM.last=nx+dfI();CM.sel=n.k;CM.go=n}CM.tcam=clamp((CN.find(q=>q.k===CM.sel)||n).x-VW/2,0,MX0-VW)}
+const DN=["简单","普通","困难","恶魔"];function mapEnter(){if(!Object.keys(PG()).length){const o=SAVE.pg.findIndex(p=>p&&Object.keys(p).length);if(o>=0)toast2(`这是「${DN[dfI()]}」，你在「${DN[o]}」有进度，换难度就能接着打`)}let c=SAVE.ch;while(c>1&&!chClear(c-1))c--;if(c!==CM.ch||!CN.length||!packOK(c)){setCh(c);return}G.mode="chart";G.mt=0;CM.card=null;MUS.set(["","map","map2","map3"][c],1);const nx=nextK(c),n=CN.find(q=>q.s&&q.s.includes(nx));if(CM.last!==nx+dfI()){CM.last=nx+dfI();CM.sel=n.k;CM.go=n}CM.tcam=clamp((CN.find(q=>q.k===CM.sel)||n).x-VW/2,0,MX0-VW)}
 /* 换章：把那一章的图装进来，别的章放掉 */
 function setCh(c,cb){SAVE.ch=c;saveMeta();loadPack(c,()=>{CM.ch=c;CN=CHN(c);const e=CN[0];CM.sel=CN[1].k;CM.last="";CM.boat.x=e.x+34;CM.boat.y=e.y;CM.cam=0;if(cb)cb();else mapEnter()})}
 const CHN=c=>CHS[c].L.map(([k,n,x,y,r,py,bg,s,run,side])=>({side,k,n,x:x*MZ,y:y*MZ,r:r*MZ,py,bg,s,run,fog:k==="fog"?1:0})).filter(n=>n.k!=="desk"||dfI()===3);
