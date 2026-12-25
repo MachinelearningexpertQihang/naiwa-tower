@@ -1,12 +1,12 @@
 /* ===================== 奶蛙弹珠赛跑 · 存档、云存档、参赛者、赔率、结算 ===================== */
-const VER="0.2.4",SKEY="nwmarble1",FREE=5,SN={sp:"速度",wt:"重量",bn:"弹性",st:"耐力"},SKS=["sp","wt","bn","st"];
+const VER="0.3.0",SKEY="nwmarble1",FREE=5,SN={sp:"速度",wt:"重量",bn:"弹性",st:"耐力"},SKS=["sp","wt","bn","st"];
 const NAME={archer:"神射手",bishop:"骸骨主教",coco:"角斗士",frost:"冰霜奶蛙",general:"赤纹将军",hat:"礼帽先生",king:"奶蛙大魔王",kn:"骑士",kungfu:"功夫奶蛙",mg:"魔法师",naiwa:"奶蛙",ninja:"影子忍者",rainbow:"彩虹奶蛙",shield:"盾卫",vamp:"伯爵"},
 /* 对手的长处：加在联赛平均水平上 */
 BIAS={archer:[7,-5,-2,0],bishop:[-3,5,-4,3],frost:[-1,1,6,-5],general:[4,3,-4,-3],hat:[2,-6,7,-2],king:[3,5,0,0],kn:[-6,9,-4,2],kungfu:[-2,-3,8,0],mg:[3,-7,2,4],ninja:[8,-7,3,-4],vamp:[0,-1,-3,8]},RIV=Object.keys(BIAS),
 TIER=["新秀赛","铜杯","银杯","金杯","钻石杯","大师赛","世界杯","宇宙杯"],NEEDP=8,mul=t=>Math.pow(1.9,t),PRZ=[400,200,100],
 COL=[[0xffd21f,0xff9d1f],[0xf0483a,0xffc27a],[0x2f8df0,0xbfe6ff],[0x24b88a,0xd4ffd9],[0x9a4de0,0xffb8f0],[0xff7ab8,0xfff0a8],[0x2b2f3a,0xffd21f],[0xe8eef6,0x8fb6e0]],LOOK=[["naiwa",0],["rainbow",1],["shield",2],["coco",3]];
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()},R10=n=>Math.max(1,Math.round(n/10)*10);
-const defS=()=>({v:1,rev:0,co:0,day:0,free:0,me:{sp:12,wt:12,bn:12,st:12},look:"naiwa",col:0,tier:0,pt:0,n:0,hit:0,champ:0,peak:0,big:0,win1:0,hist:{},next:null,pend:null,coin:0,fav:0,ml:[],gift:[],tut:0,ac:[],seen:{},top2:0,run:0,runb:0,fk:{},fp:null,fw:0,f1:0,zap:0});
+const defS=()=>({v:1,rev:0,co:0,day:0,free:0,me:{sp:12,wt:12,bn:12,st:12},look:"naiwa",col:0,tier:0,pt:0,n:0,hit:0,champ:0,peak:0,big:0,win1:0,hist:{},next:null,pend:null,coin:0,fav:0,ml:[],gift:[],tut:0,ac:[],seen:{},top2:0,run:0,runb:0,fk:{},fp:null,fw:0,f1:0,zap:0,wk:""});
 let S=defS();try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.v===1)S=Object.assign(defS(),o);if(S.next&&!S.next.v&&!S.pend)S.next=null}catch(e){}
 function save(){S.rev++;S.peak=Math.max(S.peak,S.co);try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}CL.dirty=1}
 function newDay(){const d=today();if(d>S.day){S.day=d;S.free+=dayN();save();return 1}return 0}
@@ -42,11 +42,13 @@ async function coins(){const t=window.toy;if(!t||!t.getVideoUserActions)return n
 function relist(){const N=S.next;if(!N||S.pend)return;Object.assign(N.L[N.L.length-1],mine());N.od=null;OD.job++;clearTimeout(relist.t);relist.t=setTimeout(odds,700)}
 const nm=k=>k==="me"?"我的弹珠":NAME[k],hk=k=>k==="me"?S.look:k,hc=k=>k==="me"?COL[S.col]:HC[k];
 /* ---------- 结算：开跑那一刻就记账，中途关掉也不会吞钱 ---------- */
-function settle(rank){const b=S.pend,N=S.next;if(!b||!N)return null;const pl=rank.indexOf(b.i)+1,ok=b.t===0?pl===1:pl<=3,pay=ok?Math.floor(b.amt*b.od+1e-6):0,mi=N.L.length-1,mp=rank.indexOf(mi)+1,prize=mp<=3?R10(PRZ[mp-1]*mul(N.t)):0,o={b,pl,ok,pay,mp,prize,up:0,rank:rank.slice(),L:N.L,pt:mp<=3?4-mp:0,co:N.od?N.od[rank[0]][0]:0,fb:pl<=2||mp<=2?1:0};
+function settle(rank){const b=S.pend,N=S.next;if(!b||!N)return null;const pl=rank.indexOf(b.i)+1,ok=b.t===0?pl===1:pl<=3,pay=ok?Math.floor(b.amt*b.od+1e-6):0,mi=N.L.length-1,mp=rank.indexOf(mi)+1,prize=mp<=3?R10(PRZ[mp-1]*mul(N.t)):0,o={b,pl,ok,pay,mp,prize,ret:0,pen:0,pf:0,pc:0,up:0,rank:rank.slice(),L:N.L,pt:mp<=3?4-mp:0,co:N.od?N.od[rank[0]][0]:0,fb:pl<=2||mp<=2?1:0};
+ /* 0.3.0 押几颗自己定（用户 12-25）：猜中了弹珠还给你，另外按赔率给金币；押前三却跑进倒数三名，赔双份：押的没了，再扣同样多。弹珠不够扣，差的按一颗抵多少金币扣，扣到 0 为止，不欠账。老版本押下的（没有 v）按老规矩 */
+ if(b.v){if(ok&&b.free){o.ret=b.n;S.free+=b.n}if(b.t===1&&pl>rank.length-3){o.pen=1;if(b.free){o.pf=Math.min(S.free,b.n);S.free-=o.pf;o.pc=Math.min(S.co,(b.n-o.pf)*(b.amt/b.n))}else o.pc=Math.min(S.co,b.amt);S.co-=o.pc}}
  S.free+=o.fb;S.top2+=o.fb;S.run=ok?S.run+1:0;S.runb=Math.max(S.runb,S.run);{const K=PX.track(N.seed);S.seen["t"+K.th]=1;S.seen["c_"+N.cond]=1;for(const m of K.mods)S.seen["m_"+m.k]=1}if(N.cond==="storm"&&pl===1)S.zap++;
  S.co+=pay+prize;S.n++;if(ok){S.hit++;S.big=Math.max(S.big,b.od);S.win1=Math.max(S.win1,pay)}if(mp===1)S.champ++;if(N.t===S.tier&&S.tier<TIER.length-1){S.pt+=o.pt;if(S.pt>=NEEDP){S.pt=0;S.tier++;o.up=1}}N.L.forEach((q,i)=>{const h=S.hist[q.k]||[];S.hist[q.k]=[...h,rank.indexOf(i)+1].slice(-5)});S.pend=null;S.next=null;save();CL.up();return o}
 const bn=b=>b.nick||nm(b.k);
-function settleOld(){if(S.fp){const F=S.fp,o=fightEnd(PX.run(F.L,F.seed,F.cond,PX.track(F.seed)).rank,F);setTimeout(()=>toast(`上一场大乱斗你跑了第 ${o.pl}${o.fr?`，弹珠 +${o.fr}`:""}`),900)}if(S.pend&&S.next){const r=PX.run(S.next.L,S.next.seed,S.next.cond,PX.track(S.next.seed)).rank,o=settle(r);setTimeout(()=>toast(o.ok?`上一场猜中了，${fmt(o.pay)} 已到账`:`上一场「${nm(o.L[o.b.i].k)}」跑了第 ${o.pl}`),900)}}
+function settleOld(){if(S.fp){const F=S.fp,o=fightEnd(PX.run(F.L,F.seed,F.cond,PX.track(F.seed)).rank,F);setTimeout(()=>toast(`上一场大乱斗你跑了第 ${o.pl}${o.fr?`，弹珠 +${o.fr}`:""}`),900)}if(S.pend&&S.next){const r=PX.run(S.next.L,S.next.seed,S.next.cond,PX.track(S.next.seed)).rank,o=settle(r);setTimeout(()=>toast(o.ok?`上一场猜中了，${fmt(o.pay)} 金币${o.ret?`和 ${o.ret} 颗弹珠`:""}已到账`:`上一场「${nm(o.L[o.b.i].k)}」跑了第 ${o.pl}${o.pen?"，赔了双份":""}`),900)}}
 /* ---------- 声音（数字门做法） ---------- */
 {const un=AU.unlock;let bad=0;AU.unlock=function(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}if(this.ctx&&(this.ctx.state==="closed"||bad>=3)){try{this.ctx.close()}catch(e){}this.ctx=null;this.smpOk=0;this.bg=null;this.bgOn=false;clearTimeout(this.bgTimer);this.bufs={};bad=0;ROLL.s=null}if(!this.ctx)un.call(this);if(this.ctx&&this.ctx.state!=="running"){bad++;try{this.ctx.resume()}catch(e){}}else bad=0;if(this.ctx&&!this.bgOn&&this.bgVol>0)this.bgmStart()};
  for(const ev of["pointerdown","touchend","click"])document.addEventListener(ev,()=>AU.unlock(),true);document.addEventListener("visibilitychange",()=>{if(AU.ctx)document.hidden?AU.ctx.suspend():AU.ctx.resume()})}

@@ -55,3 +55,8 @@
 .cn3{display:flex;align-items:center;gap:.9em;width:100%;margin-top:1em;padding:.7em 1em;border-radius:1.4em;background:#ffefc0;box-shadow:0 .35em 0 #d9b75c;text-align:left}.cn3:active{transform:translateY(.25em);box-shadow:0 .1em 0 #d9b75c}.cn3 p{flex:1}.cn3 .co{width:2.8em;height:2.8em;margin:0}.cn3 b{display:block;font-size:1.8em;line-height:1.25}.cn3 span{font:500 1.22em/1.35 "NW Serif";color:#6d5a2a}.cn3 em{font-style:normal;font-weight:900;font-size:1.5em;padding:.4em .85em;border-radius:1em;background:var(--red);color:#fff}
 
 .cn3.ok{background:#f3e9d2;box-shadow:0 .35em 0 #d3c39c}.cn3.ok em{background:#d9cfb4;color:#6d5a2a}
+
+/* 0.3.0 押几颗 */
+.fn{display:flex;align-items:center;gap:.7em;margin:-.1em 0 .8em}.fn button{flex:none;width:3.2em;height:3.2em;border-radius:1em;background:var(--pap);box-shadow:inset 0 0 0 1px #d8c79f;font:900 1.4em/1 "NW Black"}.fn .al{width:auto;padding:0 1em}.fn .on{background:#1d2752;color:#fff}.fn .no{opacity:.4}.fn input{flex:1;min-width:0;accent-color:#2f8df0;height:3em}
+.rk5{margin:0 0 .7em;text-align:center;font-size:1.35em;color:var(--mut)}.rk5.w{color:var(--red)}.rk5 b{font-weight:900}.pk.pm{top:calc(max(1.2em,calc(var(--sat,0px) + .4em)) + 5.6em);padding:.3em 1.3em .3em .4em;gap:.6em;background:#1d2752cc}.pm .hd{transform:scale(.8);margin:-.4em}.pm span{font-size:1.1em}.pm b{font-size:1.6em}.upg.pn{margin:.4em 0 .6em}
+.pm~.rl{top:calc(max(1.2em,calc(var(--sat,0px) + .4em)) + 11em)}
