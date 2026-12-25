@@ -1,0 +1,19 @@
+/* 打开有没有音乐：六种情况都要真的响起来。node tools/sound.cjs [老 audio.js] */
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),OLD=process.argv[2];
+const sv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]).slice(1)||'index.html';let f=path.join(R,u);if(u==='audio.js'&&OLD)f=OLD;fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':({html:'text/html',js:'text/javascript',css:'text/css'})[u.split('.').pop()]||'application/octet-stream'});r.end(d||'')})}).listen(8983);
+(async()=>{const mk=a=>chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist',...a]});let bad=0;const ck=(n,o,x='')=>{console.log((o?'✓ ':'✗ ')+n+' '+x);if(!o)bad++};
+/* 量的是音乐总线上真实的响度，不是看变量 */
+const PROBE=()=>new Promise(r=>{const c=AU.ctx;if(!c||c.state!=='running'||!AU.bg)return r(0);const a=c.createAnalyser();a.fftSize=2048;AU.bg.connect(a);let mx=0,n=0;const t=setInterval(()=>{const d=new Float32Array(2048);a.getFloatTimeDomainData(d);for(const v of d)mx=Math.max(mx,Math.abs(v));if(++n>12){clearInterval(t);r(+mx.toFixed(3))}},60)});
+const heard=async(p,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){const v=await p.evaluate(PROBE);if(v>.02)return{v,t:Date.now()-t0};await p.waitForTimeout(150)}return{v:0,t:ms}};
+const open=async(b,o={})=>{const x=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),p=await x.newPage();p.er=[];p.on('pageerror',e=>p.er.push(e.message));await p.route('**/toy-sdk.js',r=>r.abort());if(o.route)await o.route(p);if(o.init)await p.addInitScript(o.init);await p.goto('http://localhost:8983/index.html');/* 停掉画面，软件渲染太慢会拖住声音 */await p.evaluate(()=>{try{R.render=()=>{}}catch(e){}});return p};
+const tap=p=>p.touchscreen.tap(420,60);
+const run=async(n,b,o,f)=>{const p=await open(b,o);try{const r=await f(p);ck(n,r.v>.02,`响度 ${r.v}，等了 ${r.t} 毫秒`)}catch(e){ck(n,0,e.message.slice(0,120))}ck('　没报错',!p.er.length,p.er[0]||'');await p.context().close()};
+const A=await mk([]),B=await mk(['--autoplay-policy=no-user-gesture-required']);
+await run('平常打开，点一下就响',A,{},async p=>{await p.waitForTimeout(4000);await tap(p);return heard(p,4000)});
+await run('允许自动放的，不点也响',B,{},p=>heard(p,9000));
+let k=0;await run('第一次没下下来，会自己再下',A,{route:p=>p.route('**/mus/home.js*',r=>k++?r.continue():r.abort())},async p=>{await p.waitForTimeout(1500);await tap(p);return heard(p,12000)});
+await run('第一次没解出来，会再解',A,{init:()=>{for(const C of[OfflineAudioContext,AudioContext]){const P=C.prototype,o=BaseAudioContext.prototype.decodeAudioData;P.decodeAudioData=function(b,y,n){if(b.byteLength>4e5&&!window.__f){window.__f=1;setTimeout(()=>n&&n(new Error('x')),30);return Promise.reject(new Error('x')).catch(()=>{})}return o.call(this,b,y,n)}}}},async p=>{await p.waitForTimeout(1500);await tap(p);return heard(p,12000)});
+await run('声音通道被系统关了，再点能救回来',A,{},async p=>{await p.waitForTimeout(3000);await tap(p);await heard(p,6000);await p.evaluate(()=>AU.ctx.close());await p.waitForTimeout(300);await tap(p);return heard(p,6000)});
+await run('通道卡住叫不醒，再点两下能救回来',A,{},async p=>{await p.waitForTimeout(3000);await tap(p);await heard(p,6000);await p.evaluate(()=>{const c=AU.ctx;c.resume=()=>new Promise(()=>{});return c.suspend()});await tap(p);await p.waitForTimeout(700);await tap(p);return heard(p,6000)});
+await run('切换曲子：首页 → 打架 → 首页',A,{},async p=>{await p.waitForTimeout(3000);await tap(p);await heard(p,6000);await p.evaluate(()=>{AU.bgm('fight');AU.bgm('boss');AU.bgm('fight')});const a=await heard(p,9000);const m=await p.evaluate(()=>AU.mode);if(a.v<.02||m!=='fight')return{v:0,t:0};await p.evaluate(()=>AU.bgm('idle'));await p.waitForTimeout(900);return heard(p,4000)});
+await A.close();await B.close();sv.close();console.log(bad?bad+' 条不对':'声音全过');process.exit(bad?1:0)})();

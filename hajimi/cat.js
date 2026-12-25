@@ -65,7 +65,10 @@ function dist(p,x,y,z){if(p.e){const a=(x-p.c[0])/p.r[0],b=(y-p.c[1])/p.r[1],c=(
 /* 腿长短：.5 正常；扁脸：把嘴往回推 */
 const warp=(k,x,y,z)=>{const dl=(.5-k.leg)*.50*(k.leg<.5?1:.35)+k.kid*.13+.045,s=1-.34*k.kid,Y=y<.52?y*(.52-dl)/.52:y-dl,h=sst(.92,1.0,y)*k.flat;z=z>.70?z-(z-.70)*.62*h:z;return[x*(1+h*.05),Y,z>.46?z-.46*(1-s):z*s]};
 /* 表面网格（surface nets） */
-function sculpt(k,H=.0145){const{P,R}=parts(k),x0=-.44,y0=-.03,z0=-1.82,nx=Math.ceil(.88/H)+1,ny=Math.ceil(1.56/H)+1,nz=Math.ceil(2.78/H)+1,F=new Float32Array(nx*ny*nz).fill(9),I=(i,j,l)=>i+nx*(j+ny*l);
+/* 捏一只猫要算十几万个格子，手机上会顿一下：捏过的记住，最近 14 只 */
+const SCC=new Map();function sculpt(k,H=.0145){const key=H+"|"+["fat","mus","ck","ear","fold","mz","tl","leg","flat","kid","fur","ey","sz","tuft"].map(v=>(+k[v]||0).toFixed(3)).join();let q=SCC.get(key);if(q)SCC.delete(key);else q=sculpt0(k,H);SCC.set(key,q);if(SCC.size>14){const o=SCC.keys().next().value,g=SCC.get(o).g;SCC.delete(o);g.old=1;if(!g.use)g.dispose()}q.g.use=(q.g.use||0)+1;const R={};for(const b in q.R)R[b]=q.R[b].slice();return{g:q.g,R}}
+const freeG=g=>{if(!g)return;g.use--;if(g.old&&g.use<1)g.dispose()};
+function sculpt0(k,H){const{P,R}=parts(k),x0=-.44,y0=-.03,z0=-1.82,nx=Math.ceil(.88/H)+1,ny=Math.ceil(1.56/H)+1,nz=Math.ceil(2.78/H)+1,F=new Float32Array(nx*ny*nz).fill(9),I=(i,j,l)=>i+nx*(j+ny*l);
  for(const p of P){const q=p.s*2+H*3,lo=[0,1,2].map(a=>p.e?p.c[a]-p.r[a]:Math.min(p.a[a],p.b[a])-Math.max(p.ra,p.rb)),hi=[0,1,2].map(a=>p.e?p.c[a]+p.r[a]:Math.max(p.a[a],p.b[a])+Math.max(p.ra,p.rb)),L=[x0,y0,z0].map((o,a)=>Math.max(0,Math.floor((lo[a]-q-o)/H))),U=[nx,ny,nz].map((n,a)=>Math.min(n-1,Math.ceil((hi[a]+q-[x0,y0,z0][a])/H)));
   for(let l=L[2];l<=U[2];l++)for(let j=L[1];j<=U[1];j++)for(let i=L[0];i<=U[0];i++){const c=I(i,j,l),d=dist(p,x0+i*H,y0+j*H,z0+l*H),o=F[c];if(p.sub){if(o>8)continue;const e=-d,h=Math.max(p.s-Math.abs(o-e),0)/p.s;F[c]=Math.max(o,e)+h*h*p.s*.25;continue}if(o>8){F[c]=d;continue}const h=Math.max(p.s-Math.abs(o-d),0)/p.s;F[c]=Math.min(o,d)-h*h*p.s*.25}}
  const id=new Int32Array(nx*ny*nz).fill(-1),pos=[],nor=[],ix=[];
@@ -79,9 +82,11 @@ function sculpt(k,H=.0145){const{P,R}=parts(k),x0=-.44,y0=-.03,z0=-1.82,nx=Math.
  const p0=pos.slice();for(let i=0;i<n;i++){const w=warp(k,pos[i*3],pos[i*3+1],pos[i*3+2]);pos[i*3]=w[0];pos[i*3+1]=w[1];pos[i*3+2]=w[2]}for(const b in R)R[b]=warp(k,...R[b]);const g=new THREE.BufferGeometry();g.setAttribute("p0",new THREE.Float32BufferAttribute(p0,3));g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));g.setAttribute("skinIndex",new THREE.BufferAttribute(si,4));g.setAttribute("skinWeight",new THREE.BufferAttribute(sw,4));g.setAttribute("aL",new THREE.BufferAttribute(lm,3));g.setIndex(ix);g.boundingSphere=new THREE.Sphere(V3(0,.8,0),3);return{g,R}}
 /* ---------- 毛皮着色器：一根根的毛顺着身体往后、往下倒；光照在线性空间算，最后压一下高光 ---------- */
 const LIT={dir:{value:V3(.5,.75,.55).normalize()},sun:{value:new THREE.Color(2.5,2.3,2.0)},amb:{value:new THREE.Color(.46,.52,.66)},gnd:{value:new THREE.Color(.34,.28,.24)},rim:{value:new THREE.Color(1.1,1.0,.9)},rd:{value:V3(-.55,.35,-.75).normalize()}};
+/* 噪声表：b、a 另外两份随机数给毛的位置用 */
+{const N=256,d=new Uint8Array(N*N*4),v=new Uint8Array(N*N);let q=20261225;const rn=()=>(q=q*48271%2147483647)/2147483647;for(let i=0;i<N*N;i++){v[i]=rn()*256;d[i*4+2]=rn()*256;d[i*4+3]=rn()*256}for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;d[i]=v[y*N+x];d[i+1]=v[((y+239)%N)*N+(x+37)%N]}const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;LIT.nt={value:t};LIT.pu={value:900}}
 const VS=`#include <common>
 #include <skinning_pars_vertex>
-attribute vec3 aL,p0;uniform float sh,ln,ruf;varying vec3 vP,vN,vW,vL,vB,vT;
+attribute vec3 aL,p0;uniform float sh,ln,ruf,pu,den;varying vec3 vP,vN,vW,vL,vB,vT;varying float vC;
 void main(){vP=p0;vL=aL;vB=normal;
 #include <skinbase_vertex>
 vec3 q=p0;float hd=smoothstep(.50,.60,q.z)*smoothstep(.90,.99,q.y);
@@ -98,14 +103,17 @@ vec3 objectNormal=normal;
 vec4 st=vec4(tg,0.);vec3 T=vec3(0.);T+=(boneMatX*st).xyz*skinWeight.x;T+=(boneMatY*st).xyz*skinWeight.y;T+=(boneMatZ*st).xyz*skinWeight.z;T+=(boneMatW*st).xyz*skinWeight.w;
 vec3 transformed=position+normal*fl*sh*(1.-.28*sh)+tg*fl*sh*sh*1.05;
 #include <skinning_vertex>
-vec4 w=modelMatrix*vec4(transformed,1.);w.y-=sh*sh*fl*.12;vW=w.xyz;vN=normalize(mat3(modelMatrix)*objectNormal);vT=normalize(mat3(modelMatrix)*T);gl_Position=projectionMatrix*viewMatrix*w;}`;
+vec4 w=modelMatrix*vec4(transformed,1.);w.y-=sh*sh*fl*.12;vW=w.xyz;vN=normalize(mat3(modelMatrix)*objectNormal);vT=normalize(mat3(modelMatrix)*T);vec4 mv=viewMatrix*w;vC=170.*den*max(-mv.z,.1)/pu;gl_Position=projectionMatrix*mv;}`;
 const FS=`precision highp float;uniform float sh,hurt,pt,wh,ln;uniform vec3 c0,c1,c2,dir,sun,amb,gnd,rim,rd;varying vec3 vP,vN,vW,vL,vB,vT;
+uniform sampler2D nt;uniform float den;varying float vC;
+/* 噪声查一张 256 的表（r、g 是上下两层），比现算快一个数量级 */
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 u=mod(i.xy+vec2(37.,239.)*i.z,256.)+f.xy;vec2 g=texture2D(nt,(u+.5)/256.).rg;return mix(g.x,g.y,f.z);}
 float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-vec3 h3(vec3 p){return vec3(h1(p),h1(p+31.7),h1(p+71.3));}
-float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 h3(vec3 p){vec2 u=mod(p.xy+vec2(37.,239.)*p.z,256.);return texture2D(nt,(u+.5)/256.).rba;}
 void main(){vec3 p=vP;float ax=abs(p.x);
- vec3 q=p*mix(158.,196.,smoothstep(.55,.62,p.z));q=vec3(q.x*.8+q.y*.48+q.z*.36,q.y*.79-q.x*.58+q.z*.2,q.z*.89-q.x*.2-q.y*.4)+1.6*vec3(ns(p*61.),ns(p*57.+9.),ns(p*66.+4.));vec3 ci=floor(q),jt=h3(ci);float r=jt.x;
- if(sh>.01){vec3 d=fract(q)-(.3+.4*jt.yzx);d-=vB*dot(d,vB);float a=1.-smoothstep(.0,.62,length(d));if(a<sh*(.75+.5*r)||r<sh*.55-.12)discard;}
+ /* 一根毛比一个像素还细就会闪：den 按远近把毛变粗，再远就把每根的差别抹平 */
+ vec3 q=p*mix(158.,196.,smoothstep(.55,.62,p.z))*den;q=vec3(q.x*.8+q.y*.48+q.z*.36,q.y*.79-q.x*.58+q.z*.2,q.z*.89-q.x*.2-q.y*.4)+1.6*vec3(ns(p*61.*den),ns(p*57.*den+9.),ns(p*66.*den+4.));vec3 ci=floor(q),jt=h3(ci);float far=smoothstep(.22,.62,vC),r=mix(jt.x,.5,far),cov=1.;
+ if(sh>.01){vec3 d=fract(q)-(.3+.4*jt.yzx);d-=vB*dot(d,vB);float a=1.-smoothstep(.0,.66,length(d)),th=max(sh*(.75+.5*r),r<.5?(sh*.55-.12-r)*9.:0.),w=.10+vC*.55;cov=smoothstep(-w,w,mix(a,.62-.10*sh,far*.8)-th);if(cov<.06)discard;}
  float n=ns(p*5.),n2=ns(p*17.),n3=ns(p*46.),hd=smoothstep(.50,.60,p.z)*smoothstep(.90,.99,p.y)*(1.-vL.z);
  float dn=smoothstep(.1,-.75,vB.y),bel=(1.-hd)*max(dn,smoothstep(.36,.48,p.z+(n2-.5)*.06)*smoothstep(.085,.05,ax-(n2-.5)*.03)*smoothstep(.35,-.05,vB.y))*(1.-smoothstep(.02,.2,vL.x))*(1.-smoothstep(0.,.05,vL.y));
  float ml=length((p-vec3(0.,1.030,.80))*vec3(1.,1.25,.8)),muz=hd*(1.-smoothstep(.055,.085,ml+(n2-.5)*.02)),chin=hd*smoothstep(1.02,.98,p.y);
@@ -133,7 +141,7 @@ void main(){vec3 p=vP;float ax=abs(p.x);
  vec3 L=mix(gnd,amb,N.y*.5+.5)+sun*d*.62;float ao=mix(.55,1.,smoothstep(0.,.55,vW.y))*mix(.72,1.,smoothstep(-.9,.2,N.y));
  vec3 H=normalize(dir+V);float th=dot(T,H),sp=pow(max(1.-th*th,0.),26.)*smoothstep(-.1,.4,nl),fr=pow(1.-max(dot(N,V),0.),3.);
  vec3 o=c*L*ao;if(pt>5.5&&pt<6.5)o+=vec3(.5,.42,.38)*(pow(max(dot(N,H),0.),26.)*.30)+c*fr*.35;else o+=(c*.55+.03)*sun*sp*.16*sh+rim*(c*.7+.08)*fr*(.25+.9*max(dot(N,rd),0.))*(.3+sh);
- o=mix(o,vec3(1.1,.18,.10),hurt*.55);o=(o*(2.51*o+.03))/(o*(2.43*o+.59)+.14);gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(.4545)),1.);
+ o=mix(o,vec3(1.1,.18,.10),hurt*.55);o=(o*(2.51*o+.03))/(o*(2.43*o+.59)+.14);gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(.4545)),cov);
 }`;
 /* ---------- 眼睛和嘴：画在贴着眼窝的小曲面上，换表情就换图 ---------- */
 const FT={},mkc=(w,h,f)=>{const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"));const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t};
@@ -156,10 +164,10 @@ const HATS=["不戴","红头巾","小黄帽","王冠","墨镜","厨师帽","发�
 const toon=(c,o={})=>new THREE.MeshPhongMaterial({color:c,shininess:50,specular:0x333333,...o});
 const PADG=new THREE.SphereGeometry(1,12,8);
 class Cat{
- constructor(look,mus=.2,o={}){this.g=new THREE.Group();this.u={hurt:{value:0},pt:{value:0},wh:{value:0},ln:{value:.03},ruf:{value:0},c0:{value:new THREE.Color()},c1:{value:new THREE.Color()},c2:{value:new THREE.Color()}};this.layers=o.layers||16;this.H=o.H||.0145;this.pan=0;this.puff=0;this.pf=0;this.sc=o.sc||1;this.face="open";this.mou="w";this.bl=2;this.cur=null;this.sq=0;this.sqv=0;this.set(look,mus)}
- set(look,mus=this.mus){this.look=look={...LOOK0(),...look};this.mus=mus;const co=look,K={...look,fat:.20+look.fat*.80,mus:cl(mus,0,1)};const{g,R}=sculpt(K,this.H);this.R=R;if(this.body){this.body.forEach(m=>this.g.remove(m));this.geo.dispose();this.sk.dispose&&this.sk.dispose();this.g.remove(this.b.root);this.bump=this.hr=null}this.geo=g;
+ constructor(look,mus=.2,o={}){this.g=new THREE.Group();this.u={hurt:{value:0},pt:{value:0},wh:{value:0},ln:{value:.03},ruf:{value:0},den:{value:1},c0:{value:new THREE.Color()},c1:{value:new THREE.Color()},c2:{value:new THREE.Color()}};this.layers=Math.max(5,Math.round((o.layers||16)*.62));this.H=o.H||.0145;this.pan=0;this.puff=0;this.pf=0;this.sc=o.sc||1;this.face="open";this.mou="w";this.bl=2;this.cur=null;this.sq=0;this.sqv=0;this.set(look,mus)}
+ set(look,mus=this.mus){this.look=look={...LOOK0(),...look};this.mus=mus;const co=look,K={...look,fat:.20+look.fat*.80,mus:cl(mus,0,1)};const{g,R}=sculpt(K,this.H);this.R=R;if(this.body){this.body.forEach(m=>this.g.remove(m));freeG(this.geo);this.sk.dispose&&this.sk.dispose();this.g.remove(this.b.root);this.bump=this.hr=null}this.geo=g;
   const b=this.b={};this.bn=BN.map((n,i)=>{const e=new THREE.Bone(),p=BP[n]!=null?BP[n]:BP[i],q=p<0?[0,0,0]:R[BN[p]];e.position.set(R[n][0]-q[0],R[n][1]-q[1],R[n][2]-q[2]);e.o=e.position.clone();b[n]=e;if(p>=0)b[BN[p]].add(e);return e});this.g.add(b.root);b.root.updateMatrixWorld(true);const inv=BN.map(n=>new THREE.Matrix4().makeTranslation(-R[n][0],-R[n][1],-R[n][2]));this.sk=new THREE.Skeleton(this.bn,inv);
-  const u=this.u,L=.021+look.fur*.024;u.c0.value.set(co.c0).convertSRGBToLinear();u.c1.value.set(co.c1).convertSRGBToLinear();u.c2.value.set(co.c2).convertSRGBToLinear();u.pt.value=co.pt;u.wh.value=co.wh;this.ln=u.ln.value=co.pt===6?0:L;u.ruf.value=sst(.5,1,look.fur);const N=co.pt===6?1:this.layers;this.body=[];for(let i=0;i<N;i++){const m=new THREE.SkinnedMesh(g,new THREE.ShaderMaterial({uniforms:{...u,...LIT,sh:{value:i/Math.max(1,N-1)*.98}},vertexShader:VS,fragmentShader:FS,skinning:true}));m.bind(this.sk,new THREE.Matrix4());m.frustumCulled=false;m.castShadow=i===0;m.renderOrder=N-i;this.g.add(m);this.body.push(m)}
+  const u=this.u,L=.021+look.fur*.024;u.c0.value.set(co.c0).convertSRGBToLinear();u.c1.value.set(co.c1).convertSRGBToLinear();u.c2.value.set(co.c2).convertSRGBToLinear();u.pt.value=co.pt;u.wh.value=co.wh;this.ln=u.ln.value=co.pt===6?0:L;u.ruf.value=sst(.5,1,look.fur);const N=co.pt===6?1:this.layers;this.body=[];for(let i=0;i<N;i++){const m=new THREE.SkinnedMesh(g,new THREE.ShaderMaterial({uniforms:{...u,...LIT,sh:{value:i/Math.max(1,N-1)*.98}},vertexShader:VS,fragmentShader:FS,skinning:true,alphaToCoverage:!!window.HJ_AA}));m.bind(this.sk,new THREE.Matrix4());m.frustumCulled=false;m.castShadow=i===0;m.renderOrder=N-i;this.g.add(m);this.body.push(m)}
   this.dress(co,R,b);this.g.scale.setScalar(this.sc*look.sz)}
  dress(co,R,b){const L=this.look,H=(m,x,y,z)=>{const q=warp(L,x,y,z);m.position.set(q[0]-R.head[0],q[1]-R.head[1],q[2]-R.head[2]);b.head.add(m);return m},es=.86+L.ey*.16+L.kid*.07,mz=L.mz*.013;
   const cap=(r,a)=>{const g=new THREE.SphereGeometry(r,24,16,0,7,0,a);g.rotateX(Math.PI/2);const p=g.attributes.position,uv=g.attributes.uv,R0=r*Math.sin(a);for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)/R0*.5,.5+p.getY(i)/R0*.5);g.translate(0,0,-r*Math.cos(a));return g};
@@ -185,13 +193,15 @@ class Cat{
   this.bl-=d;if(this.bl<-.11)this.bl=1.6+Math.random()*3.4;const f=this.xf||"open";this.face=this.bl<0&&(f==="open"||f==="angry"||f==="half")?"blink":f;this.look2();this.u.hurt.value=Math.max(0,this.u.hurt.value-d*5)}
  /* 毛的层数按手机快慢来：1 全开，2 隔一层，3 隔两层 */
  lod(k){const n=this.body.length;this.body.forEach((m,i)=>m.visible=i===0||i===n-1||i%k===0)}
+ /* 每帧看一眼离镜头多远，分四档换毛的粗细；换档有余量，不会来回跳 */
+ dist(d,sz){const px=LIT.pu.value*sz/d/170,L=[1,.72,.5,.36],w=i=>px*(1/L[i]);let i=this.dl||0;const want=w(0)>2.1?0:w(1)>2.1?1:w(2)>2.1?2:3;if(want!==i&&(this.dl==null||Math.abs(want-i)>1||(want>i?w(i)<1.8:w(want)>2.5)))this.dl=i=want;this.u.den.value=L[i];/* 远的猫少画几层，看不出来 */if(this.lv2!==i>1&&this.body.length>5){this.lv2=i>1;this.lod(this.lv2?2:1)}}
  /* 脸肿：腮帮上鼓几个红包 */
  swell(v){if(!this.bump){this.bump=[[.135,1.03,.735,.052],[-.125,1.055,.745,.044],[.055,1.245,.68,.046],[-.09,1.215,.69,.032]].map(([x,y,z,r])=>{const w=warp(this.look,x,y,z),m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),new THREE.MeshPhongMaterial({color:0xff8a86,shininess:60,specular:0x885555}));m.position.set(w[0]-this.R.head[0],w[1]-this.R.head[1],w[2]-this.R.head[2]);m.renderOrder=29;this.b.head.add(m);return m})}this.bump.forEach((m,i)=>{const k=cl(v*4.6-i*1.0,0,1);m.visible=k>.05;m.scale.setScalar(.3+k*.75)});this.sw=v}
  /* 哈牛魔的角 */
  horns(on){if(!this.hr){this.hr=[1,-1].map(d=>{const q=new THREE.CatmullRomCurve3([V3(0,0,0),V3(d*.07,.05,0),V3(d*.13,.13,.01),V3(d*.11,.24,.03)]),g=new THREE.TubeGeometry(q,18,.034,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=Math.floor(i/11)/18,o=q.getPoint(t),k=1-t*.92;p.setXYZ(i,o.x+(p.getX(i)-o.x)*k,o.y+(p.getY(i)-o.y)*k,o.z+(p.getZ(i)-o.z)*k)}g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:0xf0e0b8,shininess:80,specular:0x666655}));m.position.set(d*.055,.165,.0);this.b.head.add(m);return m})}this.hr.forEach(m=>m.visible=!!on)}
  /* 挨打：脸往 v 那边飞，s 压扁程度，r 甩头 */
  smack(v,s=9,r=10){const h=this.hv;if(!h)return;h.v.add(v);h.sv+=s;h.rv+=r}
- free(){this.g.parent&&this.g.parent.remove(this.g);this.geo.dispose();this.body.forEach(m=>m.material.dispose())}
+ free(){this.g.parent&&this.g.parent.remove(this.g);freeG(this.geo);this.body.forEach(m=>m.material.dispose())}
  at(n,v=V3()){return this.b[n].getWorldPosition(v)}
 }
 const _m=new THREE.Matrix4(),_m2=new THREE.Matrix4(),[_a,_b,_c,_d,_e,_f,_g,_t]=Array.from({length:8},()=>V3()),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_q3=new THREE.Quaternion(),_eu=new THREE.Euler();
