@@ -110,7 +110,7 @@ yongzhe:{w:960,h:540,sc:2,hz:30,name:'奶蛙勇者之歌',line:'一个人，走�
  Y0(1,[0,220],5,'这片海上，有*三片海域*'),Y0(3,[20,260],4,'每座岛上，都有一位*首领*'),
  YF('brock',2,'spikes2',.4,4.5,'一座岛，一场*硬仗*'),YF('thunder',3,'storm',.75,5,'*27 位首领*，招式各不相同'),YF('lava',3,'crown',.3,3,''),
  YR('w1',4.5,'路上还有*九段险路*'),YF('frost',3,'cage',.35,4.5,'跳、冲刺、贴身*弹反*'),YF('snowk',3,'ball',.3,4,'粉色的招，能*拍回去*'),
- YF('time',3,'pend2',.3,4.5,'首领会换样子，*越打越凶*'),YF('twins',3,'yin',.6,4.5,'双生首领，一次打两个'),YF('dragon',3,'strafe2',.62,4.5,'*黑龙*'),YF('gdragon',3,'spiral',.5,4.5,''),YF('king',3,'finale',.4,5,'最后，去见*奶蛙大魔王*'),
+ YF('time',3,'pend2',.3,4.5,'首领会换样子，*越打越凶*'),YF('twins',3,'yin',.6,4.5,'双生首领，一次打两个'),YF('dragon',1,'breath',.5,4.5,'*黑龙*一口，吐满全场'),YF('gdragon',3,'spiral',.5,4.5,''),YF('king',3,'finale',.4,5,'最后，去见*奶蛙大魔王*'),
  {init:()=>{G.mode='title';G.t=3;G.mt=9},bot:()=>{G.t+=1/30;window.__skip||titleDraw(9)},sec:5,end:1}]},
 marble:{hz:30,name:'奶蛙弹珠赛跑',line:'押一颗，看它冲线',y:80,lib:'../marble/lib.js',mute:bv,mus:{mute:bs,init:()=>{AU.unlock();AU.bgmMode('race');AU.bgmStart&&AU.bgmStart()},skip:2,bot:()=>{}},
  boot:async()=>{window.__stop=1;OD.job++;odds=()=>{};fit=()=>{};PR=1.6;size();const r=R3.render.bind(R3);R3.render=(a,b)=>window.__skip?0:r(a,b);const c=document.getElementById('CAP');c&&c.remove();const s=[...document.querySelectorAll('style')].pop();F.cap=()=>{};F.log={push:([i,k,v,p])=>{if(k==='c')SF.clack(v*.8,.5,p||0);else if(k==='h')SF.ham();else if(k==='f')SF.win();else SF.coin(4)}};window.MB=f=>{F.I=window.zi=(window.zi==null?0:zi+1);f(zi,zi/30)}},seg:[
