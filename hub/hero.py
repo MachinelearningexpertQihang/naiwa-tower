@@ -129,5 +129,8 @@ def persona():
         k=B[i][0];a=np.array(Image.open(H+f'naiwa-tower/persona/img/{k}.webp').convert('RGBA'));al=np.pad(a[...,3],5);al=cv2.erode(al,cv2.getStructuringElement(2,(11,11)))[5:-5,5:-5];a[...,3]=cv2.GaussianBlur(al,(0,0),.9);im=Image.fromarray(a);im=im.crop(im.getchannel('A').getbbox());im=im.resize((int(im.width*h/im.height),h),Image.LANCZOS)
         put(c,im,x0+i*w+[70,92,96,70][i],[728,735,728,735][i],1)
     c.convert('RGB').crop((560,60,1600,645)).resize((640,360),Image.LANCZOS).save(OUT+'persona.webp',quality=86,method=6);fin(c,'persona',.55)
+def planet():
+    """星球扩张：封面的无字版（planet/tools/make_cover.py 去掉写字那行）→ cover/h_planet_src.jpg"""
+    c=Image.open(OUT+'h_planet_src.jpg').convert('RGB');c.crop((800,215,1840,800)).resize((640,360),Image.LANCZOS).save(OUT+'planet.webp',quality=86,method=6);q=c.resize((1600,900),Image.LANCZOS).crop((0,20,1600,760));fin(q,'planet',.45)
 if __name__=='__main__':
     for n in(sys.argv[1:] or 'brawl adventure lottery merge survivor cash unbox tower gates poker pusher zhua yongzhe'.split()):globals()[n]();print(n,os.path.getsize(OUT+f'h_{n}.webp')//1024,'KB',flush=True)
