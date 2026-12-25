@@ -7,17 +7,17 @@ const FACEL=new Set(["dg","dgcc","dgx","dgar","bx","ctw","v_seakeeper","timefrog
 let G=null;const FX={};/* 画面和声音往这里挂：FX.eat FX.bite… */const fx=(k,...a)=>{const f=FX[k];f&&f(...a)};
 const ab=k=>G.ab[k]||0,upg=k=>(typeof S!=="undefined"&&S.up&&S.up[k])||0;
 const Rof=p=>20*Math.pow(Math.max(p,G.L.p0*.02)/G.L.p0,G.ex),frac=(p=G.p)=>Math.log10(p/G.L.p0)/G.L.lg;
-function start(lv,o={}){const L=layer(lv),df=o.df||0;G={lv,L,ex:1.05/L.lg,df,dk:DIF[df][2]+Math.min(5,lv)*.05,p:o.p||L.p0,sp:o.p||L.p0,x:0,y:0,vx:0,vy:0,ix:0,iy:0,face:1,hp:3,mh:(df===2?2:3)+upg("hp"),inv:1.5,sh:0,sht:0,dash:0,dch:1,dcd:0,co:0,ct:0,nh:0,ab:{...(o.ab||{})},E:[],B:[],Z:[],F:[],W:[],O:[],t:0,tt:o.t||0,el:o.el||0,king:null,elite:null,sw:0,sp_t:0,st:"play",stop:0,slow:1,ne:0,rt:{},an:rnd(45,70),tut:o.tut?1:0,hurtN:0,wx:0,wy:0,ps:0,u:20,ag:0};
+function start(lv,o={}){const L=layer(lv),df=o.df||0;G={lv,L,ex:1.05/L.lg,df,dk:DIF[df][2]+Math.min(5,lv)*.1,p:o.p||L.p0,sp:o.p||L.p0,x:0,y:0,vx:0,vy:0,ix:0,iy:0,face:1,hp:3,mh:(df===2?2:3)+upg("hp"),inv:1.5,sh:0,sht:0,dash:0,dch:1,dcd:0,co:0,ct:0,nh:0,ab:{...(o.ab||{})},E:[],B:[],Z:[],F:[],W:[],O:[],t:0,tt:o.t||0,el:o.el||0,king:null,elite:null,sw:0,sp_t:0,st:"play",stop:0,slow:1,ne:0,rt:{},an:rnd(45,70),tut:o.tut?1:0,hurtN:0,wx:0,wy:0,ps:0,u:20,ag:0};
  G.gl=[1,.46,.52,.45,.42][lv]||.42;G.mh+=ab("heart");G.hp=o.hp?Math.min(o.hp,G.mh):G.mh;G.u=Rof(G.p);for(let i=0;i<16;i++)spawn(1);return G}
 const ELF=[.17,.37,.57,.77],KF=.9,SWF=[.1,.42];
 function mk(d,p,x,y,o={}){const e={d,p,m:p,x,y,vx:0,vy:0,r:Rof(p),f:Math.random()<.5?1:-1,st:"w",t:rnd(1,3),a:rnd(TAU),b:d.b,nb:0,hx:0,wb:rnd(TAU),z:0,...o};e.s0=e.r;G.E.push(e);return e}
 /* 画面外一圈放东西。小的多、大的少；越往后东西越厉害，自己跟着自己长 */
 const VW=()=>(FX.view?FX.view():[13,28]);
-function spawn(near){const[w,h]=VW(),u=G.u,D=hyp(w,h)*u*.5,K=G.L,q=Math.random();let r=q<.56?rnd(.13,.62):q<.72?rnd(.62,.96):q<.93?rnd(1.15,2.8):rnd(3,9);if(G.t<4&&near)r=rnd(.12,.6);if(G.tut&&G.tut<5)r=rnd(.12,.62);if(G.king)r=Math.min(r,rnd(.1,.9));
+function spawn(near){const[w,h]=VW(),u=G.u,D=hyp(w,h)*u*.5,K=G.L,q=Math.random();let r=q<.56?rnd(.13,.62):q<.72-.025*Math.min(5,G.lv)?rnd(.62,.96):q<.93?rnd(1.15,2.8):rnd(3,9);if(G.t<4&&near)r=rnd(.12,.6);if(G.tut&&G.tut<5)r=rnd(.12,.62);if(G.king)r=Math.min(r,rnd(.1,.9));
  const p=Math.min(G.p*r,K.p1*.55);let a=rnd(TAU);const m=hyp(G.vx,G.vy);if(m>u&&Math.random()<.6)a=Math.atan2(G.vy,G.vx)+rnd(-1,1);
  const n=K.L.length,i=cl(Math.floor(cl(frac(p),0,.999)*n*.98+rnd(-1.2,1.2)),0,n-1),d=K.L[i],R=Rof(p),ds=near?rnd(4.5*u,D):D+R*1.6+rnd(0,3*u);const e=mk(d,p,G.x+Math.cos(a)*ds,G.y+Math.sin(a)*ds);
  /* 大的有时两只掐在一起：等它们两败俱伤去捡漏 */if(!near&&r>1.1&&d.b===2&&Math.random()<.16&&!G.tut){const e2=mk(pick(K.L.filter(q=>q.b===2)),p*rnd(.85,1.1),e.x+e.r*1.7,e.y);e.st=e2.st="duel";e.o=e2;e2.o=e;e.f=1;e2.f=-1;e.t=e2.t=rnd(5,9)}return e}
-function gain(v,quiet){if(G.king&&!G.king.low&&G.p>G.king.p0*.7)v*=.12;v*=G.gl*(1+.12*ab("gut")+.04*upg("eat"));G.p=Math.min(G.p+v,G.L.p1*1.0001);if(!quiet)G.ps=1}
+function gain(v,quiet){if(G.king&&!G.king.low&&G.p>G.king.p0*(.7-.06*Math.min(5,G.lv)))v*=.12;v*=G.gl*(1+.12*ab("gut")+.04*upg("eat"));G.p=Math.min(G.p+v,G.L.p1*1.0001);if(!quiet)G.ps=1}
 function devour(e){const r=e.m/G.p,big=r>.5||e.el||e.kg;G.E.splice(G.E.indexOf(e),1);if(e.o&&e.o.o===e)e.o.o=null;G.W.push({e,t:0,T:big?.26:.17});G.co++;G.ct=2.2;G.ne++;G.nh++;const c=1+Math.min(.5,G.co*.01)*(1+.6*ab("greed"));gain(Math.max(e.p,e.m*.5)*.14*c);if(ab("heal")&&G.nh>=[0,42,32,24][ab("heal")]){G.nh=0;if(G.hp<G.mh){G.hp++;fx("heal")}}fx("eat",e,big);if(e.el){G.elite=null;G.el++;fx("elite",e)}}
 function hurt(e){if(G.inv>0||G.dash>0||G.st!=="play")return;if(G.sh){G.sh=0;G.sht=[0,24,18,13][ab("shell")];G.inv=.9;fx("shell");return}
  G.hp--;G.inv=1.6;G.hurtN++;G.co=0;const l=G.p*.08;if(G.p-l>G.L.p0){G.p-=l;for(let i=0;i<7;i++){const a=rnd(TAU);orb(G.x,G.y,l*.09,a,rnd(8,14))}}const a=e?Math.atan2(G.y-e.y,G.x-e.x):rnd(TAU);G.kx=Math.cos(a)*16;G.ky=Math.sin(a)*16;G.kt=.2;if(ab("ice")){for(const q of G.E)if(hyp(q.x-G.x,q.y-G.y)<(4+2*ab("ice"))*G.u+q.r&&!q.kg)dizzy(q,1.2+.6*ab("ice"));fx("ice")}
@@ -29,8 +29,8 @@ function shave(e,v,how){if(e.done)return;const was=e.p>=G.p;e.p-=v;e.hx=1;const 
  if(e.kg){const f=e.p/e.p0;if(f<.82&&!e.ph){e.ph=1;fx("rage",e,1)}else if(f<.66&&e.ph<2){e.ph=2;fx("rage",e,2)}}
  if(was&&e.p<G.p)flip(e);e.p=Math.max(e.p,G.p*.05)}
 /* 反超：它的数字掉到比你小了 */
-function flip(e){if(e.low)return;{e.low=1;if(e.kg){e.p=Math.min(e.p,G.p*.93);e.st="kneel";e.vx=e.vy=0;e.q=null;G.B.length=0;G.Z=G.Z.filter(z=>z.ok)}else if(e.st!=="dz")dizzy(e,1.4);fx("flip",e)}}
-function bite(e){if(e.nb>0)return;const f=(1+.34*ab("fang")+.1*upg("bite")),v=(e.kg?[.03,.027,.024,.021,.018][Math.min(4,G.lv)]*e.p0:e.el?.13*e.m:.17*e.m)*f;e.nb=e.st==="dz"?e.kg?.4:.3:.55;shave(e,v,"bite");if(ab("venom")&&!e.done)e.vn=4;G.co++;G.ct=2.2;G.inv=Math.max(G.inv,.3);const a=Math.atan2(G.y-e.y,G.x-e.x);G.kx=Math.cos(a)*7;G.ky=Math.sin(a)*7;G.kt=.09;if(e.st==="w"||e.st==="cd"){e.st="cd";e.t=.5;e.tf=1}fx("bite",e,v)}
+function flip(e){if(e.low)return;{e.low=1;e.z=0;if(e.kg){e.p=Math.min(e.p,G.p*.93);e.st="kneel";e.vx=e.vy=0;e.q=null;G.B.length=0;G.Z=G.Z.filter(z=>z.ok)}else if(e.st!=="dz")dizzy(e,1.4);fx("flip",e)}}
+function bite(e){if(e.nb>0)return;const f=(1+.34*ab("fang")+.1*upg("bite")),v=(e.kg?[.026,.02,.016,.0135,.0115][Math.min(4,G.lv)]*e.p0:e.el?(.13-.011*Math.min(5,G.lv))*e.m:.17*e.m)*f;e.nb=e.st==="dz"?e.kg?.4:.3:.55;shave(e,v,"bite");if(ab("venom")&&!e.done)e.vn=4;G.co++;G.ct=2.2;G.inv=Math.max(G.inv,.3);const a=Math.atan2(G.y-e.y,G.x-e.x);G.kx=Math.cos(a)*7;G.ky=Math.sin(a)*7;G.kt=.09;if(e.st==="w"||e.st==="cd"){e.st="cd";e.t=.5;e.tf=1}fx("bite",e,v)}
 const near=(e,k=1)=>hyp(e.x-G.x,e.y-G.y)-e.r-G.u*k;
 /* 从后面、或者它晕着的时候，才咬得到大的 */
 const behind=e=>(G.x-e.x)*e.f<-e.r*.12;
@@ -46,7 +46,7 @@ const lead=t=>[G.x+G.vx*t*.55,G.y+G.vy*t*.55];
 const shot=(x,y,a,v,r=.42,o={})=>G.B.push({x,y,vx:Math.cos(a)*v*G.u,vy:Math.sin(a)*v*G.u,r:r*G.u,t:o.t||5,c:o.c||0});
 const ATK={
  dash(e){e.n=1+(e.ph||0)+(e.el&&G.el>1?1:0);e.st="aim";e.t=.6;e.dl=1},
- jump(e){const[x,y]=lead(.8);e.st="fly";e.t=e.T=.85;e.jx=e.x;e.jy=e.y;e.tx=x;e.ty=y;e.n=(e.ph||0);G.Z.push({k:"c",x,y,r:e.r*.6+2.6*G.u,t:.85,T:.85,o:e,hit:1});fx("jump",e)},
+ jump(e){const[x,y]=lead(.8);e.st="fly";e.t=e.T=.85;e.jx=e.x;e.jy=e.y;e.tx=x;e.ty=y;e.n=(e.ph||0);G.Z.push({k:"c",x,y,r:Math.min(e.r*.6,1.1*G.u)+2.6*G.u,t:.85,T:.85,o:e,hit:1});fx("jump",e)},
  ring(e){e.st="cast";e.t=1.1;e.q={k:"ring",n:0,m:1+(e.ph||0),t:.55}},
  fan(e){e.st="cast";e.t=1.2;e.q={k:"fan",n:0,m:2+(e.ph||0),t:.5}},
  spiral(e){e.st="cast";e.t=2.3;e.q={k:"spiral",n:0,m:26+8*(e.ph||0),t:.5,a:rnd(TAU)}},
@@ -79,7 +79,7 @@ function mob(e,dt){const u=G.u,d=near(e),a=Math.atan2(G.y-e.y,G.x-e.x),sm=e.p<=G
  case"rush":{const rv=(e.kg||e.el?17:14.5)*u*Math.min(1.15,G.dk*.95+.05);e.x+=Math.cos(e.ra)*rv*dt;e.y+=Math.sin(e.ra)*rv*dt;e.f=Math.cos(e.ra)>=0?1:-1;/* 一路上挡道的小的，它顺嘴吃了 */if(!e.el&&!e.kg)for(const q of G.E)if(q!==e&&!q.el&&!q.kg&&q.p<e.p*.4&&hyp(q.x-e.x,q.y-e.y)<e.r+q.r*.5){G.E.splice(G.E.indexOf(q),1);fx("npc",q,e);break}
   if(e.t<=0){if((e.kg||e.el)&&--e.n>0){e.st="aim";e.t=.42}else dizzy(e,e.kg?1.8:e.el?1.8:1.35)}return}}
  if(!e.b){v=.35;e.a+=dt*.2}else if(sm){if(d<(e.b===2?4.6:5.6)*u){w=a+Math.PI+Math.sin(G.t*3+e.wb)*.5;v=e.b===2?4.4:4.9;e.run=1}else{v=1.3;e.run=0;if(Math.random()<dt*.5)e.a=rnd(TAU);w=e.a}}
- else{const mx=G.dk>1.2?3:2;if(e.st==="w"&&e.t<=0&&d<7.5*u&&G.ag<mx&&!G.tutLock&&e.p<G.p*14){e.st="aim";e.t=.72/G.dk+.1;e.ra=a;e.dl=1;fx("aim",e);return}if(d<9.5*u&&d>2*u){w=a;v=2.7*G.dk}else{v=1.1;if(Math.random()<dt*.4)e.a=rnd(TAU);w=e.a}}
+ else{const mx=2+(G.lv>0)+(G.lv>2)+G.df;if(e.st==="w"&&e.t<=0&&d<7.5*u&&G.ag<mx&&!G.tutLock&&e.p<G.p*14){e.st="aim";e.t=.72/G.dk+.1;e.ra=a;e.dl=1;fx("aim",e);return}if(d<9.5*u&&d>2*u){w=a;v=2.7*G.dk}else{v=1.1;if(Math.random()<dt*.4)e.a=rnd(TAU);w=e.a}}
  v*=u*sp;e.x+=Math.cos(w)*v*dt;e.y+=Math.sin(w)*v*dt;if(v>.6*u&&Math.abs(Math.cos(w))>.25&&!(e.tf&&e.st==="cd"))e.f=Math.cos(w)>0?1:-1;e.mv=v/u}
 /* ---------- 头目、首领、巨兽过境 ---------- */
 function bigs(){const f=frac(),u=G.u,[w,h]=VW();if(G.king||G.st!=="play")return;
@@ -107,7 +107,7 @@ function step(dt){if(!G)return;if(G.st==="dead"||G.st==="win"){G.dt+=dt;return}i
  /* 自己 */const m=hyp(G.ix,G.iy),sp=7.4*u*(1+.08*ab("leg")+.02*upg("spd"));let tx=m>.08?G.ix/Math.max(1,m)*sp:0,ty=m>.08?G.iy/Math.max(1,m)*sp:0;const k=Math.min(1,dt*11);G.vx+=(tx-G.vx)*k;G.vy+=(ty-G.vy)*k;
  if(G.dash>0){G.dash-=dt;G.x+=Math.cos(G.da)*23*u*dt;G.y+=Math.sin(G.da)*23*u*dt}else{G.x+=G.vx*dt;G.y+=G.vy*dt}if(G.kt>0){G.kt-=dt;G.x+=G.kx*u*dt;G.y+=G.ky*u*dt}if(Math.abs(G.vx)>.6*u)G.face=G.vx>0?1:-1;
  G.ag=0;for(const e of G.E)if(e.st==="aim"||e.st==="rush")G.ag++;
- const[w,h]=VW(),far=hyp(w,h)*u*.5;for(let i=G.E.length-1;i>=0;i--){const e=G.E[i];if(!e)continue;e.r+=((e.kg?Rof(e.p0):Rof(Math.max(e.p,e.m*.6)))-e.r)*Math.min(1,dt*4);e.nb-=dt;e.hx*=.88;if((e.kg||e.el)&&!e.low&&e.p<G.p)flip(e);if(e.tk){const a=Math.atan2(G.y-e.y,G.x-e.x);e.x+=Math.cos(a)*24*u*dt;e.y+=Math.sin(a)*24*u*dt}else if(e.el||e.kg)boss(e,dt);else mob(e,dt);const d=near(e);if(!e.el&&!e.kg&&(d>far*1.5+e.r||e.out&&d>far))G.E.splice(i,1);else touch(e);if(G.st!=="play")return}
+ const[w,h]=VW(),far=hyp(w,h)*u*.5;for(let i=G.E.length-1;i>=0;i--){const e=G.E[i];if(!e)continue;e.r+=((e.kg?Math.max(Rof(e.p0),2.7*u):e.el?Math.max(Rof(Math.max(e.p,e.m*.6)),1.55*u):Rof(Math.max(e.p,e.m*.6)))-e.r)*Math.min(1,dt*4);e.nb-=dt;e.hx*=.88;if((e.kg||e.el)&&!e.low&&e.p<G.p)flip(e);if(e.tk){const a=Math.atan2(G.y-e.y,G.x-e.x);e.x+=Math.cos(a)*24*u*dt;e.y+=Math.sin(a)*24*u*dt}else if(e.el||e.kg)boss(e,dt);else mob(e,dt);const d=near(e);if(!e.el&&!e.kg&&(d>far*1.5+e.r||e.out&&d>far))G.E.splice(i,1);else touch(e);if(G.st!=="play")return}
  /* 太挤了就推开一点 */for(let i=0;i<G.E.length;i++){const e=G.E[i],o=G.E[(i+1+(G.t*60|0))%G.E.length];if(o&&o!==e&&e.st!=="duel"&&o.st!=="duel"){const dx=e.x-o.x,dy=e.y-o.y,d=hyp(dx,dy)||1,q=(e.r+o.r)*.8-d;if(q>0&&!e.kg&&!e.el){e.x+=dx/d*q*.3;e.y+=dy/d*q*.3}}}
  for(let i=G.W.length-1;i>=0;i--){const q=G.W[i];q.t+=dt;if(q.t>=q.T){G.W.splice(i,1);fx("gulp",q.e)}}
  for(let i=G.O.length-1;i>=0;i--){const o=G.O[i];o.t+=dt;const d=hyp(o.x-G.x,o.y-G.y);if(o.t>.35){const v=(6+o.t*14)*u;o.vx=(G.x-o.x)/d*v;o.vy=(G.y-o.y)/d*v}else{o.vx*=.93;o.vy*=.93}o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.t>.35&&d<u*.8){gain(o.p,1);G.O.splice(i,1);fx("orb")}}

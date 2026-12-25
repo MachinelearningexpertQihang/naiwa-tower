@@ -41,3 +41,27 @@ for _ in range(900):
         for k in range(rng.integers(2,6)):cv2.circle(g,(int((x+rng.integers(-9,10))%N),int((y+rng.integers(-7,8))%N)),int(rng.integers(1,3)),col.tolist(),-1,cv2.LINE_AA)
 cv2.imwrite('img/ground.webp',np.clip(g,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,82])
 print(sum(os.path.getsize('img/'+f) for f in os.listdir('img'))>>10,'KB',len(os.listdir('img')))
+
+# 首领图去掉外面那圈白边（贴着外沿的白，往里最多吃掉 LIM 像素），再把边羽化一下
+import cv2,numpy as np,glob
+def peel(f,LIM=46):
+    a=cv2.imread(f,-1);h,w=a.shape[:2];a=cv2.copyMakeBorder(a,2,2,2,2,cv2.BORDER_CONSTANT,value=(0,0,0,0));al=a[...,3];hsv=cv2.cvtColor(a[...,:3],cv2.COLOR_BGR2HSV);white=((hsv[...,2]>175)&(hsv[...,1]<62))|(al<200)
+    white|=cv2.distanceTransform(cv2.copyMakeBorder((al>30).astype(np.uint8),1,1,1,1,cv2.BORDER_CONSTANT,value=0),cv2.DIST_L2,3)[1:-1,1:-1]<13
+    if 'bdragon2' in f: # 纯白的洞也掏掉
+        pw=((hsv[...,2]>222)&(hsv[...,1]<40)).astype(np.uint8);n,l,st,_=cv2.connectedComponentsWithStats(cv2.morphologyEx(pw,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8)));al=al.copy()
+        for i in range(1,n):
+            cx,cy=st[i,0]+st[i,2]/2,st[i,1]+st[i,3]/2
+            if st[i,4]>120 and not(300<cx<735 and cy<690):al[l==i]=0
+    if 'lava' in f: # 左手边切剩的一块红底
+        z=np.zeros((h+4,w+4),bool);z[600:770,:95]=1;al=al.copy();al[z&(a[...,2]>120)&(hsv[...,1]>70)]=0
+    out=(al<30).astype(np.uint8);k=np.ones((3,3),np.uint8)
+    for i in range(LIM):
+        n=cv2.dilate(out,k)&(white.astype(np.uint8)|out)
+        if (n==out).all():break
+        out=n
+    m=cv2.erode(1-out,k,iterations=2);n,l,st,_=cv2.connectedComponentsWithStats(m);
+    for i in range(1,n):
+        if st[i,4]<140:m[l==i]=0
+    s=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.1);a[...,3]=np.minimum(al,(np.clip(s*1.5-.35,0,1)*255)).astype(np.uint8);a=a[2:-2,2:-2];cv2.imwrite(f,a,[cv2.IMWRITE_WEBP_QUALITY,90])
+if __name__=='__main__':
+    for f in glob.glob('img/k_*.webp'):peel(f)

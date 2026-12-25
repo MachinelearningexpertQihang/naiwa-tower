@@ -66,7 +66,7 @@ brawl:{w:768,h:432,sc:2.5,name:'奶蛙大乱斗',line:'15 只奶蛙，把对手�
  B('gears',['coco','ar'],5.5,'伤得越重，*飞得越远*',{dmg:70,seed:23}),
  B('tea',['kungfu','ninja'],5.5,'*15 只奶蛙*，招式都不一样',{seed:5}),
  B('castle',['sh','gen'],5.5,'盾卫 对 赤纹将军',{seed:9,dmg:60}),
- {init:()=>{UI.pick('vs')},sec:4.5,cap:'挑一只，就能开打',wait:900},
+ {init:()=>{UI.pick('vs');for(const e of document.querySelectorAll('*'))if(!e.children.length&&/^(返回|对战：选你的奶蛙)$/.test(e.textContent.trim()))e.style.visibility='hidden'},sec:4.5,cap:'挑一只，就能开打',wait:900,y:22},
  B('lava',['king','ice','rb','kn'],6,'四只一起*乱斗*',{dmg:50,seed:8}),
  B('sky',['bis','ar'],5.5,'骸骨主教 对 神射手',{dmg:60,seed:17}),
  B('tea',['rb','coco'],5.5,'能量满了，放*大招*',{dmg:80,seed:41}),

@@ -1,0 +1,14 @@
+/* 看画面：node tools/look.cjs → /tmp/dv/*.png（首页、教学、五层、首领、招式、揭幕、各页） */
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..'),O='/tmp/dv/';fs.mkdirSync(O,{recursive:true});
+(async()=>{const s=http.createServer((q,r)=>{const f=R+decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html');fs.existsSync(f)?(r.setHeader('content-type',{'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'}[path.extname(f)]||'application/octet-stream'),r.end(fs.readFileSync(f))):(r.statusCode=404,r.end())}).listen(0);
+const b=await chromium.launch({args:['--no-sandbox']});const p=await(await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1.5,hasTouch:true,isMobile:true})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&er.push('C '+m.text().slice(0,160)));p.on('response',r=>r.status()===404&&er.push('404 '+r.url()));
+await p.route('**/toy-sdk.js',r=>r.fulfill({body:''}));await p.goto(`http://localhost:${s.address().port}/`);const w=t=>p.waitForTimeout(t),E=c=>p.evaluate(c).catch(e=>er.push('E '+c.slice(0,40)+e.message.slice(0,140))),sh=async n=>{await p.screenshot({path:O+n+'.png'})};
+const A=process.argv.slice(2),on=k=>!A.length||A.includes(k);await w(1800);
+if(on('home')){await sh('home0');await E(`S.un=5;S.mp=8e18;S.d=60;S.ne=1200;for(const L of LV)for(const d of L.L)if(Math.random()<.7)S.eat[d.n]=3;keep();home()`);await w(500);await sh('home1');for(const k of['up','book','skin','rank','mail','more','ach']){await E(`open_('${k}')`);await w(700);await sh('p_'+k);await E(`PAGE='';$('#sh').className='';home()`)}}
+if(on('tut')){await E(`S.tut=0;S.run=null;begin(0,1)`);await w(1500);await sh('tut')}
+/* 五层：自己跑一会儿 */
+const bot=`window.__b||(window.__b=setInterval(()=>{if(G&&G.st==='pick'){document.querySelector('#pk button').click();return}if(!G||G.st!=='play')return;let t=null,m=1e9;for(const e of G.E){const d=near(e);if(e.p<=G.p&&d<m){m=d;t=e}}if(t){const a=Math.atan2(t.y-G.y,t.x-G.x);G.ix=Math.cos(a);G.iy=Math.sin(a)}G.hp=G.mh},60))`;
+for(let i=0;i<5;i++)if(on('lv'+i)||on('lv')){await E(`S.tut=1;S.un=5;S.gate=1;$('#cd').className='';enter(${i},{ab:{mouth:1,ring:2,fire:1,grav:1}});${bot}`);await w(3500);await sh(`lv${i}a`);await E(`G.p=G.L.p0*Math.pow(10,G.L.lg*.5)`);await w(2800);await sh(`lv${i}b`);
+ /* 首领 */await E(`G.el=4;G.p=G.L.p0*Math.pow(10,G.L.lg*.905)`);await w(4200);await sh(`lv${i}k`);await E(`G.king&&(G.king.t=0)`);for(let j=0;j<4;j++){await w(900);await sh(`lv${i}k${j}`)}
+ if(on('cine')||A.includes('lv')){await E(`if(G.king){flip(G.king);G.x=G.king.x;G.y=G.king.y;touch(G.king)}`);await w(1400);await sh(`lv${i}w`);for(let j=0;j<9;j++){await w(1500);await sh(`lv${i}c${j}`)}}}
+console.log('错',[...new Set(er)]);await b.close();s.close()})()
