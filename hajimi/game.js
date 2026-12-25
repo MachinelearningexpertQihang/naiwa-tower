@@ -1,6 +1,6 @@
 /* ===================== 引擎：横屏、镜头、时间、特效 ===================== */
 const $=s=>document.querySelector(s),app=$("#app"),ui=$("#ui"),fxl=$("#fx");let W=800,H=400,EM=10,ROT=false,PR=1;
-const R=new THREE.WebGLRenderer({canvas:$("#cv"),antialias:true,powerPreference:"high-performance",preserveDrawingBuffer:!!window.__shot});window.HJ_AA=R.capabilities.isWebGL2&&R.getContext().getContextAttributes().antialias;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,2,.1,200);PR=Math.min(1.75,devicePixelRatio||1);R.shadowMap.autoUpdate=false;let shF=0;
+const R=new THREE.WebGLRenderer({canvas:$("#cv"),antialias:true,powerPreference:"high-performance",preserveDrawingBuffer:!!window.__shot});window.HJ_AA=R.capabilities.isWebGL2&&R.getContext().getContextAttributes().antialias;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,2,.1,200);/* 1.2：以前最多只画到 1.75 倍，三倍屏的手机放大一看就糊。按像素总数封顶，小屏能到 2.6 */const PRM=()=>Math.min(devicePixelRatio||1,2.25,Math.sqrt(1.75e6/(innerWidth*innerHeight)));/* 这台手机上次降到多少，这次直接从那儿开始，不用再卡两秒 */PR=Math.max(1,PRM());try{const q=+localStorage.getItem("hj_pr");if(q>=1.4&&q<PR)PR=q}catch(e){}R.shadowMap.autoUpdate=false;let shF=0;
 function size(){const w=innerWidth,h=innerHeight;ROT=h>w;W=ROT?h:w;H=ROT?w:h;/* 竖着拿：画面左边是手机顶，让出状态栏和 B站 按钮；真横屏：右上角让出胶囊 */const sf=window.SAFE?SAFE().t:0,sl=ROT?Math.max(0,sf-14):0,sr=!ROT&&window.toy&&h<520?84:0;EM=Math.min(H/40,(W-sl-sr)/72);app.style.setProperty("--sl",sl+"px");app.style.setProperty("--sr",sr+"px");app.style.width=W+"px";app.style.height=H+"px";app.style.fontSize=EM+"px";app.style.transform=`translate(-50%,-50%)${ROT?" rotate(90deg)":""}`;app.classList.toggle("rot",ROT);R.setPixelRatio(PR);R.setSize(W,H,false);puF();C.aspect=W/H;C.updateProjectionMatrix()}
 /* 离镜头 1 米的地方，1 米占多少像素：毛的粗细按这个定 */function puF(){LIT.pu.value=H*PR/(2*Math.tan(C.fov*Math.PI/360))}
 addEventListener("resize",size);addEventListener("orientationchange",()=>setTimeout(size,200));
@@ -24,7 +24,7 @@ function word(t,v,o={}){const e=document.createElement("div");e.className="wd "+
 /* ---------- 一只会打架的猫 ---------- */
 const UP=o=>Object.assign(POSE.up(),o||{});
 class Ft{
- constructor(look,st,o={}){this.st=st;this.c=look.truck?new Truck():new Cat(look,muz(st.mus),{layers:o.layers||12,H:o.H||.0185});this.c.lod(PR>1.6?1:2);this.g=this.c.g;this.side=o.side||1;this.pose="up";this.rate=11;this.face=["open","w"];this.ph=Math.random()*9;this.mx=this.hp=0;S.add(this.g)}
+ constructor(look,st,o={}){this.st=st;this.c=look.truck?new Truck():new Cat(look,muz(st.mus),{layers:o.layers||12,H:o.H||.0165});this.c.lod(PR>1.6?1:2);this.g=this.c.g;this.side=o.side||1;this.pose="up";this.rate=11;this.face=["open","w"];this.ph=Math.random()*9;this.mx=this.hp=0;S.add(this.g)}
  home(x,z,yaw){this.hx=x;this.hz=z;this.yaw=yaw;this.g.position.set(x,0,z);this.g.rotation.set(0,yaw,0)}
  get sz(){return this.c.look.sz}get fx(){return Math.sin(this.yaw)}get fz(){return Math.cos(this.yaw)}
  head(o=V3()){return this.c.at("head",o)}
@@ -54,9 +54,9 @@ function endQ(q){const o=QT;QT=null;rg.className=q===2?"ok pf":q?"ok":"no";if(q=
 const qT=d=>{if(!QT)return;QT.t+=d;const[x,y]=scr(QT.v()),u=1-QT.t/QT.T;rg.style.transform=`translate(${x}px,${y}px)`;rg.firstChild.style.transform=`translate(-50%,-50%) scale(${Math.max(.72,1+u*2.3)})`;rg.classList.toggle("hot",Math.abs(QT.t-QT.T)<QT.win);if(QT.t>QT.T+QT.win)endQ(0)};let MASH=null;
 app.addEventListener("pointerdown",e=>{if(!e.target.closest("button"))tap()});addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&!e.repeat&&(QT||MASH)){e.preventDefault();AU.unlock();tap()}});
 /* ---------- 主循环 ---------- */
-let WD=null,CATS=[],hook=null,lt=0;const Qs=window.SHARP&&SHARP({get:()=>PR,set:v=>{PR=v;size();CATS.forEach(f=>f.c.lod(PR>1.6?1:PR>1.25?2:3))},min:1.1,step:.45,win:60});
+let WD=null,CATS=[],hook=null,lt=0;const Qs=window.SHARP&&SHARP({get:()=>PR,set:v=>{PR=v;try{localStorage.setItem("hj_pr",v)}catch(e){}size();CATS.forEach(f=>f.c.lod(PR>1.6?1:PR>1.25?2:3))},min:1.5,step:.4,win:60});
 function world(k,c=0){if(WD&&WD.k===k&&WD.c===c)return WD;if(WD)WD.free();CTN=c;WD=(k==="map"?cityMap:SCN[k])(S);WD.k=k;WD.c=c;return WD}
 function step(rd){const d0=Math.min(rd,.05);if(slowT>0){slowT-=d0;if(slowT<=0)slow=1}let d=d0*slow;if(stopT>0){stopT-=d0;d*=.04}gt+=d;for(const j of JOBS.slice()){if(j.f){const u=Math.min(1,(gt-j.t0)/j.d);j.f(j.e(u));if(u<1)continue}else if(gt<j.t)continue;JOBS.splice(JOBS.indexOf(j),1);j.r()}qT(d);for(const f of CATS)f.tick(d);spT(d);WD&&WD.tick(d);cam.tick(d0);hook&&hook(d0)}
 function frame(t){requestAnimationFrame(frame);if(window.__man)return;const d=(t-lt)/1000;lt=t;if(d>0&&Qs)Qs(d);step(d||.016);draw()}
-/* 影子隔一帧更新一次，省一半 */function draw(){if((shF^=1)||stopT>0)R.shadowMap.needsUpdate=true;R.render(S,C)}
+/* 影子隔一帧更新一次，省一半 */function draw(){/* 地图上的影子不动，头几帧画好就不再重画 */if(WD&&WD.map?(WD.sf=(WD.sf||0)+1)<4:(shF^=1)||stopT>0)R.shadowMap.needsUpdate=true;R.render(S,C)}
 const clearF=()=>{CATS.forEach(f=>f.kill());CATS=[];PT.splice(0).forEach(p=>S.remove(p.s));JOBS=[];while(TMP.children.length)TMP.remove(TMP.children[0]);QT=null;MASH=null;rg.className="";slow=1;stopT=0};

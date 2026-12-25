@@ -104,17 +104,21 @@ vec4 st=vec4(tg,0.);vec3 T=vec3(0.);T+=(boneMatX*st).xyz*skinWeight.x;T+=(boneMa
 vec3 transformed=position+normal*fl*sh*(1.-.28*sh)+tg*fl*sh*sh*1.05;
 #include <skinning_vertex>
 vec4 w=modelMatrix*vec4(transformed,1.);w.y-=sh*sh*fl*.12;vW=w.xyz;vN=normalize(mat3(modelMatrix)*objectNormal);vT=normalize(mat3(modelMatrix)*T);vec4 mv=viewMatrix*w;vC=170.*den*max(-mv.z,.1)/pu;gl_Position=projectionMatrix*mv;}`;
-const FS=`precision highp float;uniform float sh,hurt,pt,wh,ln;uniform vec3 c0,c1,c2,dir,sun,amb,gnd,rim,rd;varying vec3 vP,vN,vW,vL,vB,vT;
+const FS=`precision highp float;uniform float sh,hurt,pt,wh,ln,lid;uniform vec3 c0,c1,c2,dir,sun,amb,gnd,rim,rd;varying vec3 vP,vN,vW,vL,vB,vT;
 uniform sampler2D nt;uniform float den;varying float vC;
 /* 噪声查一张 256 的表（r、g 是上下两层），比现算快一个数量级 */
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 u=mod(i.xy+vec2(37.,239.)*i.z,256.)+f.xy;vec2 g=texture2D(nt,(u+.5)/256.).rg;return mix(g.x,g.y,f.z);}
 float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+/* 一次查表拿三个平滑随机数 */vec3 jn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 u=mod(i.xy+vec2(37.,239.)*i.z,256.)+f.xy;vec4 g=texture2D(nt,(u+.5)/256.);float a=mix(g.x,g.y,f.z);return vec3(a,g.z,g.w);}
 vec3 h3(vec3 p){vec2 u=mod(p.xy+vec2(37.,239.)*p.z,256.);return texture2D(nt,(u+.5)/256.).rba;}
 void main(){vec3 p=vP;float ax=abs(p.x);
  /* 一根毛比一个像素还细就会闪：den 按远近把毛变粗，再远就把每根的差别抹平 */
- vec3 q=p*mix(158.,196.,smoothstep(.55,.62,p.z))*den;q=vec3(q.x*.8+q.y*.48+q.z*.36,q.y*.79-q.x*.58+q.z*.2,q.z*.89-q.x*.2-q.y*.4)+1.6*vec3(ns(p*61.*den),ns(p*57.*den+9.),ns(p*66.*den+4.));vec3 ci=floor(q),jt=h3(ci);float far=smoothstep(.22,.62,vC),r=mix(jt.x,.5,far),cov=1.;
- if(sh>.01){vec3 d=fract(q)-(.3+.4*jt.yzx);d-=vB*dot(d,vB);float a=1.-smoothstep(.0,.66,length(d)),th=max(sh*(.75+.5*r),r<.5?(sh*.55-.12-r)*9.:0.),w=.10+vC*.55;cov=smoothstep(-w,w,mix(a,.62-.10*sh,far*.8)-th);if(cov<.06)discard;}
- float n=ns(p*5.),n2=ns(p*17.),n3=ns(p*46.),hd=smoothstep(.50,.60,p.z)*smoothstep(.90,.99,p.y)*(1.-vL.z);
+ vec3 q=p*mix(158.,196.,smoothstep(.55,.62,p.z))*den;q=vec3(q.x*.8+q.y*.48+q.z*.36,q.y*.79-q.x*.58+q.z*.2,q.z*.89-q.x*.2-q.y*.4)+1.6*jn(p*61.*den);vec3 ci=floor(q),jt=h3(ci);float hd0=smoothstep(.50,.60,p.z)*smoothstep(.90,.99,p.y)*(1.-vL.z);vec3 hv=p-vec3(0.,1.06,.70);float al=dot(p,vec3(0.,-.33,-.944)),cr=dot(p,vec3(0.,.944,-.33));
+ vec3 tq=mix(vec3(p.x*62.,cr*62.,al*13.),vec3(p.x*62.,p.y*12.,p.z*62.),smoothstep(.02,.2,vL.x));tq=mix(tq,vec3(normalize(hv)*9.5+vec3(0.,0.,length(hv)*16.)),hd0);
+ float tu=ns(tq)*.62+ns(tq*vec3(2.1,2.1,1.7)+7.)*.38;tu=smoothstep(.22,.80,tu);
+ float far=smoothstep(.22,.62,vC),r=mix(jt.x,.5,far),cov=1.;
+ if(sh>.01){vec3 d=fract(q)-(.3+.4*jt.yzx);d-=vB*dot(d,vB);float a=1.-smoothstep(.0,.66,length(d)),th=max(sh*(.75+.5*r)*(1.22-.44*tu),r<.5?(sh*.55-.12-r)*9.:0.),w=.10+vC*.55;cov=smoothstep(-w,w,mix(a,.62-.10*sh,far*.8)-th);if(cov<.06)discard;}
+ vec3 pk0=p;p.z+=(tu-.5)*.010*(1.-hd0);p.y+=(tu-.5)*.006*(1.-hd0);float n=ns(p*5.),n2=ns(p*17.),n3=ns(p*46.),hd=smoothstep(.50,.60,p.z)*smoothstep(.90,.99,p.y)*(1.-vL.z);
  float dn=smoothstep(.1,-.75,vB.y),bel=(1.-hd)*max(dn,smoothstep(.36,.48,p.z+(n2-.5)*.06)*smoothstep(.085,.05,ax-(n2-.5)*.03)*smoothstep(.35,-.05,vB.y))*(1.-smoothstep(.02,.2,vL.x))*(1.-smoothstep(0.,.05,vL.y));
  float ml=length((p-vec3(0.,1.030,.80))*vec3(1.,1.25,.8)),muz=hd*(1.-smoothstep(.055,.085,ml+(n2-.5)*.02)),chin=hd*smoothstep(1.02,.98,p.y);
  float ey=length((vec2(ax,p.y)-vec2(.083,1.092))*vec2(1.,1.15)),ering=hd*smoothstep(.70,.74,p.z)*(1.-smoothstep(.042,.058,ey))*.8;
@@ -134,11 +138,11 @@ void main(){vec3 p=vP;float ax=abs(p.x);
  else{float w=sin((p.z*70.+p.y*30.)+n*14.)*.5+.5;c=mix(c0,c1,w*w*.4*(1.-dn*.5)+.10+.25*n2);}
  float pk=smoothstep(.35,.7,vL.z)*smoothstep(.2,.7,vB.z);c=mix(c,vec3(.72,.34,.30),pk*.85);
  if(hd>.5)c=mix(c,vec3(.95,.36,.30),.34*(1.-smoothstep(.010,.038,length((vec2(ax,p.y)-vec2(.128,1.038))*vec2(.85,1.3))))*step(.10,dot(c,vec3(.33))));
- c*=mix(vec3(1.),vec3(.12,.07,.07),ering*(1.-smoothstep(.037,.046,ey))*.8);
- c*=.80+.42*r;c*=(pt>5.5&&pt<6.5)?1.:mix(.42,1.12,pow(sh,.7));
+ c*=mix(vec3(1.),vec3(.12,.07,.07),ering*(1.-smoothstep(.037,.046,ey))*.8*(1.-lid));
+ c*=(.80+.42*r)*((pt>5.5&&pt<6.5)?1.:mix(1.,.66+.62*tu,.35+.65*smoothstep(.1,.6,sh)));p=pk0;c*=(pt>5.5&&pt<6.5)?1.:mix(.42,1.12,pow(sh,.7));
  if(hd>.5&&sh<.8){vec2 wd=vec2(ax-.034-floor((ax-.034)/.0125+.5)*.0125,p.y-1.030-floor((p.y-1.030)/.0105+.5)*.0105);float in_=step(.03,ax)*step(ax,.062)*step(1.012,p.y)*step(p.y,1.042)*step(.77,p.z);c*=1.-.72*in_*smoothstep(.0032,.0012,length(wd));}
  vec3 N=normalize(vN),V=normalize(cameraPosition-vW),T=normalize(vT);float nl=dot(N,dir),d=clamp(nl*.62+.38,0.,1.);d*=d*1.15;
- vec3 L=mix(gnd,amb,N.y*.5+.5)+sun*d*.62;float ao=mix(.55,1.,smoothstep(0.,.55,vW.y))*mix(.72,1.,smoothstep(-.9,.2,N.y));
+ if(pt<5.5||pt>6.5)N=normalize(N+T*(tu-.45)*.55);vec3 L=mix(gnd,amb,N.y*.5+.5)*.92+sun*d*.70;float ao=mix(.55,1.,smoothstep(0.,.55,vW.y))*mix(.72,1.,smoothstep(-.9,.2,N.y));
  vec3 H=normalize(dir+V);float th=dot(T,H),sp=pow(max(1.-th*th,0.),26.)*smoothstep(-.1,.4,nl),fr=pow(1.-max(dot(N,V),0.),3.);
  vec3 o=c*L*ao;if(pt>5.5&&pt<6.5)o+=vec3(.5,.42,.38)*(pow(max(dot(N,H),0.),26.)*.30)+c*fr*.35;else o+=(c*.55+.03)*sun*sp*.16*sh+rim*(c*.7+.08)*fr*(.25+.9*max(dot(N,rd),0.))*(.3+sh);
  o=mix(o,vec3(1.1,.18,.10),hurt*.55);o=(o*(2.51*o+.03))/(o*(2.43*o+.59)+.14);gl_FragColor=vec4(pow(clamp(o,0.,1.),vec3(.4545)),cov);
@@ -164,7 +168,7 @@ const HATS=["不戴","红头巾","小黄帽","王冠","墨镜","厨师帽","发�
 const toon=(c,o={})=>new THREE.MeshPhongMaterial({color:c,shininess:50,specular:0x333333,...o});
 const PADG=new THREE.SphereGeometry(1,12,8);
 class Cat{
- constructor(look,mus=.2,o={}){this.g=new THREE.Group();this.u={hurt:{value:0},pt:{value:0},wh:{value:0},ln:{value:.03},ruf:{value:0},den:{value:1},c0:{value:new THREE.Color()},c1:{value:new THREE.Color()},c2:{value:new THREE.Color()}};this.layers=Math.max(5,Math.round((o.layers||16)*.62));this.H=o.H||.0145;this.pan=0;this.puff=0;this.pf=0;this.sc=o.sc||1;this.face="open";this.mou="w";this.bl=2;this.cur=null;this.sq=0;this.sqv=0;this.set(look,mus)}
+ constructor(look,mus=.2,o={}){this.g=new THREE.Group();this.u={lid:{value:0},hurt:{value:0},pt:{value:0},wh:{value:0},ln:{value:.03},ruf:{value:0},den:{value:1},c0:{value:new THREE.Color()},c1:{value:new THREE.Color()},c2:{value:new THREE.Color()}};this.layers=Math.max(5,Math.round((o.layers||16)*.62));this.H=o.H||.0145;this.pan=0;this.puff=0;this.pf=0;this.sc=o.sc||1;this.face="open";this.mou="w";this.bl=2;this.cur=null;this.sq=0;this.sqv=0;this.set(look,mus)}
  set(look,mus=this.mus){this.look=look={...LOOK0(),...look};this.mus=mus;const co=look,K={...look,fat:.20+look.fat*.80,mus:cl(mus,0,1)};const{g,R}=sculpt(K,this.H);this.R=R;if(this.body){this.body.forEach(m=>this.g.remove(m));freeG(this.geo);this.sk.dispose&&this.sk.dispose();this.g.remove(this.b.root);this.bump=this.hr=null}this.geo=g;
   const b=this.b={};this.bn=BN.map((n,i)=>{const e=new THREE.Bone(),p=BP[n]!=null?BP[n]:BP[i],q=p<0?[0,0,0]:R[BN[p]];e.position.set(R[n][0]-q[0],R[n][1]-q[1],R[n][2]-q[2]);e.o=e.position.clone();b[n]=e;if(p>=0)b[BN[p]].add(e);return e});this.g.add(b.root);b.root.updateMatrixWorld(true);const inv=BN.map(n=>new THREE.Matrix4().makeTranslation(-R[n][0],-R[n][1],-R[n][2]));this.sk=new THREE.Skeleton(this.bn,inv);
   const u=this.u,L=.021+look.fur*.024;u.c0.value.set(co.c0).convertSRGBToLinear();u.c1.value.set(co.c1).convertSRGBToLinear();u.c2.value.set(co.c2).convertSRGBToLinear();u.pt.value=co.pt;u.wh.value=co.wh;this.ln=u.ln.value=co.pt===6?0:L;u.ruf.value=sst(.5,1,look.fur);const N=co.pt===6?1:this.layers;this.body=[];for(let i=0;i<N;i++){const m=new THREE.SkinnedMesh(g,new THREE.ShaderMaterial({uniforms:{...u,...LIT,sh:{value:i/Math.max(1,N-1)*.98}},vertexShader:VS,fragmentShader:FS,skinning:true,alphaToCoverage:!!window.HJ_AA}));m.bind(this.sk,new THREE.Matrix4());m.frustumCulled=false;m.castShadow=i===0;m.renderOrder=N-i;this.g.add(m);this.body.push(m)}
@@ -178,7 +182,7 @@ class Cat{
   this.mo=new THREE.Mesh(cap(.085,.72),new THREE.MeshBasicMaterial({transparent:true,alphaTest:.04}));H(this.mo,0,1.0195,.7875+mz).renderOrder=30;this.mo.rotation.x=.10;
   const wm=new THREE.MeshBasicMaterial({color:new THREE.Color(L.c0).getHSL({}).l<.2?0xa8a8b4:0xffffff,transparent:true,opacity:.85});for(const d of[-1,1])for(let i=0;i<8;i++){const r=i%4,q=i>3?1:0,ln=.17+.09*((i*7)%5)/5,c=new THREE.QuadraticBezierCurve3(V3(0,0,0),V3(d*ln*.6,.022-r*.012,-.01),V3(d*ln,-.012-r*.03,-.07)),g=new THREE.TubeGeometry(c,7,.0011,4);const p=g.attributes.position;for(let v=0;v<p.count;v++){const t=Math.floor(v/5)/7,o=c.getPoint(t),k=1-t*.75;p.setXYZ(v,o.x+(p.getX(v)-o.x)*k,o.y+(p.getY(v)-o.y)*k,o.z+(p.getZ(v)-o.z)*k)}H(new THREE.Mesh(g,wm),d*(.040+q*.012),1.043-r*.0075,.786-q*.012+mz).renderOrder=32}
   this.fk="";this.look2()}
- look2(){const L=this.look,c=L.ec,k=this.face+this.mou+c+"_"+L.ec2;if(k===this.fk)return;this.fk=k;this.eye.forEach((m,i)=>{m.material.map=eyeT(this.face==="blink"?"sleep":this.face,i&&L.ec2?L.ec2:c,i);m.material.needsUpdate=true});this.mo.material.map=mouT(this.mou);this.mo.material.needsUpdate=true}
+ look2(){const L=this.look,c=L.ec,k=this.face+this.mou+c+"_"+L.ec2;if(k===this.fk)return;this.fk=k;this.u.lid.value=/blink|sleep|happy|hurt/.test(this.face)?1:0;this.eye.forEach((m,i)=>{m.material.map=eyeT(this.face==="blink"?"sleep":this.face,i&&L.ec2?L.ec2:c,i);m.material.needsUpdate=true});this.mo.material.map=mouT(this.mou);this.mo.material.needsUpdate=true}
  expr(f,m){this.xf=f;this.mou=m||"w"}
  ik(a,b,c,T,pole,par,max=1.3){const A=this.b[a],B=this.b[b],C=this.b[c],l1=B.o.length(),l2=C.o.length();par.updateWorldMatrix(true,false);const M=_m.copy(this.g.matrixWorld).invert().multiply(par.matrixWorld),I=_m2.copy(M).invert(),t=_a.copy(T).applyMatrix4(I).sub(A.position),D=Math.max(.05,t.length()),s=cl(D/(l1+l2)*1.002,1,max),L1=l1*s,L2=l2*s,d=Math.min(D,(L1+L2)*.999);t.normalize();const p=_b.copy(pole).transformDirection(I);p.addScaledVector(t,-p.dot(t)).normalize();const ca=cl((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1),u=_c.copy(t).multiplyScalar(ca).addScaledVector(p,Math.sqrt(1-ca*ca));A.quaternion.setFromUnitVectors(_d.copy(B.o).normalize(),u);B.position.copy(B.o).multiplyScalar(s);const e=_e.copy(u).multiplyScalar(L1),f=_f.copy(t).multiplyScalar(d).sub(e).normalize().applyQuaternion(_q.copy(A.quaternion).invert());B.quaternion.setFromUnitVectors(_d.copy(C.o).normalize(),f);C.position.copy(C.o).multiplyScalar(s)}
  /* 让骨头 n 在模型里正好转成 e（爪子放平用） */
@@ -194,7 +198,7 @@ class Cat{
  /* 毛的层数按手机快慢来：1 全开，2 隔一层，3 隔两层 */
  lod(k){const n=this.body.length;this.body.forEach((m,i)=>m.visible=i===0||i===n-1||i%k===0)}
  /* 每帧看一眼离镜头多远，分四档换毛的粗细；换档有余量，不会来回跳 */
- dist(d,sz){const px=LIT.pu.value*sz/d/170,L=[1,.72,.5,.36],w=i=>px*(1/L[i]);let i=this.dl||0;const want=w(0)>2.1?0:w(1)>2.1?1:w(2)>2.1?2:3;if(want!==i&&(this.dl==null||Math.abs(want-i)>1||(want>i?w(i)<1.8:w(want)>2.5)))this.dl=i=want;this.u.den.value=L[i];/* 远的猫少画几层，看不出来 */if(this.lv2!==i>1&&this.body.length>5){this.lv2=i>1;this.lod(this.lv2?2:1)}}
+ dist(d,sz){const px=LIT.pu.value*sz/d/170,L=[1,.72,.5,.36],w=i=>px*(1/L[i]);let i=this.dl||0;const want=w(0)>1.7?0:w(1)>1.7?1:w(2)>1.7?2:3;if(want!==i&&(this.dl==null||Math.abs(want-i)>1||(want>i?w(i)<1.45:w(want)>2.05)))this.dl=i=want;this.u.den.value=L[i];/* 远的猫少画几层，看不出来 */if(this.lv2!==i>1&&this.body.length>5){this.lv2=i>1;this.lod(this.lv2?2:1)}}
  /* 脸肿：腮帮上鼓几个红包 */
  swell(v){if(!this.bump){this.bump=[[.135,1.03,.735,.052],[-.125,1.055,.745,.044],[.055,1.245,.68,.046],[-.09,1.215,.69,.032]].map(([x,y,z,r])=>{const w=warp(this.look,x,y,z),m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),new THREE.MeshPhongMaterial({color:0xff8a86,shininess:60,specular:0x885555}));m.position.set(w[0]-this.R.head[0],w[1]-this.R.head[1],w[2]-this.R.head[2]);m.renderOrder=29;this.b.head.add(m);return m})}this.bump.forEach((m,i)=>{const k=cl(v*4.6-i*1.0,0,1);m.visible=k>.05;m.scale.setScalar(.3+k*.75)});this.sw=v}
  /* 哈牛魔的角 */

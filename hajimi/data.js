@@ -1,5 +1,5 @@
 /* ===================== 数据：招式、六座城、关卡、成长、存档 ===================== */
-const VER="1.1.1",KEY="hjm-save2";
+const VER="1.2.0",KEY="hjm-save2";
 const STN=["力量","速度","敏捷","肌肉"],STK=["pow","spd","agi","mus"],STD=["扇得更疼","连招更长","闪得更轻松","更扛揍，身板看得见变壮"];
 /* 绝招：t 属性，all 打全场；n0 打完第几关领悟 */
 const MV={
@@ -14,7 +14,7 @@ const MV={
  head:{n:"弹射头槌",t:"重",sp:28,k:3.8,n0:82,d:"往后拉，松手"},
  wu4:{n:"特大吴",t:"吵",sp:32,k:2.4,n0:100,all:1,w:4,d:"听过的都搬走了"}};
 const HA=[{n:"小哈",k:.12,sc:.18,n0:-1,d:"哈。"},{n:"中哈",k:.30,sc:.26,n0:18,d:"哈——"},{n:"大哈",k:.55,sc:.34,n0:56,d:"毛全炸起来"},{n:"特大哈",k:.85,sc:.42,n0:94,d:"路过的狗绕道走"},{n:"哈牛魔",k:2.0,sc:.6,n0:109,d:"头上长角的那种"}];
-const got=n0=>n0<SV.pr,haL=()=>HA.reduce((a,h,i)=>got(h.n0)||h.n0<0?i:a,0),myMv=()=>{const w=Object.keys(MV).filter(k=>got(MV[k].n0)),b=w.filter(k=>MV[k].w).pop();return w.filter(k=>!MV[k].w||k===b)};
+/* 学会没有：打过那一关，或者在绝境里悟到了 *//* PRO：新手关里什么都会 */let PRO=0;const got=n0=>PRO||n0<SV.pr||!!(SV.aw&&SV.aw[n0]),haL=()=>HA.reduce((a,h,i)=>got(h.n0)||h.n0<0?i:a,0),myMv=()=>{const w=Object.keys(MV).filter(k=>got(MV[k].n0)),b=w.filter(k=>MV[k].w).pop();return w.filter(k=>!MV[k].w||k===b)};
 const segN=st=>2+[6,14,24,36].filter(v=>st.spd>=v).length;
 /* ---------- 地点：小怪名字、开场白 ---------- */
 const PLACE={
@@ -34,7 +34,7 @@ const CITY=[
 {n:"不夜城",boss:[["霓虹灯",4,"我三天没睡了，精神得很。"],["喷泉池",14,"音乐一响我就动手。"],["补习班",18,"十二点了，还不回家？"],["代驾",13,"你车停哪了？我帮你开走。"],["霸王",15,"我出场是要配音乐的。"],["烤串",11,"再来二十串。"]],lord:["经纪人",8,"小美要出道了，你别耽误她。","wu"]},
 {n:"云顶",boss:[["保镖甲",13,"里面请。请你躺着出来。"],["园丁",22,"我养的花比你贵。"],["家教",6,"站直了再说话。"],["司机",1,"对，面包车是我开的。"],["管家",5,"少爷在忙，由我来招待你。"],["大厨",24,"正好，缺个锅底。"]],lord:["金链子",23,"我就想有只猫陪我。谁让你追六座城的？","wu"]}];
 /* ---------- 成长 ---------- */
-const PERC=19,ALL=CITY.length*PERC,expS=n=>2+n*.42,cost=v=>Math.round((12+v*5)*Math.pow(1.035,v)),coin=n=>Math.round(1.55*cost(expS(n)));
+const PERC=19,ALL=CITY.length*PERC,expS=n=>2+n*.42,cost=v=>Math.round((12+v*5)*Math.pow(1.035,v)),/* 1.2：鱼给得少了（以前 1.55） */coin=n=>Math.round(1.32*cost(expS(n)));
 const power=(st,x=0)=>Math.round(STK.reduce((a,k)=>a+st[k]*(k==="pow"?14:12),0)+x*30),myPow=()=>power(SV.st,myMv().length+haL());
 const RANK=[[0,"奶猫"],[180,"街溜子"],[360,"小区一霸"],[620,"片区老大"],[900,"镇长见了绕道"],[1250,"全城通缉"],[1600,"夜里不敢提名字"],[2000,"传说中的那只"],[2600,"哈基米本米"]],rankN=p=>RANK.filter(r=>p>=r[0]).pop()[1];
 const muz=v=>cl((v-2)/46,0,1),RS=s=>()=>(s=(s*16807+11)%2147483647)/2147483647;
@@ -43,7 +43,7 @@ function stage(n){const c=n/PERC|0,q=n%PERC,lord=q===18,sp=lord?3:q/3|0,k=q%3,pl
  for(let i=0;i<cnt;i++){const head=boss&&i===0,b=head?(lord?CITY[c].lord:CITY[c].boss[sp]):null,P1=PLACE[pl];const br=b?b[1]:r()*25|0;foes.push(mkFoe(expS(n),{n:b?b[0]:P1.nm[(n*5+i*7+c)%12],br,boss:head?1:0,lord:head&&lord?1:0,say:b?b[2]:P1.say[(r()*P1.say.length)|0],v:b&&b[3],weak:ty[(r()*ty.length)|0],lv:n+1,cnt,r}))}
  return{n,c,sp:lord?6:sp,k,pl,lord,boss,foes,rec:power({pow:expS(n),spd:expS(n),agi:expS(n),mus:expS(n)},Object.values(MV).filter(m=>m.n0<n).length*.7+1)}}
 /* 照着「这一关该有的本事」定血量和手劲 */
-function mkFoe(e,o){const r=o.r,sg=2+[6,14,24,36].filter(v=>e>=v).length,turn=(7+e*2.1)*sg*.92*1.1,T=(o.lord?8.8:o.boss?6.5:4.3)*[1,.62,.48][o.cnt-1]*(1+Math.min(.5,o.lv*.0055)),/* 1.1.1：暴击和绝招加强以后敌人也跟着硬、疼；前六关不动 */up=Math.min(1,Math.max(0,(o.lv-6)/20)),hp=turn*T*(1+.4*up),hard=Math.min(1,o.lv/95),hit=(80+14*e)*(.095+.195*hard)*(1+.42*up)*(o.lord?1.12:o.boss?1.05:1)*[1,.74,.6][o.cnt-1];const pool=o.lv<3?["one","one","two"]:o.lv<9?["one","two","two"]:o.lv<28?["two","one","three","slam"]:["two","three","slam","three","head"],seq=[];for(let i=0;i<4;i++)seq.push(pool[(r()*pool.length)|0]);if(o.boss&&o.lv>2){seq[1]="slam";if(o.lv>30)seq[3]="head"}return{...o,r:0,e,hp:Math.round(hp),hit,seq,spd:e*(.7+r()*.6)}}
+function mkFoe(e,o){const r=o.r,sg=2+[6,14,24,36].filter(v=>e>=v).length,turn=(7+e*2.1)*sg*.92*1.1,T=(o.lord?8.8:o.boss?6.5:4.3)*[1,.62,.48][o.cnt-1]*(1+Math.min(.5,o.lv*.0055)),/* 1.1.1：暴击和绝招加强以后敌人也跟着硬、疼；前六关不动 */up=Math.min(1,Math.max(0,(o.lv-6)/20)),hp=turn*T*(1+.44*up),hard=Math.min(1,o.lv/95),hit=(80+14*e)*(.125+.17*hard)*(1+(.60-.26*Math.min(1,Math.max(0,(o.lv-60)/45)))*up)*(o.lord?1.12:o.boss?1.05:1)*[1,.72,.54][o.cnt-1];const pool=o.lv<3?["one","one","two"]:o.lv<9?["one","two","two"]:o.lv<28?["two","one","three","slam"]:["two","three","slam","three","head"],seq=[];for(let i=0;i<4;i++)seq.push(pool[(r()*pool.length)|0]);if(o.boss&&o.lv>2){seq[1]="slam";if(o.lv>30)seq[3]="head"}return{...o,r:0,e,hp:Math.round(hp),hit,seq,spd:e*(.7+r()*.6)}}
 const SKN=n=>{const o=[];for(const k in MV)if(MV[k].n0===n)o.push(MV[k]);HA.forEach(h=>h.n0===n&&o.push(h));return o};
 /* ---------- 剧情 ---------- 谁：m 主角 x 小美 j 金链子 d 司机 其他直接写名字 */
 const TALK={
