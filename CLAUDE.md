@@ -101,6 +101,7 @@
 - **哈基米视频**：横屏 37.8 秒已出，naiwa 11-20/hajimi-trailer.mp4（带合成人声，等用户听）和 hajimi-trailer-no-voice.mp4（只有字幕），各带 -720p；工程 promo/hajimi/（film.cjs 拍、tts.py 配音、mix.py 合成）。发布后把 BV 号填进哈基米和三连门。
 - **成就：每个游戏都要有（用户 12-24 00:30）**。勇者之歌已做（src/ach.js，可照抄）；修仙传 1.2.1 已补，其余游戏下次发版补。
 - **弹珠赛跑宣传片**：12-24 已出，竖屏 33 秒，naiwa 11-20/naiwa-marble-trailer.mp4，工程 promo/marble/（shots.cjs 分镜，film.cjs p 预览 / r 镜号 渲染 / e 音效时刻，music.py，mix.py）。已发布 BV16BStz9ErC，0.2.2 已填好打包；已上线，游戏厅 5.8 已填。
+- **奶蛙星空吞噬（用户 12-25 13:24 提出，探讨中，别自己开工）**：docs/奶蛙星空吞噬.md。
 - **奶蛙音游（用户 12-23 23:39 提出，探讨中，别自己开工）**：docs/奶蛙音游.md。
 - **勇者之歌 1.1.0 已发（12-24 09:12 用户看完台词说可以）**，naiwa 11-20/naiwa-yongzhe-v1.1.0.zip。UI 规矩：海图用方案 A（宋体、细金线），其他用方案 B（特粗斜体、黑色斜切块、每个首领一个颜色），画法在 src/ui3.js、c2_flow.js。台词全在 src/text.js，改完跑 tools/fonts.sh；给用户看台词用 tools/script_page.cjs。等过审链接填游戏厅。
 - **奶蛙勇者之歌现状（源码 shengsi/）**：**1.0.0 试玩包已做完：三章 25 首领 + 9 个小怪跑酷关 + 真结局**，naiwa 11-20/naiwa-yongzhe-v1.0.0.zip，等用户真机反馈。大纲以 docs/奶蛙勇者之歌.md 的 v7 为准。定过的规矩：不登岛（海图 → 开战页 → 开始战斗）；简单普通一开始就能选；美术用现有原图；界面规矩以上一条为准（金色回纹已作废）；文案正经不要 AI 味；用户 12-23 23:06 不喜欢旧名片，开战页已整页重做。**12-24 发版十条全接好（net.js / tri.js / bili.js），包可以上传**，等过审拿链接填进游戏厅；走查 shengsi/tools/toycheck.cjs。
