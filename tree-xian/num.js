@@ -99,6 +99,7 @@ function ascend(S){if(!ready(S))return false;chkInv(S);for(const k in S.run.sl)S
 /* 轮回：渡劫失败、寿元耗尽、自己想重来，都走这里。道果按这一世走到多远给；这一世涨的道心留一半 */
 const fruits=S=>S.run.s<9?1:S.run.s<18?2:S.run.s<27?3:Math.floor(4+Math.pow(S.run.s-27,1.2));
 function rebirth(S,why){const f=fruits(S);S.fruit+=f;S.reb++;if(why)S.die++;S.dao=Math.min(.35,S.dao+S.run.d*.35);S.bt=0;S.run=fresh();return f}
+/* 按现在的力气，挂着到下一小阶还要多少斧、多少秒 */const eta=S=>{const h=Math.max(0,tgt(S)-S.run.x)/(E.exp(S)*critAvg(S));return{h:Math.ceil(h),t:h/E.rate(S),u:Math.max(0,Math.min(1,S.run.x/tgt(S)))}};
 const dead=S=>S.run.age>=E.life(S);
 /* ---------- 机缘（随机事件）：ev.js 里的内容，这里只管抽和结算 ----------
    效果：x 这一阶修为的几成；w 相当于多少斧的灵木；l 寿元（占这个境界寿元的几成，负数是折寿）；d 道心；g [最低品级, 哪一行(-1 随机)]；s 护体灵符（渡劫多一条命）；b [几倍, 秒]；f 记一件事 */
@@ -138,6 +139,6 @@ const skN=(S,i)=>SK[i][3]*(1+.25*((S.sk[i]||1)-1))*(i===2?1+.12*Object.keys(S.fr
 function choose(S,e,i,R){const c=e.c[i],ok=(R||Math.random)()<oddOf(S,c);const o=ok?c.y:c.n;if(!S.run.ev.includes(e.id))S.run.ev.push(e.id);S.evs[e.id]=(S.evs[e.id]||0)+1;return{ok,t:o[0],L:give(S,o[1]||{})}}
 const name=s=>s>=MAX?`真神 第${s-MAX+1}层`:s>=63&&s<72?`${["初等","中等","高等"][(s-63)/3|0]}宇宙尊者 ${NUM[(s-63)%3]}阶`:`${REALM[s/9|0]} ${NUM[s%9]}阶`;
 const fmt=v=>{if(v<1e4)return String(Math.floor(v));const U=["万","亿","兆","京","垓","秭","穰","沟","涧","正","载","极","恒河沙","阿僧祇"];let i=-1;while(v>=1e4&&i<U.length-1){v/=1e4;i++}return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+U[i]};
-const N={MS,MON,SK,FR,ri,RN,bon,relic,rollMon,gk,bosses,monT,monS,monPw,STG,monHp,monHit,win,skN,ITEMS,itN,itD,itK,lg,PRS,tgt,bits,marks,isInv,slFull,slCost,temper,chkInv,RI,sc1,un1,sc4,un4,sc2,un2,stdAt,easy,LIFE,YR,CHOP,dead,setEV,rollEv,choose,oddOf,std,give,get EV(){return EV},SO,SETO,SM,slots,sets,mul,SET,CB,kind,cnt,score,wear,best,same,ef,qcap,NEED,REALM,PLACE,NUM,Q,QM,SLOT,PAL,MAX,UP,need,E,cost,palCost,buy,buyPal,ready,hit,ascend,fruits,rebirth,name,fmt,mk,fresh};
+const N={MS,MON,SK,FR,ri,RN,bon,relic,rollMon,gk,bosses,monT,monS,monPw,STG,monHp,monHit,win,skN,ITEMS,itN,itD,itK,lg,PRS,tgt,bits,marks,isInv,slFull,slCost,temper,chkInv,RI,sc1,un1,sc4,un4,sc2,un2,stdAt,easy,LIFE,YR,CHOP,dead,setEV,eta,rollEv,choose,oddOf,std,give,get EV(){return EV},SO,SETO,SM,slots,sets,mul,SET,CB,kind,cnt,score,wear,best,same,ef,qcap,NEED,REALM,PLACE,NUM,Q,QM,SLOT,PAL,MAX,UP,need,E,cost,palCost,buy,buyPal,ready,hit,ascend,fruits,rebirth,name,fmt,mk,fresh};
 if(typeof module!=="undefined")module.exports=N;else G.N=N;
 })(typeof window!=="undefined"?window:globalThis);
