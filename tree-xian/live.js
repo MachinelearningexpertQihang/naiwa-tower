@@ -128,4 +128,4 @@ function s10(W,H,G){const bg=mk(W,H),b=bg.getContext("2d",{willReadFrequently:tr
   if(gold)g.drawImage(gold,X-gold.width/2|0,Y-gold.height*.42+Math.sin(t*.6)*2|0);roll(g,c1,t*2.4,G*.62);roll(g,c2,-t*4,G*.72);g.drawImage(gr,0,0);
   for(let i=0;i<20+k*8;i++){const u=(t*(.05+hs(i,1,8)*.04)+hs(i,2,8))%1;R(g,i%3?"#fff0a0":"#ffb8d8",hs(i,3,8)*W+Math.sin(t+i)*8,u*G*1.05,2,1)}}}}
 const MK={0:s0,1:s1,2:s2,3:s3,4:s4,5:s5,6:s6,7:s7,8:s8,9:s9,10:s10},C={};
-return{get(r,W,H,G){if(!MK[r])return null;const k=[r,W,H].join();if(C.k!==k){C.k=k;C.v=MK[r](W,H,G)}return C.v},has:r=>!!MK[r]}})();
+return{drop(){C.k=null;C.v=null},get(r,W,H,G){if(!MK[r])return null;const k=[r,W,H].join();if(C.k!==k){C.k=k;C.v=MK[r](W,H,G)}return C.v},has:r=>!!MK[r]}})();

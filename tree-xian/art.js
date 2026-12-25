@@ -80,4 +80,4 @@ const BG=[
   for(let i=0;i<16;i++){const x=hs(i,1,8)*W|0,y=hs(i,2,8)*G|0,s=2+hs(i,3,8)*7|0;g.globalAlpha=.55;R(g,i%2?"#ffffff":"#5048a0",x,y,s,s);g.globalAlpha=1}
   field(c,0,G,W,H-G,["#ffffff","#d8d0f4","#8c84cc","#403878"],(x,y)=>{const e=(y-G)/(H-G);return hs(x>>3,y-G>>2,4)<e*e*1.1?null:e*.8});R(g,"#fff",0,G,W,1)}];
 const cache={};function scene(r,W,H,G,k=2){const K=[r,W,H].join();if(cache.k!==K){const c=mk(W,H),g=c.getContext("2d",{willReadFrequently:true});(BG[r]||BG[6])(c,g,W,H,G);cache.k=K;cache.v={bg:c};cache.t={}}return{bg:cache.v.bg,t:cache.t[k]||(cache.t[k]=tree(r,k))}}
-return{scene,TREE,hs,R,kit:{hs,R,field,fb,ns,mk,star,ball,pick,rgb,BY}}})();
+return{drop(){cache.k=null;cache.t={}},scene,TREE,hs,R,kit:{hs,R,field,fb,ns,mk,star,ball,pick,rgb,BY}}})();

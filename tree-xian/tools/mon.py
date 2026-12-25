@@ -1,4 +1,4 @@
-"""怪物：python3 tools/mon.py → img/mon.png（5 列 × 11 行，每格 60×52，头朝左）+ img/boss.png（11 只关底大 boss，每格 96×84，竖排）。用一团团椭圆算光影，再加眼睛、腿、触手；颜色跟境界走"""
+"""怪物：python3 tools/mon.py → img/mon.png（7 列 × 11 行，后两列是八个新种族，每格 60×52，头朝左）+ img/boss.png（11 只关底大 boss，每格 96×84，竖排）。用一团团椭圆算光影，再加眼睛、腿、触手；颜色跟境界走"""
 import os,math,sys
 from PIL import Image,ImageDraw
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));W,HH=60,52
@@ -246,14 +246,132 @@ def B10(s): # 造物之手
         s.bl([(x0+(x1-x0)*k/6,y0+(y1-y0)*k/6,r,r+1,0) for k in range(7)]);s.d.ellipse((x1-3,y1-2,x1+3,y1+5),fill=s.B[2])
     s.bl([(54,48,25,24,0),(56,72,18,14,1)]);s.d.rectangle((38,68,74,72),fill=s.B[1]);s.d.rectangle((38,69,74,70),fill=s.E);s.d.ellipse((38,34,68,62),fill='#fff6f0');s.d.ellipse((43,37,63,59),fill=s.B[0]);s.d.ellipse((46,40,60,56),fill=s.E);s.d.ellipse((50,42,56,54),fill='#140c1c');s.d.rectangle((49,43,51,46),fill='#ffffff')
     for x in(40,48,56,64):s.ln([(x,34+abs(53-x)*.4),(x-1,28+abs(53-x)*.4)],s.A[0],1)
+# ---- 1.3.0 八个新种族：每族自己的颜色，不跟境界走 ----
+RC={'huo':(['#5a0c08','#d03a10','#ff8a1c','#fff0a0'],['#2a0a10','#8a1c18','#ffd23f'],'#ffffff'),'lei':(['#1c1c4a','#3c4490','#7888d8','#e0e8ff'],['#5a3cc0','#9a7cff','#fff07a'],'#fff07a'),'yan':(['#3a1430','#8a3060','#d06a90','#ffd0d8'],['#5a2a20','#e8c8b0','#fffaf0'],'#50e0a0'),'jun':(['#3c2a3c','#7a5a6a','#c8a898','#fff0dc'],['#6a1828','#d03a48','#ff9a80'],'#a0ffb0'),'ye':(['#0a3a4a','#107a8a','#30c8c0','#e0fff8'],['#5a6a80','#a8b8cc','#f4faff'],'#ff8ad0'),'sha':(['#5a3a18','#a87830','#e8c060','#fff8d0'],['#2a4058','#5a88a8','#b8e8f8'],'#ff6a4a'),'zhi':(['#8a7a9a','#c8b8d0','#f0e8f0','#ffffff'],['#a02838','#e04a58','#ffb0a8'],'#2a1c3a'),'yin':(['#3a2410','#8a5a1c','#d8a030','#fff0a0'],['#1c4a5a','#3aa0b0','#a0f8f0'],'#ff5a7a')}
+def flame(s): # 火娃
+    P2(s,[(30,0),(38,12),(46,6),(50,22),(56,20),(54,38),(44,48),(16,48),(6,38),(5,20),(12,24),(15,8),(23,14)],s.A[1]);P2(s,[(30,8),(36,20),(43,16),(47,32),(42,44),(18,44),(12,34),(16,20),(23,24)],s.A[2]);P2(s,[(29,20),(35,30),(39,29),(39,40),(34,45),(22,45),(18,36),(23,33)],s.A[3])
+    s.eye(22,31,3,'#5a0c08');s.eye(33,31,3,'#5a0c08');s.d.ellipse((24,36,31,42),fill='#5a0c08')
+    for x,y in((4,8),(52,8),(10,2),(57,30)):s.d.rectangle((x,y,x+1,y+1),fill=s.B[2])
+def shroom(s): # 一圈蘑菇，手拉手
+    for x,y,k in((10,30,.62),(50,31,.62),(30,16,1)):
+        s.bl([(x,y+16*k,5.5*k+1,14*k,0)]);s.bl([(x,y,16*k,11*k,1)]);s.d.rectangle((x-14*k,y+7*k,x+14*k,y+8*k),fill=s.B[0])
+        for dx,dy in((-8,-2),(2,-6),(8,1)):s.d.ellipse((x+dx*k-2*k,y+dy*k-2*k,x+dx*k+2*k,y+dy*k+1.6*k),fill=s.A[3])
+        s.eye(x-3*k,y+13*k,2 if k==1 else 1,'#140c1c' if k<1 else s.E);s.eye(x+3*k,y+13*k,2 if k==1 else 1,'#140c1c' if k<1 else s.E)
+    s.ln([(14,40),(25,38)],s.A[2],2);s.ln([(35,38),(46,40)],s.A[2],2);s.ln([(27,35),(33,35)],'#140c1c',1)
+    for x in(8,30,50):s.ln([(x-5,49),(x+5,49)],s.A[1],2)
+def cloud(s): # 雷暴云
+    for P in([(16,30),(10,40),(16,40),(10,51)],[(34,32),(28,41),(35,41),(30,51)],[(50,29),(45,38),(51,38),(47,48)]):s.ln(P,s.B[1],4);s.ln(P,s.B[2],2)
+    s.bl([(14,22,13,10,0),(28,14,15,13,0),(44,20,14,12,0),(30,26,24,9,0)]);P2(s,[(11,17),(23,21),(12,24)],s.E);P2(s,[(41,17),(29,21),(40,24)],s.E);P2(s,[(17,29),(23,27),(27,30),(32,27),(37,29),(35,33),(19,33)],'#140c1c')
+    s.ln([(48,8),(54,2),(53,8),(59,4)],s.B[2],1)
+def glass(s): # 沙漏人
+    for y in(3,44):s.d.rectangle((13,y,47,y+5),fill=s.A[1]);s.d.rectangle((13,y,47,y+1),fill=s.A[3])
+    P2(s,[(17,9),(43,9),(41,18),(32,26),(41,35),(43,43),(17,43),(19,35),(28,26),(19,18)],s.B[1]);P2(s,[(20,10),(30,10),(28,18),(24,18)],s.B[2]);P2(s,[(20,15),(40,15),(31,25),(29,25)],s.A[2]);P2(s,[(19,42),(30,32),(41,42)],s.A[2]);s.d.line((30,24,30,34),fill=s.A[3])
+    s.eye(25,13,2);s.eye(35,13,2);s.ln([(17,24),(6,20),(4,28)],s.A[1],3);s.ln([(43,24),(54,18),(56,10)],s.A[1],3);s.ln([(22,49),(20,51)],s.A[0],3);s.ln([(38,49),(40,51)],s.A[0],3)
+def core(s): # 火核：一颗燃着的星，外面三圈火
+    for i in range(16):
+        a=i/16*6.283;r=25 if i%2 else 20;P2(s,[(30+math.cos(a-.17)*15,26+math.sin(a-.17)*15),(30+math.cos(a+.12)*r*1.1,26+math.sin(a+.12)*r),(30+math.cos(a+.2)*15,26+math.sin(a+.2)*15)],s.A[1+i%2])
+    s.bl([(30,26,17,17,0)]);s.d.ellipse((17,17,41,37),fill=s.A[3]);s.eye(24,25,4,'#d03a10');s.eye(36,25,3,'#d03a10');s.d.arc((22,26,38,36),20,160,fill='#5a0c08',width=2)
+    s.d.arc((0,18,59,38),195,345,fill=s.B[2],width=1)
+def crane(s): # 纸鹤
+    P2(s,[(28,26),(50,0),(56,20),(38,34)],s.A[2]);P2(s,[(28,26),(50,0),(42,24)],s.A[3]);P2(s,[(24,28),(14,4),(34,18),(36,30)],s.A[1]);P2(s,[(20,30),(40,28),(34,44),(26,44)],s.A[2]);P2(s,[(30,29),(40,28),(34,44)],s.A[1]);P2(s,[(22,34),(8,14),(12,12),(28,32)],s.A[3]);P2(s,[(12,12),(8,14),(0,22),(10,19)],s.B[1]);P2(s,[(38,32),(59,36),(40,40)],s.A[1]);s.eye(9,15,1)
+    s.ln([(27,43),(25,50)],s.B[1],1);s.ln([(33,43),(34,50)],s.B[1],1);P2(s,[(44,8),(50,6),(50,14)],s.B[1])
+def eyes(s): # 一团雾里全是眼睛
+    s.bl([(16,30,14,13,0),(30,18,18,15,0),(45,28,13,14,0),(30,38,20,11,0)])
+    for x,y,r in((22,16,6),(38,14,4),(12,28,4),(31,29,7),(47,26,5),(20,40,4),(39,41,4),(50,38,2),(30,8,2),(10,38,2),(54,18,2)):
+        s.d.ellipse((x-r,y-r,x+r,y+r),fill='#fffaf0',outline=s.A[0]);q=max(1,r//2);s.d.ellipse((x-q-1,y-q,x+q-1,y+q),fill=s.E);s.d.rectangle((x-1,y-max(0,q-2),x-1,y+max(0,q-2)),fill='#140c1c')
+def slime(s): # 星浆
+    s.bl([(30,30,24,18,0),(20,18,9,9,0),(44,22,8,8,0),(30,43,28,7,0)]);
+    for x,y,r in((14,36,3),(42,34,4),(50,42,2),(26,44,2),(36,18,2)):s.d.ellipse((x-r,y-r,x+r,y+r),outline=s.A[3])
+    for x,y in((20,17),(44,21)):s.eye(x,y,4,'#ffffff');s.d.rectangle((x-2,y-1,x,y+1),fill='#140c1c')
+    s.d.ellipse((24,27,38,38),fill=s.A[0]);s.d.ellipse((26,33,36,38),fill=s.E)
+    for x in(8,52):s.ln([(x,46),(x,50)],s.A[2],3)
+def bell(s): # 铜钟
+    s.d.arc((24,0,36,12),180,360,fill=s.A[1],width=3);P2(s,[(22,7),(38,7),(44,20),(46,36),(53,43),(7,43),(14,36),(16,20)],s.A[1]);P2(s,[(22,7),(29,7),(25,42),(9,42),(15,36),(17,20)],s.A[2]);P2(s,[(20,10),(23,9),(18,34),(16,34)],s.A[3]);s.d.rectangle((7,41,53,45),fill=s.A[0]);s.d.rectangle((7,41,53,42),fill=s.A[3])
+    for y in(17,35):s.d.line((16,y,45,y),fill=s.A[0])
+    s.eye(24,24,3);s.eye(37,24,3);s.ln([(26,31),(35,31)],'#140c1c',2);s.d.ellipse((26,44,34,51),fill=s.B[1])
+    for k in(0,4):s.d.arc((-6-k,14-k,8,34+k),110,250,fill=s.B[2]);s.d.arc((52,14-k,66+k,34+k),-70,70,fill=s.B[2])
+def bolt(s): # 电网巨人：骨头是电
+    for P in([(30,14),(24,20),(33,24),(27,32)],[(27,30),(18,34),(22,40),(14,50)],[(28,30),(38,34),(35,41),(44,50)],[(26,18),(14,16),(16,25),(5,28)],[(33,18),(44,14),(45,24),(56,26)]):s.ln(P,s.B[0],7);s.ln(P,s.B[1],4);s.ln(P,s.B[2],2)
+    s.bl([(30,10,10,9,0),(29,24,7,7,0)]);s.eye(26,9,2);s.eye(33,9,2)
+    for x,y in((5,28),(56,26),(14,50),(44,50)):s.d.ellipse((x-3,y-4,x+3,y+2),fill=s.E);s.d.rectangle((x-1,y-2,x,y-1),fill='#ffffff')
+    s.ln([(24,2),(20,-1)],s.B[2],1);s.ln([(36,2),(41,0),(40,4)],s.B[2],1);s.d.rectangle((26,14,34,15),fill='#140c1c')
+def myc(s): # 菌丝树
+    for i in range(7):s.ln([(30,38),(12+i*6,46),(4+i*9,51)],s.A[1+i%2],2)
+    s.bl([(30,32,7,14,0)])
+    for x,y,r in((30,9,13),(13,17,9),(47,18,9),(18,30,6),(44,31,6)):s.bl([(x,y,r,r*.7,1)]);s.d.line((x-r+2,y+r*.5,x+r-2,y+r*.5),fill=s.B[0]);s.d.ellipse((x-r*.4,y-r*.4,x-r*.1,y-r*.1),fill=s.A[3]);s.d.rectangle((x+r*.3,y-1,x+r*.3+1,y),fill=s.A[3])
+    s.eye(27,28,2);s.eye(33,28,2);s.d.ellipse((27,33,33,38),fill='#140c1c')
+    for x,y in((6,6),(54,8),(38,1),(57,26),(3,28)):s.d.rectangle((x,y,x+1,y+1),fill=s.E)
+def peacock(s): # 千眼孔雀
+    for i in range(9):
+        a=-.25+i*.39;x,y=34+math.cos(a)*22,30-math.sin(a)*25;s.ln([(34,34),(x,y)],s.A[1],3);s.d.ellipse((x-5,y-5,x+5,y+5),fill=s.A[2],outline=s.A[0]);s.d.ellipse((x-3,y-3,x+3,y+3),fill='#fffaf0');s.d.ellipse((x-2,y-2,x+1,y+1),fill=s.E);s.d.point((x-1,y-1),fill='#140c1c')
+    s.bl([(34,38,12,8,0),(22,30,5,10,0),(18,20,7,6,0)]);P2(s,[(12,19),(4,22),(12,24)],s.B[1]);s.eye(17,19,2)
+    for x in(16,19,22):s.ln([(19,14),(x-1,7)],s.A[3],1)
+    s.ln([(31,45),(30,51)],s.B[1],2);s.ln([(38,45),(38,51)],s.B[1],2)
+def dune(s): # 沙妖：沙往上流
+    s.bl([(30,45,28,8,0),(30,34,17,12,0),(28,19,13,12,0),(10,30,6,8,0),(50,26,6,8,0)])
+    for i in range(18):x=6+i*37%50;y=(i*23)%24;s.d.rectangle((x,y,x+(i%3==0),y+(i%2)),fill=s.A[3-i%2])
+    P2(s,[(20,10),(24,0),(29,8),(34,0),(38,11)],s.A[2]);s.d.ellipse((18,14,27,23),fill='#2a1808');s.d.ellipse((31,14,40,23),fill='#2a1808');s.d.rectangle((21,17,23,19),fill=s.E);s.d.rectangle((34,17,36,19),fill=s.E);P2(s,[(22,28),(37,27),(34,37),(25,37)],'#2a1808');s.ln([(20,42),(42,42)],s.A[1],1)
+def merc(s): # 水银人：缺一块，滴着
+    s.A,s.B=s.B,s.A;s.A=['#2a3448']+s.A
+    s.bl([(30,12,10,10,0),(30,29,13,12,0),(12,24,8,6,0),(50,32,7,5,0),(20,45,7,7,0),(41,46,8,6,0)])
+    for x,y,r in((5,34,3),(55,42,3),(48,8,3),(12,8,2),(53,18,2)):s.bl([(x,y,r,r,0)])
+    s.eye(26,11,2);s.eye(34,11,2);s.d.arc((25,12,35,19),20,160,fill='#140c1c');s.d.ellipse((25,25,35,34),fill=s.B[2]);s.d.ellipse((27,26,30,29),fill='#ffffff')
+def drum(s): # 鼓
+    s.bl([(32,28,22,20,1)]);s.d.ellipse((2,8,28,48),fill=s.A[0]);s.d.ellipse((4,10,26,46),fill=s.A[3]);s.d.ellipse((7,14,23,42),outline=s.A[2],width=2)
+    for i in range(8):a=i/8*6.283;x,y=15+math.cos(a)*11,28+math.sin(a)*18;s.d.rectangle((x-1,y-1,x,y),fill=s.A[1])
+    s.eye(11,23,3);s.eye(20,23,3);s.d.ellipse((11,30,20,38),fill='#140c1c');P2(s,[(12,31),(19,31),(16,34)],'#ffffff')
+    s.ln([(44,12),(56,2)],s.A[1],3);s.d.ellipse((53,-2,60,5),fill=s.E);s.ln([(46,42),(57,49)],s.A[1],3);s.d.ellipse((53,45,60,52),fill=s.E);s.ln([(28,47),(26,51)],s.A[0],3);s.ln([(42,47),(44,51)],s.A[0],3)
+def pdragon(s): # 折纸龙
+    P=[(58,30),(50,40),(42,28),(33,40),(24,26),(16,34)]
+    for i in range(5):x,y=P[i];X,Y=P[i+1];P2(s,[(x,y-5),(X,Y-7),(X,Y+7),(x,y+5)],s.A[3 if i%2 else 1]);P2(s,[(x,y-5),(X,Y-7),((x+X)/2,(y+Y)/2-14)],s.B[1+i%2])
+    P2(s,[(26,18),(20,34),(2,30),(0,22),(14,14)],s.A[2]);P2(s,[(26,18),(14,14),(12,24)],s.A[3]);P2(s,[(2,31),(20,34),(8,39)],s.B[1]);P2(s,[(20,14),(30,2),(26,18)],s.B[1]);P2(s,[(15,14),(20,3),(20,14)],s.B[2]);s.eye(13,20,2,'#e04a58');P2(s,[(38,34),(40,48),(46,36)],s.A[1]);P2(s,[(22,34),(22,49),(30,36)],s.A[1])
+def wheel(s): # 火轮：里面一张脸，外面烧着
+    for i in range(12):a=i/12*6.283;P2(s,[(30+math.cos(a)*18,26+math.sin(a)*18),(30+math.cos(a+.5)*28,26+math.sin(a+.5)*26),(30+math.cos(a+.55)*18,26+math.sin(a+.55)*18)],s.A[1+i%3])
+    s.d.ellipse((9,5,51,47),fill=s.B[0]);s.d.ellipse((12,8,48,44),outline=s.A[2],width=3)
+    for i in range(4):a=i/4*6.283+.4;s.ln([(30+math.cos(a)*7,26+math.sin(a)*7),(30+math.cos(a)*16,26+math.sin(a)*16)],s.A[1],3)
+    s.bl([(30,26,11,11,0)]);P2(s,[(21,20),(28,24),(22,26)],'#ffffff');P2(s,[(39,20),(32,24),(38,26)],'#ffffff');s.d.rectangle((25,30,35,33),fill='#2a0a10')
+    for x in(27,31):s.d.rectangle((x,30,x+1,31),fill='#ffffff')
+def hydra(s): # 多头雷蛇
+    for k,(P) in enumerate(([(36,44),(48,30),(42,16),(50,8)],[(34,44),(38,28),(28,16),(30,6)],[(32,44),(26,32),(16,28),(10,18)])):
+        L=[]
+        for j in range(3):
+            for t in range(7):u=t/7;L.append((P[j][0]+(P[j+1][0]-P[j][0])*u,P[j][1]+(P[j+1][1]-P[j][1])*u,5,5,0))
+        s.bl(L+[(P[3][0]-2,P[3][1],8,6,0)]);x,y=P[3];s.eye(x-4,y-1,2);s.ln([(x-9,y+3),(x-14,y+5)],s.B[1],1);P2(s,[(x+2,y-5),(x+9,y-8),(x+6,y)],s.B[1])
+    s.bl([(34,45,24,7,0)])
+    for P in([(14,42),(20,46),(26,42),(32,47),(40,42),(46,47),(54,43)],):s.ln(P,s.B[2],1)
+def wall(s): # 万眼之墙
+    P2(s,[(4,6),(20,2),(40,4),(56,1),(58,48),(38,51),(18,49),(2,51)],s.A[1])
+    for y in range(4):
+        for x in range(5):
+            X=9+x*11+(y%2)*3-2;Y=10+y*12;s.d.rectangle((X-5,Y-5,X+5,Y+5),fill=s.A[2],outline=s.A[0])
+            if (x*3+y*5)%7==0:s.d.line((X-3,Y,X+3,Y),fill=s.A[0]);continue
+            s.d.ellipse((X-4,Y-3,X+4,Y+3),fill='#fffaf0');s.d.rectangle((X-3+(x+y)%2,Y-2,X+(x+y)%2,Y+1),fill=s.E if (x+y)%3 else '#ff5a4a');s.d.point((X-1,Y),fill='#140c1c')
+def carpet(s): # 宇宙菌毯
+    s.bl([(30,42,29,9,1),(14,34,9,10,0),(30,28,11,15,0),(46,33,9,11,0)])
+    for x,y,r in((14,22,8),(30,11,10),(46,20,8)):s.bl([(x,y,r,r*.6,1)]);s.d.ellipse((x-r+2,y+1,x+r-2,y+5),fill=s.B[0])
+    for x,y in((30,24),(14,31),(46,30)):s.eye(x-3,y,2);s.eye(x+3,y,2)
+    for i in range(12):x=3+i*5;s.ln([(x,46),(x+(i%3-1)*2,51)],s.A[2],1);s.d.point((x,3+i*17%14),fill=s.E)
+    s.d.ellipse((26,30,34,36),fill='#140c1c')
+def clock(s): # 第一秒
+    for i in range(12):a=i/12*6.283;s.ln([(30+math.cos(a)*21,25+math.sin(a)*21),(30+math.cos(a)*26,25+math.sin(a)*25)],s.A[3],3 if i%3==0 else 1)
+    s.bl([(30,25,21,21,0)]);s.d.ellipse((13,8,47,42),fill='#fffaf0');s.d.ellipse((15,10,45,40),outline=s.B[1]);s.ln([(30,25),(30,13)],s.A[0],2);s.ln([(30,25),(40,21)],s.E,2);s.eye(23,21,3,s.E);s.eye(37,28,2,s.E)
+    P2(s,[(23,32),(36,34),(30,38)],'#140c1c');s.ln([(16,44),(12,51)],s.A[1],3);s.ln([(44,44),(48,51)],s.A[1],3);s.ln([(12,30),(3,38)],s.B[1],3);s.ln([(48,30),(57,22)],s.B[1],3)
+def echo(s): # 最后的回声：一张嘴，外面一圈圈
+    for k,r in enumerate((26,21,16)):s.d.ellipse((30-r*1.1,26-r,30+r*1.1,26+r),outline=s.B[k],width=2)
+    s.bl([(30,26,14,13,0)]);s.d.ellipse((20,20,40,37),fill='#140c1c');P2(s,[(21,24),(39,24),(36,29),(24,29)],'#ffffff');s.d.ellipse((25,31,35,37),fill=s.E)
+    for x in(25,30,35):s.d.line((x,24,x,28),fill='#c0b8c8')
+    s.eye(24,15,2,s.B[2]);s.eye(36,15,2,s.B[2])
+K2=[[('flame','huo'),('shroom','jun')],[('cloud','lei'),('glass','sha')],[('core','huo'),('crane','zhi')],[('eyes','yan'),('slime','ye')],[('bell','yin'),('bolt','lei')],[('myc','jun'),('peacock','yan')],[('dune','sha'),('merc','ye')],[('drum','yin'),('pdragon','zhi')],[('wheel','huo'),('hydra','lei')],[('wall','yan'),('carpet','jun')],[('clock','sha'),('echo','yin')]]
 K=[['worm','fox','beast','toad','lantern'],['beetle','drone','worm','crab','tank'],['bird','walker','dragon','scorp','lantern'],['squid','ghost','walker','moth','prism'],['golem','titan','fox','sword','snake'],['worm','ghost','beast','turtle','mantis'],['drone','eye','beetle','cube','lantern'],['ghost','golem','whale','crab','snake'],['walker','beast','dragon','sword','tank'],['beetle','eye','squid','moth','prism'],['titan','ghost','worm','turtle','cube']]
-sh=Image.new('RGBA',(W*5,HH*11))
+sh=Image.new('RGBA',(W*7,HH*11))
 for r,L in enumerate(K):
     for i,k in enumerate(L):s=Sp(r);globals()[k](s);sh.paste(s.out(),(i*W,r*HH))
+for r,L in enumerate(K2):
+    for i,(k,q) in enumerate(L):s=Sp(r);s.A,s.B,s.E=RC[q];globals()[k](s);sh.paste(s.out(),((5+i)*W,r*HH))
 sh.save('img/mon.png')
 v=Image.new('RGBA',(W*11,HH*2),'#2c2846')
 for r in range(11):
-    for i in range(2):p=sh.crop(((i+3)*W,r*HH,(i+3)*W+W,r*HH+HH));v.paste(p,(r*W,i*HH),p)
+    for i in range(2):p=sh.crop(((i+5)*W,r*HH,(i+5)*W+W,r*HH+HH));v.paste(p,(r*W,i*HH),p)
 v.resize((W*11*2,HH*4),0).save('/tmp/mon.png')
 W,HH=96,84;bs=Image.new('RGBA',(W,HH*11))
 for r in range(11):s=Sp(r);globals()['B%d'%r](s);bs.paste(s.out(),(0,r*HH))
