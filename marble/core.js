@@ -1,5 +1,5 @@
 /* ===================== 奶蛙弹珠赛跑 · 存档、云存档、参赛者、赔率、结算 ===================== */
-const VER="0.2.3",SKEY="nwmarble1",FREE=5,SN={sp:"速度",wt:"重量",bn:"弹性",st:"耐力"},SKS=["sp","wt","bn","st"];
+const VER="0.2.4",SKEY="nwmarble1",FREE=5,SN={sp:"速度",wt:"重量",bn:"弹性",st:"耐力"},SKS=["sp","wt","bn","st"];
 const NAME={archer:"神射手",bishop:"骸骨主教",coco:"角斗士",frost:"冰霜奶蛙",general:"赤纹将军",hat:"礼帽先生",king:"奶蛙大魔王",kn:"骑士",kungfu:"功夫奶蛙",mg:"魔法师",naiwa:"奶蛙",ninja:"影子忍者",rainbow:"彩虹奶蛙",shield:"盾卫",vamp:"伯爵"},
 /* 对手的长处：加在联赛平均水平上 */
 BIAS={archer:[7,-5,-2,0],bishop:[-3,5,-4,3],frost:[-1,1,6,-5],general:[4,3,-4,-3],hat:[2,-6,7,-2],king:[3,5,0,0],kn:[-6,9,-4,2],kungfu:[-2,-3,8,0],mg:[3,-7,2,4],ninja:[8,-7,3,-4],vamp:[0,-1,-3,8]},RIV=Object.keys(BIAS),
@@ -35,7 +35,7 @@ function odds(){const N=S.next,id=++OD.job;OD.p=0;if(N.od){OD.p=1;return}const R
    PV = 宣传片，12-24 发布 */
 const PV="BV16BStz9ErC",CV=PV,CMAX=2,FAV=2,CB=3,dayN=()=>FREE+(S.fav?FAV:0),mine=()=>{const o={k:"me"};SKS.forEach(k=>o[k]=S.me[k]+S.coin);return o};
 /* 去投币：先查有没有新投的，没有就跳去宣传片，回来自动查 */
-async function goCoin(){SF.ui();if(UI.full())return toast("已经加满了，谢谢你");if(!window.toy)return toast("在 B站 里才能投币");const r=await coins();if(r){SF.up();toast("谢谢！"+r);return UI.fresh()}try{const a=await TO(toy.getAuthorRelation(),2500);if(a&&a.data&&a.data.isAuthor)toast("作者没法给自己的视频投币，玩家可以")}catch(e){}UI.wc=1;Promise.resolve(toy.navigate({type:"video",id:CV})).catch(()=>toast("没跳过去，再点一次试试"))}
+async function goCoin(){SF.ui();if(UI.full())return toast("2 枚都投过了，弹珠已经给你了");if(!window.toy)return toast("在 B站 里才能投币");const r=await coins();if(r){SF.up();toast("谢谢！"+r);return UI.fresh()}try{const a=await TO(toy.getAuthorRelation(),2500);if(a&&a.data&&a.data.isAuthor)toast("作者没法给自己的视频投币，玩家可以")}catch(e){}UI.wc=1;Promise.resolve(toy.navigate({type:"video",id:CV})).catch(()=>toast("没跳过去，再点一次试试"))}
 /* 返回 null 查不到，否则是这次新到手的东西 */
 async function coins(){const t=window.toy;if(!t||!t.getVideoUserActions)return null;try{const r=await TO(t.getVideoUserActions({videos:[{bvid:CV}]}),7000),v=((r&&r.items)||[])[0];if(!v||v.status!=="ok")return null;const n=Math.min(CMAX,Math.max(0,+v.coinCount||0)),g=[];if(n>S.coin){const k=(n-S.coin)*CB;S.free+=k;S.coin=n;relist();g.push(`弹珠 +${k}，全属性 +${n}`)}if(v.favorited&&!S.fav){S.fav=1;S.free+=FAV;g.push(`弹珠 +${FAV}，以后每天多送 ${FAV} 颗`)}if(g.length){save();CL.up()}return g.join("，")}catch(e){return null}}
 /* 我的弹珠变了：下一场名单跟着变，赔率重算 */
