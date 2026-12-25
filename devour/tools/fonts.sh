@@ -1,0 +1,4 @@
+#!/bin/bash
+# 只裁用到的字。改了文案要重跑
+cd "$(dirname "$0")/.."; T=$(mktemp); cat index.html glyph.js data.js core.js draw.js net.js game.js bili.js follow.js > $T; echo '0123456789.,+-×%/？＞＜！' >> $T
+for p in Black:yzb Bold:yzs; do pyftsubset /usr/share/fonts/opentype/noto/NotoSansCJK-${p%%:*}.ttc --font-number=2 --text-file=$T --flavor=woff --layout-features='' --output-file=${p##*:}.woff; done

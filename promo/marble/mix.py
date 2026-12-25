@@ -1,4 +1,4 @@
-"""音效对位 + 配乐 + 拼片 → naiwa 11-20/naiwa-marble-trailer.mp4 和 720p"""
+"""音效对位 + 配乐 + 拼片 → naiwa 11-20video/naiwa-marble-trailer.mp4 和 720p"""
 import json,subprocess,numpy as np,os
 os.chdir(os.path.dirname(os.path.abspath(__file__)));SR=44100;O='/tmp/mf/';C={}
 def dec(f):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ar','44100','-ac','2','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2)

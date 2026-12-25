@@ -1,4 +1,4 @@
-"""python3 cut.py 游戏：给录屏配大字和结尾卡 → naiwa 11-20/naiwa-<游戏>-play.mp4 + -720p
+"""python3 cut.py 游戏：给录屏配大字和结尾卡 → naiwa 11-20video/naiwa-<游戏>-play.mp4 + -720p
 大字按 plays.cjs 里每段的 cap；结尾 2.5 秒：游戏名 + B站 搜"""
 import sys,json,subprocess as sp,os
 from PIL import Image,ImageDraw,ImageFont
@@ -29,7 +29,7 @@ for s,_ in J['s']:st.append(round(q*30));q+=s
 n=len(caps);fl='[0:v]null[v0];' if g not in('tennis','gates2') else '[0:v]split='+str(len(st)+1)+''.join(f'[k{i}]' for i in range(len(st)+1))+';'+''.join(f"[{'k0' if i==0 else f'f{i}'}][k{i+1}]freezeframes=first={b}:last={b}:replace={b+1}[{'v0' if i==len(st)-1 else f'f{i+1}'}];" for i,b in enumerate(st))
 for i,(a,b,c) in enumerate(caps):fl+=f"[v{i}][{i+2}:v]overlay=0:'if(lt(t,{a}+.14),(1-(t-{a})/.14)*40,0)':enable='between(t,{a},{b-.02})'[v{i+1}];"
 fl+=f'[v{n}]setsar=1,fps=30[m];[{n+2}:v]fps=30,trim=duration={E},setsar=1,format=yuv420p,fade=in:0:5[e];[m]format=yuv420p[m2];[m2][e]concat=n=2:v=1[v];[1:a]asplit[a1][a2];[a2]atrim=1:{1+E},asetpts=PTS-STARTPTS,afade=t=in:d=0.15[a3];[a1][a3]concat=n=2:v=0:a=1,loudnorm=I=-15:TP=-1.5:LRA=9,afade=t=out:st={t+E-1.4}:d=1.4[a]'
-out=f'{H}/../../naiwa 11-20/naiwa-{g}-play.mp4'
+out=f'{H}/../../naiwa 11-20video/naiwa-{g}-play.mp4'
 if len(sys.argv)>2: # 只换声音，画面不重编
     af=fl[fl.index('[1:a]'):].replace('[1:a]','[0:a]')
     sp.run(['ffmpeg','-v','error','-y','-i',O+g+'.wav','-filter_complex',af,'-map','[a]','-c:a','aac','-b:a','192k','-ar','44100',f'/tmp/rv/{g}.m4a'],check=True)
