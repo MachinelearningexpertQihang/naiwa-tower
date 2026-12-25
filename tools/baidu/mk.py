@@ -9,12 +9,29 @@ VP='<meta name="viewport" content="width=device-width, initial-scale=1, maximum-
 BAN=['B站','b站','哔哩','bilibili','hdslb','toy','Toy','赞赏','投币','三连','UP 主','UP主','主播','关注','云存档','云端','全服','抖音','微信','TapTap','FOLLOW','收藏','排行榜','zanshang','zan.jpg']
 class Pk:
     def __init__(s,g):
-        s.g=g;zs=sorted(glob.glob(f'{ROOT}/naiwa 11-20/{"hajimi" if g=="hajimi" else "naiwa-"+g}-v*.zip'),key=lambda z:[int(x) for x in re.findall(r'\d+',os.path.basename(z).split('-v')[1])]);s.zip=zs[-1];s.ver=os.path.basename(s.zip).split('-v')[1][:-4]
+        s.g=g;zs=sorted(glob.glob(f'{ROOT}/naiwa 6-10/naiwa-{dict(merge="jijile").get(g,g)}-bilibili-v*.zip' if g in('survivor','coudaqian','merge') else f'{ROOT}/naiwa 11-20/{"hajimi" if g=="hajimi" else "naiwa-"+g}-v*.zip'),key=lambda z:[int(x) for x in re.findall(r'\d+',os.path.basename(z).split('-v')[1])]);s.zip=zs[-1];s.ver=os.path.basename(s.zip).split('-v')[1][:-4]
         s.D=f'/tmp/bd2/{g}';shutil.rmtree(s.D,ignore_errors=True);os.makedirs(s.D);zipfile.ZipFile(s.zip).extractall(s.D);s.F={};s.allow=[];s.jpgbg=True;s.raw=set()
         for r,_,q in os.walk(s.D):
             for f in q:
                 p=os.path.relpath(os.path.join(r,f),s.D)
                 if f.endswith(('.js','.css','.html')) and 'three.min' not in f:s.F[p]=open(os.path.join(r,f),encoding='utf8').read()
+        s.F['index.html']=re.sub(r'(\.(?:js|css))\?v=[\d.]+',r'\1',s.F['index.html'])
+    def bal(s,f,a,b=''):
+        t=s.F[f];i=t.index(a);k=i;d=0;q=None
+        while True:
+            c=t[k]
+            if q:
+                if c=='\\':k+=1
+                elif c==q:q=None
+            elif c in '"\'`':q=c
+            elif c in '([{':d+=1
+            elif c in ')]}':
+                d-=1
+                if d==0:break
+            k+=1
+        k+=1
+        if t[k:k+1]==';':k+=1
+        s.F[f]=t[:i]+b+t[k:]
     def sub(s,f,a,b,n=1):
         c=s.F[f].count(a);assert c==n if n else c>0,(s.g,f,a[:90],c);s.F[f]=s.F[f].replace(a,b)
     def cut(s,f,a,z,b,inc=False):
@@ -31,7 +48,7 @@ def bx(s,npc,before):
 Pk.bx=bx
 def generic(s):
     h=s.F['index.html'];h=re.sub(r'<script[^>]*toy-sdk\.js"[^>]*></script>\n?','',h);assert 'viewport' in h;h=re.sub(r'<meta name="viewport"[^>]*>',VP,h);s.F['index.html']=h
-    b=next(f for f in s.F if os.path.basename(f)=='bili.js');s.F['index.html']=s.F['index.html'].replace(f'src="{b}"','src="safe.js"',1);s.rm(b)
+    b=next((f for f in s.F if os.path.basename(f)=='bili.js'),None);b and s.rm(b)
     i=s.F['index.html'].index('<script');s.F['index.html']=(lambda x:x[:x.index('<script')]+'<script src="safe.js"></script>'+x[x.index('<script'):])(s.F['index.html'].replace('<script src="safe.js"></script>',''))
     for f in list(s.F):
         if os.path.basename(f)=='follow.js':s.rm(f)
@@ -40,7 +57,7 @@ def generic(s):
         if f.endswith(('.css','.html')):s.F[f]=re.sub(r'background[^;{}]*url\([^)]*zan[^)]*\)[^;}]*;?','',s.F[f])
     shutil.copy(H+'/safe.js',s.D+'/safe.js')
     for f in s.F:
-        if f.endswith('.js'):s.F[f]=s.F[f].replace('waitToy','waitBx').replace('FOLLOW_GATE','GATE_').replace('FOLLOW_OK','GATE_OK');s.F[f]=re.sub(r'\bwindow\.toy\b','window.BX',s.F[f]);s.F[f]=re.sub(r'(?<![\w./"-])toy\.',"BX.",s.F[f])
+        if f.endswith('.js'):s.F[f]=s.F[f].replace('waitToy','waitBx').replace('FOLLOW_GATE','GATE_').replace('FOLLOW_OK','GATE_OK').replace('FOLLOW_REV','REV_');s.F[f]=re.sub(r'\bwindow\.toy\b','window.BX',s.F[f]);s.F[f]=re.sub(r'(?<![\w./"-])toy\.',"BX.",s.F[f])
 def sounds(s):
     """js 里的 base64 音频 → au/xx.mp3；同样的只存一份"""
     os.makedirs(s.D+'/au',exist_ok=True);seen={};pre=[]
@@ -60,6 +77,8 @@ B3='const b=Uint8Array.from(atob(V[k]),c=>c.charCodeAt(0)).buffer;this.ctx.decod
 B4='const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const p=c.decodeAudioData(u.buffer,cb,()=>{});if(p&&p.then)p.then(cb).catch(()=>{})'
 B5='const b=atob(V[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);c.decodeAudioData(a.buffer,buf=>this.vox[k]=buf,()=>{})'
 DEC={B1:'AUF(W[k]).then(a=>c.decodeAudioData(a,b=>{this.buf[k]=b},()=>{})).catch(()=>{})',B2:'let d=0;const nx=()=>{if(!d){d=1;setTimeout(go,16)}};AUF(W[k]).then(a=>{const r=c.decodeAudioData(a,b=>{this.buf[k]=b;nx()},nx);if(r&&r.catch)r.catch(nx)},nx)',B3:'AUF(V[k]).then(b=>this.ctx.decodeAudioData(b,d=>{this.bufs[k]=d},()=>{})).catch(()=>{})',B4:'AUF(b64).then(u=>{const p=c.decodeAudioData(u,cb,()=>{});if(p&&p.then)p.then(cb).catch(()=>{})}).catch(()=>{})',B5:'AUF(V[k]).then(a=>c.decodeAudioData(a,buf=>this.vox[k]=buf,()=>{})).catch(()=>{})'}
+DEC['const b=Uint8Array.from(atob(__VOX[k]),ch=>ch.charCodeAt(0));c.decodeAudioData(b.buffer.slice(0),buf=>this.vox[k]=buf,()=>{})']='AUF(__VOX[k]).then(b=>c.decodeAudioData(b,buf=>this.vox[k]=buf,()=>{})).catch(()=>{})'
+DEC['const b=Uint8Array.from(atob(__PV[k]),c=>c.charCodeAt(0)).buffer;AC.decodeAudioData(b,d=>VB[k]=d,()=>{})']='AUF(__PV[k]).then(b=>AC.decodeAudioData(b,d=>VB[k]=d,()=>{})).catch(()=>{})'
 def decs(s):
     for f in s.F:
         for a,b in DEC.items():s.F[f]=s.F[f].replace(a,b)

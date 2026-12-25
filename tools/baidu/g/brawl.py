@@ -10,4 +10,4 @@ def go(s):
     s.sub(U,'L=await DU.link(o),nm=m==="sha"?DU.inv.n:""','L={},nm=""');s.sub(U,'w?`你打赢了 ${nm} 的影子！`:`${nm} 的影子赢了`','w?"你打赢了自己的影子！":"影子赢了"')
     s.sub(U,'m==="rec"?"发给朋友":"把我的影子发回去"','m==="rec"?"跟它打一架":"用这局做新影子"');s.cut(U,'onq("#a",()=>DU.send(L,','toast));','onq("#a",()=>{DU.inv=o;this.invite()});',True)
     s.sub(U,'`对战 ${o.n} 的影子`','"对战自己的影子"')
-    t=s.F['duel.js'];i=t.index(' name:"",async me(){');s.F['duel.js']=t[:i]+' async me(){return"你的影子"}};\n'
+    t=s.F['duel.js'];i=t.index(' name:"",async me(){');j=t.index('DU.boot();',i)+10;s.F['duel.js']=t[:i]+' async me(){return"你的影子"}};\n'+t[j:]

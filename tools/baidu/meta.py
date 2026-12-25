@@ -52,5 +52,5 @@ if __name__=='__main__':
         z=sorted(glob.glob(f'{R}/naiwa 11-20baidu/{"hajimi" if g=="hajimi" else "naiwa-"+g}-baidu-v*.zip'),key=os.path.getmtime)
         if not z or os.environ.get('PIC'):continue
         z=z[-1];O=f'/tmp/bd2/m_{g}';n,intro=M[g][:2];env=dict(os.environ,CHROME_PATH=H+'/chrome.sh')
-        r=subprocess.run(['python3',CK+'screenshot.py',z,'--wait','6'],capture_output=True,text=True,env=env);print(g,(r.stdout+r.stderr)[-260:])
+        r=subprocess.run(['python3',CK+'screenshot.py',z,'--wait',os.environ.get('WAIT','6')],capture_output=True,text=True,env=env);print(g,(r.stdout+r.stderr)[-260:])
         r=subprocess.run(['python3',CK+'pack_meta.py',z,'--title',n.replace('|','').replace(' ',''),'--intro',intro,'--source-mode','adapt','--icon',O+'/i.jpg','--cover-9-16',O+'/v.jpg','--cover-16-9',O+'/h.jpg'],capture_output=True,text=True);print('\n'.join(l for l in (r.stdout+r.stderr).split('\n') if '首帧' in l or 'rror' in l or '不' in l[:4]))

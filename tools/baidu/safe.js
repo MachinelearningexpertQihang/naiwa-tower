@@ -7,9 +7,9 @@ try{window.localStorage.getItem("x")}catch(e){var M={};try{Object.defineProperty
 /* 顶部让出状态栏和右上角两个按钮那一行 */
 var touch=false;try{touch=matchMedia("(pointer:coarse)").matches||("ontouchstart" in window)}catch(e){}
 function inset(s){try{var p=document.createElement("div");p.style.cssText="position:fixed;top:0;height:0;padding-top:env(safe-area-inset-"+s+",0px);visibility:hidden";document.documentElement.appendChild(p);var h=p.getBoundingClientRect().height||0;p.remove();return h}catch(e){return 0}}
-window.SAFE=function(){var port=innerHeight>innerWidth,t=touch&&port?Math.round(Math.max(inset("top"),innerHeight<700?20:44)+48):0,R=document.documentElement.style;R.setProperty("--sat",t+"px");return{t:t,b:touch?inset("bottom"):0}};SAFE();addEventListener("resize",SAFE);
+window.SAFE=function(){var port=innerHeight>innerWidth,t=touch&&port?Math.round(Math.max(inset("top"),innerHeight<700?20:44)+48):0,R=document.documentElement.style;R.setProperty("--sat",t+"px");return{t:t,i:inset("top"),b:touch?inset("bottom"):0}};SAFE();addEventListener("resize",SAFE);
 document.addEventListener("contextmenu",function(e){e.preventDefault()});
 /* 声音文件：包里一个个的 mp3，开场后排着队读，用到谁先读谁 */
 var C={},Q=[],on=0;function rd(f,ok,no,n){var r=new XMLHttpRequest();r.open("GET","./"+f);r.responseType="arraybuffer";r.onload=function(){r.response&&r.response.byteLength>100?ok(r.response):bad()};r.onerror=bad;function bad(){n<3?setTimeout(function(){rd(f,ok,no,n+1)},500*(n+1)):no()}r.send()}
 window.AUF=function(f){if(!C[f])C[f]=new Promise(function(ok,no){rd(f,ok,function(){delete C[f];no(new Error(f))},0)});return C[f].then(function(b){return b.slice(0)})};
-window.AUP=function(L){Q=L.slice();function nx(){var f=Q.shift();if(f)AUF(f).then(nx,nx)}addEventListener("load",function(){for(var i=0;i<5;i++)nx()})}})();
+window.AUP=function(L){Q=L.slice();function nx(){var f=Q.shift();if(f)AUF(f).then(nx,nx)}addEventListener("load",function(){setTimeout(function(){for(var i=0;i<5;i++)nx()},4000)})}})();
