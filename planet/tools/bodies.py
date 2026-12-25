@@ -187,4 +187,142 @@ def neb(name,seed,cs,W=600,H=760):
     st=np.zeros((H,W),np.float32);m=900;st[r.integers(0,H,m),r.integers(0,W,m)]=r.random(m)**6*900+50;st=cv2.GaussianBlur(st,(0,0),.75);o=o+st[...,None]*np.array([.95,.97,1.]);cv2.imwrite(f'img/{name}.webp',np.clip(255*(1-np.exp(-o/115)),0,255)[...,::-1].astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,80]);print(name,os.path.getsize(f'img/{name}.webp')>>10,'KB')
 @t
 def nebs():neb('neb0',131,[('#2456c8',1.1,.45),('#1a8aa8',1.7,.5)]);neb('neb1',133,[('#c8501e',1.1,.45),('#a02058',1.6,.48),('#ffb05a',2.4,.58)]);neb('neb2',137,[('#b0308a',1.1,.46),('#3a4ae0',1.5,.46),('#ff8ab0',2.4,.6)]);neb('neb3',139,[('#5a30d0',1.2,.45),('#1878b0',1.7,.48),('#c080ff',2.6,.6)])
+# ---------- 0.3：再加七十来样 ----------
+def moonlike(name,seed,st,cr=(260,.012,.14),k=1.2,atm=None,fn=None,bk=2.):
+    n=Ns(seed);x,y,z,_=ball(.25);v=n.f(x*k+5,y*k+5,z*k+5,7);c=ramp(v,st);h=craters(seed+1,*cr,x,y,z)*.8+v*.25
+    if fn:c,h=fn(n,x,y,z,v,c,h)
+    planet(name,c,atm=atm,h=h,bk=bk)
+@t
+def rocks():
+    rock('bennu',201,[(0,'#26262a'),(.5,'#4a4a50'),(1,'#7e7e86')],(260,.015,.07),.08,3.4);rock('c67',203,[(0,'#2e2a28'),(.5,'#5a524c'),(1,'#9c9084')],(70,.04,.3),.42,3,el=.7);rock('eros',205,[(0,'#5a4028'),(.5,'#94704a'),(1,'#d0ac7c')],(130,.03,.4),.2,2.6,el=.42);rock('arrok',207,[(0,'#5a2418'),(.5,'#96442c'),(1,'#cc7c58')],(40,.04,.2),.12,2,el=.5);rock('haumea',209,[(0,'#8a8c96'),(.5,'#c4c6ce'),(1,'#f4f6fa')],(90,.02,.12),.03,1.6,el=.6)
+@t
+def moons():
+    def big(n,x,y,z,v,c,h):
+        d=np.sqrt((x+.34)**2+(y+.12)**2+(z-.93)**2)/.36;return c,h+.36*np.where(d<1,(d**2-1)*.8+.45*np.exp(-(d/.16)**2),.3*np.exp(-(d-1)*6))
+    moonlike('mimas',211,[(.3,'#8c8c90'),(.5,'#b8b8bc'),(.7,'#e0e0e2')],(300,.015,.13),fn=big)
+    def ice(n,x,y,z,v,c,h):
+        k=0
+        for i in range(5):w=n.f(x*1.5+i*4,y*1.5+i,z*1.5,5);k=np.maximum(k,np.exp(-np.abs(w-.5)*(70+i*30)))
+        k=k*np.clip((y+.1)*2+.6,0,1);return c*(1-k[...,None]*.6)+np.array([70,170,215])*k[...,None]*.6,h*.25
+    moonlike('ence',213,[(.3,'#d8e8f0'),(.5,'#f0f8fc'),(.7,'#ffffff')],(60,.012,.05),atm=(120,200,240),fn=ice)
+    moonlike('charon',215,[(.3,'#6c6866'),(.5,'#96928e'),(.7,'#c0bcb6')],(200,.015,.12),fn=lambda n,x,y,z,v,c,h:(c*(1-(q:=np.clip((-y-.55+(v-.5))*4,0,1)[...,None])*.6)+np.array([140,62,44])*q*.6,h))
+    moonlike('iape',217,[(.3,'#b8b0a0'),(.5,'#dcd6c8'),(.7,'#f6f2e8')],(260,.015,.17),fn=lambda n,x,y,z,v,c,h:(c*(1-(q:=np.clip((-x-.05+(v-.5)*1.6)*7,0,1)[...,None])*.84),h+.12*np.exp(-(y/.03)**2)))
+    moonlike('eris',219,[(.3,'#a8a8a8'),(.5,'#d8d6d2'),(.7,'#fbf8f2')],(110,.012,.09));moonlike('triton',221,[(.3,'#b48a84'),(.5,'#dcc0b4'),(.7,'#f4e6da')],(30,.01,.05),k=2.6,atm=(150,190,230),fn=lambda n,x,y,z,v,c,h:(c*(.72+.5*n.f(x*14,y*14,z*14,3))[...,None],n.f(x*11,y*11,z*11,3)*.16))
+    def lines(n,x,y,z,v,c,h):
+        k=0
+        for i in range(8):w=n.f(x*1.1+i*3.7,y*1.1+i*1.9,z*1.1+i,3);k=np.maximum(k,np.exp(-np.abs(w-.5)*150)*(1 if i<4 else .6))
+        return c*(1-k[...,None]*.75)+np.array([146,74,44])*k[...,None]*.75,h*.12-k*.03
+    moonlike('europa',223,[(.3,'#b89c7c'),(.5,'#e2d4bc'),(.7,'#f8f2e6')],(14,.01,.03),k=1.8,fn=lines)
+    def vol(n,x,y,z,v,c,h):
+        r=np.random.default_rng(5);k=0;o=0
+        for _ in range(38):
+            a=r.normal(size=3);a[2]=abs(a[2]);a/=np.linalg.norm(a);d=np.sqrt((x-a[0])**2+(y-a[1])**2+(z-a[2])**2)/(.03+.08*r.random());k=np.maximum(k,np.exp(-d**2));o=np.maximum(o,np.exp(-(d-1.8)**2*3)*.7)
+        c=c*(1-o[...,None])+np.array([220,96,30])*o[...,None];return c*(1-k[...,None])+np.array([52,22,14])*k[...,None],h*.1
+    moonlike('io',225,[(.3,'#b8862c'),(.45,'#e8c84c'),(.6,'#f8ec9c'),(.75,'#dce0b8')],(4,.01,.02),k=2.6,fn=vol)
+    moonlike('callisto',227,[(.3,'#3a322c'),(.5,'#5e5248'),(.7,'#8a7c6c')],(700,.008,.09),fn=lambda n,x,y,z,v,c,h:(c+np.clip(n.f(x*24,y*24,z*24,2)-.62,0,1)[...,None]*560,h))
+    n=Ns(229);x,y,z,_=ball();v=n.f(x*1.2+4,y*1.2,z*1.2,5);planet('titan',ramp(v,[(.3,'#c07a20'),(.5,'#e0a03c'),(.7,'#f0c068')]),atm=(150,130,255))
+    moonlike('ganymede',231,[(.36,'#5c5046'),(.48,'#7e7062'),(.52,'#b0a494'),(.7,'#d0c8bc')],(260,.01,.08),k=1.5)
+    n=Ns(233);x,y,z,_=ball(.1);w=n.f(x*1.4,y*3,z*1.4,5);v=n.f(x*1.2+w*2,y*4+w*2.4+np.abs(x)*1.6,z*1.2,6);planet('venus',ramp(v,[(.3,'#b07830'),(.48,'#e0b870'),(.62,'#f6e2b0'),(.75,'#fffaea')]),atm=(255,220,150))
+@t
+def exos():
+    n=Ns(241);x,y,z,_=ball();v=n.f(x*3,y*3,z*3,7);k=np.exp(-np.abs(v-.5)*34);save('cnc55',ramp(n.f(x*2+7,y*2,z*2,6),[(.3,'#120a0c'),(.6,'#3c1c18'),(.8,'#5a2a1e')])*light(X,Y,z,.25)[...,None]+np.array([255,110,24])*(k**1.4)[...,None]+np.array([255,230,140])*(k**6)[...,None],_)
+    gas('k218',243,[(0,'#2c5a8c'),(.5,'#5a9cc4'),(.8,'#a8dce4'),(1,'#f0ffff')],3,.2,(140,220,255));gas('uranus',245,[(0,'#74c4cc'),(.5,'#98dce0'),(1,'#c8f4f4')],1.4,.03,(170,240,255));gas('hd189',247,[(0,'#0c2c90'),(.4,'#1e58c8'),(.7,'#5a9cf0'),(1,'#e8f6ff')],6,.24,(80,150,255));gas('wasp17',249,[(0,'#8a5a78'),(.5,'#c89cb0'),(.8,'#f0d4d0'),(1,'#fff6ee')],4,.18,(255,190,200))
+@t
+def stars2():
+    B1=[(0,'#7ea8ff'),(.4,'#b8d2ff'),(.7,'#e6f0ff'),(1,'#ffffff')];Y=[(0,'#e88a1c'),(.4,'#ffc044'),(.7,'#ffe48c'),(1,'#fffbe4')];O=[(0,'#c04a10'),(.4,'#f07c2c'),(.7,'#ffb060'),(1,'#ffe6b8')];Rd=[(0,'#701004'),(.35,'#c03410'),(.65,'#f87430'),(1,'#ffd098')];W=[(0,'#e8d8a8'),(.4,'#fff2d0'),(1,'#ffffff')]
+    for a in [('neutron',301,B1,(120,170,255),20,.2,0),('wd',303,[(0,'#c8dcff'),(.5,'#eef4ff'),(1,'#ffffff')],(170,200,255),16,.15,0),('barnard',305,[(0,'#5c0c08'),(.4,'#a82c18'),(.7,'#e06030'),(1,'#ffb080')],(255,70,40),8,.55,0),('acen',307,Y,(255,200,90),14,.42,0),('altair',309,W,(255,240,200),12,.3,0),('vega',311,B1,(110,160,255),10,.35,0),('capella',313,Y,(255,190,80),9,.45,0),('arct',315,O,(255,140,50),7,.5,1),('polaris',317,W,(255,236,190),8,.4,1),('canop',319,W,(255,250,225),7,.35,1),('rigel',321,B1,(90,140,255),6,.4,1),('deneb',323,B1,(140,180,255),5,.38,1),('anta',325,Rd,(255,70,30),4.4,.5,1),('mucep',327,[(0,'#5a0808'),(.35,'#a01c14'),(.65,'#e04c2c'),(1,'#ffb488')],(255,50,40),3.6,.52,1),('vy',329,Rd,(255,90,30),3.2,.5,1),('woh',331,[(0,'#6a0c10'),(.35,'#b42c1c'),(.65,'#f0683c'),(1,'#ffc89c')],(255,60,60),2.9,.55,1),('st218',333,[(0,'#4a0404'),(.35,'#981810'),(.65,'#e05020'),(1,'#ffc070')],(255,50,20),2.5,.55,1)]:star(a[0],a[1],a[2],a[3],a[4],a[5],a[6])
+def bh(name,seed,cs,tl,thick=.2,jet=0):
+    r=np.sqrt(X**2+Y**2);n=Ns(seed);v=Y/tl;d=np.sqrt(X**2+v**2);an=np.arctan2(v,X);w=n.f(d*8+an*1.4+5,an*1.2+9,d*0+2,6);disk=np.exp(-((d-.6)/thick)**2)*(.35+1.3*w)*(d>.36)*(1.3-.55*X);ring=np.exp(-((r-.345)/.026)**2)*1.5+np.exp(-((r-.4)/.075)**2)*.75*(.5+w);sh=1/(1+np.exp((r-.315)*90));im=ring*(1-sh)+np.where(Y>0,disk,disk*(1-1/(1+np.exp((r-.34)*60))))
+    c=ramp(np.clip(im,0,1.5)/1.5,cs);a=np.maximum(np.clip(im*1.25,0,1),sh);c=c*(1-(sh*(1-np.clip(np.where(Y>0,disk,0)*1.6,0,1)))[...,None])
+    if jet:
+        j=np.exp(-(X/(.03+.05*np.abs(Y)))**2)*np.clip(np.abs(Y)-.3,0,1)**.3*(np.abs(Y)>.3)*np.clip(1.02-np.abs(Y),0,1)**.6*(.6+.8*n.f(X*4,Y*9,X*0,4));c=c+np.array([120,170,255])*j[...,None];a=np.maximum(a,np.clip(j,0,1))
+    save(name,c,a*np.clip((1.02-r)*12,0,1))
+@t
+def holes():
+    bh('cyg',341,[(0,'#0a1a5a'),(.3,'#2c6cff'),(.6,'#a0d0ff'),(1,'#ffffff')],.2,.17);bh('sgra',343,[(0,'#4a1a04'),(.3,'#e07010'),(.6,'#ffb040'),(1,'#fff4c8')],.62,.16);bh('m87bh',345,[(0,'#5a0c04'),(.3,'#e84a10'),(.6,'#ffa038'),(1,'#fff0b0')],.8,.14,1);bh('ton',347,[(0,'#3a0a5a'),(.3,'#c040e0'),(.6,'#ffa8d8'),(1,'#ffffff')],.3,.24,1)
+def rings(name,L,tl=.42,core=1,ro=-14):
+    im=np.zeros((N,N,3),np.float32)
+    for d,c,w in L:cv2.ellipse(im,((N/2,N/2),(2*d*R,2*d*R*tl),ro),[float(v) for v in c],w,cv2.LINE_AA)
+    g=cv2.GaussianBlur(im,(0,0),7);r=np.hypot(xx-N/2,yy-N/2);return im*1.2+g*1.4+np.array([255,205,110])*(np.exp(-(r/8)**2)*4+np.exp(-r/22)*1.1)[...,None]*core
+@t
+def orbits():
+    im=rings('e',[(.38,(150,130,110),1),(.7,(230,190,120),1),(.96,(80,170,255),4)]);a=np.radians(-14);u,v=.96*R*np.cos(.7),.96*R*np.sin(.7)*.42;cv2.circle(im,(int(N/2+u*np.cos(a)-v*np.sin(a)),int(N/2+u*np.sin(a)+v*np.cos(a))),9,(110,200,255),-1,cv2.LINE_AA);lum('eorb',im,1.2)
+    s=pts(16000,lambda q,k:(lambda t,d:(lambda u,v:(u*.97+v*.24,-u*.24+v*.97))(d*np.cos(t),d*np.sin(t)*.4)+(q.random(k)**4*70+8,np.where(q.random((k,1))<.3,[[255,190,140]],[[150,195,255]]).astype(float)))(q.random(k)*6.283,np.clip(q.normal(.82,.08,k),0,.99)),361,.8);lum('kuiper',s*1.1+rings('k',[(.2,(230,190,140),1),(.36,(230,215,150),1),(.5,(150,225,230),1),(.62,(80,130,255),2)],.4)*.8,1.2)
+    n=Ns(363);x2=X+.22;q=1/(1+np.exp(-x2*9));r=np.sqrt((x2*(1.12*(1-q)+.76*q))**2+Y**2);v=n.f(X*4,Y*4,X*0,6);sh=np.exp(-((r-.76)/.05)**2)*1.1+np.exp(-((r-.66)/.16)**2)*.4+np.clip(.7-r,0,1)*.22;lum('helio',np.array([90,140,255])*(sh*(.5+v))[...,None]+np.array([255,120,90])*(np.exp(-((r-.83)/.05)**2)*.8*v*(1-q))[...,None]+np.array([255,220,150])*(np.exp(-(((X+.2)**2+Y**2)/.0012))*4)[...,None],1.2)
+def cloudy(name,seed,cs,mask,stn=200,sc=2.2,dark=.7,gn=1.25,sb=1.2):
+    n=Ns(seed);w=n.f(X*2+5,Y*2+5,X*0+1,5);im=0
+    for i,(c,th,k) in enumerate(cs):v=n.f(X*sc+w*3+i*7+4,Y*sc+w*3+i*3+4,X*0+i*3,8,g=.56);im=im+np.array(c,float)*(np.clip((v-th+.13)*4.2,0,2.4)**1.5*k*1.35)[...,None]
+    dk=np.clip((n.f(X*3+w*4+9,Y*3+w*4,X*0+6,7)-.42)*3.4,0,1);m=mask(np.sqrt(X**2+Y**2),n,w);s=pts(stn,lambda q,k:(q.normal(0,.42,k),q.normal(0,.42,k),q.random(k)**7*120+3,np.tile([225,235,255],(k,1))),seed+1,sb);lum(name,im*(1-dark+dark*dk)[...,None]*np.clip(m*1.25,0,2)[...,None]+s*.9,gn)
+blob=lambda r,n,w:np.clip(1.08-r*1.05+(w-.5)*1.7,0,1)**1.4
+@t
+def nebulae():
+    shell=lambda a,b,q=0:(lambda r,n,w:np.exp(-((r*(1+(w-.5)*q)-a)/b)**2)*2+np.clip(a-r,0,1)*.35)
+    im=0;n=Ns(371);r=np.sqrt((X*.92)**2+(Y*1.22)**2);v=n.f(X*5,Y*5,X*0,6);o=lambda a,b:np.exp(-((r-a)/b)**2)*(.55+.9*v);im=np.array([255,70,50])*(o(.84,.1)*1.2)[...,None]+np.array([255,190,70])*(o(.68,.1)*1.3)[...,None]+np.array([90,230,190])*(o(.5,.13)*1.0)[...,None]+np.array([60,110,220])*(np.exp(-(r/.42)**2)*.5)[...,None]+np.array([240,250,255])*(np.exp(-(r/.014)**2)*5)[...,None];lum('ring',im,1.2)
+    r=np.sqrt(X**2+(Y*1.12)**2);an=np.arctan2(Y,X);sp=.7+.5*n.f(an*7+9,r*2,X*0,3);im=np.array([255,80,50])*(np.exp(-((r-.78)/.14)**2)*sp*1.5)[...,None]+np.array([255,170,90])*(np.exp(-((r-.6)/.1)**2)*sp)[...,None]+np.array([60,200,225])*(np.exp(-(r/.5)**4)*(.6+.5*v))[...,None]+np.array([255,255,255])*(np.exp(-(r/.013)**2)*5)[...,None];lum('helix',im,1.15)
+    # 创生之柱
+    n=Ns(375);w=n.f(X*3+4,Y*3+4,X*0,6)-.5;q=0
+    for cx,tp,wd in((-.38,-.82,.17),(.02,-.5,.15),(.36,-.2,.13)):
+        c=cx+.12*np.sin(Y*2.4+cx*5)+w*.16;e=np.clip(1-np.abs(X-c)/(wd*(.75+.5*np.clip(Y-tp,0,2))),0,1)*np.clip((Y-tp+w*.3)*7,0,1);q=np.maximum(q,e)
+    r=np.sqrt(X**2+Y**2);im=np.array([40,130,140])*(np.clip(n.f(X*1.6,Y*1.6,X*0+5,6)-.3,0,1)*1.3*(1-np.clip(q*4,0,1)))[...,None]+np.array([255,170,80])*(np.exp(-((q-.16)/.14)**2)*(q>0)*(1.1+w*2))[...,None]+np.array([120,60,30])*(np.clip(q,0,1)*(1+w*2))[...,None];lum('pillar',im*np.clip(1.15-r,0,1)[...,None]**.5+pts(120,lambda q,k:(q.normal(0,.5,k),q.normal(0,.5,k),q.random(k)**6*160+5,np.tile([255,225,210],(k,1))),376,1.2)*1.6,1.3)
+    n=Ns(377);w=n.f(X*2+3,Y*2+3,X*0,6)-.5;r=np.sqrt(X**2+(Y*1.35)**2)*(1+w*.6);k=0
+    for i in range(6):f=n.f(X*4+i*5+w*3,Y*4+i*2+w*3,X*0+i,6);k=k+np.exp(-np.abs(f-.5)*60)
+    m=np.clip((.86-r)*5,0,1);lum('crab',(np.array([255,90,40])*(k*.55)[...,None]+np.array([120,230,150])*(np.clip(k-1.3,0,3)*.5)[...,None]+np.array([90,150,255])*(np.exp(-(r/.5)**2)*.8)[...,None])*m[...,None],1.2)
+    n=Ns(379);im=np.zeros((N,N,3),np.float32)
+    for x,y,b in((-.05,.02,1.3),(.42,.1,1.1),(-.3,-.12,1),(-.4,.22,.95),(-.12,-.36,.9),(.1,-.3,.7),(-.55,-.02,.7),(.5,-.12,.6)):
+        r=np.hypot(X-x,Y-y);im+=np.array([150,190,255])*((np.exp(-(r/.02)**2)*7+np.exp(-r/.05)*1.3+np.exp(-(r/.24)**2)*.65*n.f(X*3+w*2,Y*16+w*3,X*0,5))*b+(np.exp(-np.abs(X-x)/.12-np.abs(Y-y)/.004)+np.exp(-np.abs(Y-y)/.12-np.abs(X-x)/.004))*b)[...,None]
+    lum('pleiad',im+pts(420,lambda q,k:(q.normal(0,.36,k),q.normal(0,.36,k),q.random(k)**6*200+8,np.tile([190,215,255],(k,1))),380,.9)*1.4,1.1)
+    cloudy('lagoon',381,[((255,60,90),.38,1.1),((255,150,120),.48,1.1),((90,150,255),.52,.8)],blob,240);cloudy('rosette',383,[((255,50,60),.34,1.3),((255,120,130),.5,1)],lambda r,n,w:np.exp(-((r*(1+(w-.5)*.6)-.58)/.24)**2)*1.5,260);cloudy('eagle',385,[((255,90,60),.38,1.1),((70,190,170),.44,1.),((255,200,110),.54,1.1)],blob,300)
+    cloudy('carina',387,[((255,80,50),.38,1.1),((60,150,220),.44,1.),((255,210,140),.52,1.4)],lambda r,n,w:blob(r*.92,n,w)*1.2,420,3.);cloudy('taran',389,[((255,60,110),.42,1.1),((80,220,210),.46,1.1),((255,230,200),.54,1.6)],lambda r,n,w:blob(r*.95,n,w)*(1+np.exp(-(r/.25)**2)*2),700,3.6)
+    cloudy('bubble',391,[((90,120,255),.34,1.),((255,120,90),.5,1.1)],lambda r,n,w:np.exp(-((r*(1+(w-.5)*.45)-.78)/.1)**2)*2.2+.12,500,3)
+    n=Ns(393);r=np.sqrt(X**2+Y**2);w=n.f(X*3,Y*3,X*0,6);y0=.26*np.sin(X*6.2)*(1-.25*X)-X*.12;d=np.abs(Y-y0+(w-.5)*.22);lum('radc',(np.array([255,120,90])*np.exp(-(d/.07)**2)[...,None]*1.2+np.array([90,130,255])*np.exp(-(d/.17)**2)[...,None]*.8)*(w*1.7)[...,None]*np.clip((.97-np.abs(X))*6,0,1)[...,None]+pts(900,lambda q,k:(lambda x:(x,.26*np.sin(x*6.2)*(1-.25*x)-x*.12+q.normal(0,.06,k)))(q.uniform(-.93,.93,k))+(q.random(k)**6*180+8,np.tile([200,220,255],(k,1))),394,1.)*1.2,1.2)
+@t
+def clusters():
+    def glob(name,seed,n,sg,c1,c2):
+        def f(r,n):q=np.abs(r.normal(0,1,n))**1.35*sg;t=r.random(n)*6.283;return q*np.cos(t),q*np.sin(t),r.random(n)**9*46+.7,np.where(r.random((n,1))<.3,[c1],[c2]).astype(float)
+        a=pts(n,f,seed,.8);lum(name,a*1.5+cv2.GaussianBlur(a,(0,0),12)*.8,1)
+    glob('tuc47',401,24000,.2,(255,150,80),(255,232,190))
+@t
+def gals():
+    def el(name,seed,q,c,k=1.,rot=0,sat=300):
+        cr,sr=np.cos(rot),np.sin(rot);u,v=X*cr+Y*sr,(-X*sr+Y*cr)/q;r=np.sqrt(u**2+v**2);im=np.array(c,float)*(np.exp(-7.67*(np.maximum(r,.004)/.42)**.25+5.7)*k)[...,None]*np.clip((1-r)*3,0,1)[...,None];return im+pts(sat,lambda g,n:(g.normal(0,.4,n),g.normal(0,.4*q,n),g.random(n)**6*160+20,np.tile([255,235,205],(n,1))),seed,1.1)
+    a=pts(60000,lambda r,n:(lambda x,y:(x*.8-y*.6,x*.6+y*.8))(r.normal(0,.36,n),r.normal(0,.12,n))+(r.random(n)**6*6+.4,np.tile([255,214,170],(n,1))),411,.9);lum('sag',a*1.4+cv2.GaussianBlur(a,(0,0),16)*.9,1)
+    n=Ns(413);a=pts(110000,lambda r,n:(lambda x,y:(x*.75-y*.66,x*.66+y*.75))(r.normal(0,.36,n),r.normal(0,.19,n))+(r.random(n)**6*6+.4,np.where(r.random((n,1))<.3,[[255,220,190]],[[150,190,255]]).astype(float)),414,.8);a=a*(.35+1.5*n.f(X*4,Y*4,X*0,6))[...,None];lum('smc',a+cv2.GaussianBlur(a,(0,0),14)*.7+pts(70,lambda q,k:(q.normal(.05,.26,k),q.normal(0,.24,k),q.random(k)**3*800+100,np.tile([255,80,140],(k,1))),415,3.2)*.9,1)
+    n=Ns(417);u,v=X*.86+Y*.5,(-X*.5+Y*.86);w=n.f(X*4,Y*4,X*0,6);im=np.array([200,215,255])*(np.exp(-(u/.5)**2-(v/.085)**2)*1.5*(.5+w))[...,None]+np.array([255,70,50])*(np.exp(-(u/(.1+np.abs(v)*.35))**2)*np.exp(-np.abs(v)/.34)*np.clip(n.f(X*7,Y*7,X*0+3,6)-.28,0,1)*2.8)[...,None];lum('m82',im,1.2)
+    lum('m33',galaxy(421,2,.66,.4,core=.5,bar=.05,wind=2.8,hue=((255,232,190),(140,185,255),(255,90,140))),1.05);a=galaxy(423,2,.9,.2,core=1.1,bar=.05,wind=3.9,hue=((255,214,150),(150,190,255),(255,90,130)));m=cv2.resize(el('x',424,.9,(255,205,140),1.),(150,150));a[36:186,380:530]+=m*1.3;lum('m51',a*np.clip((1.02-np.sqrt((X*.95)**2+Y**2))*5,0,1)[...,None],1.05)
+    r=np.sqrt(X**2+(Y*1.25)**2);n=Ns(427);an=np.arctan2(Y*1.25,X);im=np.array([120,170,255])*(np.exp(-((r-.8)/.09)**2)*(.5+1.5*n.f(X*7,Y*7,X*0,5)))[...,None]+np.array([255,205,140])*(np.exp(-(r/.16)**2)*1.4+np.exp(-((r-.22)/.04)**2)*.8)[...,None]+np.array([200,190,220])*(np.exp(-np.abs(np.sin(an*4.5+r*3))*7)*np.exp(-((r-.5)/.2)**2)*.45)[...,None]+pts(260,lambda q,k:(lambda t:(.8*np.cos(t)+q.normal(0,.05,k),.64*np.sin(t)+q.normal(0,.05,k)))(q.random(k)*6.283)+(q.random(k)**3*500+60,np.tile([255,110,170],(k,1))),428,2.);lum('cartw',im,1.1)
+    lum('m101',galaxy(431,5,.94,.1,core=.6,bar=.04,wind=2.6,hue=((255,226,170),(130,175,255),(255,90,150))),1.05);lum('malin',galaxy(433,3,.8,.6,n=150000,core=.9,bar=.05,wind=4.6,hue=((255,210,150),(110,130,220),(200,120,220)))*.8+np.array([60,70,160])*(np.exp(-(X**2+Y**2)/.4)*.35)[...,None],1.05);lum('ic1101',el('i',435,.62,(255,200,130),1.35,.4,500),1.1)
+    r=np.sqrt(X**2+Y**2);n=Ns(437);g=cv2.resize(galaxy(81,4,.62,-.35,90000),(56,56),interpolation=cv2.INTER_AREA)
+    im=np.array([150,90,255])*(np.exp(-(r/.62)**2)*.85*(.6+.7*n.f(X*3,Y*3,X*0,5))+np.exp(-((r-.93)/.035)**2)*.5)[...,None];im[252:308,252:308]+=g*3;im+=pts(130,lambda q,k:(q.normal(0,.34,k),q.normal(0,.34,k),q.random(k)**4*500+60,np.tile([190,160,255],(k,1))),438,2.6);lum('dmh',im,1.1)
+    g=cv2.resize(galaxy(85,2,.3,-.62,90000,bar=.1),(70,70),interpolation=cv2.INTER_AREA);im=np.array([80,170,255])*(np.exp(-(r/.6)**2)*.7*(.4+1.1*n.f(X*2.6+5,Y*2.6,X*0,6))+np.exp(-((r-.5)/.05)**2)*.3)[...,None]+np.array([255,110,170])*(np.exp(-((r-.8)/.14)**2)*.7*n.f(X*4,Y*4,X*0+4,6))[...,None];im[245:315,245:315]+=g*3;lum('m31h',im,1.1)
+    def radio(name,seed,c,rot):
+        n=Ns(seed);cr,sr=np.cos(rot),np.sin(rot);u,v=X*cr+Y*sr,-X*sr+Y*cr;w=n.f(X*3,Y*3,X*0,6);a=np.abs(u);lobe=np.exp(-(((a-.68)/.25)**2+(v/(.2+.1*w))**2))*(.4+1.3*w);jet=np.exp(-(v/.014)**2)*np.clip(1-a*1.5,0,1);lum(name,np.array(c)*lobe[...,None]*1.5+np.array([255,210,180])*(np.exp(-(((a-.9)/.05)**2+(v/.06)**2))*.7+jet)[...,None]+np.array([255,240,210])*(np.exp(-((u**2+v**2)/.0012))*4)[...,None],1.2)
+    radio('alcy',441,(255,110,60),.55);radio('porph',443,(120,130,255),-1.05)
+    def clus(name,seed,k,sg,gc):
+        im=np.array(gc)*(np.exp(-(r/.5)**2)*.6)[...,None];q=np.random.default_rng(seed);im=im+pts(k,lambda g,n:(g.normal(0,sg,n),g.normal(0,sg,n),g.random(n)**4*1100+60,np.where(g.random((n,1))<.7,[[255,214,160]],[[170,195,255]]).astype(float)),seed,2.);
+        for _ in range(9):s=int(q.integers(26,70));x,y=q.normal(0,.22,2)*R+N/2;x,y=int(x),int(y);im[y-s//2:y-s//2+s,x-s//2:x-s//2+s]+=cv2.resize(el('x',seed+_,q.uniform(.5,1),(255,210,150),1.2,q.random()*3,10),(s,s),interpolation=cv2.INTER_AREA)*2
+        lum(name,im,1.05)
+    clus('virgoc',445,300,.3,(90,60,150));clus('coma',447,900,.26,(140,60,170))
+@t
+def walls():
+    r=np.sqrt(X**2+Y**2);n=Ns(451);w=n.f(X*2+3,Y*2+3,X*0,5)-.5
+    lum('bootes',web(453,3.4,np.clip((r*(1+w*.3)-.6)*5,0,1)*np.clip((1.02-r)*6,0,1),(110,130,255),(255,215,180),1.6)+pts(14,lambda q,k:(q.normal(0,.25,k),q.normal(0,.25,k),q.random(k)*300+80,np.tile([255,225,190],(k,1))),454,1.6),1.2)
+    lum('hoo',web(455,4.4,np.exp(-((r*(1+w*.2)-.8)/.12)**2)*1.5+.08,(80,190,230),(255,240,200),1.6),1.15);lum('bring',web(457,5,np.exp(-((r*(1+w*.12)-.82)/.07)**2)*2.2,(150,120,255),(255,210,190),1.7),1.25)
+    d=np.abs(np.hypot(X,Y-1.25)-1.3+w*.12);lum('garc',web(459,5,np.exp(-(d/.09)**2)*2.2*np.clip((.97-np.abs(X))*5,0,1),(255,130,170),(255,235,205),1.7),1.25);lum('hlqg',web(461,2.6,np.clip(1.1-np.sqrt((X*.95)**2+(Y*1.7+X*.3)**2)*1.15+w*1.4,0,1),(200,90,240),(255,220,255),1.4)+pts(73,lambda q,k:(q.normal(0,.42,k),q.normal(0,.2,k),q.random(k)*1500+500,np.tile([215,190,255],(k,1))),462,2.2),1.1)
+    lum('grb',web(463,6,np.exp(-((np.sqrt(X**2+(Y*1.15)**2)*(1+w*.1)-.84)/.05)**2)*1.6,(90,120,220),(200,220,255),1.4)+pts(9,lambda q,k:(lambda t:(.84*np.cos(t),.73*np.sin(t)))(np.arange(k)/k*6.283+q.normal(0,.15,k))+(np.full(k,9000.),np.tile([160,220,255],(k,1))),464,4.5),1.2);lum('herc',web(465,5.4,np.clip(1.15-np.sqrt((X*.92)**2+(Y*1.25+.2*np.sin(X*4))**2)*1.15+w*1.3,0,1),(255,150,90),(255,245,215),1.7),1.15)
+@t
+def late():
+    n=Ns(471);r=np.sqrt(X**2+Y**2);an=np.arctan2(Y,X);v=n.f(X*6,Y*6,X*0,6);im=0
+    for (a,q,ro,c,w) in((.86,.62,.5,(80,200,190),.05),(.66,.55,-.5,(255,110,90),.06),(.5,.8,.2,(120,235,190),.05),(.33,.7,1.2,(255,190,120),.05),(.95,.93,0,(60,110,200),.03)):
+        u,z=X*np.cos(ro)+Y*np.sin(ro),(-X*np.sin(ro)+Y*np.cos(ro))/q;d=np.sqrt(u**2+z**2);im=im+np.array(c,float)*((np.exp(-((d-a)/w)**2)*1.5+np.clip(a-d,0,1)*.35)*(.5+v))[...,None]
+    lum('cateye',im+np.array([240,250,255])*(np.exp(-(r/.02)**2)*6)[...,None],1.05)
+    n=Ns(473);v=n.f(X*4,Y*4,X*0,5);s=pts(5200,lambda q,k:(lambda t,d:(d*np.cos(t),d*np.sin(t)*.72))(q.random(k)*6.283,np.clip(q.normal(.72,.17,k),0,.98))+(q.random(k)**5*50+4,np.where(q.random((k,1))<.25,[[255,205,160]],[[150,200,255]]).astype(float)),474,.9);d=np.sqrt(X**2+(Y/.72)**2);lum('oort0',np.array([60,90,190])*(np.exp(-((d-.72)/.2)**2)*v*1.1)[...,None]+s+np.array([255,215,140])*(np.exp(-(r/.02)**2)*6+np.exp(-r/.07)*.9)[...,None],1.1)
+@t
+def late2():
+    def tri(r,n,w):
+        a=np.arctan2(Y+.02,X);q=np.minimum.reduce([np.abs(np.angle(np.exp(1j*(a-t-(w-.5)*1.6)))) for t in(.5,2.6,4.7)]);return np.clip(1.02-r*1.15+(w-.5)*.9,0,1)**1.1*(1-.93*np.exp(-(q*np.maximum(r,.12)/.055)**2))*1.6
+    cloudy('trifid',481,[((255,70,120),.30,1.2),((255,140,160),.44,1.)],tri,160)
+    n=Ns(483);w=n.f(X*2+5,Y*2+5,X*0+1,5)-.5;m=np.clip(1-np.hypot((X+.12+w*.5)/.62,(Y+.18+w*.6)/.6),0,1)**.6+np.clip(1-np.hypot((X-.18+w*.4)/.24,(Y-.45+w*.3)/.42),0,1)**.6*.9;v=n.f(X*3+w*2,Y*3+w*2,X*0+4,7);lum('namer',np.array([255,64,58])*(m*v*1.9)[...,None]+np.array([255,170,120])*(m*np.clip(v-.5,0,1)*4)[...,None]+pts(260,lambda q,k:(q.normal(0,.45,k),q.normal(0,.45,k),q.random(k)**7*120+4,np.tile([220,230,255],(k,1))),484,1.1),1.2)
+    def two(q,k):
+        c=q.random(k)<.5;d=np.abs(q.normal(0,.19,k));t=q.random(k)*6.283;return np.where(c,-.4,.4)+d*np.cos(t),np.where(c,.1,-.1)+d*np.sin(t),q.random(k)**5*520+18,np.where(q.random((k,1))<.1,[[255,170,110]],[[190,212,255]]).astype(float)
+    a=pts(700,two,485,1.5);lum('dclus',a+cv2.GaussianBlur(a,(0,0),16)*1.6+np.array([60,80,180])*((np.exp(-((X+.4)**2+(Y-.1)**2)/.09)+np.exp(-((X-.4)**2+(Y+.1)**2)/.09))*.5)[...,None],1.1)
 for k in(sys.argv[1:] or T):T[k]()

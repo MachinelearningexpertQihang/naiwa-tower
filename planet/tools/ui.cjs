@@ -1,0 +1,11 @@
+// 界面截图：node tools/ui.cjs → /tmp/w/ui.png。先在 planet/ 开 8970
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader']}),c=await b.newContext({viewport:{width:393,height:774},deviceScaleFactor:2,hasTouch:true,isMobile:true}),p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(e.message+(e.stack||'').split('\n')[1]));p.on('response',r=>r.status()>=400&&er.push(r.url()));await p.goto('http://127.0.0.1:8970/');await p.waitForTimeout(1500);let n=0;const sh=async()=>p.screenshot({path:`/tmp/w/ui${String(n++).padStart(2,'0')}.png`});
+await sh();const mk=(m,w,k)=>p.evaluate(([m,w,k])=>{S=N.fresh();S.m=m;S.w=w;S.b=idx(m*1.0001);S.far=S.seen=S.b;N.GEN.forEach((G,i)=>{if(G.c<m)S.n[i]=Math.max(1,Math.floor(Math.log(m/G.c)/Math.log(1.3)))});for(const u of N.T)if(10**u.c<m*k)S.tr[u.id]=Math.max(1,Math.min(u.max,Math.floor((Math.log10(m*k)-u.c)/(u.g||1))+1));S.mo=['sun','jupiter','earth'];S.ds=12;S.da=40;S.du={d_all:3,d_auto:1};N.dirty(S);sh=N.H(m);hud.e=-1;hud.b=-9;cam1=0;SEL=null;pre();dress();open("")},[m,w,k]);
+await mk(3e35,2e34,1e-3);await p.waitForTimeout(1600);await sh();for(const k of['fat','tree']){await p.evaluate(k=>open(k),k);await p.waitForTimeout(700);await sh()}await p.tap('#tz');await p.waitForTimeout(500);await sh();await p.tap('#tz');await p.waitForTimeout(400);for(const k of['star','bang']){await p.evaluate(k=>open(k),k);await p.waitForTimeout(700);await sh()}
+await p.evaluate(()=>{open("");info(N.B.find(b=>b.k==='orion'))});await p.waitForTimeout(300);await sh();await p.tap('#cd button.q,#cd button');await mk(8e42,1e41,1e-3);await p.waitForTimeout(1600);await sh();await mk(4e3,900,.1);await p.waitForTimeout(1200);await p.evaluate(()=>open('fat'));await p.waitForTimeout(500);await sh();await p.evaluate(()=>open('tree'));await p.waitForTimeout(500);await sh();await mk(2e24,1e23,1e-2);await p.waitForTimeout(1500);await sh();
+await b.close();console.log('错误',er);require('child_process').execSync(`cd /tmp/w && python3 -c "
+from PIL import Image
+import glob
+F=sorted(glob.glob('ui??.png'))[:${n}];w=Image.new('RGB',(393*6,774*2))
+for i,f in enumerate(F):w.paste(Image.open(f).convert('RGB').resize((393,774)),(i%6*393,i//6*774))
+w.save('ui.png')"`)})()

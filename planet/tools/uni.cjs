@@ -1,0 +1,5 @@
+// 一个宇宙接一个宇宙往下打，倒推每个宇宙要重多少才够 TGT 小时（每秒点 3 下），写回 num.js 的 UF
+const fs=require('fs'),N=require('../num.js'),bot=require('./bot.cjs'),TGT=+(process.argv[2]||12)*3600;let S0=null;const nx=S=>{const g=N.bang(S);for(let q=0;q<200;q++){const u=[...N.DU].filter(u=>N.dl(S,u.id)<u.max&&N.dCost(S,u)<=S.ds).sort((a,b)=>N.dCost(S,a)-N.dCost(S,b))[0];if(!u||!N.dBuy(S,u))break}S.far=S._f=0;return g};
+const run=u=>{const S=S0?structuredClone(S0):N.fresh();S.uni=u;const r=bot(N,{T:3,S,bang:1,dt:4,stop:S=>S.b>=N.B.length,max:TGT*2.2});return[r.t,r.S,r.S.b>=N.B.length]};
+for(let u=0;u<9;u++){let r;if(u===0)r=run(0);else{let lo=-12,hi=1;for(let k=0;k<9;k++){const x=(lo+hi)/2;N.UF[u]=10**x;const q=run(u);if(q[0]>TGT||!q[2])lo=x;else hi=x}N.UF[u]=+(10**hi).toPrecision(3);r=run(u)}console.log(u,N.UF[u],(r[0]/3600).toFixed(1)+'时',N.rules({uni:u}).join('+'),'星尘',r[1].da);S0=r[1];nx(S0);S0._t=0}
+const f=__dirname+'/../num.js';fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/\/\*U\*\/.*?\/\*U\*\//,'/*U*/['+N.UF.join(',')+']/*U*/'));

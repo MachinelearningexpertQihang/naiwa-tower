@@ -5,5 +5,5 @@ W('im.js','window.IMG='+json.dumps({os.path.basename(f)[:-5]:'data:image/webp;ba
 c=R('style.css')
 for f in('yzb','yzs'):c=c.replace(f'url({f}.woff)',f'url(data:font/woff;base64,{B(f+".woff")})')
 W('style.css',c);v=R('view.js');a='"img/"+k+".webp"';assert v.count(a)==1;W('view.js',v.replace(a,'IMG[k]'));W('index.html',R('index.html').replace('<script src="num.js">','<script src="im.js"></script><script src="num.js">'))
-for f in('num.js','sx.js','snd.js','game.js'):shutil.copy(f,D)
+for f in('num.js','glyph.js','sx.js','snd.js','game.js'):shutil.copy(f,D)
 print({f:os.path.getsize(D+'/'+f)>>10 for f in os.listdir(D)})
