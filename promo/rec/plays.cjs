@@ -34,6 +34,7 @@ module.exports={
   B('gears',['coco','ar'],5,'打得越伤，飞得越远',{dmg:70,seed:23}),
   B('lava',['king','ice','rb','kn'],6,'四只一起乱斗',{dmg:50,seed:8}),
   B('castle',['hat','king'],6,'礼帽先生 对 奶蛙大魔王',{dmg:60,seed:31})]},
+ /* 游戏厅片子用：去掉按键 */brawl2:{w:768,h:432,sc:2.5,name:'',line:'',boot:()=>{const e=document.createElement('style');e.textContent='#pad,#hud,#hud *{visibility:hidden!important}';document.head.append(e)},seg:[B('lava',['king','ice','rb','kn'],3,'',{dmg:50,seed:8}),B('castle',['hat','king'],3,'',{dmg:60,seed:31}),B('sky',['kungfu','ninja'],3,'',{dmg:60,seed:5})]},
  adventure:{name:'奶蛙冒险队',line:'拉开弹弓，守住三条路',seg:[
   A(0,2,5.5,'拉开弹弓，打飞怪物'),
   A(1,6,5.5,'守住三条路',{skip:14}),
