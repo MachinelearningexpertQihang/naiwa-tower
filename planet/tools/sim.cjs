@@ -1,2 +1,2 @@
-// node tools/sim.cjs [每秒点几下]　看全程节奏
-const N=require('../num.js'),bot=require('./bot.cjs'),f=s=>(s/60).toFixed(1);for(const T of process.argv[2]?[+process.argv[2]]:[3,.5]){const r=bot(N,T,S=>S.b>=N.B.length);let l=0;console.log(`每秒点 ${T} 下：`,r.out.map(([n,t])=>{const g=t-l;l=t;return n+' '+f(t)+(g>240?'(!'+f(g)+')':'')}).join(' | '),'\n办法：',Object.entries(r.first).map(([i,t])=>N.GEN[i].n+' '+f(t)).join(' | '),'\n全程',f(r.t),'分　等级',r.S.n.join(','))}
+// node tools/sim.cjs [每秒点几下]　全程节奏，会大爆炸
+const N=require('../num.js'),bot=require('./bot.cjs'),f=s=>s<3600?(s/60).toFixed(1)+'分':(s/3600).toFixed(1)+'时';for(const T of process.argv[2]?[+process.argv[2]]:[3,0]){const r=bot(N,{T,bang:1,stop:S=>S.b>=N.B.length,max:40*3600,dt:.5});let l=0;console.log(`每秒点 ${T} 下：`,r.ev.map(([n,t])=>{const g=t-l;l=t;return n+' '+f(t)+(g>600?'(!'+f(g)+')':'')}).join(' | '),'\n大爆炸：',r.bangs.map(([t,g])=>f(t)+'+'+g).join(' '),'\n全程',f(r.t),'超过',r.S.b,'等级',r.S.n.join(','),JSON.stringify(r.S.du))}

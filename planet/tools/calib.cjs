@@ -1,4 +1,4 @@
-// 倒推每种办法每秒长多少：node tools/calib.cjs → 直接写回 num.js
-const fs=require('fs'),N=require('../num.js'),bot=require('./bot.cjs'),TG=[.7,1.6,3,5,6,6,6,6,6.5,7,7.5,8].map(x=>x*60),P=[];
-for(let i=0;i<12;i++){let lo=-9,hi=2,b;const c=N.GEN[i].c;for(let k=0;k<13;k++){const x=(lo+hi)/2;N.GEN[i].p=c*10**x;for(let j=i+1;j<12;j++)N.GEN[j].p=0;const r=bot(N,3,S=>i<11?S.n[i+1]>0:S.b>=N.B.length,3*3600),d=r.t-(r.first[i]??0);d>TG[i]?lo=x:hi=x;b=x}P[i]=+(c*10**b).toPrecision(3);N.GEN[i].p=P[i];console.log(N.GEN[i].n,P[i],'回本',(c/P[i]).toExponential(1),'秒')}
+// 倒推每种办法每秒长多少，直接写回 num.js。TG = 第一次玩、不大爆炸，从学会这种到学会下一种要多久
+const fs=require('fs'),N=require('../num.js'),bot=require('./bot.cjs'),TG=[.6,1.3,2.4,3.6,4.2,4.5,4.8,5.5,40,150,500,1500].map(x=>x*60),P=[];let base=null;
+for(let i=0;i<12;i++){let lo=-14,hi=3,b,keep;const c=N.GEN[i].c;for(let k=0;k<11;k++){const x=(lo+hi)/2;N.GEN[i].p=c*10**x;for(let j=i+1;j<12;j++)N.GEN[j].p=0;const S=base?structuredClone(base):N.fresh();const dt=TG[i]>1500?2:.25,r=bot(N,{S,dt,stop:S=>i<11?S.n[i+1]>0:S.b>=N.B.length,max:TG[i]*1.6}),d=r.t;if(d>TG[i])lo=x;else{hi=x;keep=r.S;b=x}}P[i]=+(c*10**b).toPrecision(3);N.GEN[i].p=P[i];base=keep;console.log(N.GEN[i].n,P[i],'回本',(c/P[i]).toExponential(1),'秒','超过了',base.b,'等级',base.n.join())}
 const f=__dirname+'/../num.js';fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/\/\*P\*\/.*?\/\*P\*\//,'/*P*/['+P.join(',')+']/*P*/'));

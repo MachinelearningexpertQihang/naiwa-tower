@@ -174,4 +174,17 @@ def lani():
 @t
 def cosmos():
     x,y,z,al=ball();im=web(111,7.5,np.ones_like(X)*al,(90,110,235),(255,220,180),1.3)*(.35+.75*z)[...,None];n=Ns(113);t=n.f(x*9,y*9,z*9,4);rim=(1-z)**3*al;c=im*1.0+ramp(np.clip((t-.5)*2.4+.5,0,1),[(0,'#1b3cff'),(.5,'#38e0a0'),(.75,'#ffd040'),(1,'#ff4a2a')])*rim[...,None]*.85+np.array([10,10,36]);save('cosmos',255*(1-np.exp(-c/200)),al)
+@t
+def hole():
+    """黑洞：圆盘 + 上面弯过来的那圈光"""
+    r=np.sqrt(X**2+Y**2);n=Ns(121);u,v=X,Y/.24;d=np.sqrt(u**2+v**2);an=np.arctan2(v,u);w=n.f(d*7+an*1.4+5,an*1.2+9,d*0+2,6);disk=np.exp(-((d-.62)/.2)**2)*(.35+1.3*w)*(d>.36)*(1.25-.5*X);ring=np.exp(-((r-.345)/.028)**2)*1.5+np.exp(-((r-.4)/.075)**2)*.75*(.5+w);sh=1/(1+np.exp((r-.315)*90));front=(Y>0)|(d<.36)
+    im=(ring*(1-sh))+np.where(Y>.0,disk,disk*(1-1/(1+np.exp((r-.34)*60))));c=ramp(np.clip(im,0,1.5)/1.5,[(0,'#5a1206'),(.3,'#ff6a1e'),(.6,'#ffc46a'),(1,'#fffbe8')]);a=np.clip(im*1.25,0,1);a=np.maximum(a,sh);c=c*(1-(sh*(1-np.clip(np.where(Y>0,disk,0)*1.6,0,1)))[...,None]);save('hole',c,a*np.clip((1.02-r)*12,0,1))
+def neb(name,seed,cs,W=600,H=760):
+    y,x=np.mgrid[0:H,0:W].astype(np.float32)/300;n=Ns(seed);w=n.f(x*1.2+3,y*1.2+3,x*0+1,5)-.5;o=0
+    for i,(c,k,th) in enumerate(cs):
+        v=n.f(x*k+w*3+i*7,y*k+w*3+i*3,x*0+i*2.7,8,g=.56);o=o+np.array([int(c[j:j+2],16) for j in(1,3,5)])*(np.clip((v-th)*3.2,0,2)**1.5)[...,None]
+    dk=np.clip((n.f(x*2.1+w*4+9,y*2.1+w*4,x*0+6,7)-.42)*3.4,0,1);o=o*(.25+.75*dk)[...,None];r=np.random.default_rng(seed)
+    st=np.zeros((H,W),np.float32);m=900;st[r.integers(0,H,m),r.integers(0,W,m)]=r.random(m)**6*900+50;st=cv2.GaussianBlur(st,(0,0),.75);o=o+st[...,None]*np.array([.95,.97,1.]);cv2.imwrite(f'img/{name}.webp',np.clip(255*(1-np.exp(-o/115)),0,255)[...,::-1].astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,80]);print(name,os.path.getsize(f'img/{name}.webp')>>10,'KB')
+@t
+def nebs():neb('neb0',131,[('#2456c8',1.1,.45),('#1a8aa8',1.7,.5)]);neb('neb1',133,[('#c8501e',1.1,.45),('#a02058',1.6,.48),('#ffb05a',2.4,.58)]);neb('neb2',137,[('#b0308a',1.1,.46),('#3a4ae0',1.5,.46),('#ff8ab0',2.4,.6)]);neb('neb3',139,[('#5a30d0',1.2,.45),('#1878b0',1.7,.48),('#c080ff',2.6,.6)])
 for k in(sys.argv[1:] or T):T[k]()
