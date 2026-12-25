@@ -1,4 +1,4 @@
-"""奶蛙游戏厅 60 秒横屏：python3 film.py p 秒… → /tmp/hv/pv.jpg；python3 film.py r [段…]；配乐 music.py，合成 mix.py
+"""奶蛙游戏厅 75 秒横屏：python3 film.py p 秒… → /tmp/hv/pv.jpg；python3 film.py r [段…]；配乐 music.py，合成 mix.py
 素材：勇者之歌 /tmp/yf，哈基米 /tmp/hf2（NC=1），大乱斗/网球/数字门2/冒险队/讲历史 /tmp/rv/out，弹珠 /tmp/mf2，修仙传 /tmp/mid_treexian2_nc，星球扩张 /tmp/pf/v.mp4"""
 import sys,os,json;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 from kit import *
@@ -81,17 +81,17 @@ def intro(n):
             u=t-1.9;c=cv2.convertScaleAbs(c,alpha=1-.62*eo(u/.2));sh=int(16*np.exp(-u*9)*np.cos(u*60));put(c,lg,430+sh,520,pop(u,.8));put(c,T,1150+sh,540,1+1.6*np.exp(-u*16))
             if u<.1:c=cv2.addWeighted(c,.4,np.full_like(c,255),.6,0)
         yield c
-FAST=[('jump','奶蛙跳动'),('persona','奶蛙人格测试'),('survivor','奶蛙幸存者'),('tower','奶蛙之塔'),('unbox','奶蛙卡牌铺'),('lottery','奶蛙彩票店'),('merge','奶蛙挤挤乐'),('gates','数字门'),('cash','凑大钱'),('poker','奶蛙牌'),('zhua','抓奶蛙'),('pusher','奶蛙推币机'),('pool','奶蛙池')]
+FAST=[('jump','奶蛙跳动'),('persona','奶蛙人格测试'),('lottery','奶蛙彩票店'),('gates','数字门'),('cash','凑大钱'),('poker','奶蛙牌'),('zhua','抓奶蛙'),('pool','奶蛙池')]
 def fast(n):
     for i in range(n):
         t=i/30;k=i//15
-        if k<13:
+        if k<8:
             u=(i%15)/30;q=C(FAST[k][0]);z=H/740*(1.02+.10*np.exp(-u*9)+u*.05);cx=1600*.72 if FAST[k][0] not in('gates','pool','jump') else 1600*.66;M=np.float32([[z,0,W*.66-cx*z],[0,z,H/2-370*z]]);x1=1600*z+M[0,2]
             if x1<W:M[0,2]+=W-x1+2
             c=cv2.warpAffine(q,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);g=np.clip(np.linspace(.25,1.35,W),0,1)[None,:,None];c=(c*g).astype(np.uint8);s=230 if len(FAST[k][1])<5 else 176 if len(FAST[k][1])<6 else 150;w=word(FAST[k][1],s,WH if k%2 else YL,st=14,dep=9);put(c,w,90+w.shape[1]/2,H/2,1+.5*np.exp(-u*18),min(1,u*20+.4))
             if i%15==0:c=cv2.addWeighted(c,.55,np.full_like(c,255),.45,0)
         else:
-            u=t-6.5;c=cv2.convertScaleAbs(wall(900*u+300,1.02),alpha=.42);put(c,word('二十多款',190,YL,st=14,dep=9),W/2,430,1+.9*np.exp(-u*16))
+            u=t-4;c=cv2.convertScaleAbs(wall(900*u+300,1.02),alpha=.42);put(c,word('二十多款',190,YL,st=14,dep=9),W/2,430,1+.9*np.exp(-u*16))
             if u>.5:put(c,word('点开就玩',190,WH,st=14,dep=9),W/2,680,1+.9*np.exp(-(u-.5)*16))
         yield c
 CH=['sh:shield','mg','kn','kungfu','king','naiwa','hat','vamp','rainbow','coco','ninja']
@@ -104,11 +104,11 @@ def outro(n):
         for j in sorted(range(11),key=lambda j:ht[j]):
             u=t-.05*abs(j-5)
             if u<0:continue
-            b=abs(np.sin(np.pi*(t*2+j*.5)))*26*(t<4.2)*1.;s=S[j][1];put(c,s,xs[j],1092-s.shape[0]/2-b+(1-eo(u/.3))*600)
+            b=abs(np.sin(np.pi*(t*2+j*.5)))*26*(t<4.1)*1.;s=S[j][1];put(c,s,xs[j],1092-s.shape[0]/2-b+(1-eo(u/.3))*600)
         if t>.5:put(c,word('三连一次，永久解锁',104,WH,st=11,dep=7),W/2,150,pop(t-.5,.6),min(1,(t-.5)*12))
         if t>2:
             u=t-2;a=word('B站 搜',84,BK,slab=YL,pad=22);b=word('奶蛙游戏厅',112,BK,slab=WH,pad=22);w=a.shape[1]+b.shape[1]-60;e=eo(u/.2);put(c,a,W/2-w/2+a.shape[1]/2-(1-e)*400,335,1,e);put(c,b,W/2+w/2-b.shape[1]/2+(1-e)*400,335,1+.05*np.exp(-((t%1)*8)) if u>.3 else 1,e)
-        if t>5.4:c=cv2.convertScaleAbs(c,alpha=max(0,1-(t-5.4)/.55))
+        if t>6.4:c=cv2.convertScaleAbs(c,alpha=max(0,1-(t-6.4)/.55))
         yield wipe(c,i)
 rv=lambda g,a,d,s=1.:(RV+g+'.mp4',a,d,s);tx=lambda i,d:(f'/tmp/mid_treexian2_nc/{i}.mp4',.05,d)
 import glob
@@ -116,16 +116,29 @@ def planet(n):
     A=clip('/tmp/pf/v.mp4',.4,n/30,(26.0-.4)*30/n);J=json.load(open('/tmp/pf/ev.json'))['len']
     for i,f in enumerate(A):
         c=f.copy();s=J[min(len(J)-1,int((.4+i*(26.0-.4)/n)*30))];w=word(s,104,WH,st=10,dep=5,sk=0);put(c,w,70+w.shape[1]/2,120);yield wipe(tag(c,'奶蛙星球扩张',i/30,'从一颗蛋，长到整个宇宙',.5),i)
+Y2=lambda i,a,d:(f'/tmp/yf2/v{i}.mp4',a,d)
+FIRE=[Y2(10,0,1),Y(15,0,1),Y2(20,.45,1),Y2(11,0,.5),Y(16,0,.5)]+[Y(24+k,0,(7+k%2)/30) for k in range(8)] # 勇者之歌只要打得最猛的（用户 12-25 11:18）
+def wide(L,name,cap,z,y0):
+    """旧横屏片子：去掉上下黑边和烧在底下的旧字"""
+    def g(n):
+        A=seq(L);assert len(A)==n,(name,len(A),n)
+        for i,f in enumerate(A):
+            q=z+.05*i/n;M=np.float32([[q,0,(1-q)*W/2],[0,q,-y0*q]]);yield wipe(tag(cv2.warpAffine(f,M,(W,H),flags=cv2.INTER_CUBIC),name,i/30,cap,.3),i)
+    return g
+TW=os.path.join(R,'promo/naiwa-tower-6.4-trailer.mp4');PU=os.path.join(R,'promo/naiwa-pusher-trailer.mp4')
 SC=[(4,intro),
-(10,game([Y(2,0,1),Y(3,0,1),Y(6,0,.5),Y(7,0,.5),Y(8,0,.5),Y(9,0,.5),Y(15,0,1),Y(13,0,.8),Y(16,0,.7),Y(12,0,.5),Y(14,0,.5),Y(17,0,.5)]+[Y(24+k,0,(7+k%2)/30) for k in range(8)],'奶蛙勇者之歌','27 个首领',2.0)),
-(6,game([('/tmp/hf2/v0.mp4',.1,2),('/tmp/hf2/v6.mp4',.1,1.5),('/tmp/hf2/v7.mp4',1.0,1.25),('/tmp/hf2/v12.mp4',1.5,1.25)],'哈基米大乱斗','3D 猫打架')),
+(6,game(FIRE,'奶蛙勇者之歌','27 个首领',.4)),
+(8,game([('/tmp/hf2/v0.mp4',.1,2.5),('/tmp/hf2/v6.mp4',.1,1.5),('/tmp/hf2/v7.mp4',.9,2),('/tmp/hf2/v12.mp4',1.2,2)],'哈基米大乱斗','3D 猫打架')),
 (6,game([rv('brawl2',.3,2.5),rv('brawl2',3.2,1.75),rv('brawl2',6.2,1.75)],'奶蛙大乱斗','15 只奶蛙',zoom=lambda u:1.04+.05*u)),
 (8,planet),
-(6,tri([([rv('gates2',5.6,2.5),rv('gates2',16.6,3.5)],'奶蛙数字门 2'),([rv('tennis',5.0,2),rv('tennis',19.6,4)],'奶蛙网球'),([rv('adventure',7,2),rv('adventure',17,4)],'奶蛙冒险队')],['挡大军','打网球','守塔'])),
-(6,tri([([('/tmp/mf2/v1.mp4',.1,2.8),('/tmp/mf2/v2.mp4',0,1.6),('/tmp/mf2/v6.mp4',0,1.6)],'奶蛙弹珠赛跑'),([tx(3,1.2),tx(4,1.2),tx(5,1.2),tx(7,1.2),tx(9,1.2)],'奶蛙星空修仙传'),([rv('history',3.0,6,.64)],'奶蛙讲历史')],['赛跑','修仙','看历史'])),
-(8,fast),(6,outro)]
+(8,tri([([rv('gates2',5.6,3),rv('gates2',16.6,5)],'奶蛙数字门 2'),([rv('tennis',5.0,3),rv('tennis',19.6,5)],'奶蛙网球'),([rv('adventure',7,3),rv('adventure',17,5)],'奶蛙冒险队')],['挡大军','打网球','守塔'])),
+(8,tri([([('/tmp/mf2/v1.mp4',.1,3.2),('/tmp/mf2/v2.mp4',0,1.6),('/tmp/mf2/v6.mp4',0,1.6),('/tmp/mf2/v2.mp4',0,1.6)],'奶蛙弹珠赛跑'),([tx(3,1.2),tx(4,1.2),tx(5,1.2),tx(7,1.2),tx(9,1.2),tx(5,1.2),tx(4,.8)],'奶蛙星空修仙传'),([rv('history',3.0,8,.48)],'奶蛙讲历史')],['赛跑','修仙','看历史'])),
+(4,wide([(TW,7.3,2.1),(TW,14.6,1.2),(TW,8.6,.7)],'奶蛙之塔','卡牌爬塔',1.39,96)),
+(4,wide([(PU,7.4,1),(PU,14.9,1.5),(PU,17.4,1.5)],'奶蛙推币机','推金币',1.27,115)),
+(6,tri([([rv('surv2',0,3),rv('surv2',3.3,3)],'奶蛙幸存者'),([rv('merge2',.2,6)],'奶蛙挤挤乐'),([rv('unbox2',.2,6)],'奶蛙卡牌铺')],['割草','合成','打牌'])),
+(6,fast),(7,outro)]
 if __name__=='__main__':
-    T0=np.cumsum([0]+[d for d,_ in SC]);assert T0[-1]==60,T0
+    T0=np.cumsum([0]+[d for d,_ in SC]);assert T0[-1]==75,T0
     if sys.argv[1]=='p':
         I=[]
         for x in map(float,sys.argv[2:]):
