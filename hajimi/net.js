@@ -11,7 +11,7 @@ setInterval(()=>CL.up(),20000);document.addEventListener("visibilitychange",()=>
 /* 第一关免费，之后要关注 + 三连一次。查不到就放行 */
 const gate=(ok,no)=>{if(!window.FOLLOW_GATE)return ok();FOLLOW_GATE({ok,no:no||(()=>{}),gate:1})};
 /* ---------- 信箱 ---------- */
-const LET=[{id:"m3",d:"12 月 25 日",t:"毛顺了，暴击来了",g:500,b:"猫毛重做，不再一闪一闪，打起来也更顺。圈合得正好就是暴击，抄家伙和绝招都更疼。排行榜和信箱挪到首页右上角，左下角写着云存档存好没有。有时候一打开没有音乐，也修好了。"},{id:"m1",d:"12 月 24 日",t:"开张了",g:600,b:"第一次让猫打架，动作怎么好笑怎么来。小美等着你去救，路上记得躲。先送你一包鱼干，拿去练本事。"},{id:"m2",d:"12 月 24 日",t:"几件容易漏掉的事",g:300,b:"脸打肿了回家戳一戳就好。每个场景都能抄家伙，一场一次。把你的猫复制成一串字发给亲友，他就能跟它打一架。"}];
+const LET=[{id:"m3",d:"12 月 25 日",t:"毛顺了，暴击来了",g:500,b:"猫毛重做，不再一闪一闪，打起来也更顺。圈合得正好就是暴击，抄家伙和绝招都更疼。排行榜和信箱挪到首页右上角，左下角写着云存档存好没有。有时候一打开没有音乐，也修好了。对面的猫看你打得这么疼，全都回去练了，第七关往后小心点。"},{id:"m1",d:"12 月 24 日",t:"开张了",g:600,b:"第一次让猫打架，动作怎么好笑怎么来。小美等着你去救，路上记得躲。先送你一包鱼干，拿去练本事。"},{id:"m2",d:"12 月 24 日",t:"几件容易漏掉的事",g:300,b:"脸打肿了回家戳一戳就好。每个场景都能抄家伙，一场一次。把你的猫复制成一串字发给亲友，他就能跟它打一架。"}];
 const page=(t,h,c="")=>{ui.innerHTML=`<div class="top">${bt("bk","回家","sm")}${fish()}</div><div class="pan pg ${c}"><h2>${t}</h2><div class="pgb">${h}</div></div>`};
 function sidePage(f){leave();const a=putCat();a.home(-.55,.7,.3);cam.go([1.35,1.25,4.4],[1.15,.95,0],34,99);f()}
 function mail(){for(const l of LET)if(!SV.ml.includes(l.id))SV.ml.push(l.id);save();page("信箱",LET.map((l,i)=>`<div class="ltr"><small>${l.d}</small><h3>${l.t}</h3><p>${l.b}</p>${SV.gf.includes(l.id)?`<b>收下了</b>`:`<button data-k="g${i}"><i class="fi"></i>${l.g}</button>`}</div>`).join(""));on(k=>{if(k==="bk")return home();const l=LET[+k.slice(1)];if(SV.gf.includes(l.id))return;SV.gf.push(l.id);SV.fish+=l.g;save();CL.up();AU.play("coins0",.9);mail()})}
