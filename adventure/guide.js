@@ -38,5 +38,5 @@ function gdMenu(){const m=gdVis("map"),card=gdVis("card"),pan=gdVis("panel"),T=S
   if(pan&&$("#pT").textContent.startsWith("队伍"))return gdSay({t:"换人：<b>先点上面一个位置，再点下面的伙伴</b>。守卫和弹手分开排。教完啦，送你弹珠 60、能量 50！",fy:.46,lock:1,ok(){SV.tu=9;gain({mb:60,en:50});AU.play("andi",.8);gdOff();drawTeam(1)}});
   if(m&&!card&&!pan){if(!pl){if(SV.en<PULL)gain({en:PULL-SV.en});return gdSay({t:"能量够了，去<b>扭蛋机</b>扭一个新伙伴！",tg:"#gachaB",lock:1})}return gdSay({t:"去<b>队伍</b>里，把新伙伴换上场。",tg:"#teamB",lock:1})}}
  gdOff()}
-function gdStep(){try{if(SV.tu>=9||PAUSE||document.querySelector("#frOv"))return gdOff();if(S&&S.sim)return;if(S&&!S.over)return gdFight();if(CLOUD==="wait"&&!SV.star[0]&&!SV.rev)return gdOff();gdMenu()}catch(e){gdOff();if(S)S.hold=0}}
+function gdStep(){try{if(SV.tu>=9||PAUSE||document.querySelector("#frOv"))return gdOff();if(S&&S.sim)return;if(S&&!S.over)return gdFight();if(CLOUD==="wait"&&!SV.star[0]&&!SV.rev&&performance.now()<9000)return gdOff();gdMenu()}catch(e){gdOff();if(S)S.hold=0}}
 setInterval(gdStep,150);

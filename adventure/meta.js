@@ -14,22 +14,43 @@ function unpack(j){if(!j||!j.v)return null;if(j.v===1){const n=blankSV(),L=j.lv|
  /* 0.2.1 的试玩开关开着的存档：关掉，没抽到的伙伴下场 */
  if(!TEST&&n.all){n.all=0;n.team=n.team.map((k,i)=>n.own[k]?k:blankSV().team[i])}return n}
 let SV=blankSV();try{SV=unpack(JSON.parse(localStorage.getItem(KEY)||"null"))||SV}catch(e){}
-/* 云存档：先读完云端才允许上传，不然新手机上的空存档会把云端盖掉。CLOUD: wait 还没读到 / ok / off 不在 B站 / err */
-let CLOUD="wait",cloudAt=0,upT=0;
+/* 云存档（1.0.5 重写，玩家 12-25 反馈「传说没了进度也没了」）：以前整份存档塞进一个值，打到第二章就超过云端单个值的上限，之后每次都存不上，
+   只剩手机里那份；B站 一更新换地址，手机里那份也读不到了。现在切成 900 字一块，读不到、存不上都一直重试，分数也会补交。
+   先读完云端才允许上传，不然新手机上的空存档会把云端盖掉。CLOUD: wait 还没读到 / ok / off 不在 B站 / err 刚才没存上，正在重试 */
+let CLOUD="wait",cloudAt=0,upT=0,upB=0,upD=0,upN=0,upNx=0,ldN=0;
+const CN_=14,CKEYS=[CK,"av_h",...Array.from({length:CN_},(_,i)=>"av_"+i)];
+const hsh=t=>{let h=0;for(let i=0;i<t.length;i++)h=h*31+t.charCodeAt(i)|0;return h};
+const EN_=[["%22","~"],["%2C","!"],["%3A","*"],["%7B","("],["%7D",")"]];
+function cEnc(s){let t=encodeURIComponent(s);for(const[a,b]of EN_)t=t.split(a).join(b);const n=Math.ceil(t.length/900),K={};if(n>CN_)throw new Error("太大");for(let i=0;i<n;i++)K["av_"+i]=t.slice(i*900,i*900+900);K.av_h=[n,hsh(t),t.length].join(",");return K}
+/* 云端可能有两份：以前的整块 av，和现在切开的。能读出来的都合并进来；切开的那份对不上就当没读到，重读几次 */
+function cDec(r){const L=[];if(r[CK])try{L.push(unpack(JSON.parse(r[CK])))}catch(e){}if(r.av_h){let t="";const[n,h,l]=r.av_h.split(",").map(Number);for(let i=0;i<n;i++)t+=r["av_"+i]||"";if(t.length===l&&hsh(t)===h){for(const[a,b]of EN_)t=t.split(b).join(a);L.push(unpack(JSON.parse(decodeURIComponent(t))))}else if(ldN<4)throw new Error("碎了")}return L.filter(Boolean)}
 const local=()=>{try{localStorage.setItem(KEY,pack())}catch(e){}};
-function save(){SV.rev++;local();clearTimeout(upT);upT=setTimeout(upload,1500)}
-async function upload(){if(CLOUD!=="ok"&&CLOUD!=="err")return;const t=window.toy;try{await tmo(t.setCloudStorage({[CK]:pack()}),6000);CLOUD="ok";cloudAt=Date.now()}catch(e){CLOUD="err"}drawCloud()}
-/* 合并：花得掉的东西（弹珠糖果金币能量等级伙伴）跟改动次数 rev 多的一份走；星星、图鉴、成就、领过的奖只往前走 */
-function mergeSV(c){if(!c)return;const a=SV,n=Object.assign(blankSV(),(c.rev||0)>(a.rev||0)?c:a);const mx=k=>{const o={};for(const s of[a,c])for(const q in s[k]||{})o[q]=Math.max(o[q]||0,s[k][q]);return o};
- for(const k of["star","hard","hell","book","mob","mods","ach","st","seen"])n[k]=mx(k);n.best=Math.max(a.best,c.best);n.tu=Math.max(a.tu||0,c.tu||0);n.day=Math.max(a.day,c.day);n.rev=Math.max(a.rev,c.rev);
+function save(){SV.rev++;local();upD=1;clearTimeout(upT);upT=setTimeout(upload,1500)}
+/* now：要切走了，不等退避 */
+async function upload(now){if(CLOUD!=="ok"&&CLOUD!=="err")return;if(upB){upD=1;return}if(now!==1&&Date.now()<upNx){clearTimeout(upT);upT=setTimeout(upload,upNx-Date.now()+50);return}
+ upB=1;upD=0;try{await tmo(window.toy.setCloudStorage(cEnc(pack())),8000);CLOUD="ok";cloudAt=Date.now();upN=0;upNx=Date.now()+2500}catch(e){CLOUD="err";upD=1;upN=Math.min(5,upN+1);upNx=Date.now()+1500*Math.pow(2,upN)}upB=0;drawCloud();if(upD){clearTimeout(upT);upT=setTimeout(upload,Math.max(300,upNx-Date.now()))}else pushSc()}
+/* 合并：花得掉的东西（弹珠糖果金币能量）跟改动次数 rev 多的一份走；星星、图鉴、成就、领过的奖、伙伴、等级只往前走 */
+function mergeSV(c){if(!c)return;const a=SV,cw=(c.rev||0)>(a.rev||0),lo=cw?a:c,n=Object.assign(blankSV(),cw?c:a);const mx=k=>{const o={};for(const s of[a,c])for(const q in s[k]||{})o[q]=Math.max(o[q]||0,s[k][q]);return o};
+ for(const k of["star","hard","hell","book","mob","mods","ach","st","seen","camp"])n[k]=mx(k);n.best=Math.max(a.best,c.best);n.tu=Math.max(a.tu||0,c.tu||0);n.day=Math.max(a.day,c.day);n.rev=Math.max(a.rev,c.rev);
+ n.slot=n.slot.map((v,i)=>Math.max(v,lo.slot[i]||1));const ow={...n.own};for(const k in lo.own)ow[k]=ow[k]?{...ow[k],s:Math.max(ow[k].s||0,lo.own[k].s||0)}:lo.own[k];n.own=ow;
  const p=a.wk,q=c.wk;n.wk=p.id===q.id?{id:p.id,sum:Math.max(p.sum,q.sum),day:Math.max(p.day,q.day),n:p.day===q.day?Math.max(p.n,q.n):p.day>q.day?p.n:q.n,cl:{...p.cl,...q.cl}}:p.id>q.id?p:q;SV=n;local()}
 const waitToy=ms=>new Promise(r=>{const t0=Date.now(),f=()=>window.toy?r(window.toy):Date.now()-t0>ms?r(null):setTimeout(f,120);f()});
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);
-async function cloudLoad(){const t=await waitToy(5000);if(!t||!t.getCloudStorage){CLOUD="off";drawCloud();return}
- try{const r=await tmo(t.getCloudStorage([CK]),6000);if(r&&r[CK])mergeSV(unpack(JSON.parse(r[CK])));CLOUD="ok";cloudAt=Date.now();vol();if(!S&&!$("#map").hidden)drawMap();upload()}
- catch(e){CLOUD="wait";setTimeout(cloudLoad,15000)}drawCloud()}
-const cloudTxt=()=>CLOUD==="ok"?"已同步到 B站 云存档":CLOUD==="off"?"不在 B站 里，只存在这台手机":CLOUD==="err"?"刚才没传上去，下次存档会再试":"正在连云存档，先存在这台手机";
-function drawCloud(){const e=$("#clT");if(e)e.textContent=cloudTxt()}
+let ldT=0,ldB=0;
+async function cloudLoad(){if(ldB)return;ldB=1;clearTimeout(ldT);const t=await waitToy(60000);if(!t||!t.getCloudStorage){CLOUD="off";ldB=0;drawCloud();return}
+ try{const r=await tmo(t.getCloudStorage(CKEYS),8000);for(const c of cDec(r||{}))mergeSV(c);CLOUD="ok";cloudAt=0;vol();if(!S&&!$("#map").hidden)drawMap();else if(!S&&window.__built&&!$("#home").hidden)goHome();upload();rescue()}
+ catch(e){CLOUD="wait";ldN++;ldT=setTimeout(cloudLoad,Math.min(20000,1500*Math.pow(1.7,ldN)))}ldB=0;drawCloud()}
+/* 交分跟存档分开，没交上的下次补 */
+const SENT={};let scB=0;
+async function pushSc(){const t=window.toy;if(scB||SV.all||CLOUD==="wait"||!t||!t.submitScore)return;scB=1;for(const[b,v]of[[1,SV.best],[2,SV.wk.id===WEEK()?SV.wk.sum:0],[3,stars()]])if(v>0&&SENT[b]!==v)try{await tmo(t.submitScore({board:b,score:Math.min(16777215,Math.round(v))}),6000);SENT[b]=v;await new Promise(r=>setTimeout(r,250))}catch(e){}scB=0}
+/* 丢过进度的人：星星榜上还留着他以前的总星。榜上比存档多，就按榜上的星数把关卡补回来，首通的弹珠和扭蛋能量一起补。星星按每关三颗算，只会少补不会多补 */
+async function rescue(){const t=window.toy;if(SV.all||!t.getMyRank)return;let r;for(let i=0;i<4&&!r;i++)try{r=await tmo(t.getMyRank({board:3,period:"all"}),6000)}catch(e){await new Promise(q=>setTimeout(q,3000*(i+1)))}
+ if(!r||!r.ranked)return;const go=()=>{if(!window.__built||S||SV.all||!($("#home").hidden===false||$("#map").hidden===false))return setTimeout(go,900);let left=r.score-stars();if(left<3)return;let n=0,mb=0;
+  for(let d=0;d<3;d++){const B=SV[DK(d)];for(let i=0;i<100&&left>=d+1;i++){const o=B[i]||0,ad=Math.min(3-o,Math.floor(left/(d+1)));if(ad<=0)continue;if(!o){n++;mb+=reward(makeLevel(Math.floor(i/10),i%10,d),true)}B[i]=o+ad;left-=ad*(d+1)}}
+  if(!n){save();return}SV.tu=9;const lg=Object.keys(SV.own).some(k=>PAL[k]&&PAL[k].r===3);if(!lg)SV.pity[1]=Math.max(SV.pity[1],PITY[1]-10);gain({mb,en:n*12});upload(1);let i=0;while(i<99&&SV.star[i])i++;mc=Math.floor(i/10);goHome();
+  openPanel("找回进度",`<div class="let"><p>你的存档之前没存到云端，丢了一截。星星榜上还记着你有 <b>${r.score}</b> 颗星，照这个把 <b>${n}</b> 关补回来了，这些关首通的奖励也一起补上。</p><p>伙伴没有记录，找不回来。${lg?"":"传说的保底推近了，再扭 <b>10</b> 次之内必出一个。"}</p><p class="sg">奶蛙工作室</p></div><div class="cur4 gf">${giftT({mb,en:n*12})}</div><button class="ob" id="rsOk">知道了</button>`,goHome);$("#rsOk").onclick=()=>{click();goHome()}};go()}
+const cloudTxt=()=>CLOUD==="ok"?cloudAt?"进度已存到云端":"连上云端了":CLOUD==="off"?"不在 B站 里，只存在这台手机":CLOUD==="err"?"云端没存上，正在重试":"没连上云端，正在重试，先存在这台手机";
+function drawCloud(){for(const q of["#clT","#hC"]){const e=$(q);if(e)e.textContent=cloudTxt()}}
 
 /* ---------- 战力 ---------- */
 const teamNow=()=>({g:SV.team.slice(0,3).map(k=>PAL[k]),a:SV.team.slice(3).map(k=>PAL[k])});
@@ -107,9 +128,9 @@ function finish(win){if(S.sim){S.res=win?1:-1;return}const L=S.L,G=S;BGM.set("ma
  for(const k in S.mobs)SV.mob[k]=1;if(L.mod){SV.mods[L.mod]=1;delete MODC[L.i+"_"+L.d]}const T=SV.st,ad=(k,v)=>T[k]=(T[k]||0)+v;ad("kill",S.kills);ad("brk",S.nBrk);ad("free",S.nFree);ad("gold",S.nGold);T.combo=Math.max(T.combo||0,S.best);T.shot=Math.max(T.shot||0,S.shotMax);T.ultK=Math.max(T.ultK||0,S.ultMax);ad("crit",S.nCrit);ad("beat",S.nBeat);ad("wallK",S.nWallK);ad("smash",S.nSmash);
  if(win&&!L.week&&!L.endless){if(S.nestHp>=S.nestMax)ad("perf",1);if(L.boss&&!S.nUlt)T.noult=1;if(new Set(SV.team.map(k=>PAL[k].el)).size===1)T.mono=1}else if(!win)ad("lose",1);
  let st=0,bonus=0,ttl="",en=0,mb=Math.round(S.marbles*mbMul(L));
- if(L.week){const pts=Math.round(Math.sqrt(S.dmgB));st=-1;ad("week",1);SV.wk.sum+=pts;ttl=`讨伐分 +${pts}`;mb+=20;$("#endP").textContent=`打出 ${fmt(S.dmgB)} 伤害，这周累计 ${SV.wk.sum} 分`;submit(2,SV.wk.sum)}
- else if(L.endless){const w=S.wave,nb=w>SV.best;ttl=`撑过 ${w} 波`;en=Math.floor(w/3);if(nb){SV.best=w;if(w>0&&!SV.all)submit(1,w)}$("#endP").textContent=nb?"新纪录！":`最高 ${SV.best} 波`;st=-1}
- else{const r=S.nestHp/S.nestMax,B=SV[DK(L.d)];st=win?(r>=.8?3:r>=.45?2:1):0;const first=win&&!B[L.i];bonus=reward(L,first);en=win?4+(first?8:0)+G.m.capsule:1;if(win){const o=B[L.i]||0;B[L.i]=Math.max(o,st);if(st>o&&!SV.all)submit(3,stars())}
+ if(L.week){const pts=Math.round(Math.sqrt(S.dmgB));st=-1;ad("week",1);SV.wk.sum+=pts;ttl=`讨伐分 +${pts}`;mb+=20;$("#endP").textContent=`打出 ${fmt(S.dmgB)} 伤害，这周累计 ${SV.wk.sum} 分`;0}
+ else if(L.endless){const w=S.wave,nb=w>SV.best;ttl=`撑过 ${w} 波`;en=Math.floor(w/3);if(nb){SV.best=w;}$("#endP").textContent=nb?"新纪录！":`最高 ${SV.best} 波`;st=-1}
+ else{const r=S.nestHp/S.nestMax,B=SV[DK(L.d)];st=win?(r>=.8?3:r>=.45?2:1):0;const first=win&&!B[L.i];bonus=reward(L,first);en=win?4+(first?8:0)+G.m.capsule:1;if(win){const o=B[L.i]||0;B[L.i]=Math.max(o,st);}
   ttl=win?"胜利！":"奶蛙窝被攻破了";const b=L.boss&&BOSS[L.boss];$("#endP").textContent=win?(L.i===99&&!L.d?"塔顶到了！无尽模式已经打开":first&&L.l===9&&L.d<2?`第 ${L.c+1} 章的${DIFF[L.d+1].n}难度开了`:L.boss?`${b.n}收进图鉴了`:""):b?b.how:"弹珠照样归你，去弹珠台换点糖果再来"}
  SV.mb+=mb+bonus;SV.en+=en;save();
  $("#endT").textContent=ttl;$("#end").className="ov end "+(win||L.endless||L.week?"win":"lose");$("#endS").hidden=st<0;$("#endS").innerHTML=[0,1,2].map(i=>`<b class="${i<st?"on":""}" style="animation-delay:${.35+i*.3}s">★</b>`).join("");
@@ -123,7 +144,8 @@ const relevel=()=>LV.week?weekLevel():LV.endless?endless():makeLevel(LV.c,LV.l,L
 $("#again").onclick=()=>{click();S=null;goMap();openCard(relevel())};
 $("#nextL").onclick=()=>{click();const i=LV.i+1,d=LV.d;S=null;D=d;goMap(Math.floor(i/10));if(!open_(i,d)){fixD();drawMap();return toast("下一章的"+DIFF[d].n+"要先打完低一档的难度")}openCard(makeLevel(mc,i%10,d))};
 $("#toMap").onclick=$("#toMap2").onclick=()=>{click();goMap()};$("#resume").onclick=()=>pause(false);$("#restart").onclick=()=>{pause(false);if(LV.week)return toast("讨伐中途不能重来");LV=relevel();newGame(LV)};
-document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(upT);upload();if(S&&!S.over&&!PAUSE)pause(true);BGM.stop()}else if(!S){BGM.start()}});
+addEventListener("pagehide",()=>upload(1));setInterval(()=>{if(CLOUD==="err")upload();else pushSc()},20000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(upT);upload(1);if(S&&!S.over&&!PAUSE)pause(true);BGM.stop()}else if(!S){BGM.start()}});
 
 /* ---------- 弹层 ---------- */
 let pBack=null;function openPanel(t,h,back){$("#pT").textContent=t;$("#pB").innerHTML=h;show("panel");$("#pB").scrollTop=0;pBack=back||null}
@@ -199,7 +221,6 @@ const wkFix=()=>{if(SV.wk.id!==WEEK())SV.wk={id:WEEK(),sum:0,day:0,n:0,cl:{}}},w
 const WG=[[500,{en:30}],[2000,{en:30,mb:100}],[6000,{en:60}],[15000,{en:60,cd:200}],[40000,{en:90,co:300}],[100000,{en:150,mb:300}]],WM=[[200,{mb:60}],[600,{en:30}],[1500,{cd:150,co:150}],[4000,{en:90}]];
 function weekLevel(){const k=wBoss(),R=rng(WEEK()*77+3),c=Math.max(0,CH.findIndex(q=>q.boss===k||q.mini===k)),C=CH[c],p=teamPow(),list=[{k,lane:1,t:.6}];for(let q=0;q<22;q++)list.push({k:C.pool[Math.floor(R()*4)],lane:Math.floor(R()*3),t:5+q*3.6});
  return{week:1,c,l:0,i:0,j:0,d:0,no:"讨伐",ch:C.n,name:BOSS[k].n,bg:C.bg,waves:[list],boss:k,hpk:p*2.2,atkk:nestMax({week:1})/100*.7}}
-async function submit(board,score){const t=await waitToy(3000);if(t&&t.submitScore)try{await t.submitScore({board,score:Math.min(16777215,Math.round(score))})}catch(e){}}
 async function rank(board,period){const t=await waitToy(2500);if(!t||!t.getRankList)return null;try{return await tmo(t.getRankList({board,period,limit:100}),6000)}catch(e){return[]}}
 const rankH=(L,u)=>L===null?`<p class="cnt">在 B站 里打开才能看排行榜</p>`:!L.length?`<p class="cnt">还没人上榜，你来当第一个</p>`:L.slice(0,50).map(r=>`<div class="rk"><i>${r.rank}</i><img src="${esc(r.avatar)}" alt=""><b>${esc(r.nickname)}</b><span>${r.score} ${u}</span></div>`).join("");
 async function drawWeek(L){wkFix();const b=BOSS[wBoss()],tot=L&&L.length?L.reduce((s,r)=>s+r.score,0):0,left=weekLeft(),ends=(WEEK()+1)*7+4-DAY();
@@ -220,10 +241,10 @@ async function openEndless(tab){openPanel("无尽模式",`<div class="bossc"><di
 function vol(){AU.vol(SV.nos?0:.9,SV.nom?0:.38)}
 function drawSet(){openPanel("设置",`<div class="up"><div><b>音乐</b></div><button class="tg${SV.nom?"":" on"}" data-k="nom">${SV.nom?"关":"开"}</button></div><div class="up"><div><b>音效</b></div><button class="tg${SV.nos?"":" on"}" data-k="nos">${SV.nos?"关":"开"}</button></div><div class="up"><div><b>云存档</b><p id="clT">${cloudTxt()}</p></div><button class="ub" id="cSync">同步</button></div>${TEST?`<div class="up"><div><b>试玩：全部解锁</b><p>关卡、难度、伙伴全开，战力按关卡推荐来</p></div><button class="tg${SV.all?" on":""}" data-k="all">${SV.all?"开":"关"}</button></div><div class="up"><div><b>试玩：送一堆东西</b><p>弹珠 500、糖果 2000、金币 2000、能量 600</p></div><button class="ub" id="give">领取</button></div>`:""}<div class="up"><div><b>震动</b><p>安卓手机打中怪会震一下</p></div><button class="tg${SV.nov?"":" on"}" data-k="nov">${SV.nov?"关":"开"}</button></div><p class="cnt" id="pk">奶蛙冒险队 v${VER}　奶蛙工作室</p>`);
  let pk=0;$("#pk").onclick=()=>{AU.init();AU.play(pk%2?"gaga":"laugh1",.8);if(++pk===10){SV.st.poke=1;save();achScan()}};
- on(".tg",b=>{SV[b.dataset.k]=SV[b.dataset.k]?0:1;if(b.dataset.k==="all"&&!SV.all){SV.team=SV.team.map((k,i)=>SV.own[k]?k:blankSV().team[i]);fixD()}save();vol();click();drawSet()});$("#cSync").onclick=async()=>{click();if(CLOUD==="off")return toast("在 B站 里打开才有云存档");if(CLOUD==="wait")return cloudLoad();await upload();toast(cloudTxt())};if(TEST)$("#give").onclick=()=>{click();gain({mb:500,cd:2000,co:2000,en:600});toast("都给你了")}}
+ on(".tg",b=>{SV[b.dataset.k]=SV[b.dataset.k]?0:1;if(b.dataset.k==="all"&&!SV.all){SV.team=SV.team.map((k,i)=>SV.own[k]?k:blankSV().team[i]);fixD()}save();vol();click();drawSet()});$("#cSync").onclick=async()=>{click();if(CLOUD==="off")return toast("在 B站 里打开才有云存档");if(CLOUD==="wait"){cloudLoad();return toast(cloudTxt())}await upload(1);toast(cloudTxt())};if(TEST)$("#give").onclick=()=>{click();gain({mb:500,cd:2000,co:2000,en:600});toast("都给你了")}}
 $("#setB").onclick=()=>{click();drawSet()};$("#homeB").onclick=()=>{click();goHome()};$("#hGo").onclick=()=>{click();AU.play("laugh1",.8);goMap(mc)};
 for(const[a,b]of[["hA","achB"],["hW","weekB"],["hE","endB"],["hB","bookB"],["hS","setB"]])$("#"+a).onclick=()=>{goMap(mc);$("#"+b).click()};
 
 vol();document.querySelectorAll(".ver").forEach(e=>e.textContent="v"+VER);
 /* 等全部脚本读完再画主页：主页要用 feats.js、mail.js 里的东西 */
-Promise.all([ready,new Promise(r=>document.readyState==="loading"?document.addEventListener("DOMContentLoaded",r):r())]).then(()=>{window.__built=1;const bt=$("#boot");if(bt)bt.remove();for(let i=0;i<99;i++)if(SV.star[i])mc=Math.floor((i+1)/10);buildBase();goHome();requestAnimationFrame(loop)});cloudLoad();
+Promise.all([ready,new Promise(r=>document.readyState==="loading"?document.addEventListener("DOMContentLoaded",r):r())]).then(()=>{window.__built=1;const bt=$("#boot");if(bt)bt.remove();for(let i=0;i<99;i++)if(SV.star[i])mc=Math.floor((i+1)/10);buildBase();goHome();requestAnimationFrame(loop);drawCloud()});cloudLoad();

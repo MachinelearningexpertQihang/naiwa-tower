@@ -2,7 +2,7 @@
    三条路的怪往下走，路尽头是奶蛙窝。每条路一只守卫自动打；玩家拉弹弓把弹手弹出去：骑士=穿透，功夫=反弹连击，茶壶=爆炸。
    0.1：10 章 100 关 + 无尽；29 个首领各有招牌本事（AB 是主动招，data.js 的 BOSS 里写被动）；精英怪四种词条。 */
 "use strict";
-const VER="1.0.4";
+const VER="1.0.5";
 const cv=document.getElementById("cv"),x=cv.getContext("2d");
 let W=405,H=720,DPR=1,LX=[],LINE=0,GY=0,SY=0,TOP=86;
 /* 安全区：SAT 顶部让出多少、SAB 底部让出多少。B站 包由 bili.js、百度包由 safe.js 给 window.SAFE */
@@ -40,11 +40,14 @@ function newGame(L,sim){const cp=k=>SV.camp[k]||0,nm=nestMax(L),T=teamNow();S={L
 const later=(t,f)=>S.q.push({t,f});
 function tickQ(dt){const G=S;for(const o of G.q)o.t-=dt;const go=G.q.filter(o=>o.t<=0);G.q=G.q.filter(o=>o.t>0);for(const o of go){if(S!==G)return;o.f()}}
 
+/* 两倍速：教学做完才有，开没开跟着存档走 */
+const SPD=()=>SV.tu>=9;
 /* ---------- 输入 ---------- */
 const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
 const ULT={x:()=>W-54,y:()=>SY+16,r:31};
 cv.addEventListener("pointerdown",e=>{AU.init();if(!S||S.over||PAUSE||S.pick)return;const p=pt(e);
- if(p.x>W-52&&p.y>SAT-4&&p.y<SAT+52){pause(true);return}
+ if(p.x>W-52&&p.y>SAT-4&&p.y<SAT+43){pause(true);return}
+ if(SPD()&&p.x>W-52&&p.y>=SAT+43&&p.y<SAT+88){SV.sp2=SV.sp2?0:1;save();AU.k("click",.5);return}
  if(Math.hypot(p.x-ULT.x(),p.y-ULT.y())<ULT.r+8){if(S.energy>=100)ult();else AU.k("tick",.3,.8);return}
  if(p.y>LINE+20&&S.reload<=0){S.aim={sx:p.x,sy:p.y,x:p.x,y:p.y};S.lastP=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
 cv.addEventListener("pointermove",e=>{if(!S||!S.aim)return;const p=pt(e);S.aim.x=p.x;S.aim.y=p.y;const v=aimVec();if(v&&Math.abs(v.p-S.lastP)>.12){S.lastP=v.p;AU.creak(v.p)}});
@@ -131,7 +134,7 @@ const shake=v=>{S.shake=Math.max(S.shake,v)};
 /* ---------- 更新 ---------- */
 function update(dt){if(S.pick)return;S.kx*=Math.pow(.0004,dt);S.ky*=Math.pow(.0004,dt);if(S.hold){S.t+=dt;return}if(S.freeze>0){S.freeze-=dt;return}S.t+=dt;extras(dt);if(S.over&&S.L.week)return;
  // 刷怪
- if(S.wave<S.waves.length){S.wt+=dt;const L=S.waves[S.wave];while(S.spawned<L.length&&(L[S.spawned].t<=S.wt||L[S.spawned].t>=99)){const s=L[S.spawned++];spawn(s.k,s.lane,undefined,undefined,s.elite)}
+ if(S.wave<S.waves.length){S.wt+=dt;const L=S.waves[S.wave],nx=L[S.spawned];if(nx&&S.wt>0&&nx.t<99&&nx.t-S.wt>.3&&!S.foes.some(f=>!f.dead))S.wt=nx.t-.3; /* 场上打空了，下一只马上来，不让人干等 */while(S.spawned<L.length&&(L[S.spawned].t<=S.wt||L[S.spawned].t>=99)){const s=L[S.spawned++];spawn(s.k,s.lane,undefined,undefined,s.elite)}
   if(S.spawned>=L.length&&S.foes.every(f=>f.dead)){if(S.L.endless&&S.waves.length<S.wave+3)S.waves.push(endlessWave(S.waves.length));S.wave++;S.spawned=0;S.wt=-1.4;S.evo.forEach(e=>{if(e.k==="cage"&&!e.done)e.life=Math.min(e.life,6)});if(S.m.waveHeal)S.nestHp=Math.min(S.nestMax,S.nestHp+S.nestMax*S.m.waveHeal);if(S.wave<S.waves.length){if(!S.m.noPick&&!S.L.week&&(!S.L.endless||S.wave%2===1)&&(S.L.i||S.L.endless))offer();const bk=(S.waves[S.wave].find(e=>BOSS[e.k])||{}).k,last=!!bk;if(S.L.endless)needWave(S.wave);S.banner={s:last?BOSS[bk].n:`第 ${S.wave+1} 波`,sub:last?`${BOSS[bk].t}：${BOSS[bk].how}`:"",t:last?3.4:2.2,boss:last};if(S.L.endless){S.nestHp=Math.min(S.nestMax,S.nestHp+S.nestMax*.06)}
    AU.note("taiko_drum",36,0,.9);AU.note("taiko_drum",48,.18,.6);AU.note("french_horn",57,.3,.5);AU.note("french_horn",64,.5,.5);if(last){BGM.boss=true;if(!S.sim)BGM.set(bk==="demon"?"last":"boss");AU.play("k_boss",.9);S.flash=.25;shake(8)}}}}
  else if(!S.over&&S.foes.every(f=>f.dead)&&!S.dying.length){S.over=true;later(1,()=>finish(true))}
@@ -402,13 +405,14 @@ function drawHUD(){x.save();x.translate(0,SAT);const g=x.createLinearGradient(0,
  if(S.mod){x.font="800 11px -apple-system,PingFang SC,sans-serif";const tw=x.measureText(S.mod.n).width+16;x.fillStyle="rgba(0,0,0,.45)";rr(10,50,tw,18,9);x.fill();x.fillStyle="#ffe07a";x.textAlign="left";x.fillText(S.mod.n+(S.m.tide?S.t%16<8?" 涨":" 退":""),18,63)}
  if(S.L.week){x.textAlign="center";x.lineWidth=4;x.strokeStyle="rgba(0,0,0,.7)";x.font="900 20px -apple-system,PingFang SC,sans-serif";const q=`${Math.ceil(S.tl)} 秒　伤害 ${fmt(S.dmgB)}`;x.strokeText(q,W/2,92);x.fillStyle=S.tl<10?"#ff8a7a":"#fff";x.fillText(q,W/2,92)}
  x.fillStyle="rgba(255,255,255,.12)";x.beginPath();x.arc(W-24,24,14,0,6.3);x.fill();x.fillStyle="#fff";x.fillRect(W-29,18,3.5,12);x.fillRect(W-22,18,3.5,12);
+ if(SPD()){const o=SV.sp2;x.fillStyle=o?"#ffd23e":"rgba(8,6,16,.55)";rr(W-41,49,34,28,14);x.fill();x.strokeStyle=o?"#fff3b0":"rgba(255,255,255,.45)";x.lineWidth=1.5;x.stroke();x.fillStyle=o?"#3a2408":"#fff";x.font="900 13px -apple-system,PingFang SC,sans-serif";x.textAlign="center";x.fillText(o?"2倍":"1倍",W-24,68)}
  S.foes.filter(f=>f.boss&&!f.dead&&!f.fk&&f.sp>=1).slice(0,2).forEach((B,bi)=>{const by=(S.mod?74:54)+bi*36;x.fillStyle="rgba(0,0,0,.65)";rr(44,by,W-88,16,8);x.fill();x.fillStyle="#ff5a7a";rr(46,by+2,(W-92)*(S.L.week?S.tl/90:Math.max(0,B.hp)/B.max),12,6);x.fill();x.fillStyle="rgba(255,255,255,.25)";rr(46,by+2,(W-92)*(S.L.week?S.tl/90:Math.max(0,B.hp)/B.max),4,2);x.fill();
   x.save();x.beginPath();x.arc(40,by+8,16,0,6.3);x.fillStyle="#3a0a14";x.fill();x.clip();img(B.img,40,by+10,40);x.restore();x.strokeStyle="#ff6a8a";x.lineWidth=2;x.beginPath();x.arc(40,by+8,16,0,6.3);x.stroke();
   x.fillStyle="#fff";x.font="900 10px -apple-system,PingFang SC,sans-serif";x.textAlign="center";x.fillText(B.n,W/2-10,by+12);
   if(B.sh>0){x.fillStyle="#9fe0ff";rr(46,by+2,(W-92)*Math.min(1,B.sh/B.shM),4,2);x.fill()}x.fillStyle="rgba(255,255,255,.85)";x.font="800 10px -apple-system,PingFang SC,sans-serif";x.textAlign="right";x.fillText(B.t+" · "+B.el,W-50,by+12)});x.restore()}
 
 let last=performance.now();
-function loop(t){requestAnimationFrame(loop);let dt=Math.min(.05,(t-last)/1000);last=t;if(!S||S.sim)return;if(S.slow>0&&S.freeze<=0&&!PAUSE){S.slow-=dt;S.flash=Math.max(0,S.flash-dt*1.4);dt*=.24} /* 首领倒下：慢镜头 */if(!PAUSE){if(S.pick){if(!S.pick.shown){S.pick.shown=1;showPick()}}else tickQ(dt);if(!S)return;if(!S.over||S.foes.length||S.dying.length||S.parts.length)update(dt)}draw()}
+function loop(t){requestAnimationFrame(loop);let dt=Math.min(.05,(t-last)/1000);last=t;if(!S||S.sim)return;if(S.slow>0&&S.freeze<=0&&!PAUSE){S.slow-=dt;S.flash=Math.max(0,S.flash-dt*1.4);dt*=.24} /* 首领倒下：慢镜头 */for(let q=SPD()&&SV.sp2&&S.slow<=0?2:1;q--;)if(S&&!PAUSE){if(S.pick){if(!S.pick.shown){S.pick.shown=1;showPick()}}else tickQ(dt);if(!S)return;if(!S.over||S.foes.length||S.dying.length||S.parts.length)update(dt)}if(S)draw()}
 function needWave(w){for(const i of[w,w+1,w+2]){while(S.waves.length<=i)S.waves.push(endlessWave(S.waves.length))}const L={bg:S.L.bg,c:Math.floor(w/5)%10,waves:S.waves.slice(w,w+3)};S.L.c=Math.floor(w/5)%10;const nb="bg_"+CH[S.L.c].bg;need(levelImgs(L).concat(nb,...CH[S.L.c].pool.map(k=>FOES[k].img))).then(()=>{if(S&&S.L.endless){S.L.bg=nb.slice(3);S.L.ch=CH[S.L.c].n;buildBase()}})}
 
 /* ---------- 备战区：木台、篱笆、守卫台、弹弓、弹手托盘、大招 ---------- */
