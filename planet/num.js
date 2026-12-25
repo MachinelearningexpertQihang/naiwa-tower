@@ -196,7 +196,7 @@ const RU=[["平常宇宙","没什么特别的，吃就行。"],["重引力宇宙
 /* 第五个宇宙往后，两条规矩一起来 */const rules=S=>{const u=S.uni;if(u<5)return[u];const a=(u-5)%4+1;return[a,(a+((u-5)/4|0)%3)%4+1]},has=(S,r)=>rules(S).includes(r);
 /* 越往后的宇宙越重，长得越慢，抵掉带过来的星尘。tools/uni.cjs 倒推，别手改 */const UF=/*U*/[1,0.0695,0.0107,0.00147,0.00061,0.000455,0.000382,0.0000939,0.000141]/*U*/;
 const wave=t=>Math.floor(t/20)%2?.5:4;
-const fresh=()=>({v:3,m:.03,w:.02,n:GEN.map(()=>0),b:0,t:0,taps:0,uni:0,tr:{},mo:[],du:{},ds:0,da:0,big:0,far:0,seen:0,rb:0});
+const fresh=()=>({v:3,m:.03,w:.02,n:GEN.map(()=>0),b:0,t:0,taps:0,uni:0,tr:{},mo:[],du:{},ds:0,da:0,big:0,far:0,seen:0,rb:0,mx:0,ml:[],gf:[],ac:[],k:{}});
 const lv=(S,k)=>S.tr[k]||0,dl=(S,k)=>S.du[k]||0;
 /* 把所有加成算成一张表。东西变了就 dirty(S) */
 const CH=new WeakMap(),dirty=S=>CH.delete(S);
@@ -219,7 +219,7 @@ const tBuy=(S,u)=>{if(lv(S,u.id)>=u.max||!tOk(S,u))return 0;const c=tCost(S,u);i
 const dCost=(S,u)=>Math.ceil(u.c*u.g**dl(S,u.id)),dBuy=(S,u)=>{const c=dCost(S,u);if(dl(S,u.id)>=u.max||c>S.ds)return 0;S.ds-=c;S.du[u.id]=dl(S,u.id)+1;if(u.id==="d_auto"){for(const k of["tap","auto","g1","buy"])S.tr[k]=Math.max(1,lv(S,k))}dirty(S);return 1};
 /* 大爆炸：超过太阳以后可以，越大给得越多 */
 const SUN=B.findIndex(b=>b.k==="sun"),canBang=S=>S.b>SUN,dust=S=>canBang(S)?Math.floor((1+1.2*(Math.log10(S.m)-30.2)**1.1)*calc(S).dust):0;
-const bang=S=>{const g=dust(S),keep={uni:S.uni+(S.b>=B.length?1:0),du:S.du,ds:S.ds+g,da:S.da+g,big:S.big+1,far:S.far,t:S.t,taps:S.taps,mo:S.mo,seen:S.seen,rb:S.b>=B.length?0:S.rb};const N=Object.assign(fresh(),keep);const s=dl(N,"d_start");if(s){N.m=1.2e4*1e3**(s-1);N.w=N.m;while(N.b<B.length&&N.m>=B[N.b].M)N.b++}if(dl(N,"d_auto"))N.tr={tap:1,auto:1,g1:1,buy:1};for(const k in S)delete S[k];Object.assign(S,N);dirty(S);return g};
+const bang=S=>{const g=dust(S),keep={uni:S.uni+(S.b>=B.length?1:0),du:S.du,ds:S.ds+g,da:S.da+g,big:S.big+1,far:S.far,t:S.t,taps:S.taps,mo:S.mo,seen:S.seen,mx:Math.max(S.mx||0,S.m),ml:S.ml,gf:S.gf,ac:S.ac,k:S.k,rb:S.b>=B.length?0:S.rb};const N=Object.assign(fresh(),keep);const s=dl(N,"d_start");if(s){N.m=1.2e4*1e3**(s-1);N.w=N.m;while(N.b<B.length&&N.m>=B[N.b].M)N.b++}if(dl(N,"d_auto"))N.tr={tap:1,auto:1,g1:1,buy:1};for(const k in S)delete S[k];Object.assign(S,N);dirty(S);return g};
 /* 数字怎么念 */
 const f3=x=>x>=100?x.toFixed(0):x>=10?x.toFixed(1):x.toFixed(2),big=x=>x>=1e8?f3(x/1e8)+"亿":x>=1e4?f3(x/1e4)+"万":f3(x);
 const sup=n=>String(n).replace(/./g,c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[c]||"⁻"),big0=x=>x<1e4?String(Math.floor(x)):big(x),sci=x=>{const e=Math.floor(Math.log10(x));return(x/10**e).toFixed(1)+"×10"+sup(e)};
