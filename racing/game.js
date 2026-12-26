@@ -5,16 +5,16 @@ const HR=[...Array(PX.N)].map(()=>{const h=new Horse(0);SC.add(h.g);h.g.visible=
 /* 我押的（红）和我的马（黄）头上的箭头 */
 const MARK=[0xff4a2e,0xffc531].map(c=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(128,128,g=>{g.beginPath();g.moveTo(22,34);g.lineTo(106,34);g.lineTo(64,104);g.closePath();g.lineJoin="round";g.lineWidth=20;g.strokeStyle="#2a140c";g.stroke();g.lineWidth=8;g.strokeStyle="#fff";g.stroke();g.fillStyle=css(c);g.fill()}),transparent:true,depthTest:false}));m.renderOrder=9;m.visible=false;SC.add(m);return m});
 /* ---------- 院子：首页、马厩、训练、配种都在这儿 ---------- */
-function yard(h,o={}){G.on=0;G.ph="home";G.Q=null;CROWD.set(0);WXR.set(0);if(!YARD.g.visible){YARD.on(1);camCut=1}HR.forEach(q=>q.g.visible=false);MARK.forEach(m=>m.visible=false);G.h2=o.h2||null;G.zoom=o.zoom||0;G.act=null;if(h){HM1.look({...h,silk:S.slk,rider:!!o.rider,no:-1});HM1.g.visible=true}else HM1.g.visible=false;HM2.g.visible=!!o.h2;if(o.h2)HM2.look({...o.h2,rider:0});G.yh=h;G.foal=o.foal||0}
+function yard(h,o={}){MAP.g.visible=false;G.on=0;G.ph="home";G.close=o.close||0;G.Q=null;CROWD.set(0);WXR.set(0);if(!YARD.g.visible){YARD.on(1);camCut=1}HR.forEach(q=>q.g.visible=false);MARK.forEach(m=>m.visible=false);G.h2=o.h2||null;G.zoom=o.zoom||0;G.act=null;if(h){HM1.look({...h,fit:fitOf(),rider:!!o.rider,no:-1});HM1.g.visible=true}else HM1.g.visible=false;HM2.g.visible=!!o.h2;if(o.h2)HM2.look({...o.h2,rider:0});G.yh=h;G.foal=o.foal||0}
 /* 训练的小动作：跑一圈、立起来、点头 */
 function act(k,t=1.6){G.act={k,t,T:t}}
 function yardTick(d){const O=YARD.O,a=G.act;let k="idle",x=O.x,z=O.z,ry=.95,o={};if(a){a.t-=d;const f=1-a.t/a.T;if(a.k==="run"){k="gallop";const w=f*TAU;x+=Math.sin(w)*2.1;z+=(Math.cos(w)-1)*2.1;ry=.95*0+w+Math.PI/2;if(Math.random()<d*26)dust(x,.05,z,0xc79c68,1,.5)}else if(a.k==="rear"){k="rear";o={up:Math.sin(Math.min(1,f*1.6)*Math.PI*.5)*(f>.75?(1-f)*4:1)}}else if(a.k==="eat")o={eat:Math.sin(f*Math.PI)};if(a.t<=0)G.act=null}
  const two=G.h2,s=G.foal?.62:1;HM1.g.position.set(x-(two?1.35:0),0,z);HM1.g.rotation.y=two?.75:ry;HM1.pose(k,d,.3,o);if(HM1.seat.visible)HM1.reins();if(two){HM2.g.position.set(O.x+1.5,0,O.z-.3);HM2.g.rotation.y=-.75;HM2.pose("idle",d)}HM1.g.scale.setScalar(s);
- const q=G.zoom,p=V3(O.x+Math.sin(T3*.12)*.5,lerp(1.5,1.9,q),O.z+lerp(11.0,11.4,q)),t=V3(O.x,lerp(.35,-.95,q),O.z);if(two){p.z+=1.6}cam(p,t,38,d,4);sunAt(V3(O.x,0,O.z-2))}
+ const q=G.zoom,p=V3(O.x+Math.sin(T3*.12)*.5,lerp(1.5,1.9,q),O.z+lerp(12.6,11.4,q)),t=V3(O.x,lerp(-.55,-.95,q),O.z);if(two){p.z+=1.6}if(G.close){p.set(O.x+1.6,2.5,O.z+7.0);t.set(O.x+.05,.62,O.z)}cam(p,t,38,d,4);sunAt(V3(O.x,0,O.z-2))}
 function cam(p,t,f,d,k=5){if(camCut){cP.copy(p);cT.copy(t);cF=f;camCut=0}else{const a=1-Math.exp(-k*d);cP.lerp(p,a);cT.lerp(t,a);cF+=(f-cF)*a}CAM.position.copy(cP);if(shake>0){CAM.position.x+=(Math.random()-.5)*shake*.3;CAM.position.y+=(Math.random()-.5)*shake*.3;shake=Math.max(0,shake-d*2)}CAM.lookAt(cT);if(Math.abs(CAM.fov-cF)>.01){CAM.fov=cF;CAM.updateProjectionMatrix()}}
 const dust=(x,y,z,c,k=1,a=.5)=>FX.put(x+(Math.random()-.5)*.4,y+.1,z+(Math.random()-.5)*.4,(Math.random()-.5)*1.6,.8+Math.random()*1.4,(Math.random()-.5)*1.6,c,.5*k,.7+Math.random()*.4,a,1.6,2.2);
 /* ---------- 开赛 ---------- */
-function raceStart(F){const N=F||S.next;YARD.on(0);HM1.g.visible=HM2.g.visible=false;venue(N.K.th,N.K);WXR.set(N.K.th===2?2:N.K.wx===1?1:0);G.f=F||null;G.Q=PX.race(N.L,N.seed,N.K);G.N=N;G.on=1;G.ph="gate";G.t=0;G.acc=0;G.al=0;G.sp=1;G.cd=4.6;G.end=0;G.lead=-1;G.lt=0;G.evn=0;G.slow=0;G.ff=0;G.me=F?F.me:N.L.length-1;G.pick=F?F.me:S.pend.i;G.cm=0;G.shot="";G.st=0;G.wm=0;G.gd=0;camCut=1;
+function raceStart(F){const N=F||S.next;MAP.g.visible=false;YARD.on(0);HM1.g.visible=HM2.g.visible=false;venue(N.K.th,N.K);WXR.set(N.K.th===2?2:N.K.wx===1?1:0);G.f=F||null;G.Q=PX.race(N.L,N.seed,N.K);G.N=N;G.on=1;G.ph="gate";G.t=0;G.acc=0;G.al=0;G.sp=1;G.cd=4.6;G.end=0;G.lead=-1;G.lt=0;G.evn=0;G.slow=0;G.ff=0;G.me=F?F.me:N.L.length-1;G.pick=F?F.me:S.pend.i;G.cm=0;G.shot="";G.st=0;G.wm=0;G.gd=0;camCut=1;
  HR.forEach((h,i)=>{const b=N.L[i];h.g.visible=!!b;h.g.scale.setScalar(1);if(b)h.look({...b,no:G.Q.M[i].no,rider:1})});for(const m of G.Q.M){m.ps=m.s;m.pu=m.u;m.vis=0}SCR.re();SCR.draw([],N.K);FX.clear();GATE.set(0);AU.bgmMode("race");setTimeout(()=>SF.snort(),700);if(Math.random()<.6)setTimeout(()=>G.on&&SF.neigh(.5,.9+Math.random()*.3),1500)}
 const order=()=>{const Q=G.Q,r=Q.rank;return r.concat(Q.M.filter(m=>!m.fin).sort((a,b)=>b.s-a.s).map(m=>m.i))},allIn=()=>{const Q=G.Q;return Q.rank.length>=3&&Q.M[G.pick].fin&&Q.M[G.me].fin||PX.done(Q)};
 const DUST=[0x9aa85a,0xa8805a,0xffffff,0xe8d4a4],LP=(s)=>PX.lapPos(G.N.K,s);
@@ -27,15 +27,15 @@ const _f=V3();
 /* ---------- 转播镜头：开闸 → 侧面跟 → 弯道高处 → 直道正面 → 冲线 ---------- */
 const lastBend=K=>{const L=K.L;let s=L;while(s>0&&!PX.bend(K,s))s-=2;return s};
 function shots(A,d){const Q=G.Q,K=G.N.K,L=K.L,h0=HR[A[0]],hp=HR[G.wm?G.me:G.pick],f0=h0.s/L,mid=HR[A[4]].s;let k;
- if(G.cm===1)k="mine";else if(G.end||h0.s>L+4)k=hp.s<L-3?"mine":"line";else if(h0.s>L-46)k="line";else if(h0.s>lastBend(K)+14&&f0>.5)k=L-h0.s>118?"front":"side";else if(PX.bend(K,h0.s))k="air";else if(h0.s<60)k="out";else k=((h0.s/150)|0)%2?"side":"mine";
+ if(G.cm===1)k="mine";else if(G.end||h0.s>L+4)k=hp.s<L-3?"mine":"line";else if(h0.s>L-46)k="line";else if(h0.s>lastBend(K)+14&&f0>.5)k=L-h0.s>140?"front":"side";else if(PX.bend(K,h0.s))k="air";else if(h0.s<60)k="out";else k=((h0.s/150)|0)%2?"side":"mine";
  if(k!==G.shot&&(G.st>1.3||k==="line"||!G.shot)){G.shot=k;G.st=0;camCut=1}G.st+=d*(G.sp||1);k=G.shot;
  const foc=lerp(h0.s,hp.s,hp.s>h0.s-16?.5:.25),P=(s,u,y)=>at3(LP(s),u,y);let p,t,f=48,e=6;
  if(k==="out"){p=P(foc+8.5,13,3.0);t=P(foc-4,5.0,1.9);f=52}
- else if(k==="side"){const s=foc-1.5;p=P(s+4.6,12.4,2.1);t=P(s-2.0,3.0,2.05);f=52}
+ else if(k==="side"){const s=foc-1.5;if(!PX.bend(K,s)){p=P(s+3.4,-6.4,2.75);t=P(s-1.6,5.5,2.15);f=54}else{p=P(s+4.6,12.4,2.1);t=P(s-2.0,3.0,2.05);f=52}}
  else if(k==="mine"){p=P(hp.s-6.6,hp.u+2.6,3.7);t=P(hp.s+6,hp.u*.72-.2,1.9);f=56}
  else if(k==="air"){p=P(foc-10.5,14.5,7.6);t=P(foc+2.5,3.2,1.3);f=50}
  else if(k==="front"){p=P(h0.s+12.5,7.6,2.0);t=P(h0.s-4,h0.u*.5+2.9,2.0);f=42}
- else{const s=Math.max(L-8,Math.min(L+5,h0.s*.6+L*.4));p=P(L+5.5,12.8,2.3);t=P(Math.min(L+.5,Math.max(L-26,foc-1)),3.8,2.0);f=Math.max(26,Math.min(52,52-(L-foc)*.9))}
+ else{const s=Math.max(L-8,Math.min(L+5,h0.s*.6+L*.4));p=P(L+4.6,-5.6,2.7);t=P(Math.min(L+.5,Math.max(L-26,foc-1)),4.6,2.1);f=Math.max(26,Math.min(52,52-(L-foc)*.9))}
  cam(p,t,f,d,k==="line"?5:9);sunAt(P(k==="line"?Math.min(foc,L+4):foc-3,5,0))}
 function gateCam(d){const p0=G.cd,s=0,m=HR[G.pick];const f=Math.max(0,Math.min(1,(4.6-p0)/3.4)),e=f*f*(3-2*f),P=(s,u,y)=>at3(LP(s),u,y);cam(P(15-e*3.5,lerp(0,12.5,e),lerp(1.8,2.8,e)),P(-.5,lerp(2.5,lerp(7,m.u,.5),e),1.55),lerp(34,46,e),d,20);sunAt(P(0,6,0))}
 function tickRace(d){const Q=G.Q,K=G.N.K;G.t+=d;
@@ -51,12 +51,12 @@ function tickRace(d){const Q=G.Q,K=G.N.K;G.t+=d;
  place(d);shots(A,d);UI.live(A);
  /* 押的和自己的都到了才收场（弹珠那次的教训：名次对不上） */if(!G.wm&&!G.ff&&Q.M[G.pick].fin&&Q.rank.length>=3&&!Q.M[G.me].fin)G.wm=1;
  if(!G.end&&allIn()){G.end=G.ff?.8:2;UI.live(order(),1)}if(G.end){G.end-=d;if(G.end<=0)raceEnd()}}
-function raceEnd(){G.on=0;G.ph="end";G.str=G.tg=0;CROWD.set(.2);FANU.e.value=.5;MARK.forEach(m=>m.visible=false);const Q=G.Q;while(!PX.done(Q))PX.step(Q);camCut=1;G.et=0;if(G.f){const o=cupEnd(Q,G.f);G.o=o;return UI.cupRes(o)}const o=settle(Q.rank);if(!o)return UI.home();G.o=o;UI.result(o)}
+function raceEnd(){G.on=0;G.ph="end";G.str=G.tg=0;CROWD.set(.2);FANU.e.value=.5;MARK.forEach(m=>m.visible=false);const Q=G.Q;while(!PX.done(Q))PX.step(Q);camCut=1;G.et=0;if(G.f&&G.f.p==="tour"){const o=tourEnd(Q,G.f);G.o=o;return UI.tourRes(o)}if(G.f){const o=cupEnd(Q,G.f);G.o=o;return UI.cupRes(o)}const o=settle(Q.rank);if(!o)return UI.home();G.o=o;UI.result(o)}
 /* 领奖：冠军立起来，二三名在两边 */
 function podium(d){const R=G.o.rank,L=G.N.K.L;G.et+=d;HR.forEach((h,i)=>{const r=R.indexOf(i);h.g.visible=r<3;if(r>2)return;const s=L+20+[0,-1.4,-2.0][r],u=7.5+[0,-2.7,2.7][r],p=LP(s);at3(p,u,0,h.g.position);const f=dir3(p,_f);h.g.rotation.y=Math.atan2(f.x,f.z)+[-.95,-.5,-.75][r];const w=G.et%5;h.pose(r===0&&w<2.4?"rear":r===0?"wave0":"idle",d,0,{win:1,up:Math.sin(Math.min(1,w*2.2)*1.57)*Math.min(1,(2.4-w)*3)});if(r===0&&w>=2.4)h.jock("wave");h.reins()});if(Math.random()<d*8){const v=HR[R[0]].g.position;FX.put(v.x+(Math.random()-.5)*8,6,v.z+(Math.random()-.5)*6,(Math.random()-.5),-1,(Math.random()-.5),pk([0xff4a5a,0xffd21f,0x3fc8ff,0x6fe07a,0xffffff]),.15,4,2,.6)}
  cam(at3(LP(L+30.5),9.5+Math.sin(T3*.3)*.8,2.1),at3(LP(L+20),7.6,-1.15),44,d,4);sunAt(at3(LP(L+20),7,0))}
 /* ---------- 画面循环：先约下一帧再画，出错也不会黑屏 ---------- */
 let last=0,ERR=0;const SHQ=SHARP({get:()=>PR,set:v=>{PR=v;size()},min:1.3});
-function step3(d){T3+=d;HM.TT.value=T3;FANU.t.value=T3;FX.U.uH.value=VH*PR*1.1;WXR.up();FX.up(d);if(WD&&WD.foam)WD.foam.position.z=-PX.RAD-WID-24+Math.sin(T3*.7)*1.2;if(G.on)tickRace(d);else if(G.ph==="end"&&G.o)podium(d);else yardTick(d);SKY.position.copy(CAM.position);SKY.position.y=0}
+function step3(d){T3+=d;HM.TT.value=T3;FANU.t.value=T3;FX.U.uH.value=VH*PR*1.1;WXR.up();FX.up(d);if(WD&&WD.foam)WD.foam.position.z=-PX.RAD-WID-24+Math.sin(T3*.7)*1.2;if(G.on)tickRace(d);else if(G.ph==="end"&&G.o)podium(d);else if(G.ph==="map")mapTick(d);else yardTick(d);SKY.position.copy(CAM.position);SKY.position.y=0;CAM.updateMatrixWorld();cull();if(WD&&WD.bal)WD.bal.forEach((m,i)=>{m.position.y+=Math.sin(T3*.4+i*2)*.006;m.rotation.y+=d*.03})}
 function frame(t){requestAnimationFrame(frame);const d0=(t-last)/1000||0;last=t;if(window.__stop)return;try{const a=SHQ(d0);/* 还是慢：先关影子 */if(a>.034&&SHD&&G.on){SHD=0;SUN.castShadow=false}step3(Math.min(.05,d0));R3.render(SC,CAM)}catch(e){if(ERR++<3)console.error(e)}}
 cv.addEventListener("webglcontextlost",e=>e.preventDefault());
