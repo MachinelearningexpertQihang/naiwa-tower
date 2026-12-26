@@ -149,6 +149,6 @@ for i in range(7):a=i*.9;p.cyl((math.cos(a)*.16,math.sin(a)*.16,.55),(math.cos(a
 done(p,'pail',.5)
 # ---- 观众：奶蛙模样，颜色在画面里换
 p=P();sk=lambda v:lin(0xffffff);p.ball((0,0,.50),.32,sk,(1,.86,1.25),1);p.ball((0,0,1.02),.28,0xf6d060,(1,.92,.98),2)
-for s in(-1,1):p.ball((s*.13,-.21,1.08),.10,0x7fae72,(1,.4,1),1);p.ball((s*.125,-.245,1.08),.065,0x0a0a0a,(1,.4,1),1)
+for s in(-1,1):p.ball((s*.13,-.21,1.10),.062,0x7fae72,(1,.4,1),1);p.ball((s*.13,-.232,1.10),.036,0x0a0a0a,(1,.4,1),1)
 done(p,'fan',.4,False)
 open(HERE+'/propsmesh.js','w').write('window.PROPS='+json.dumps(OUT,separators=(',',':'))+';');print(os.path.getsize(HERE+'/propsmesh.js')//1024,'KB')
