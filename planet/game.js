@@ -1,6 +1,6 @@
 /* 奶蛙星球扩张 · 主流程和界面（0.3：整套界面重做，只比多大、不比多重） */
 "use strict";
-const VER="1.1.1",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],KEY="naiwa-planet",IM=k=>window.IMG?IMG[k]:"img/"+k+".webp",pic=k=>`<img src="${IM(k)}" draggable="false" alt=""${k==="frog"||k.startsWith("i_")?' class="f"':""}>`;
+const VER="1.1.2",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],KEY="naiwa-planet",IM=k=>window.IMG?IMG[k]:"img/"+k+".webp",pic=k=>`<img src="${IM(k)}" draggable="false" alt=""${k==="frog"||k.startsWith("i_")?' class="f"':""}>`;
 /* 列表和小图标用 144 像素的小图：大图一口气解开上百张要一百多兆，手机扛不住画面就不刷新了（玩家 12-25：点开星球页以后哪儿都点不动） */const tic=k=>k==="frog"?pic(k):`<img src="${window.IMG?IMG[k]:"img/t/"+k+".webp"}" draggable="false" alt=""${k.startsWith("i_")?' class="f"':""}>`;
 let S=N.fresh();try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.m>0&&Array.isArray(o.n))S=N.load(o)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};S.k=S.k||{};const cnt=k=>{S.k=S.k||{};S.k[k]=(S.k[k]||0)+1};
@@ -85,7 +85,7 @@ function step(dt){if(!prev&&!banging){const M=N.calc(S),f=fm(),cr=1+9*M.crit;S.t
   if((sn-=dt)<0&&!V.snack&&!FV&&TAB!=="tree"){V.drop(M.sna);if(M.gold&&Math.random()<M.gold)(V.gold(),A.snack(1));else A.snack(0);sn=(8+Math.random()*5)/M.snf}const s=V.snack;if(s&&s.go)eat(s,1);if((sv+=dt)>5){sv=0;save()}}
  const h=N.H(prev??S.m);sh=Math.exp(Math.log(sh)+(Math.log(h)-Math.log(sh))*Math.min(1,dt*(prev?14:5)));if(TAB!=="tree")try{FV?V.free(sh,S.b,dt):V.frame(sh,prev?idx(prev):S.b,dt)}catch(e){console.warn("画面出错",e&&e.message);mend()}hud();live()}
 /* 先约下一帧再画，出错不停；每两秒看一眼画布是不是空了 */
-let lt=performance.now(),lid=0,lf=0,hlT=-9e9,heals=0;function loop(){const id=++lid,f=t=>{if(id!==lid)return;requestAnimationFrame(f);lf=performance.now();const dt=Math.min(.1,Math.max(0,(t-lt)/1000));lt=t;if(document.hidden)return;try{step(dt)}catch(e){console.warn("画面出错",e&&e.message);mend()}};requestAnimationFrame(f)}
+let lt=performance.now(),lid=0,lf=0,hlT=-9e9,heals=0;function loop(){const id=++lid,f=t=>{if(id!==lid)return;requestAnimationFrame(f);lf=performance.now();const dt=Math.min(.1,Math.max(0,(t-lt)/1000));lt=t;if(document.hidden)return;V.load(dt);try{step(dt)}catch(e){console.warn("画面出错",e&&e.message);mend()}};requestAnimationFrame(f)}
 const mend=()=>{const n=performance.now();if(n-hlT<2500)return;hlT=n;heals++;try{V.heal()}catch(e){}},look_=()=>{if(document.hidden)return;if(performance.now()-lf>4000)loop();else if(TAB!=="tree"&&V.blank())mend()};setInterval(look_,2000);["pageshow","focus"].forEach(k=>addEventListener(k,()=>setTimeout(look_,350)));
 addEventListener("visibilitychange",()=>{if(document.hidden)save();else setTimeout(look_,400)});addEventListener("pagehide",save);addEventListener("resize",()=>pad(1));
 /* 图只先装眼前的，后面的跟着个头慢慢装 */const pre=()=>{for(let i=Math.max(0,S.b-7);i<Math.min(N.B.length,S.b+6);i++)V.im(N.B[i].k);V.trim(k=>{const m=N.MI[k],b=N.B.findIndex(q=>q.k===k);return b<0||S.mo.includes(k)||k==="ryugu"||k==="earth"||Math.abs(b-S.b)<12||prev!=null||FV&&V.fkeep(k)})};pre();["grass","flower1","flower2","flower3","bush","tree1","tree2","town","cloud","i_cookie"].forEach(V.im);setTimeout(()=>["hill1","hill2","mount","neb0","neb1","neb2","neb3","i_star"].forEach(V.im),700);setInterval(pre,1500);
