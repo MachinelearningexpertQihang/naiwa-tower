@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
  <section class="log" id="log" hidden><div class="logIn" id="logIn"></div></section>
  <div class="zbox" id="zbox" hidden><div class="card"><img src="zanshang.jpg" alt="微信赞赏码"><h3>请作者喝杯奶茶</h3><p>在微信里打开：长按二维码识别<br>在别的地方：截图后用微信扫一扫，从相册选图</p><button class="go2" id="zX">好的</button></div></div>
  <div class="toast" id="toast"></div>
- <div class="ver">v6.3</div>
+ <div class="ver">v6.4</div>
 </div>
 <script src="vox.js"></script><script src="sx.js"></script><script src="audio.js"></script>
 <script>
@@ -98,8 +98,7 @@ const GAMES=[
  /* 奶蛙跳动：顶上单独一个标签，不混在「全部」里；toy 过审拿到链接后填 */
  {k:"jump",n:"奶蛙跳动",v:"0.3.0",nw:"新",hot:1,toy:"7dRdGsWCONE5fJ6G",q:"奶蛙跳动",cat:["jump"],go:"开始刷",gn:"上下滑 · 120 款奶蛙游戏",dt:"12-23",
   ds:"上下滑着刷游戏，滑到就能玩。B站 上的奶蛙游戏，收了 120 多款。",up:"0.3.0：刷的时候有音乐了，下一款提前装好。0.2.1：收进奶蛙数字门 2。0.2.0：120 款奶蛙游戏，滑到哪个玩哪个；双击喜欢，中间那只奶蛙随便挑一款"},
- /* 哈基米赛马：toy 过审拿到链接后填，空着走搜索 */
- {k:"racing",n:"哈基米赛马",v:"1.3.2",nw:"新游戏",hot:1,toy:"",q:"哈基米赛马",cat:["new","casual"],go:"去马场",gn:"3D 赛马 · 猜冠军 · 养马配种",dt:"12-26",
+ {k:"racing",n:"哈基米赛马",v:"1.3.2",nw:"新游戏",hot:1,toy:"CKCCeribtImF1gZV",q:"哈基米赛马",cat:["new","casual"],go:"去马场",gn:"3D 赛马 · 猜冠军 · 养马配种",dt:"12-26",
   hl:"十匹马一起冲出闸门，猜猜谁第一。再养一匹自己的马，挑只小猫当骑手，从纽约一路跑到洛杉矶。",
   ds:"3D 赛马：十张赛场，风雨雾晒照跑。养马、配种、换装，24 站横穿美国。",
   up:"1.3：骑手换成小猫，32 种随便挑，帽子上衣裤子都能搭。1.2：十张赛场，日赛、周赛、月赛各跑各的地图；五种天气会影响比赛；音乐全部换新。1.1：横穿美国 24 站，最后三站双倍积分。"},
@@ -177,8 +176,8 @@ const GAMES=[
  {k:"zhua",n:"抓奶蛙",v:"12.21.1",nw:"圣诞",hot:1,dt:"12-21",toy:"zhua-nai-wa",q:"抓奶蛙",cat:["casual"],gn:"三消 · 3D · 收集",ds:"三个一样就消除：345 种奶蛙和朋友，帮奶蛙之神找回灵魂碎片。",up:"12.21.1：圣诞限时关卡——新首领圣诞魔蛙躲在锅底，三关限时抓到 3 只就赢，不用清空锅，三关全过送闪光圣诞魔蛙。12.21：天使 vs 恶魔一局从 3 分钟缩到 2 分钟、锅小一圈；对决进度条显示正确的组数；每日签到记录马上存进 B站 账号，清缓存或换手机也不会重复领。"}];
 
 const UP_MID="411229659";
-const POOLG={k:"pool",n:"奶蛙池 · 实时",pool:1,gn:"实时 · B站 视频",ds:"视频每被播放一次，池子里就多一只奶蛙；每个硬币变成 5 只金奶蛙。"};
-const LIST=[POOLG,...GAMES];
+/* 奶蛙池：用户 12-26 21:17 叫下架 */
+const LIST=GAMES.slice();
 const $=s=>document.querySelector(s),cover=g=>`cover/${g.k}.webp`,esc=t=>String(t==null?"":t).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
 
 /* ===== 横屏：先请 B站 切横屏，不行就整块转 90° ===== */
@@ -216,7 +215,7 @@ const nwCls=n=>n==="圣诞"?"nw xmas":"nw";
 
 /* ===== 右边：选择游戏 ===== */
 const RK="naiwa-hub-recent";function recent(){try{return JSON.parse(localStorage.getItem(RK)||"[]")}catch(e){return[]}}
-let sel=1;try{const last=localStorage.getItem("naiwa-hub-sel");const i=LIST.findIndex(g=>g.k===last);if(i>=0)sel=i}catch(e){}
+let sel=0;try{const last=localStorage.getItem("naiwa-hub-sel");const i=LIST.findIndex(g=>g.k===last);if(i>=0)sel=i}catch(e){}
 /* 分区：学习专区里目前是奶蛙讲历史，以后学习类的都放 cat:["learn"] */
 const ZONES=[["all","全部"],["jump","奶蛙跳动"],["learn","学习"],["act","动作"],["card","卡牌"],["casual","休闲"]];
 let zone="all",VIS=[];const inZone=(g,z)=>(z==="all"&&g.k!=="jump")||(g.cat||[]).includes(z);
@@ -247,38 +246,19 @@ addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.p
 /* ===== 选中一个 ===== */
 function pick(i,quiet,now){sel=i;const g=LIST[i],B=$("#hBd");inView(i,now);if(!quiet)tick();try{localStorage.setItem("naiwa-hub-sel",g.k)}catch(e){}
  B.classList.remove("swap");void B.offsetWidth;B.classList.add("swap");const learn=(g.cat||[]).includes("learn");
- const tag=g.pool?'<span class="tag live">实时</span>':g.soon?'<span class="tag">即将推出</span>':learn?'<span class="tag learn">学习专区</span>':g.nw?`<span class="tag ${g.nw==="圣诞"?"xmas":""}">${g.nw==="圣诞"?"圣诞限时":esc(g.nw)}</span>`:"";
- if(g.pool){B.innerHTML=`<div class="tx">${tag}<div class="pnum" id="pN">${POOL.n==null?"—":fmtN(POOL.n)}<small>只奶蛙</small></div><p id="pS">${esc(POOL.txt||g.ds)}</p></div><div class="acts"><button class="go" id="pGo"><i></i>进奶蛙池</button><button class="go2" id="pVid">看视频</button></div>`;
-  $("#pGo").onclick=goPool;$("#pVid").onclick=goVid;POOL.shown=POOL.n||0;return}
+ const tag=g.soon?'<span class="tag">即将推出</span>':learn?'<span class="tag learn">学习专区</span>':g.nw?`<span class="tag ${g.nw==="圣诞"?"xmas":""}">${g.nw==="圣诞"?"圣诞限时":esc(g.nw)}</span>`:"";
  const H=`<div class="tx">${tag}<h1 class="${g.n.length>6?"l":""}">${esc(g.n)}</h1><p>${esc(g.ds)}</p></div>`;
  if(g.soon){B.innerHTML=H+'<div class="acts"><button class="go2" id="fo2">关注，上线告诉你</button></div>';$("#fo2").onclick=()=>$("#fo").click();return}
  B.innerHTML=H+`<div class="acts"><button class="go" id="goB"><i></i><span>${g.go||"开始玩"}</span></button><u>${esc(g.v)}</u></div>`;$("#goB").onclick=launch}
 
 /* ===== 启动游戏 ===== */
-async function launch(){const g=LIST[sel];if(!g||g.soon)return;if(g.pool)return goPool();const b=$("#goB");if(b&&b.classList.contains("ing"))return;chime();
+async function launch(){const g=LIST[sel];if(!g||g.soon)return;const b=$("#goB");if(b&&b.classList.contains("ing"))return;chime();
  try{const R=recent().filter(k=>k!==g.k);R.unshift(g.k);localStorage.setItem(RK,JSON.stringify(R.slice(0,8)))}catch(e){}
  if(b){b.classList.add("ing");b.querySelector("span").textContent="正在打开"}
  const t=window.toy||await waitToy(3000);const reset=()=>{if(b){b.classList.remove("ing");b.querySelector("span").textContent=g.go||"开始玩"}};
  if(!t||typeof t.navigate!=="function"){reset();toast("在 B站 App 里打开，就能直接进游戏");return}
  bgm.go=1;bgm();setTimeout(()=>{if(!document.hidden){bgm.go=0;bgm()}},4000);await backPortrait();await new Promise(r=>setTimeout(r,250));
  try{if(g.toy){try{await t.navigate({type:"toy",id:String(g.toy)});setTimeout(reset,1200);return}catch(e){}}await t.navigate({type:"search",id:g.q});setTimeout(reset,1200)}catch(e){reset();wantLand();toast(`没跳过去，可以在 B站 搜索「${g.q}」`)}}
-
-/* ===== 奶蛙池 · 实时 ===== */
-const POOL={bv:"BV1bcmUzXEeJ",toy:"naiwapool",n:null,shown:0,raf:0,txt:""};   // toy：奶蛙池的 Toy id
-const fmtN=n=>Math.round(n).toLocaleString("zh-CN");
-function poolShow(n){const el=$("#pN");if(!el){POOL.shown=n;return}const from=POOL.shown,t0=performance.now(),T=from?900:1400;cancelAnimationFrame(POOL.raf);
- const f=t=>{const k=Math.min(1,(t-t0)/T),e=1-Math.pow(1-k,3);POOL.shown=from+(n-from)*e;const q=$("#pN");if(q)q.firstChild.nodeValue=fmtN(POOL.shown);if(k<1)POOL.raf=requestAnimationFrame(f)};POOL.raf=requestAnimationFrame(f)}
-function poolBump(d){const el=$("#pN");if(el){const b=document.createElement("span");b.className="plus";b.textContent="+"+fmtN(d);b.style.left=(el.offsetLeft+el.offsetWidth+10)+"px";b.style.top=(el.offsetTop)+"px";$("#hBd").appendChild(b);setTimeout(()=>b.remove(),1300)}if(d>0&&LIST[sel].pool)voice(d>=5?"laugh1":"gaga")}
-async function poolPoll(){if(POOL.n!==null&&(document.hidden||!LIST[sel].pool)){setTimeout(poolPoll,3000);return}const t=window.toy||await waitToy(6000);
- if(t&&typeof t.getAuthorVideos==="function"){try{const r=await t.getAuthorVideos({videos:[{bvid:POOL.bv}]});const it=r&&r.items&&r.items[0];
-   if(it&&it.status==="ok"&&it.data){const st=it.data.stat,n=st.view+(st.coin||0)*5;POOL.txt=`播放 ${fmtN(st.view)} · 硬币 ${fmtN(st.coin||0)} ×5。视频每被播放一次多一只奶蛙。`;const s=$("#pS");if(s&&LIST[sel].pool)s.textContent=POOL.txt;
-    if(POOL.n!==null&&n>POOL.n)poolBump(n-POOL.n);POOL.n=n;poolShow(n)}}catch(e){}}
- else if(!t){POOL.txt="在 B站 里打开，看奶蛙池实时有多少只奶蛙";const s=$("#pS");if(s&&LIST[sel].pool)s.textContent=POOL.txt}
- setTimeout(poolPoll,10000)}
-async function goPool(){tick();const t=window.toy||await waitToy(3000);if(!t)return toast("要在 B站 里打开哦");await backPortrait();
- try{if(POOL.toy)await t.navigate({type:"toy",id:POOL.toy});else await t.navigate({type:"search",id:"奶蛙池"})}catch(err){wantLand();toast("没跳过去，可以在 B站 搜「奶蛙池」")}}
-async function goVid(){tick();const t=window.toy||await waitToy(3000);if(!t)return toast("要在 B站 里打开哦");await backPortrait();try{await t.navigate({type:"video",id:POOL.bv})}catch(err){wantLand();toast("没跳过去")}}
-setTimeout(poolPoll,300);
 
 /* ===== 更新日志 ===== */
 const LOGL=GAMES.map((g,i)=>[g,i]).filter(([g])=>g.up&&g.dt).sort((a,b)=>a[0].dt<b[0].dt?1:a[0].dt>b[0].dt?-1:a[1]-b[1]);
