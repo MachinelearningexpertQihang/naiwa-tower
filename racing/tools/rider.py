@@ -88,7 +88,7 @@ def h_crown():
         return d
     return[(2,d),(2,rim),(0,gem),(2,tip)]
 # ---- 上衣：领口开在肩膀上，头和脖子整个露出来（12-26 用户嫌骑手怪：领子卡到下巴，头成了一颗球）
-NK=lambda P:1.392-.10*P[...,2]+.72*np.maximum(np.abs(P[...,0])-.135,0)   # 领口线，horse.js 的 fmat 里抄了一份
+NK=lambda P:1.490-.16*P[...,2]+.30*np.maximum(np.abs(P[...,0])-.16,0)   # 领口线，horse.js 的 fmat 里抄了一份
 ND=lambda P:P[...,1]-NK(P)
 def reg(P,hem=.90,nk=0,wr=.800):
     x=np.abs(P[...,0]);y=P[...,1];return np.maximum(np.maximum(.15-x,x-wr),ND(P)) if MODE=='A' else np.maximum(hem-y,ND(P)-nk)
@@ -107,8 +107,8 @@ def t_west():
     vest=lambda P:shl(P,.036+.4*fold(P),.010,np.maximum(np.maximum(.965-P[...,1],ND(P)-.005),np.maximum(x(P)-.40+.45*np.clip(P[...,1]-1.30,0,1),np.where(P[...,2]>.0,.075+.32*np.clip(P[...,1]-1.02,0,1)*.8-x(P),-1))))
     fringe=lambda P:shl(P,.044,.008,np.maximum(np.maximum(np.abs(P[...,1]-1.165)-.055,x(P)-.415),np.where(P[...,2]>0,.12-x(P),-1))+np.where(P[...,1]<1.19,.010*(np.sin(P[...,0]*150)*np.sin(P[...,2]*150)>.1),0))
     def scarf(P):y=P[...,1];return smax(np.abs(F.sdf(P)-.034-.006*np.sin(y*80+P[...,0]*30))-.014,np.maximum(np.maximum(-.020-ND(P),ND(P)-.075),-9),.01)
-    tri=lambda P:smax(np.abs(sdf(P)-.050)-.008,np.maximum(np.where(P[...,2]>0,-1,9),np.maximum(x(P)-.80*(P[...,1]-1.145),ND(P)-.02)),.008)
-    knot=lambda P:ell(P,(0,1.385,.385),(.044,.034,.032))
+    tri=lambda P:smax(np.abs(sdf(P)-.050)-.008,np.maximum(np.where(P[...,2]>0,-1,9),np.maximum(x(P)-.72*(P[...,1]-1.185),ND(P)-.02)),.008)
+    knot=lambda P:ell(P,(0,1.462,.335),(.044,.034,.032))
     return[(3,lambda P:shl(P,.014+fold(P),.009,reg(P,.885,0,.79))),(4,vest),(7,fringe),(0,scarf),(0,tri),(0,knot),(3,lambda P:cuff(P,.755,.803,.020)),(2,lambda P:btn(P,(1.02,1.12,1.22),.013,.0)),(4,lambda P:shl(P,.030,.010,np.maximum(np.abs(P[...,1]-.895)-.026,x(P)-.52))),(2,lambda P:smax(np.sqrt(np.maximum(np.abs(P[...,0])-.040,0)**2+np.maximum(np.abs(P[...,1]-.895)-.020,0)**2)-.016,np.maximum(np.abs(sdf(P)-.044)-.010,-P[...,2]),.004))]
 def t_armor():
     x=lambda P:np.abs(P[...,0])
@@ -124,7 +124,7 @@ def t_tux():
     x=lambda P:np.abs(P[...,0]);v=lambda P:.50*np.clip(P[...,1]-1.00,0,1)
     coat=lambda P:shl(P,.026+.5*fold(P),.010,(np.maximum(np.maximum(.15-x(P),x(P)-.775),ND(P)) if MODE=='A' else np.maximum(np.maximum(np.where(P[...,2]>0,.885,.80)-P[...,1],ND(P)),np.where(P[...,2]>0,v(P)-x(P),-1))))
     lap=lambda P:shl(P,.046,.008,np.maximum(np.maximum(1.015-P[...,1],ND(P)-.004),np.maximum(np.where(P[...,2]>0,-1,9),np.maximum(v(P)-.004-x(P),x(P)-v(P)-.105*np.sin(np.clip((P[...,1]-1.00)/.42,0,1)*3.14)**.6))))
-    bow=lambda P:np.minimum(np.minimum(ell(P,(.066,1.372,.372),(.064,.042,.026)),ell(P,(-.066,1.372,.372),(.064,.042,.026))),ell(P,(0,1.372,.382),(.022,.026,.028)))
+    bow=lambda P:np.minimum(np.minimum(ell(P,(.066,1.455,.318),(.064,.042,.026)),ell(P,(-.066,1.455,.318),(.064,.042,.026))),ell(P,(0,1.455,.328),(.022,.026,.028)))
     return[(3,lambda P:shl(P,.012,.008,reg(P,.885,0,.80))),(0,coat),(1,lap),(4,bow),(3,lambda P:collar(P,-.035,.030,.026,.03)),(3,lambda P:cuff(P,.770,.806,.018)),(2,lambda P:np.minimum(btn(P,(.955,1.02),.014,.055),btn(P,(.955,1.02),.014,-.055))),(4,lambda P:btn(P,(1.10,1.19,1.28),.010))]
 def t_puff():
     def q(P):x=np.abs(P[...,0]);t=(x-.42)*1.25 if MODE=='A' else 1.5-P[...,1];return .014+.030*np.abs(np.sin(t*24))**.55
@@ -132,11 +132,11 @@ def t_puff():
 # ---- 裤子 + 靴子
 def lg(P,a,b):return np.maximum(np.maximum(a-P[...,1],P[...,1]-b),np.abs(P[...,0])-.52)
 wr=lambda P:.0025*np.sin(P[...,1]*90+P[...,2]*40)*np.exp(-((P[...,1]-.50)/.08)**2)
-p_all=lambda:[(0,lambda P:shl(P,.012+wr(P),.009,lg(P,.335,.905))),(1,lambda P:shl(P,.018,.010,lg(P,-1,.375))),(2,lambda P:shl(P,.027,.009,lg(P,.352,.392))),(3,lambda P:shl(P,.030,.012,lg(P,-.02,.022)))]
+p_all=lambda:[(0,lambda P:shl(P,.012+wr(P)-.017*np.clip((P[...,1]-.86)/.06,0,1),.009,lg(P,.335,1.02))),(1,lambda P:shl(P,.018,.010,lg(P,-1,.375))),(2,lambda P:shl(P,.027,.009,lg(P,.352,.392))),(3,lambda P:shl(P,.030,.012,lg(P,-.02,.022)))]
 ITEMS={'h_helmet':h_helmet(),'h_cowboy':h_cowboy(),'h_top':h_top(),'h_straw':h_straw(),'h_santa':h_santa(),'h_knight':h_knight(),'h_crown':h_crown(),'t_silk':t_silk(),'t_west':t_west(),'t_armor':t_armor(),'t_tux':t_tux(),'t_puff':t_puff(),'p_all':p_all()}
 # 哪几块要带袖子：TA 身子袖子各一份，A 只有袖子
 ARM={'t_silk':{0:'TA',2:'A'},'t_west':{0:'TA',6:'A'},'t_armor':{0:'TA',3:'A',4:'A',6:'A'},'t_tux':{0:'TA',1:'TA',5:'A'},'t_puff':{0:'TA',2:'A'}}
-BX={'h':((-.52,1.52,-.62),(.56,2.50,.56)),'t':((-.90,.74,-.62),(.90,1.66,.62)),'p':((-.56,-.08,-.60),(.56,.96,.60))}
+BX={'h':((-.52,1.52,-.62),(.56,2.50,.56)),'t':((-.90,.74,-.62),(.90,1.66,.62)),'p':((-.56,-.08,-.60),(.56,1.08,.60))}
 def grid(f,lo,hi,h,m=4):
     n=[int(np.ceil((b-a)/h/m))*m+1 for a,b in zip(lo,hi)];C=[np.arange(0,k,m) for k in n];G=np.stack(np.meshgrid(*C,indexing='ij'),-1);Dc=np.asarray(f(G*h+np.array(lo)),np.float32);D=zoom(Dc,[k/len(c) for k,c in zip(n,C)],order=1,mode='nearest').astype(np.float32);near=np.argwhere(np.abs(D)<h*m*1.7)
     for i in range(0,len(near),200000):q=near[i:i+200000];D[q[:,0],q[:,1],q[:,2]]=f(q*h+np.array(lo))

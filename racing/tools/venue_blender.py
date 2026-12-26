@@ -369,7 +369,7 @@ def v_bowl():     # 对面的环形看台，一段 24 米，坐满人
     [p.cyl((x,15.2,9),(x,3.0,14.8),.12,W,n=6) for x in(-L/2+.2,0,L/2-.2)];[(p.cyl((x,2.9,14.9),(x,2.9,17.6),.05,W,n=5),p.poly([(x,2.9,17.6),(x+1.7,2.9,17.2),(x,2.9,16.7)],[RED,GOLD][int(x)%2],1)) for x in(-9,-3,3,9)];done(p,'v_bowl',2.4,size=60)
 @job
 def v_fanlo():   # 远处的观众：几十个面就够
-    p=P();p.lathe([(.27,0),(.33,.30),(.28,.62),(.20,.85)],7,W);p.lathe([(.20,.87),(.235,1.0),(.22,1.20),(.12,1.33),(.0,1.36)],7,0xf4cc58);[p.poly([(s*.085+dx*.05,-.225,1.16+dz*.05) for dx,dz in((-1,0),(0,-1),(1,0),(0,1))],0x1a1a14) for s in(-1,1)];done(p,'v_fanlo',.35,False)
+    p=P();p.lathe([(.27,0),(.33,.30),(.28,.62),(.20,.85)],7,W);p.lathe([(.20,.87),(.235,1.0),(.22,1.20),(.12,1.33),(.0,1.36)],7,0xf4cc58);[p.poly([(s*.088+.027*cs(a*T/6),-.232,1.15+.030*sn(a*T/6)) for a in range(5,-1,-1)],0x1a1a14) for s in(-1,1)];done(p,'v_fanlo',.35,False)
 for n,f in JOB.items():
     if ONLY and n not in ONLY:continue
     random.seed(sum(map(ord,n)));f()
