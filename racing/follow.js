@@ -111,5 +111,5 @@
   ask().then(function(r){if(over)return;clearTimeout(tm);judge(r)})}
  if(!pass){var n0=0,iv=setInterval(function(){if(T()){clearInterval(iv);setTimeout(ask,600)}else if(++n0>40)clearInterval(iv)},250)}
  document.addEventListener("visibilitychange",function(){if(!document.hidden&&box)setTimeout(function(){again(false)},700)});
- window.FOLLOW_GATE=gate;/* 已经过门了没有：游戏拿来判断，别放行后又回门口（讲历史 12-24 死循环） */window.FOLLOW_OK=function(){return pass||sess||!T()};
+ window.TRI_LOOK=function(){return Promise.all([fol(),tri()])};window.FOLLOW_GATE=gate;/* 已经过门了没有：游戏拿来判断，别放行后又回门口（讲历史 12-24 死循环） */window.FOLLOW_OK=function(){return pass||sess||!T()};
 })();

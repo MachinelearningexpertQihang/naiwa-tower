@@ -2,7 +2,7 @@
    合成音效 + 奶蛙语音（vox.js 里的 mp3：笑声、「安迪」） */
 const pick=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 /* ---------- 声音：合成音效 + 奶蛙语音（vox.js 里的 mp3） ---------- */
-const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwmarble-mute")}catch(e){return false}})(),
+const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwracing-mute")}catch(e){return false}})(),
  unlock(){if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume();return}try{this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=.8;this.master.connect(this.ctx.destination);this.sfx=this.ctx.createGain();this.sfx.gain.value=this.sfxVol;this.sfx.connect(this.master);setTimeout(()=>this.smpLoad(),0);this.loadVox()}catch(e){}},
  loadVox(){const V=window.__PV||{};for(const k in V){try{const b=Uint8Array.from(atob(V[k]),c=>c.charCodeAt(0)).buffer;this.ctx.decodeAudioData(b,d=>{this.bufs[k]=d},()=>{})}catch(e){}}},
  ok(){return this.ctx&&!this.mute},
@@ -11,8 +11,8 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwmarble
  /* ---------- 背景音乐：合成的 lo-fi 小店循环（84 BPM） ---------- */
  bgOn:false,bgMode:"hall",
  /* 音量：音乐、音效分开（设置里调，存在本机） */
- ...(()=>{let v={m:.42,s:.85};try{Object.assign(v,JSON.parse(localStorage.getItem("nwmarble-vol")||"{}"))}catch(e){}return{bgVol:v.m,sfxVol:v.s}})(),
- setVol(m,s){if(m!=null)this.bgVol=m;if(s!=null)this.sfxVol=s;try{localStorage.setItem("nwmarble-vol",JSON.stringify({m:this.bgVol,s:this.sfxVol}))}catch(e){}if(this.ctx){if(this.bg)this.bg.gain.setTargetAtTime(this.mute?0:this.bgVol,this.ctx.currentTime,.1);if(this.sfx)this.sfx.gain.setTargetAtTime(this.sfxVol,this.ctx.currentTime,.05)}},
+ ...(()=>{let v={m:.42,s:.85};try{Object.assign(v,JSON.parse(localStorage.getItem("nwracing-vol")||"{}"))}catch(e){}return{bgVol:v.m,sfxVol:v.s}})(),
+ setVol(m,s){if(m!=null)this.bgVol=m;if(s!=null)this.sfxVol=s;try{localStorage.setItem("nwracing-vol",JSON.stringify({m:this.bgVol,s:this.sfxVol}))}catch(e){}if(this.ctx){if(this.bg)this.bg.gain.setTargetAtTime(this.mute?0:this.bgVol,this.ctx.currentTime,.1);if(this.sfx)this.sfx.gain.setTargetAtTime(this.sfxVol,this.ctx.currentTime,.05)}},
  /* 切换曲子：shop 小店 lo-fi / duel 对战 */
  /* 曲目：店铺三首轮换（圣诞期间多一首铃儿响叮当），拆包、交易所、擂台大厅、对战、擂主战各一首 */
  /* 2.3 对战曲的主旋律：两个轻微跑调的锯齿波 + 方波低八度，低通滤波，颤音 + 老磁带那样的慢摇晃 */
@@ -73,7 +73,7 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwmarble
     this.bgStep++;this.bgT+=spb;if(this.bgStep>=256)this.shopNext()}this.bgTimer=setTimeout(tick,90)};tick()},
  bgmStop(){this.bgOn=false;clearTimeout(this.bgTimer);if(this.bg)this.bg.gain.setTargetAtTime(0,this.ctx.currentTime,.3)},
  duck(sec=2){if(!this.bg)return;const c=this.ctx,g=this.bg.gain;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(.04,c.currentTime,.05);g.setTargetAtTime(this.mute?0:this.bgVol,c.currentTime+sec,.6)},
- setMute(m){this.mute=m;try{localStorage.setItem("nwmarble-mute",m?"1":"")}catch(e){}if(this.bg)this.bg.gain.setTargetAtTime(m?0:this.bgVol,this.ctx.currentTime,.1)},
+ setMute(m){this.mute=m;try{localStorage.setItem("nwracing-mute",m?"1":"")}catch(e){}if(this.bg)this.bg.gain.setTargetAtTime(m?0:this.bgVol,this.ctx.currentTime,.1)},
  /* ---------- 采样引擎（做法和奶蛙之塔一样） ----------
    采样每种有多个变体轮着放，音高微微浮动；同一个声音 30 毫秒内最多叠两层；带一点小混响；
    乐器采样按 MIDI 音高弹（就近取样再变速） */
@@ -101,11 +101,11 @@ const AU={ctx:null,bufs:{},mute:(()=>{try{return!!localStorage.getItem("nwmarble
 /* ---------- 曲库（8 步一小节；旋律里 0 休止、-1 延长） ---------- */
 AU.SONGS={
  /* 奶蛙弹珠赛跑：大厅，钢鼓 + 拨弦，轻快 */
- hall:{bpm:118,sw:.06,ch:[[60,64,67],[57,60,64],[53,57,60],[55,59,62],[60,64,67],[52,55,59],[53,57,60],[55,59,62]],bs:[36,33,41,43,36,40,41,43],bp:[0,null,7,null,12,null,7,null],bd:1.1,bv:.16,ci:"pizzicato_strings",cp:[2,3,6],cd:.5,cv:.2,mi:"steel_drums",mv:.3,mi2:"vibraphone",mo2:0,mv2:.36,
-  mel:[[67,0,72,0,76,-1,74,72],[69,-1,72,0,76,0,0,0],[77,0,76,0,72,-1,69,72],[74,-1,-1,0,71,72,74,0],[79,0,76,0,72,-1,74,76],[71,-1,74,0,79,0,76,0],[77,76,72,0,69,0,72,74],[71,-1,74,-1,67,0,0,0]],dr:{k:"x..x..x.",s:"..x...x.",h:"xoxoxoxo",w:"x..x..x."}},
- /* 比赛：E 小调快跑，定音鼓推着走，小号吹主题 */
- race:{bpm:158,ch:[[52,55,59,64],[48,52,55,60],[50,54,57,62],[47,51,54,59],[52,55,59,64],[55,59,62,67],[48,52,55,60],[47,51,54,59]],bs:[40,36,38,35,40,43,36,35],bp:[0,0,12,0,0,12,0,7],bd:.75,bv:.17,pad:"string_ensemble_1",pv:.1,ci:"pizzicato_strings",cp:[0,2,3,6],cd:.45,cv:.18,mi:"trumpet",mv:.3,mi2:"string_ensemble_1",mo2:12,mv2:.2,tp:"x..x..x.",
-  mel:[[76,-1,0,71,76,-1,79,-1],[79,-1,76,-1,72,-1,0,0],[74,-1,0,69,74,-1,78,-1],[75,-1,-1,-1,71,0,71,0],[76,-1,79,-1,83,-1,-1,81],[79,-1,-1,74,0,74,76,79],[79,-1,76,-1,72,-1,74,76],[75,-1,-1,-1,78,-1,83,-1]],dr:{k:"x.x.x.x.",s:"..x...xo",h:"xxxxxxxx"}},
+ hall:{bpm:104,sw:.10,ch:[[55,59,62],[52,55,59],[60,64,67],[54,57,62],[55,59,62],[59,62,66],[60,64,69],[54,57,62]],bs:[31,40,36,38,31,35,33,38],bp:[0,null,null,7,null,null,12,null],bd:1.4,bv:.15,ci:"orchestral_harp",cp:[0,2,3,5,6],cd:1.1,cv:.13,mi:"marimba",mv:.40,mi2:"vibraphone",mo2:0,mv2:.34,
+  mel:[[74,-1,0,71,74,-1,79,-1],[76,-1,74,71,67,-1,0,0],[72,-1,0,76,79,-1,76,72],[74,-1,-1,-1,69,71,72,0],[74,-1,0,71,74,-1,83,-1],[78,-1,0,74,71,-1,74,78],[76,-1,79,-1,76,72,69,72],[74,-1,-1,-1,0,0,62,66]],dr:{k:"x.....x.",s:"....o...",h:"........",w:"x.xx..x."}},
+ /* 比赛：A 小调，马蹄「哒哒哒」的节奏，定音鼓和小号 */
+ race:{bpm:172,ch:[[57,60,64,69],[53,57,60,65],[55,59,62,67],[52,56,59,64],[57,60,64,69],[60,64,67,72],[53,57,60,65],[52,56,59,64]],bs:[33,41,43,40,33,36,41,40],bp:[0,null,0,0,12,null,0,7],bd:.8,bv:.18,pad:"string_ensemble_1",pv:.10,ci:"pizzicato_strings",cp:[0,2,3,4,6,7],cd:.4,cv:.15,mi:"trumpet",mv:.30,mi2:"string_ensemble_1",mo2:0,mv2:.30,tp:"x.xx....",
+  mel:[[69,-1,69,69,76,-1,-1,74],[72,-1,69,-1,65,-1,0,0],[67,-1,67,67,74,-1,-1,72],[71,-1,68,-1,64,-1,0,0],[69,-1,72,-1,76,-1,81,-1],[79,-1,-1,76,72,-1,76,79],[77,-1,-1,76,74,-1,72,-1],[71,-1,-1,-1,76,-1,0,0]],dr:{k:"x.xxx.xx",s:"..x...x.",h:"xoxxxoxx"}},
  /* 爵士小店：颤音琴 + 电钢琴，摇摆 */
  jazz:{bpm:96,sw:.3,ch:[[53,57,60,64],[54,57,60,62],[55,58,62,65],[52,55,58,60],[55,57,60,64],[54,57,60,62],[55,58,62,65],[53,57,60,62]],bs:[29,26,31,24,33,26,31,24],
   bp:[0,null,4,null,7,null,9,null],bd:1.8,bv:.15,ci:"electric_piano_1",cp:[1,5],cd:1.2,cv:.16,mi:"vibraphone",mv:.4,mi2:"electric_piano_1",mo2:0,mv2:.34,

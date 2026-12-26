@@ -1,0 +1,6 @@
+/* 运气占比。node tools/luck.cjs   第 1 行：最强神马（全 100、喜欢场地、心情满）打九匹最弱的；第 2 行：高一个级别；第 3 行：平常联赛
+   运气占比 = 名次波动 ÷（名次波动 + 平均名次偏离中间的平方），跟弹珠一个量法。必须 ≥30%，最强胜率 ≤70% */
+const PX=require('../sim.js');const mk=(a,o={})=>({sp:a,st:a,ac:a,cn:a,gr:9,md:2,sty:Math.random()*4|0,...o});let bad=0;
+for(const[n,me,av,sp]of[['最强神马 对 最弱九匹',o=>mk(100,{gr:o.gr,md:4}),10,0],['高一级',o=>mk(70,{gr:9}),55,12],['普通联赛',o=>mk(50),50,18]]){for(const d of PX.DST){const R=[],mx=[];let tm=0,ld=0,kk=1000;for(let k=0;k<kk;k++){const K=PX.track(k*77+5);K.d=d;K.L=d*.7;const L=[...Array(9)].map(()=>{const o=mk(av);for(const q of PX.AK)o[q]=Math.max(3,av+(Math.random()-.5)*sp);return o});L.push(me(K));const Q=PX.run(L,k*911+3,K);R.push(Q.rank.indexOf(9)+1);tm+=Q.M[Q.rank[0]].fin;mx.push(Q.M[Q.rank[1]].fin-Q.M[Q.rank[0]].fin);ld+=Q.M[Q.rank[9]].fin-Q.M[Q.rank[0]].fin}
+ const a=R.reduce((x,y)=>x+y)/kk,v=R.reduce((x,y)=>x+(y-a)**2,0)/kk,lk=v/(v+(a-5.5)**2),w=R.filter(x=>x===1).length/kk;if(lk<.3||w>.7)bad++;mx.sort((x,y)=>x-y);console.log(n,d+'米','夺冠',(w*100).toFixed(0)+'%','前三',(R.filter(x=>x<4).length/kk*100).toFixed(0)+'%','平均第',a.toFixed(2),'运气占',(lk*100).toFixed(0)+'%','｜用时',(tm/kk).toFixed(1),'秒 牌上',PX.clock(tm/kk).toFixed(1),'冠亚差',mx[kk/2|0].toFixed(2),'头尾差',(ld/kk).toFixed(1))}}
+console.log(bad?'不合格 '+bad:'合格');process.exit(bad?1:0);
