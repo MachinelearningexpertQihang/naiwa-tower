@@ -38,7 +38,7 @@ def h_helmet():
         x,h,w=fr(P);b=dome(P,(.232,.246,.246));q=np.sqrt((np.maximum(np.abs(np.abs(x)-.062)-.030,0)/1.)**2+(np.maximum(np.abs(h-.074)-.014,0))**2)-(.030 if not lens else .021);return smax(np.abs(b-(.016 if not lens else .024))-(.014 if not lens else .010),np.maximum(q,.05-w),.006)
     seam=lambda P:smax(np.abs(dome(P,(.232,.246,.246))-.003)-.004,np.maximum(np.minimum(np.abs(P[...,0]),np.minimum(np.abs(P[...,0]*.5+(P[...,2]-.05)*.866),np.abs(P[...,0]*.5-(P[...,2]-.05)*.866)))-.006,-fr(P)[1]),.003)
     chin=lambda P:smax(np.abs(sdf(P)-.006)-.006,np.maximum(np.abs((P[...,2]-.02)+(P[...,1]-1.66)*.55)-.011,np.maximum(fr(P)[1]-.01,1.60-P[...,1])),.004)
-    return[(0,d),(1,peak),(1,trim),(1,btn),(4,strap),(4,lambda P:gog(P,0)),(5,lambda P:gog(P,1)),(1,seam),(4,chin)]
+    return[(0,d),(1,peak),(1,trim),(1,btn),(4,strap),(4,lambda P:gog(P,0)),(5,lambda P:gog(P,1)),(1,seam)]
 def brim(P,rx,rz,th,curl,off=0,droop=0):
     x,h,w=fr(P);w=w-off;r=np.sqrt((x/rx)**2+(w/rz)**2);z=curl*np.clip(np.abs(x)-.16,0,1)**1.6-droop*np.clip(np.abs(w)-.18,0,1)**1.4;return smax(np.abs(h-.010-z)-th,(r-1)*min(rx,rz),.008)
 def h_cowboy():
@@ -87,46 +87,48 @@ def h_crown():
         for i in range(8):a=i/8*6.283;d=np.minimum(d,ell(P,tuple(O-FW*.176+UP*.156+np.array([np.sin(a)*.240,0,0])+FW*np.cos(a)*.240),(.017,.017,.017)))
         return d
     return[(2,d),(2,rim),(0,gem),(2,tip)]
-# ---- 上衣
-def reg(P,hem=.90,nk=1.545,wr=.800):
-    x=np.abs(P[...,0]);y=P[...,1];return np.maximum(.15-x,x-wr) if MODE=='A' else np.maximum(hem-y,y-nk)
+# ---- 上衣：领口开在肩膀上，头和脖子整个露出来（12-26 用户嫌骑手怪：领子卡到下巴，头成了一颗球）
+NK=lambda P:1.392-.10*P[...,2]+.72*np.maximum(np.abs(P[...,0])-.135,0)   # 领口线，horse.js 的 fmat 里抄了一份
+ND=lambda P:P[...,1]-NK(P)
+def reg(P,hem=.90,nk=0,wr=.800):
+    x=np.abs(P[...,0]);y=P[...,1];return np.maximum(np.maximum(.15-x,x-wr),ND(P)) if MODE=='A' else np.maximum(hem-y,ND(P)-nk)
 def shl(P,lift,th,rg,k=.010):return smax(np.abs(sdf(P)-lift)-th,rg,k)
 def fold(P,a=.006):
     x=np.abs(P[...,0]);y=P[...,1];z=P[...,2];arm=np.exp(-((x-.55)/.10)**2);wa=np.exp(-((y-.95)/.09)**2)*(x<.5);sh=np.exp(-((x-.36)/.07)**2)
     return a*(arm*np.sin(x*88+z*26)+.9*wa*np.sin(x*40+z*36+y*22)+.8*sh*np.sin(y*46+x*52+z*12))
-collar=lambda P,lo,hi,lift,gap=0:smax(np.abs(sdf(P)-lift)-.009,np.maximum(np.maximum(lo-P[...,1]-.10*P[...,2],P[...,1]+.10*P[...,2]-hi),np.where(P[...,2]>0,gap-np.abs(P[...,0]),-1)),.007)
+collar=lambda P,lo,hi,lift,gap=0:smax(np.abs(F.sdf(P)-lift)-.009,np.maximum(np.maximum(lo-ND(P),ND(P)-hi),np.where(P[...,2]>0,gap-np.abs(P[...,0]),-1)),.007)
 cuff=lambda P,a,b,lift:shl(P,lift,.009,np.maximum(a-np.abs(P[...,0]),np.abs(P[...,0])-b),.007)
 btn=lambda P,ys,r=.016,x=0:np.min([np.where(P[...,2]>0,np.sqrt((P[...,0]-x)**2+(P[...,1]-y)**2+(np.maximum(np.abs(sdf(P)-.034)-.004,0))**2)-r,9) for y in ys],0)
 def t_silk():
-    return[(0,lambda P:shl(P,.018+fold(P,.007),.010,reg(P,.885,1.53,.775))),(1,lambda P:collar(P,1.495,1.565,.026,.016)),(1,lambda P:cuff(P,.762,.803,.022)),
-     (3,lambda P:smax(np.abs(sdf(P)-.034)-.006,np.maximum(np.maximum(np.abs(P[...,0])-.055+.25*np.clip(1.47-P[...,1],0,1),1.355-P[...,1]),np.maximum(P[...,1]-1.525,-P[...,2])),.006)),(1,lambda P:shl(P,.026,.009,np.maximum(np.abs(P[...,1]-.905)-.026,np.abs(P[...,0])-.52)))]
+    return[(0,lambda P:shl(P,.018+fold(P,.007),.010,reg(P,1.005,0,.775))),(1,lambda P:collar(P,-.040,.022,.028,.0)),(1,lambda P:cuff(P,.762,.803,.022)),
+     (3,lambda P:smax(np.abs(sdf(P)-.034)-.006,np.maximum(np.maximum(np.abs(P[...,0])-.046,1.01-P[...,1]),np.maximum(ND(P)+.03,-P[...,2])),.006)),(1,lambda P:shl(P,.026,.009,np.maximum(np.abs(P[...,1]-1.020)-.026,np.abs(P[...,0])-.52)))]
 def t_west():
     x=lambda P:np.abs(P[...,0])
-    vest=lambda P:shl(P,.036+.4*fold(P),.010,np.maximum(np.maximum(.875-P[...,1],P[...,1]-1.50),np.maximum(x(P)-.40+.45*np.clip(P[...,1]-1.30,0,1),np.where(P[...,2]>.0,.075+.32*np.clip(P[...,1]-1.02,0,1)*.8-x(P),-1))))
+    vest=lambda P:shl(P,.036+.4*fold(P),.010,np.maximum(np.maximum(.965-P[...,1],ND(P)-.005),np.maximum(x(P)-.40+.45*np.clip(P[...,1]-1.30,0,1),np.where(P[...,2]>.0,.075+.32*np.clip(P[...,1]-1.02,0,1)*.8-x(P),-1))))
     fringe=lambda P:shl(P,.044,.008,np.maximum(np.maximum(np.abs(P[...,1]-1.165)-.055,x(P)-.415),np.where(P[...,2]>0,.12-x(P),-1))+np.where(P[...,1]<1.19,.010*(np.sin(P[...,0]*150)*np.sin(P[...,2]*150)>.1),0))
-    def scarf(P):y=P[...,1];return smax(np.abs(sdf(P)-.034-.006*np.sin(y*80+P[...,0]*30))-.014,np.maximum(np.maximum(1.475-y,y-1.56),-9),.01)
-    tri=lambda P:smax(np.abs(sdf(P)-.050)-.008,np.maximum(np.where(P[...,2]>0,-1,9),np.maximum(x(P)-.62*(P[...,1]-1.245),P[...,1]-1.50)),.008)
-    knot=lambda P:ell(P,(0,1.500,.335),(.040,.032,.030))
-    return[(3,lambda P:shl(P,.014+fold(P),.009,reg(P,.885,1.53,.79))),(4,vest),(7,fringe),(0,scarf),(0,tri),(0,knot),(3,lambda P:cuff(P,.755,.803,.020)),(2,lambda P:btn(P,(1.02,1.12,1.22),.013,.0)),(4,lambda P:shl(P,.030,.010,np.maximum(np.abs(P[...,1]-.895)-.026,x(P)-.52))),(2,lambda P:smax(np.sqrt(np.maximum(np.abs(P[...,0])-.040,0)**2+np.maximum(np.abs(P[...,1]-.895)-.020,0)**2)-.016,np.maximum(np.abs(sdf(P)-.044)-.010,-P[...,2]),.004))]
+    def scarf(P):y=P[...,1];return smax(np.abs(F.sdf(P)-.034-.006*np.sin(y*80+P[...,0]*30))-.014,np.maximum(np.maximum(-.020-ND(P),ND(P)-.075),-9),.01)
+    tri=lambda P:smax(np.abs(sdf(P)-.050)-.008,np.maximum(np.where(P[...,2]>0,-1,9),np.maximum(x(P)-.80*(P[...,1]-1.145),ND(P)-.02)),.008)
+    knot=lambda P:ell(P,(0,1.385,.385),(.044,.034,.032))
+    return[(3,lambda P:shl(P,.014+fold(P),.009,reg(P,.885,0,.79))),(4,vest),(7,fringe),(0,scarf),(0,tri),(0,knot),(3,lambda P:cuff(P,.755,.803,.020)),(2,lambda P:btn(P,(1.02,1.12,1.22),.013,.0)),(4,lambda P:shl(P,.030,.010,np.maximum(np.abs(P[...,1]-.895)-.026,x(P)-.52))),(2,lambda P:smax(np.sqrt(np.maximum(np.abs(P[...,0])-.040,0)**2+np.maximum(np.abs(P[...,1]-.895)-.020,0)**2)-.016,np.maximum(np.abs(sdf(P)-.044)-.010,-P[...,2]),.004))]
 def t_armor():
     x=lambda P:np.abs(P[...,0])
-    ch=lambda P:shl(P,.034+.030*np.exp(-(P[...,0]/.05)**2)*(P[...,2]>0)*np.clip((P[...,1]-.95)*3,0,1),.011,np.maximum(np.maximum(.985-P[...,1],P[...,1]-1.49),x(P)-.375))
+    ch=lambda P:shl(P,.034+.030*np.exp(-(P[...,0]/.05)**2)*(P[...,2]>0)*np.clip((P[...,1]-.95)*3,0,1),.011,np.maximum(np.maximum(.985-P[...,1],ND(P)-.004),x(P)-.375))
     fl=lambda P:np.min([shl(P,.040+.010*i,.009,np.maximum(np.abs(P[...,1]-(.972-.048*i))-.030,x(P)-.52)) for i in range(3)],0)
     def pa(P):
         q=np.stack([x(P),P[...,1],P[...,2]],-1);d=9.
         for i in range(3):d=np.minimum(d,smax(np.abs(ell(q,(.325+.045*i,1.345-.028*i,-.006),(.175-.012*i,.175-.012*i,.195-.014*i)))-.008,np.maximum(-(q[...,1]-1.27+.045*i-.30*(.36-q[...,0])),.0-q[...,0]+.17),.006))
         return d
     arm=lambda P:shl(P,.018+.008*np.abs(np.sin((x(P)-.42)*26)),.009,np.maximum(.44-x(P),x(P)-.79))
-    return[(4,lambda P:shl(P,.010,.008,reg(P,.88,1.52,.79))),(2,ch),(2,fl),(2,pa),(2,arm),(1,lambda P:collar(P,1.475,1.575,.036)),(1,lambda P:cuff(P,.750,.800,.030)),(0,lambda P:smax(ell(P,(0,1.255,.445),(.085,.095,.06)),np.abs(sdf(P)-.060)-.014,.006)),(1,lambda P:shl(P,.052,.007,np.maximum(np.maximum(np.abs(np.abs(P[...,0])-.20-.10*(1.3-P[...,1]))-.010,.99-P[...,1]),np.maximum(P[...,1]-1.44,-P[...,2]))))]
+    return[(4,lambda P:shl(P,.010,.008,reg(P,.88,0,.79))),(2,ch),(2,fl),(2,pa),(2,arm),(1,lambda P:collar(P,-.030,.050,.036)),(1,lambda P:cuff(P,.750,.800,.030)),(0,lambda P:smax(ell(P,(0,1.215,.460),(.085,.095,.07)),np.abs(sdf(P)-.060)-.014,.006)),(1,lambda P:shl(P,.052,.007,np.maximum(np.maximum(np.abs(np.abs(P[...,0])-.20-.10*(1.3-P[...,1]))-.010,.99-P[...,1]),np.maximum(ND(P)+.05,-P[...,2]))))]
 def t_tux():
-    x=lambda P:np.abs(P[...,0]);v=lambda P:.42*np.clip(P[...,1]-1.06,0,1)
-    coat=lambda P:shl(P,.026+.5*fold(P),.010,(np.maximum(.15-x(P),x(P)-.775) if MODE=='A' else np.maximum(np.maximum(np.where(P[...,2]>0,.885,.80)-P[...,1],P[...,1]-1.525),np.where(P[...,2]>0,v(P)-x(P),-1))))
-    lap=lambda P:shl(P,.046,.008,np.maximum(np.maximum(1.075-P[...,1],P[...,1]-1.50),np.maximum(np.where(P[...,2]>0,-1,9),np.maximum(v(P)-.004-x(P),x(P)-v(P)-.105*np.sin(np.clip((P[...,1]-1.06)/.44,0,1)*3.14)**.6))))
-    bow=lambda P:np.minimum(np.minimum(ell(P,(.060,1.512,.322),(.058,.036,.022)),ell(P,(-.060,1.512,.322),(.058,.036,.022))),ell(P,(0,1.512,.330),(.020,.022,.024)))
-    return[(3,lambda P:shl(P,.012,.008,reg(P,.885,1.53,.80))),(0,coat),(1,lap),(4,bow),(3,lambda P:collar(P,1.495,1.570,.024,.03)),(3,lambda P:cuff(P,.770,.806,.018)),(2,lambda P:np.minimum(btn(P,(.955,1.02),.014,.055),btn(P,(.955,1.02),.014,-.055))),(4,lambda P:btn(P,(1.16,1.25,1.34),.010))]
+    x=lambda P:np.abs(P[...,0]);v=lambda P:.50*np.clip(P[...,1]-1.00,0,1)
+    coat=lambda P:shl(P,.026+.5*fold(P),.010,(np.maximum(np.maximum(.15-x(P),x(P)-.775),ND(P)) if MODE=='A' else np.maximum(np.maximum(np.where(P[...,2]>0,.885,.80)-P[...,1],ND(P)),np.where(P[...,2]>0,v(P)-x(P),-1))))
+    lap=lambda P:shl(P,.046,.008,np.maximum(np.maximum(1.015-P[...,1],ND(P)-.004),np.maximum(np.where(P[...,2]>0,-1,9),np.maximum(v(P)-.004-x(P),x(P)-v(P)-.105*np.sin(np.clip((P[...,1]-1.00)/.42,0,1)*3.14)**.6))))
+    bow=lambda P:np.minimum(np.minimum(ell(P,(.066,1.372,.372),(.064,.042,.026)),ell(P,(-.066,1.372,.372),(.064,.042,.026))),ell(P,(0,1.372,.382),(.022,.026,.028)))
+    return[(3,lambda P:shl(P,.012,.008,reg(P,.885,0,.80))),(0,coat),(1,lap),(4,bow),(3,lambda P:collar(P,-.035,.030,.026,.03)),(3,lambda P:cuff(P,.770,.806,.018)),(2,lambda P:np.minimum(btn(P,(.955,1.02),.014,.055),btn(P,(.955,1.02),.014,-.055))),(4,lambda P:btn(P,(1.10,1.19,1.28),.010))]
 def t_puff():
     def q(P):x=np.abs(P[...,0]);t=(x-.42)*1.25 if MODE=='A' else 1.5-P[...,1];return .014+.030*np.abs(np.sin(t*24))**.55
-    return[(0,lambda P:shl(P,q(P),.012,reg(P,.885,1.52,.765))),(1,lambda P:smax(np.abs(sdf(P)-.040)-.016,np.maximum(np.maximum(1.475-P[...,1],P[...,1]-1.575),np.where(P[...,2]>0,.014-np.abs(P[...,0]),-1)),.012)),(4,lambda P:cuff(P,.758,.804,.022)),(2,lambda P:shl(P,.046,.008,np.maximum(np.abs(P[...,0])-.009,np.maximum(np.maximum(.90-P[...,1],P[...,1]-1.53),-P[...,2])),.004)),(4,lambda P:shl(P,.026,.010,np.maximum(np.abs(P[...,1]-.898)-.024,np.abs(P[...,0])-.52))),(1,lambda P:shl(P,.050,.007,np.maximum(np.sqrt((P[...,0]-.17)**2+(P[...,1]-1.32)**2)-.052,-P[...,2]),.004))]
+    return[(0,lambda P:shl(P,q(P),.012,reg(P,.985,0,.765))),(1,lambda P:smax(np.abs(F.sdf(P)-.040)-.018,np.maximum(np.maximum(-.035-ND(P),ND(P)-.050),np.where(P[...,2]>0,.014-np.abs(P[...,0]),-1)),.012)),(4,lambda P:cuff(P,.758,.804,.022)),(2,lambda P:shl(P,.046,.008,np.maximum(np.abs(P[...,0])-.009,np.maximum(np.maximum(1.0-P[...,1],ND(P)-.0),-P[...,2])),.004)),(4,lambda P:shl(P,.026,.010,np.maximum(np.abs(P[...,1]-1.000)-.024,np.abs(P[...,0])-.52))),(1,lambda P:shl(P,.050,.007,np.maximum(np.sqrt((P[...,0]-.17)**2+(P[...,1]-1.32)**2)-.052,-P[...,2]),.004))]
 # ---- 裤子 + 靴子
 def lg(P,a,b):return np.maximum(np.maximum(a-P[...,1],P[...,1]-b),np.abs(P[...,0])-.52)
 wr=lambda P:.0025*np.sin(P[...,1]*90+P[...,2]*40)*np.exp(-((P[...,1]-.50)/.08)**2)
