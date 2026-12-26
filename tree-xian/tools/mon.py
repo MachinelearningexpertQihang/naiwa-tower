@@ -247,7 +247,54 @@ def B10(s): # 造物之手
     s.bl([(54,48,25,24,0),(56,72,18,14,1)]);s.d.rectangle((38,68,74,72),fill=s.B[1]);s.d.rectangle((38,69,74,70),fill=s.E);s.d.ellipse((38,34,68,62),fill='#fff6f0');s.d.ellipse((43,37,63,59),fill=s.B[0]);s.d.ellipse((46,40,60,56),fill=s.E);s.d.ellipse((50,42,56,54),fill='#140c1c');s.d.rectangle((49,43,51,46),fill='#ffffff')
     for x in(40,48,56,64):s.ln([(x,34+abs(53-x)*.4),(x-1,28+abs(53-x)*.4)],s.A[0],1)
 # ---- 1.3.0 八个新种族：每族自己的颜色，不跟境界走 ----
-RC={'huo':(['#5a0c08','#d03a10','#ff8a1c','#fff0a0'],['#2a0a10','#8a1c18','#ffd23f'],'#ffffff'),'lei':(['#1c1c4a','#3c4490','#7888d8','#e0e8ff'],['#5a3cc0','#9a7cff','#fff07a'],'#fff07a'),'yan':(['#3a1430','#8a3060','#d06a90','#ffd0d8'],['#5a2a20','#e8c8b0','#fffaf0'],'#50e0a0'),'jun':(['#3c2a3c','#7a5a6a','#c8a898','#fff0dc'],['#6a1828','#d03a48','#ff9a80'],'#a0ffb0'),'ye':(['#0a3a4a','#107a8a','#30c8c0','#e0fff8'],['#5a6a80','#a8b8cc','#f4faff'],'#ff8ad0'),'sha':(['#5a3a18','#a87830','#e8c060','#fff8d0'],['#2a4058','#5a88a8','#b8e8f8'],'#ff6a4a'),'zhi':(['#8a7a9a','#c8b8d0','#f0e8f0','#ffffff'],['#a02838','#e04a58','#ffb0a8'],'#2a1c3a'),'yin':(['#3a2410','#8a5a1c','#d8a030','#fff0a0'],['#1c4a5a','#3aa0b0','#a0f8f0'],'#ff5a7a')}
+# ---- 1.4.0 蚀族：黑身子、冷光边 ----
+def _lk(s,x,y,r=2):s.eye(x,y,r,s.E)
+def rat(s):
+    s.ln([(46,42),(56,34),(58,22),(52,16)],s.A[2],2);s.bl([(34,36,17,12,0),(18,32,11,9,0),(24,21,6,7,1),(14,22,5,6,1)])
+    for x in(22,30,40,46):s.ln([(x,44),(x-2,50)],s.A[1],3)
+    P2(s,[(6,34),(12,30),(14,37)],s.A[3]);s.d.rectangle((9,37,12,42),fill='#ffffff');_lk(s,15,30);s.d.arc((30,26,50,46),200,330,fill=s.E,width=2)
+def badger(s):
+    s.bl([(36,34,20,13,0),(16,30,12,10,0)]);P2(s,[(5,30),(24,22),(28,27),(8,34)],'#e8f0ff');P2(s,[(8,30),(26,25),(27,27),(9,32)],s.A[0])
+    for x in(20,28,42,50):s.ln([(x,44),(x-1,50)],s.A[0],4)
+    _lk(s,14,28);P2(s,[(30,50),(58,50),(54,46),(36,46)],'#0a0614');P2(s,[(50,30),(59,22),(56,36)],s.A[2])
+def angler(s):
+    s.ln([(26,14),(18,4),(8,6),(6,12)],s.A[2],2);s.d.ellipse((2,10,11,19),fill=s.E);s.d.ellipse((4,12,9,17),fill='#ffffff')
+    s.bl([(32,30,20,17,0),(52,30,8,6,1)]);P2(s,[(50,30),(59,16),(57,30),(59,44)],s.A[2]);P2(s,[(8,30),(32,24),(34,38),(12,44)],'#05030c')
+    for x in range(12,33,4):P2(s,[(x-2,29-(x-12)*.2),(x+2,28-(x-12)*.2),(x,35)],'#eaf4ff');P2(s,[(x-1,42),(x+3,41),(x+1,36)],'#eaf4ff')
+    _lk(s,26,19,3)
+def umb(s):
+    s.d.pieslice((4,2,56,48),180,360,fill=s.A[0]);[s.ln([(30,3),(x,25)],s.A[2],1) for x in(5,17,30,43,55)]
+    for x in(5,17,30,43):s.d.ellipse((x,21,x+12,29),fill=(0,0,0,0))
+    s.ln([(30,2),(30,30)],s.A[3],2);s.bl([(30,40,10,12,0),(30,29,7,7,1)]);_lk(s,26,29);_lk(s,33,29);s.d.rectangle((3,24,57,24),fill=s.E)
+def hound(s):
+    s.bl([(38,30,17,9,0),(20,24,9,8,0),(12,26,8,5,1)]);P2(s,[(20,18),(22,6),(27,17)],s.A[2]);P2(s,[(26,19),(31,8),(32,20)],s.A[1])
+    for x,k in((26,-4),(32,3),(46,-3),(52,4)):s.ln([(x,36),(x+k,43),(x+k-3,50)],s.A[1],3)
+    s.ln([(54,27),(59,16)],s.A[2],3);P2(s,[(4,28),(16,30),(8,34)],s.E);_lk(s,18,22)
+    for i in range(4):s.ln([(34+i*5,23),(36+i*5,34)],s.E,1)
+def ink(s):
+    s.ln([(32,14),(36,5),(44,3)],s.A[2],4);s.bl([(30,31,17,15,0),(31,18,9,10,0)])
+    for i,x in enumerate((14,22,30,38,46)):s.ln([(x,40),(x-3+i%2*6,46),(x+(-4,3,0,-3,4)[i],51)],s.A[1 if i%2 else 2],3)
+    s.d.ellipse((20,18,29,30),fill='#eaf4ff');s.d.ellipse((32,18,41,30),fill='#eaf4ff');s.d.ellipse((22,22,26,29),fill='#05030c');s.d.ellipse((34,22,38,29),fill='#05030c');s.ln([(22,36),(28,39),(38,36)],s.E,2)
+def eclipse(s):
+    for i in range(24):a=i/24*6.283;l=24+(i%2)*3;s.ln([(30+math.cos(a)*19,26+math.sin(a)*19),(30+math.cos(a)*l,26+math.sin(a)*l)],s.E if i%2 else '#ffb040',2)
+    s.d.ellipse((10,6,50,46),fill='#ffe9a0');s.d.ellipse((12,8,48,44),fill='#05030c');s.bl([(30,26,15,15,0)]);P2(s,[(16,24),(27,27),(17,29)],s.E);P2(s,[(44,24),(33,27),(43,29)],s.E);P2(s,[(19,8),(23,-1),(27,6),(30,-3),(33,6),(37,-1),(41,8)],'#ffd23f')
+def blind(s):
+    s.bl([(30,36,15,16,0),(30,17,11,12,1)]);s.d.rectangle((18,13,42,19),fill='#eaf4ff');s.ln([(20,16),(40,16)],s.A[1],1);s.ln([(42,16),(54,24),(50,32)],'#eaf4ff',2)
+    s.ln([(12,14),(12,51)],s.A[3],2);s.d.ellipse((7,6,17,17),fill='#c89028');s.d.ellipse((10,15,14,20),fill=s.E);s.ln([(18,34),(12,32)],s.A[2],4)
+    for i in range(3):s.d.arc((2-i*3,2-i*3,22+i*3,22+i*3),150,240,fill=s.E)
+def night(s):
+    P2(s,[(4,51),(10,18),(22,8),(38,8),(50,18),(57,51),(48,45),(40,51),(30,46),(20,51),(12,45)],s.A[0]);s.bl([(30,17,11,11,0)])
+    for i in range(26):x=8+(i*37)%46;y=20+(i*23)%26;s.d.point((x,y),fill='#ffffff' if i%3 else s.E)
+    P2(s,[(17,10),(20,-1),(25,7),(30,-3),(35,7),(40,-1),(43,10)],s.B[2]);_lk(s,25,17);_lk(s,34,17);s.d.arc((40,22,54,36),40,260,fill='#fff0a0',width=2)
+def void(s):
+    for i in range(16):a=i/16*6.283;s.ln([(30+math.cos(a)*12,26+math.sin(a)*12),(30+math.cos(a+.7)*26,26+math.sin(a+.7)*24)],s.A[2 if i%2 else 1],3)
+    s.d.ellipse((14,10,46,42),fill='#02010a');s.d.ellipse((14,10,46,42),outline=s.E,width=1);s.d.arc((9,5,51,47),200,330,fill='#ffffff')
+    for x,y,r in((24,22,3),(35,20,4),(29,31,3),(38,31,2),(20,30,2)):s.eye(x,y,r,s.E)
+def mute(s):
+    s.bl([(30,38,18,15,0),(30,17,15,15,0)]);s.d.ellipse((17,4,43,30),fill='#f4f8ff');s.d.ellipse((19,6,41,28),fill='#e0e8f8');s.d.line((22,15,27,16),fill='#05030c',width=2);s.d.line((33,16,38,15),fill='#05030c',width=2)
+    s.d.rectangle((28,21,32,22),fill='#05030c');P2(s,[(27,38),(30,16),(33,38)],s.A[3]);s.ln([(16,40),(28,30)],s.A[2],4);s.ln([(44,40),(32,32)],s.A[2],4);s.d.arc((4,-8,56,52),190,350,fill=s.E)
+SHI=[rat,badger,angler,umb,hound,ink,eclipse,blind,night,void,mute]
+RC={'shi':(['#0a0716','#1e1838','#40386a','#9890d0'],['#141026','#383060','#7a70b8'],'#7af0ff'),'huo':(['#5a0c08','#d03a10','#ff8a1c','#fff0a0'],['#2a0a10','#8a1c18','#ffd23f'],'#ffffff'),'lei':(['#1c1c4a','#3c4490','#7888d8','#e0e8ff'],['#5a3cc0','#9a7cff','#fff07a'],'#fff07a'),'yan':(['#3a1430','#8a3060','#d06a90','#ffd0d8'],['#5a2a20','#e8c8b0','#fffaf0'],'#50e0a0'),'jun':(['#3c2a3c','#7a5a6a','#c8a898','#fff0dc'],['#6a1828','#d03a48','#ff9a80'],'#a0ffb0'),'ye':(['#0a3a4a','#107a8a','#30c8c0','#e0fff8'],['#5a6a80','#a8b8cc','#f4faff'],'#ff8ad0'),'sha':(['#5a3a18','#a87830','#e8c060','#fff8d0'],['#2a4058','#5a88a8','#b8e8f8'],'#ff6a4a'),'zhi':(['#8a7a9a','#c8b8d0','#f0e8f0','#ffffff'],['#a02838','#e04a58','#ffb0a8'],'#2a1c3a'),'yin':(['#3a2410','#8a5a1c','#d8a030','#fff0a0'],['#1c4a5a','#3aa0b0','#a0f8f0'],'#ff5a7a')}
 def flame(s): # 火娃
     P2(s,[(30,0),(38,12),(46,6),(50,22),(56,20),(54,38),(44,48),(16,48),(6,38),(5,20),(12,24),(15,8),(23,14)],s.A[1]);P2(s,[(30,8),(36,20),(43,16),(47,32),(42,44),(18,44),(12,34),(16,20),(23,24)],s.A[2]);P2(s,[(29,20),(35,30),(39,29),(39,40),(34,45),(22,45),(18,36),(23,33)],s.A[3])
     s.eye(22,31,3,'#5a0c08');s.eye(33,31,3,'#5a0c08');s.d.ellipse((24,36,31,42),fill='#5a0c08')
@@ -363,18 +410,91 @@ def echo(s): # 最后的回声：一张嘴，外面一圈圈
     s.eye(24,15,2,s.B[2]);s.eye(36,15,2,s.B[2])
 K2=[[('flame','huo'),('shroom','jun')],[('cloud','lei'),('glass','sha')],[('core','huo'),('crane','zhi')],[('eyes','yan'),('slime','ye')],[('bell','yin'),('bolt','lei')],[('myc','jun'),('peacock','yan')],[('dune','sha'),('merc','ye')],[('drum','yin'),('pdragon','zhi')],[('wheel','huo'),('hydra','lei')],[('wall','yan'),('carpet','jun')],[('clock','sha'),('echo','yin')]]
 K=[['worm','fox','beast','toad','lantern'],['beetle','drone','worm','crab','tank'],['bird','walker','dragon','scorp','lantern'],['squid','ghost','walker','moth','prism'],['golem','titan','fox','sword','snake'],['worm','ghost','beast','turtle','mantis'],['drone','eye','beetle','cube','lantern'],['ghost','golem','whale','crab','snake'],['walker','beast','dragon','sword','tank'],['beetle','eye','squid','moth','prism'],['titan','ghost','worm','turtle','cube']]
-sh=Image.new('RGBA',(W*7,HH*11))
+sh=Image.new('RGBA',(W*8,HH*11))
 for r,L in enumerate(K):
     for i,k in enumerate(L):s=Sp(r);globals()[k](s);sh.paste(s.out(),(i*W,r*HH))
 for r,L in enumerate(K2):
     for i,(k,q) in enumerate(L):s=Sp(r);s.A,s.B,s.E=RC[q];globals()[k](s);sh.paste(s.out(),((5+i)*W,r*HH))
+for r,f in enumerate(SHI):s=Sp(r);s.A,s.B,s.E=RC['shi'];f(s);sh.paste(s.out(),(7*W,r*HH))
 sh.save('img/mon.png')
 v=Image.new('RGBA',(W*11,HH*2),'#2c2846')
 for r in range(11):
-    for i in range(2):p=sh.crop(((i+5)*W,r*HH,(i+5)*W+W,r*HH+HH));v.paste(p,(r*W,i*HH),p)
+    for i in range(2):p=sh.crop(((i+6)*W,r*HH,(i+6)*W+W,r*HH+HH));v.paste(p,(r*W,i*HH),p)
 v.resize((W*11*2,HH*4),0).save('/tmp/mon.png')
 W,HH=96,84;bs=Image.new('RGBA',(W,HH*11))
 for r in range(11):s=Sp(r);globals()['B%d'%r](s);bs.paste(s.out(),(0,r*HH))
 bs.save('img/boss.png');v=Image.new('RGBA',(W*6,HH*2),'#2c2846')
 for r in range(11):p=bs.crop((0,r*HH,W,r*HH+HH));v.paste(p,(r%6*W,r//6*HH),p)
 v.resize((W*6*3,HH*6),0).save('/tmp/boss.png')
+
+# ---- 1.4.0 界兽八个形态，每格 128×112，头朝左。肚子里的泡泡是它吃掉的宇宙 ----
+W,HH=128,112
+PV=(['#080414','#1c1034','#43246a','#a468d8'],['#12040e','#4a0f34','#b0305e'],'#58ffd0')
+def bub(s,x,y,r,h):
+    C=[('#ff8ad0','#5a1a70'),('#7ae8ff','#143c78'),('#ffd86a','#7a3a14'),('#9affa0','#145a48')][h%4];s.d.ellipse((x-r,y-r,x+r,y+r),fill=C[1],outline=C[0]);s.d.arc((x-r+1,y-r+1,x+r-1,y+r-1),190,260,fill='#ffffff')
+    for i in range(r):a=i*2.4;q=i*.8*r/max(1,r);s.d.point((x+math.cos(a)*q*.8,y+math.sin(a)*q*.45),fill=C[0])
+def maw(s,x,y,w,h,n=5):
+    s.d.ellipse((x-w,y-h,x+w,y+h),fill='#1a0008');s.d.ellipse((x-w+2,y-h+2,x+w-2,y+h-2),fill='#5a0a20');s.d.ellipse((x-w*.5,y-h*.4,x+w*.5,y+h*.6),fill='#ff3a5a')
+    for i in range(n):
+        u=-1+2*(i+.5)/n;q=math.sqrt(max(0,1-u*u))*h;X=x+u*w;t=w/n*.8;P2(s,[(X-t,y-q),(X+t,y-q),(X,y-q+h*.75)],'#fff4e0');P2(s,[(X-t,y+q),(X+t,y+q),(X,y+q-h*.6)],'#e8d0c0')
+def eyz(s,L):
+    for x,y,r in L:
+        s.d.ellipse((x-r-1,y-r-1,x+r+1,y+r+1),fill='#05020c');s.d.ellipse((x-r,y-r,x+r,y+r),fill=s.E);s.d.ellipse((x-r*.35,y-r,x+r*.35,y+r),fill='#05020c');s.d.point((x-r*.5,y-r*.5),fill='#ffffff')
+def leg(s,P,w,c=1):s.ln(P,s.A[c],w);x,y=P[-1];P2(s,[(x-w,y-1),(x+w*.6,y-1),(x-w*1.4,y+5)],s.E)
+def ten(s,x,y,dx,dy,l,w,c=2,ph=0):
+    p=[(x+dx*i/9*l+math.sin(i*.8+ph)*4*i/9,y+dy*i/9*l+math.cos(i*.9+ph)*3*i/9) for i in range(10)]
+    for i in range(9):s.ln([p[i],p[i+1]],s.A[c if i%3 else 3],max(1,int(w*(1-i/10))))
+def J1(s):
+    for i in range(5):ten(s,64+i*4,88,(-.5+i*.3),.35,34,5,2,i)
+    s.bl([(68,72,28,24,0),(46,76,17,15,0)]);[bub(s,x,y,r,i) for i,(x,y,r) in enumerate([(72,74,9),(86,66,5),(80,86,5)])];maw(s,38,82,9,6,4);eyz(s,[(44,68,5),(55,64,3)])
+def J2(s):
+    for i in range(6):ten(s,60+i*7,92,(-.4+i*.2),.3,34,6,2,i)
+    s.bl([(76,64,34,30,0),(42,64,25,24,1)]);[bub(s,x,y,r,i) for i,(x,y,r) in enumerate([(78,64,12),(96,54,6),(94,76,7),(74,84,5)])];maw(s,32,72,18,14,6);eyz(s,[(36,48,5),(50,46,4),(24,54,3)])
+    for x in(60,72,84,96):P2(s,[(x-5,40),(x+2,22),(x+6,40)],s.B[2])
+def J3(s):
+    for i in range(6):x=44+i*11;leg(s,[(x,70),(x-6+i*2,52-(i%2)*6),(x-14+i*5,104)],6,1)
+    s.bl([(78,60,36,24,0),(40,56,25,22,1)])
+    for i in range(6):x=50+i*10;leg(s,[(x,76),(x-10+i*3,64),(x-18+i*6,108)],7,2)
+    [bub(s,x,y,r,i) for i,(x,y,r) in enumerate([(80,60,12),(98,52,7),(62,64,6),(100,68,6)])];maw(s,28,64,18,14,6);eyz(s,[(32,42,5),(44,40,5),(20,46,3),(54,46,3)])
+def wing(s,x,y,f,h):
+    T=[(x+f*20,y-h),(x+f*44,y-h*.8),(x+f*56,y-h*.35),(x+f*50,y+8)];P2(s,[(x,y)]+T,s.B[1]);P2(s,[(x,y),((T[0][0]+T[1][0])/2,(T[0][1]+T[1][1])/2+8),T[2]],s.B[2])
+    for t in T:s.ln([(x,y),t],s.A[3],2)
+    for i in range(3):q=T[i];eyz(s,[((x+q[0])/2+f*4,(y+q[1])/2+4,3)])
+def J4(s):
+    wing(s,74,52,1,46);wing(s,58,48,-1,40)
+    for i in range(5):ten(s,64+i*7,80,(-.3+i*.18),.7,38,6,2,i)
+    s.bl([(76,62,27,28,0),(46,56,24,22,1)]);[bub(s,x,y,r,i) for i,(x,y,r) in enumerate([(78,66,12),(90,52,6),(70,84,6)])];maw(s,36,66,18,13,6);eyz(s,[(38,44,6),(52,42,5),(27,48,3),(60,50,3)])
+def J5(s):
+    for k in range(26):
+        a=k*.33;x=70+math.cos(a)*(34-k*.4);y=62+math.sin(a)*(34-k*.5);r=15-k*.25
+        if k%1==0:s.bl([(x,y,r,r,0 if k%4<2 else 1)])
+    for k in range(20):a=k*.33;x=70+math.cos(a)*(44-k*.4);y=62+math.sin(a)*(42-k*.5);P2(s,[(x-3,y),(x+math.cos(a)*10,y+math.sin(a)*9),(x+3,y+3)],s.E if k%3==0 else s.B[2])
+    [bub(s,x,y,r,i) for i,(x,y,r) in enumerate([(70,62,13),(98,72,5),(84,92,5),(60,96,5),(96,46,5)])];s.bl([(38,46,25,21,1)])
+    for x,y in((30,26),(42,22),(54,26)):P2(s,[(x-5,y+6),(x+4,y-18),(x+7,y+6)],s.A[3])
+    maw(s,26,56,18,13,6);eyz(s,[(32,38,6),(46,36,5),(20,42,3)])
+def neck(s,P,r):
+    for i in range(len(P)-1):
+        for k in range(6):u=k/6;x=P[i][0]*(1-u)+P[i+1][0]*u;y=P[i][1]*(1-u)+P[i+1][1]*u;s.bl([(x,y,r,r,0)])
+def J6(s):
+    for x in(66,82,98,110):leg(s,[(x,80),(x+4,94),(x-2,107)],9,1)
+    s.bl([(86,70,36,26,0)]);[bub(s,x,y,r,i) for i,(x,y,r) in enumerate([(88,70,14),(108,60,6),(70,80,6),(108,80,7)])]
+    for P,h in(([(80,50),(74,30),(56,18)],(50,16,16,12)),([(66,60),(48,48),(36,46)],(28,46,20,16)),([(66,76),(50,82),(38,84)],(30,84,16,12))):
+        neck(s,P,9);x,y,a,b=h;s.bl([(x,y,a,b,1)]);maw(s,x-a*.55,y+b*.3,a*.65,b*.6,5);eyz(s,[(x-a*.1,y-b*.5,4),(x+a*.4,y-b*.45,3)])
+    for x in(72,84,96,108):P2(s,[(x-5,48),(x+3,32),(x+7,49)],s.B[2])
+def J7(s):
+    for i in range(40):a=i/40*6.283*1.0;x=70+math.cos(a)*56;y=60+math.sin(a)*22;s.d.ellipse((x-2,y-2,x+2,y+2),fill=['#ffffff','#7ae8ff','#a468d8','#ff8ad0'][i%4])
+    for i in range(8):a=i/8*6.283;ten(s,70+math.cos(a)*30,58+math.sin(a)*26,math.cos(a),math.sin(a),30,8,2,i)
+    s.bl([(72,58,42,38,0),(44,58,24,26,1)]);[bub(s,x,y,r,i) for i,(x,y,r) in enumerate([(84,50,15),(100,72,9),(74,82,8),(66,30,7),(104,40,6)])];maw(s,36,68,24,19,7);eyz(s,[(34,36,7),(52,32,6),(20,44,4),(64,44,4),(50,46,3)])
+    for i in range(30):a=i/40*6.283+.2;x=70+math.cos(a)*58;y=62+math.sin(a)*24;s.d.point((x,y),fill='#ffffff')
+def J8(s):
+    wing(s,84,44,1,42);wing(s,60,40,-1,36)
+    for i in range(12):a=i/12*6.283;ten(s,68+math.cos(a)*34,60+math.sin(a)*30,math.cos(a),math.sin(a)*.9,34,9,2 if i%2 else 1,i)
+    s.bl([(68,60,46,42,0),(60,58,34,34,1)]);s.d.ellipse((36,34,86,88),fill='#1a0008')
+    for i in range(18):a=i/18*6.283;c,d=math.cos(a),math.sin(a);x,y=61+c*25,61+d*27;P2(s,[(x-d*4,y+c*4),(x+d*4,y-c*4),(x-c*13,y-d*13)],'#fff4e0' if i%2 else '#e8c8b8')
+    s.d.ellipse((45,45,77,77),fill='#3a0418');bub(s,61,61,12,1);s.d.ellipse((57,57,65,65),fill='#ffffff')
+    eyz(s,[(68+math.cos(a)*40,60+math.sin(a)*37,5) for a in [i/8*6.283+.2 for i in range(8)]])
+    for i in range(7):x=38+i*10;P2(s,[(x-4,24-abs(i-3)*-3),(x+1,2+abs(i-3)*5),(x+6,24+abs(i-3)*3)],'#ffd23f')
+    [bub(s,x,y,r,i) for i,(x,y,r) in enumerate([(104,78,7),(100,40,6),(24,82,6),(26,36,5)])]
+js=Image.new('RGBA',(W*4,HH*2))
+for i,f in enumerate([J1,J2,J3,J4,J5,J6,J7,J8]):s=Sp(0);s.A,s.B,s.E=PV;f(s);js.paste(s.out(),(i%4*W,i//4*HH))
+js.save('img/jie.png');v=Image.new('RGBA',js.size,'#3a3060');v.paste(js,(0,0),js);v.resize((W*4*3,HH*6),0).save('/tmp/jie.png')

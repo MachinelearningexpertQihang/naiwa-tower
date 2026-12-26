@@ -127,5 +127,11 @@ function s10(W,H,G){const bg=mk(W,H),b=bg.getContext("2d",{willReadFrequently:tr
   /* 背后的光轮 */for(const[q,n,s,c]of[[.27,120,.2,"#ffe070"],[.3,120,-.12,"#fff"],[.37,150,.08,"#ffc850"]])for(let i=0;i<n;i++){if(i%10>7)continue;const a=i/n*6.283+t*s;R(g,c,X+Math.cos(a)*W*q,Y-22+Math.sin(a)*W*q,2,2)}for(let i=0;i<12;i++){const a=i/12*6.283+t*.08,x=X+Math.cos(a)*W*.335,y=Y-22+Math.sin(a)*W*.335;R(g,"#e0a030",x-2,y-2,5,5);R(g,"#fff8d0",x-1,y-1,3,3)}
   if(gold)g.drawImage(gold,X-gold.width/2|0,Y-gold.height*.42+Math.sin(t*.6)*2|0);roll(g,c1,t*2.4,G*.62);roll(g,c2,-t*4,G*.72);g.drawImage(gr,0,0);
   for(let i=0;i<20+k*8;i++){const u=(t*(.05+hs(i,1,8)*.04)+hs(i,2,8))%1;R(g,i%3?"#fff0a0":"#ffb8d8",hs(i,3,8)*W+Math.sin(t+i)*8,u*G*1.05,2,1)}}}}
-const MK={0:s0,1:s1,2:s2,3:s3,4:s4,5:s5,6:s6,7:s7,8:s8,9:s9,10:s10},C={};
+/* ---------- 11 界外：所有宇宙挤成一面墙，墙上裂了一道口子，口子外头什么都没有 ---------- */
+function s11(W,H,G){const bg=mk(W,H),b=bg.getContext("2d",{willReadFrequently:true});field(bg,0,0,W,H,["#020106","#070414","#100828","#1c0c3a","#2c1048"],(x,y)=>Math.max(0,.75-Math.abs(x-W*.62-Math.sin(y*.05)*12)/(W*.8))*.8+(fb(x/34,y/40,71)-.5)*.35);star(b,W,G,20,9);
+ const P=[["#2a0c50","#7a2ca0","#e070d0","#ffd8f8"],["#0c2050","#2060b0","#60c0f0","#d8f8ff"],["#4a1c08","#a85018","#f0a838","#fff0b0"],["#0c3c34","#1c8868","#60e0a0","#e0ffe8"]],B=[];for(let i=0;i<30;i++){const l=i%2,r=7+hs(i,2,4)*15|0,c=mk(r*2+2,r*2+2);ball(c,r+1,r+1,r,P[i%4],i+3);B.push({c,x:l?hs(i,3,4)*W*.34-6:W-hs(i,3,4)*W*.24+6,y:hs(i,1,4)*G*1.02,r,s:hs(i,5,4)*6})}
+ const gr=mk(W,H);field(gr,0,G-3,W,H-G+3,["#120826","#26104a","#48206c","#8a3c94"],(x,y)=>{const h=G-Math.max(0,fb(x/9,2,5)-.42)*14;return y<h?null:.95-(y-h)/(H-G)*.9+(fb(x/10,y/5,9)-.5)*.4});
+ return{bg,draw(g,t,k){for(const q of B)g.drawImage(q.c,q.x-q.r|0,q.y-q.r+Math.sin(t*.5+q.s)*3|0);const X=W*.62;for(let y=0;y<G;y+=2){const w=5+Math.sin(y*.13+1)*3+Math.sin(y*.31)*2+Math.sin(t*1.4+y*.05)*1.5,x=X+Math.sin(y*.05)*12+Math.sin(y*.17)*4;R(g,"#58ffd0",x-w-1,y,w*2+2,2);R(g,"#020106",x-w,y,w*2,2);if(hs(y,(t*7)|0,3)<.10)R(g,"#a8ffe8",x+(hs(y,2,3)-.5)*w*7,y,2,1)}
+  for(let i=0;i<34;i++){const u=(t*(.08+hs(i,1,8)*.07)+hs(i,2,8))%1,x0=hs(i,3,8)*W,y0=hs(i,4,8)*G;g.globalAlpha=1-u;R(g,["#ff8ad0","#7ae8ff","#ffd86a"][i%3],x0+(X-x0)*u*u,y0+(G*.45-y0)*u*u,u<.6?2:1,1)}g.globalAlpha=1;g.drawImage(gr,0,0)}}}
+const MK={11:s11,0:s0,1:s1,2:s2,3:s3,4:s4,5:s5,6:s6,7:s7,8:s8,9:s9,10:s10},C={};
 return{drop(){C.k=null;C.v=null},get(r,W,H,G){if(!MK[r])return null;const k=[r,W,H].join();if(C.k!==k){C.k=k;C.v=MK[r](W,H,G)}return C.v},has:r=>!!MK[r]}})();
