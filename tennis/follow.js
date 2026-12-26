@@ -68,7 +68,7 @@
    - 不在 B站、没登录、接口查不到：放行，别因为网络把人卡死
    - 只想要三连、不要关注：把 NEED_FOLLOW 改成 false */
 (function(){
- var MID="411229659",VIDS=["BV1vNSAzgEPR","BV1bcmUzXEeJ"],NEED_FOLLOW=true,LK="nw_tri_ok",CK="tri_ok";
+ var MID="411229659",VIDS=["BV184SuzJE23","BV1TSSMz1ECK","BV1QPSYzpEfu","BV1MXSYzSEvW","BV1cdS4zWEDo","BV1gnStzTEvL","BV16BStz9ErC","BV1HgUDzEEnd","BV1pTUDznEDf","BV1amUSzNEQ4","BV12ZUSz4EdG","BV1MsUyzyEUD","BV1uHUyz2EDY","BV1MWUyzLEdd","BV1UZU6zvEHw","BV1vNSAzgEPR","BV1neSAznEnG","BV1gXScz8Ehq","BV19nUxzeEz9","BV11QUez5Eh5","BV1oWmZzZENu","BV1bcmUzXEeJ","BV1H5m2zKEgU","BV1A3UuzqE6U","BV1U6C9zoESM","BV11UyTzZEDi","BV1HpCxzvEPg","BV1P6CLzVENH","BV17CCazLEz2","BV17CCazLETW","BV1VDkZzkE4n","BV1nekZzWEzr","BV1rekZzWEQK","BV1SJkxzCE34","BV1NA1CzFEya","BV1Ty1ezgEp6","BV1K11ezzEdn","BV15b1eznEvN","BV1cv1YztEtK","BV1gfyBzpEu8","BV18Dyoz6Ezg","BV1GVy7zYEXx","BV124s567EQb","BV19LWg6LESH","BV1YK4e6nEPd"]/* 我们发过的全部视频（12-26 查全）；第一个是「去三连」跳去的。发了新视频要加进来 */,NEED_FOLLOW=true,LK="nw_tri_ok",CK="tri_ok";
  var pass=false,sess=false,box=null,root=null,cb=null,st=null,busy=false;try{pass=localStorage.getItem(LK)==="1"}catch(e){}
  function T(){return window.toy||null}
  function tmo(p,ms){return Promise.race([Promise.resolve(p),new Promise(function(_,j){setTimeout(function(){j(new Error("timeout"))},ms)})])}
@@ -76,7 +76,7 @@
  function cloud(){var t=T();if(!t||!t.getCloudStorage)return Promise.resolve(false);try{return tmo(t.getCloudStorage([CK]),5000).then(function(r){return !!(r&&r[CK]==="1")},function(){return false})}catch(e){return Promise.resolve(false)}}
  /* 1 做了 0 没做 null 查不到 */
  function fol(){var t=T();if(!NEED_FOLLOW)return Promise.resolve(1);if(!t||!t.getAuthorRelation)return Promise.resolve(null);try{return tmo(t.getAuthorRelation(),6000).then(function(r){return r&&r.status==="ok"&&r.data?(r.data.isAuthor?2:r.data.isFollowing?1:0)/* 2 = 作者本人：没法给自己的视频投币，直接放行（12-24 用户自己被拦住） */:null},function(){return null})}catch(e){return Promise.resolve(null)}}
- function tri(){var t=T();if(!t||!t.getVideoUserActions)return Promise.resolve(null);try{return tmo(t.getVideoUserActions({videos:VIDS.map(function(b){return{bvid:b}})}),7000).then(function(r){var a=null;((r&&r.items)||[]).forEach(function(v){if(v.status!=="ok")return;a=a||{l:0,c:0,s:0};if(v.liked)a.l=1;if(v.coinCount>0)a.c=1;if(v.favorited)a.s=1});return a},function(){return null})}catch(e){return Promise.resolve(null)}}
+ function tri(){var t=T();if(!t||!t.getVideoUserActions)return Promise.resolve(null);try{var B=[];for(var i=0;i<VIDS.length;i+=25)B.push(VIDS.slice(i,i+25));return Promise.all(B.map(function(L){return tmo(t.getVideoUserActions({videos:L.map(function(b){return{bvid:b}})}),7000).then(function(r){return(r&&r.items)||[]},function(){return[]})})).then(function(R){var a=null;[].concat.apply([],R).forEach(function(v){if(v.status!=="ok")return;a=a||{l:0,c:0,s:0};if(v.liked)a.l=1;if(v.coinCount>0)a.c=1;if(v.favorited)a.s=1});return a},function(){return null})}catch(e){return Promise.resolve(null)}}
  function look(){return Promise.all([fol(),tri()]).then(function(r){if(r[0]===2)return{f:1,l:1,c:1,s:1};return{f:r[0],l:r[1]?r[1].l:null,c:r[1]?r[1].c:null,s:r[1]?r[1].s:null}})}
  function miss(s){return["f","l","c","s"].filter(function(k){return s[k]===0})}
  function known(s){return["f","l","c","s"].every(function(k){return s[k]===1})}
@@ -111,5 +111,6 @@
   ask().then(function(r){if(over)return;clearTimeout(tm);judge(r)})}
  if(!pass){var n0=0,iv=setInterval(function(){if(T()){clearInterval(iv);setTimeout(ask,600)}else if(++n0>40)clearInterval(iv)},250)}
  document.addEventListener("visibilitychange",function(){if(!document.hidden&&box)setTimeout(function(){again(false)},700)});
+ /* 有的手机从视频回来不报「回到前台」：再听两个事件，框开着时每 4 秒自己再查一次 */["focus","pageshow"].forEach(function(n){window.addEventListener(n,function(){if(box)setTimeout(function(){again(false)},500)})});setInterval(function(){if(box&&!document.hidden)again(false)},4000);
  window.FOLLOW_GATE=gate;/* 已经过门了没有：游戏拿来判断，别放行后又回门口（讲历史 12-24 死循环） */window.FOLLOW_OK=function(){return pass||sess||!T()};
 })();

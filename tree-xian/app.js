@@ -1,6 +1,6 @@
 /* ===================== 奶蛙：星空修仙传 ===================== */
 "use strict";
-const VER="1.4.0",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],fmt=N.fmt,E=N.E;
+const VER="1.4.1",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],fmt=N.fmt,E=N.E;
 const TB=[
  {k:62,s:"M",b:104,a:[1,5,6,4,1,5,4,5],bb:[4,5,3,6,4,5,1,1],c:[6,4,1,5,6,4,5,5],lead:"chip",l2:"marimba",arp:"pizzicato_strings",g:3,v:2.4,pent:1},
  {k:57,s:"m",b:112,a:[1,6,7,5,1,6,4,5],bb:[6,7,1,3,6,7,5,5],c:[4,1,6,5,4,1,5,5],lead:"chip",l2:"kalimba",arp:"marimba",g:4,v:2.4},

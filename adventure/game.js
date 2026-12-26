@@ -2,7 +2,7 @@
    三条路的怪往下走，路尽头是奶蛙窝。每条路一只守卫自动打；玩家拉弹弓把弹手弹出去：骑士=穿透，功夫=反弹连击，茶壶=爆炸。
    0.1：10 章 100 关 + 无尽；29 个首领各有招牌本事（AB 是主动招，data.js 的 BOSS 里写被动）；精英怪四种词条。 */
 "use strict";
-const VER="1.0.6";
+const VER="1.0.7";
 const cv=document.getElementById("cv"),x=cv.getContext("2d");
 let W=405,H=720,DPR=1,LX=[],LINE=0,GY=0,SY=0,TOP=86;
 /* 安全区：SAT 顶部让出多少、SAB 底部让出多少。B站 包由 bili.js、百度包由 safe.js 给 window.SAFE */

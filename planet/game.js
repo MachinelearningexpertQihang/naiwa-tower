@@ -1,6 +1,6 @@
 /* 奶蛙星球扩张 · 主流程和界面（0.3：整套界面重做，只比多大、不比多重） */
 "use strict";
-const VER="1.1.0",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],KEY="naiwa-planet",IM=k=>window.IMG?IMG[k]:"img/"+k+".webp",pic=k=>`<img src="${IM(k)}" draggable="false" alt=""${k==="frog"||k.startsWith("i_")?' class="f"':""}>`;
+const VER="1.1.1",$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],KEY="naiwa-planet",IM=k=>window.IMG?IMG[k]:"img/"+k+".webp",pic=k=>`<img src="${IM(k)}" draggable="false" alt=""${k==="frog"||k.startsWith("i_")?' class="f"':""}>`;
 /* 列表和小图标用 144 像素的小图：大图一口气解开上百张要一百多兆，手机扛不住画面就不刷新了（玩家 12-25：点开星球页以后哪儿都点不动） */const tic=k=>k==="frog"?pic(k):`<img src="${window.IMG?IMG[k]:"img/t/"+k+".webp"}" draggable="false" alt=""${k.startsWith("i_")?' class="f"':""}>`;
 let S=N.fresh();try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.m>0&&Array.isArray(o.n))S=N.load(o)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};S.k=S.k||{};const cnt=k=>{S.k=S.k||{};S.k[k]=(S.k[k]||0)+1};
