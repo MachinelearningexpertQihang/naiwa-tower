@@ -168,7 +168,7 @@ const SFX={
   if(!AU.ib||!AU.ib.celesta){const R={R:[523],UR:[523,659],SR:[523,659,784],SSR:[523,659,784,1046],FSR:[659,784,988,1318],FSSR:[784,988,1175,1568,2093]}[t]||[523];R.forEach((f,i)=>AU.tone(f,.25,"triangle",.1,i*.07))}},
  coin(){S_("coins",.42)||AU.tone(1568,.06,"triangle",.08);M_("kalimba",[88],0,.16,.03,.3)},
  kaching(){S_("coins",.55);S_("coin",.35,1,.08);M_("marimba",[72,76,79,84],.06,.34)||[1046,1318,1568,2093].forEach((f,i)=>AU.tone(f,.1,"triangle",.07,i*.05))},
- cheer(){AU.noise(1.2,.18,0,1500,.6);S_("firew",.28,1,.05,{wet:.5});AU.clip("laugh",.8,1.05,.05)},
+ cheer(){AU.noise(1.2,.18,0,1500,.6);S_("firew",.28,1,.05,{wet:.5});AU.clip("laugh",.7,1.05,.05);AU.clip("nage",.8,1,.7)},
  boo(){S_("thud",.32,.9);M_("marimba",[67,63,60],.13,.3)||AU.tone(220,.3,"sawtooth",.06,0,.6)},
  gift(){S_("gem",.38,1.2);M_("celesta",[79,83,86],.06,.3)||[784,988,1175].forEach((f,i)=>AU.tone(f,.12,"triangle",.1,i*.06))},
  levelup(){S_("levelup",.5);M_("marimba",[60,64,67,72,76],.07,.38)||[523,659,784,1046,1318].forEach((f,i)=>AU.tone(f,.18,"triangle",.08,i*.08))},

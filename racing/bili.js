@@ -14,7 +14,7 @@
  var n=0,iv=setInterval(function(){if(hook()||++n>30)clearInterval(iv)},300);[400,1500].forEach(function(ms){setTimeout(function(){dispatchEvent(new Event("resize"))},ms)});
  /* 只拦「确定不在 B站」的：微信、QQ、微博等 App，或者一直等不到 B站 SDK。
     别用 getContainerState 判断：它只有手机 App 里能用，电脑网页版 B站 一调就报错，会把正常玩家拦在外面（12-22 线上踩过） */
- var d=null;function block(){if(d)return;d=document.createElement("div");d.id="bz";d.innerHTML='<img src="img/naiwa.webp" alt=""><h1>请到 B站 里玩</h1><p>打开 B站 App，搜「奶蛙赛马」</p><a href="https://search.bilibili.com/all?keyword=奶蛙赛马">去 B站 打开</a>';["pointerdown","touchstart","click"].forEach(function(e){d.addEventListener(e,function(v){v.stopPropagation()})});document.body.appendChild(d)}
+ var d=null;function block(){if(d)return;d=document.createElement("div");d.id="bz";d.innerHTML='<img src="img/naiwa.webp" alt=""><h1>请到 B站 里玩</h1><p>打开 B站 App，搜「哈基米赛马」</p><a href="https://search.bilibili.com/all?keyword=哈基米赛马">去 B站 打开</a>';["pointerdown","touchstart","click"].forEach(function(e){d.addEventListener(e,function(v){v.stopPropagation()})});document.body.appendChild(d)}
  if(/MicroMessenger|QQ\/|MQQBrowser|Weibo|DingTalk|AlipayClient/i.test(ua)&&!bili){document.body?block():document.addEventListener("DOMContentLoaded",block);return}
  /* 网址或外层页面就是 bilibili.com：一定在 B站 里，永远不拦（用户 12-22 20:28：不许再误拦） */
  var onB=/(^|\.)(bilibili\.com|bilibili\.cn|biligame\.com|hdslb\.com|b23\.tv)$/i,inB=onB.test(location.hostname);try{var ao=location.ancestorOrigins;for(var ai=0;ao&&ai<ao.length;ai++)if(onB.test(new URL(ao[ai]).hostname))inB=true;if(document.referrer&&onB.test(new URL(document.referrer).hostname))inB=true}catch(e){}

@@ -1,4 +1,4 @@
-/* ===================== 奶蛙赛马 · 日赛周赛月赛、排行榜、成就 ===================== */
+/* ===================== 哈基米赛马 · 日赛周赛月赛、排行榜、成就 ===================== */
 const sn=p=>Object.keys(S.seen).filter(k=>k.startsWith(p)).length,mxA=()=>Math.max(0,...S.H.flatMap(h=>AKS.map(k=>h[k]))),mxG=()=>Math.max(0,...S.H.map(h=>h.g),...[0,1,2,3,4].filter(g=>S.seen["g"+g])),
 ACV=[["n1","开闸","看完 1 场",()=>[S.n,1],1],["n2","常客","看完 30 场",()=>[S.n,30],1],["n3","住在马场","看完 200 场",()=>[S.n,200],3],
 ["h1","猜中了","猜中 1 场",()=>[S.hit,1],1],["h2","有眼光","猜中 20 场",()=>[S.hit,20],1],["h3","伯乐","猜中 100 场",()=>[S.hit,100],3],["r3","三连中","连续猜中 3 场",()=>[S.runb,3],1],["b1","爆冷","猜中赔率 ×10 以上的",()=>[S.big,10],1],["b2","全场就我信","猜中赔率 ×30 以上的",()=>[S.big,30],2],
@@ -31,4 +31,4 @@ Object.assign(UI,{
   const take=k=>{const a=ACV.find(z=>z[0]===k);if(!a||!aDone(a)||S.ac.includes(k))return 0;S.ac.push(k);S.free+=a[4];return 1},fin=()=>{save();CL.up();SF.coin(6);AU.clip("laugh",.7);this.ach()};$$("[data-a]").forEach(e=>e.onclick=()=>take(e.dataset.a)?fin():SF.no());if(q.length)$("#aA").onclick=()=>{q.forEach(x=>take(x.a[0]));fin()}}});
 fit();SKY.use(0);newDay();settleOld();UI.home();CL.init();requestAnimationFrame(frame);
 /* 号码和大屏上的字等字体到了再画一遍 */
-{const f='900 80px "NW Black"',go=()=>{HM.NT.draw();for(const k in NTC){const t=NTC[k],g=t.image.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,64,64);g.fillStyle="#1c2030";g.font='900 50px "NW Black",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillText(+k+1,32,35);t.needsUpdate=true}SCR.re()};Promise.all(["奶蛙赛马米","0123456789"].map(t=>document.fonts?document.fonts.load(f,t):0)).then(go,go)}
+{const f='900 80px "NW Black"',go=()=>{HM.NT.draw();for(const k in NTC){const t=NTC[k],g=t.image.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,64,64);g.fillStyle="#1c2030";g.font='900 50px "NW Black",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillText(+k+1,32,35);t.needsUpdate=true}SCR.re()};Promise.all(["哈基米赛马米","0123456789"].map(t=>document.fonts?document.fonts.load(f,t):0)).then(go,go)}

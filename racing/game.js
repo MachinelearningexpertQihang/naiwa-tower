@@ -1,4 +1,4 @@
-/* ===================== 奶蛙赛马 · 比赛流程、转播镜头、马厩院子 ===================== */
+/* ===================== 哈基米赛马 · 比赛流程、转播镜头、马厩院子 ===================== */
 const G={on:0,Q:null,ph:"home",sp:1,acc:0,al:0,cm:0};let shake=0,T3=0,SHD=1;const cP=V3(),cT=V3();let cF=46,camCut=1;
 /* 十匹赛马用低模，院子里那匹用高模 */
 const HR=[...Array(PX.N)].map(()=>{const h=new Horse(0);SC.add(h.g);h.g.visible=false;return h}),HM1=new Horse(1),HM2=new Horse(1);SC.add(HM1.g,HM2.g);HM1.g.visible=HM2.g.visible=false;
@@ -39,7 +39,7 @@ function shots(A,d){const Q=G.Q,K=G.N.K,L=K.L,h0=HR[A[0]],hp=HR[G.wm?G.me:G.pick
  cam(p,t,f,d,k==="line"?5:9);sunAt(P(k==="line"?Math.min(foc,L+4):foc-3,5,0))}
 function gateCam(d){const p0=G.cd,s=0,m=HR[G.pick];const f=Math.max(0,Math.min(1,(4.6-p0)/3.4)),e=f*f*(3-2*f),P=(s,u,y)=>at3(LP(s),u,y);cam(P(15-e*3.5,lerp(0,12.5,e),lerp(1.8,2.8,e)),P(-.5,lerp(2.5,lerp(7,m.u,.5),e),1.55),lerp(34,46,e),d,20);sunAt(P(0,6,0))}
 function tickRace(d){const Q=G.Q,K=G.N.K;G.t+=d;
- if(G.ph==="gate"){const o=Math.ceil(G.cd);G.cd-=d;const n=Math.ceil(G.cd);if(n!==o&&n<=3){if(n>0){UI.big(n);SF.beep(0)}else{UI.big("开闸！");SF.gate();SF.bell();G.ph="run";MUS.set(G.mus);CROWD.set(.45);camCut=1;AU.clip("laugh",.7,1,.5)}}place(d);gateCam(d);return}
+ if(G.ph==="gate"){const o=Math.ceil(G.cd);G.cd-=d;const n=Math.ceil(G.cd);if(n!==o&&n<=3){if(n>0){UI.big(n);SF.beep(0)}else{UI.big("开闸！");SF.gate();SF.bell();G.ph="run";MUS.set(G.mus);CROWD.set(.45);camCut=1;AU.clip("wu",.75,1.1,.15);AU.clip("laugh",.6,1,1.4)}}place(d);gateCam(d);return}
  G.gd=Math.min(1,G.gd+d*4.5);GATE.set(G.gd);const A=order(),a=Q.M[A[0]],b=Q.M[A[1]];
  /* 终点前两匹咬得很紧：放慢 */const tight=!Q.rank.length&&a.s>K.L-13&&a.s-b.s<1.5;G.slow=lerp(G.slow,tight?1:0,Math.min(1,d*8));if(tight&&!G.tg){G.tg=1;UI.say("并排了，看谁先过线！")}
  const st=()=>{for(const m of Q.M){m.ps=m.s;m.pu=m.u}PX.step(Q)};
