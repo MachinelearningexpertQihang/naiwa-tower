@@ -1,7 +1,7 @@
 """python3 tools/build_toy.py 版本号 → download/naiwa-snooker-v*.zip（字体只留用到的分片）"""
 import os,re,sys,shutil,zipfile
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));V=sys.argv[1];rd=lambda f:open(f,encoding='utf8').read();assert f'VER="{V}"' in rd('core.js')
-T=['index.html','style.css','scene.js','core.js','game.js','net.js','rules.js','follow.js','bili.js','mus.js','phys.js','ai.js','hall.js'];need={ord(c) for f in T for c in rd(f)}|set(range(32,127));keep=[];fs=set()
+T=['index.html','style.css','scene.js','core.js','game.js','teach.js','tutor.js','net.js','rules.js','follow.js','bili.js','mus.js','phys.js','ai.js','hall.js'];need={ord(c) for f in T for c in rd(f)}|set(range(32,127));keep=[];fs=set()
 for m in re.finditer(r'@font-face\s*\{([^}]*)\}',rd('fonts.css')):
     b=m.group(1);u=re.search(r'unicode-range:([^;}]+)',b);f=re.search(r'url\(["\']?(fonts/[^)"\']+)',b)
     if not f:continue

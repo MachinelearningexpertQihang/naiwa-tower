@@ -43,7 +43,7 @@ function aimLines(B,dir,k,on=1){const a=B[0];for(const m of[LA,LB,LC,GH])m.visib
 /* ---------- 镜头 ---------- */
 const VW={p:V3(0,3,3),t:V3(),m:"aim"},TG={p:V3(0,3,3),t:V3(),f:40};let QL=1;function size(){window.SAFE&&SAFE();const w=innerWidth,h=innerHeight;R3.setPixelRatio(Math.min(2,devicePixelRatio||1)*QL);R3.setSize(w,h);CAM.aspect=w/h;CAM.updateProjectionMatrix()}addEventListener("resize",size);size();
 /* 台面能用的那块地方：上面让开比分条，下面让开转盘。画面中心挪到这块的正中间 */
-const PV=V3(),satN=()=>parseInt(document.documentElement.style.getPropertyValue("--sat"))||0,VT=()=>satN()+88,VB=m=>m==="aim"?74:m==="top"?74:20;let VO=0;
+const PV=V3(),satN=()=>parseInt(document.documentElement.style.getPropertyValue("--sat"))||0,VT=()=>{if(typeof TUT!=="undefined"&&TUT.on&&TUT.h){const w=TUT.h.shadowRoot.querySelector(".w").getBoundingClientRect();return w.bottom-6}return satN()+88},VB=m=>m==="aim"?74:m==="top"?74:20;let VO=0;
 function offs(px,k){VO=k==null?px:VO+(px-VO)*k;const w=innerWidth,h=innerHeight;Math.abs(VO)<.5?CAM.clearViewOffset():CAM.setViewOffset(w,h,0,-VO,w,h)}
 /* 该看见的袋口：目标球要去的方向上最近的那个 */const POK=[[0,0],[W,0],[0,L/2],[W,L/2],[0,L],[W,L]];
 function poc(B,dir){const a=B[0],c=cast(B,a.x,a.y,dir),o=c.h;const sx=o?o.x:a.x,sy=o?o.y:a.y,nx=o?(o.x-c.gx)/(2*R):Math.cos(dir),ny=o?(o.y-c.gy)/(2*R):Math.sin(dir);let b=null,bk=.80;for(const p of POK){const dx=p[0]-sx,dy=p[1]-sy,l=Math.hypot(dx,dy)||1,k=(dx*nx+dy*ny)/l;if(k>bk){bk=k;b=p}}return{c,b}}
