@@ -49,7 +49,7 @@ const up=()=>{const d=D;D=null;HOLD=null;if(!d)return;if(d.sw){const x=PACK.g.po
 gl.onpointerup=gl.onpointercancel=up;
 async function ripped(){if(G.ph!=="home"||SWT)return;G.ph="rip";if(D)D.tear=0;const u=PACK.u,s=PACK.strip;u.uT.value=1.04;u.uHot.value=0;SFX.rip();MUS.hot(1);try{navigator.vibrate&&navigator.vibrate([12,20,30])}catch(_){}hud();const pw=PACK.g.localToWorld(V3(.6,TY,.3));burst(pw,26,{w:2.4,v:2.4,up:1.6,c:["#fff","#d9dbe4",U.c[0],U.c[1]],s:.06,g:-6});
  tw(.85,k=>{s.position.set(k*2.6,k*2.2-k*k*1.2,k*1.6);s.rotation.set(-k*1.1,k*.7,-k*1.3)},{e:t=>t}).then(()=>s.visible=false);tw(.3,k=>u.uSq.value=1-k);tw(.42,k=>u.uGape.value=k);
- await G.ready;G.cards=[new Card(CV,0,0)].concat(G.F.map((f,i)=>{const q=G.L[i],c=new Card(f,q.rk,q.foil,q.W);c.q=q;if(q.rev){c.ask=1;const O=U.w.filter(w=>w!==q.W&&w.zh!==q.W.zh).sort(()=>Math.random()-.5).slice(0,2).concat(q.W).sort(()=>Math.random()-.5);c.opt=O}return c}));G.F=null;
+ await G.ready;G.cards=[new Card(CV,0,0)].concat(G.F.map((f,i)=>{const q=G.L[i],c=new Card(f,q.rk,q.foil,q.W);if(q.W.u.g==="toefl")c.u.uFoil.value=1;/* 托福整册都是彩虹碎冰 */c.q=q;if(q.rev){c.ask=1;const O=U.w.filter(w=>w!==q.W&&w.zh!==q.W.zh).sort(()=>Math.random()-.5).slice(0,2).concat(q.W).sort(()=>Math.random()-.5);c.opt=O}return c}));G.F=null;
  G.cards.forEach((c,i)=>{c.k=i;c.inp=1;c.m.renderOrder=5-i*.1});G.i=0;G.sy=-.34;
  await new Promise(r=>tw(.38,()=>{},{}).then(r));SND.slip();G.ph="draw";camT=1;
  /* 卡从口子里顶出来，包往下掉 */tw(.95,k=>{PACK.g.position.y=-.10-k*k*8.4;PACK.g.rotation.z=-k*.10;PACK.g.rotation.x=k*.25},{w:.30,e:t=>t}).then(()=>PACK.g.visible=false);SND.deck();setTimeout(()=>SND.drop(),330);

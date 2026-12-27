@@ -1,91 +1,91 @@
 abandon|v.|放弃；抛弃|They abandoned the old house.|他们弃了那座老房子。|quit
 abnormal|adj.|反常的|The test result was abnormal.|检查结果不正常。|sick
 absorb|v.|吸收|The towel absorbs water well.|这毛巾很吸水。|clean
-abstract|adj.|抽象的|I don't get abstract art.|我看不懂抽象画。|scenery
-abundant|adj.|丰富的|Fish are abundant here.|这里鱼很多。|sea
+abstract|adj.|抽象的|I don't get abstract art.|我看不懂抽象画。|x_canvas
+abundant|adj.|丰富的|Fish are abundant here.|这里鱼很多。|x_jar
 accelerate|v.|加速|The car accelerated suddenly.|车突然加速。|go
 accommodate|v.|容纳；迁就|The room accommodates ten people.|这房间能住十个人。|roommate
 accompany|v.|陪伴|My sister accompanied me.|我姐姐陪我去的。|friend
 accomplish|v.|完成|We accomplished a lot today.|今天干成了不少事。|proud
-accumulate|v.|积累|Dust accumulates quickly.|灰积得很快。|homework
+accumulate|v.|积累|Dust accumulates quickly.|灰积得很快。|x_jar
 accurate|adj.|准确的|The map isn't accurate.|这地图不准。|map
 acknowledge|v.|承认|He acknowledged his mistake.|他承认了错误。|mistake
 acquire|v.|获得；学到|She acquired a new skill.|她学会了一项新技能。|learn
 adapt|v.|适应|Cats adapt to new homes slowly.|猫适应新家很慢。|cat
-adequate|adj.|足够的|We have adequate food.|我们食物够了。|hungry
+adequate|adj.|足够的|We have adequate food.|我们食物够了。|x_jar
 adjust|v.|调整|Adjust the clock by an hour.|把钟调一小时。|time
 advocate|v.|提倡|She advocates healthy eating.|她提倡健康饮食。|healthy
 aggressive|adj.|好斗的；激进的|That goose is aggressive.|那只鹅很凶。|angry
 alternative|n.|替代选择|Is there an alternative?|有没有别的选择？|lost
-ambiguous|adj.|含糊的|His answer was ambiguous.|他答得模棱两可。|awkward
+ambiguous|adj.|含糊的|His answer was ambiguous.|他答得模棱两可。|x_maze
 ambition|n.|雄心|She's full of ambition.|她野心很大。|mountain
 amuse|v.|逗乐|The joke amused everyone.|这笑话把大家逗乐了。|joke
-analyze|v.|分析|Let's analyze the data.|来分析一下数据。|brain
-anticipate|v.|预料；期待|We anticipate heavy traffic.|我们估计会很堵。|traffic
+analyze|v.|分析|Let's analyze the data.|来分析一下数据。|x_microscope
+anticipate|v.|预料；期待|We anticipate heavy traffic.|我们估计会很堵。|x_chess
 anxiety|n.|焦虑|Tests give me anxiety.|考试让我焦虑。|nervous
 apparent|adj.|明显的|It was apparent he lied.|他明显在撒谎。|lie
-appeal|n.|吸引力；呼吁|Camping has lost its appeal.|露营没那么吸引我了。|adventure
+appeal|n.|吸引力；呼吁|Camping has lost its appeal.|露营没那么吸引我了。|x_magnet
 appreciate|v.|感激；欣赏|I appreciate your help.|谢谢你帮忙。|grateful
-approach|n.|方法；靠近|Try a different approach.|换个思路试试。|figure_out
+approach|n.|方法；靠近|Try a different approach.|换个思路试试。|x_maze
 appropriate|adj.|合适的|Is this dress appropriate?|这条裙子合适吗？|bargain
 approve|v.|批准|My boss approved the plan.|老板批了这个计划。|boss
 arise|v.|出现；产生|A new problem has arisen.|又冒出一个新问题。|glitch
 arrogant|adj.|傲慢的|He's rich and arrogant.|他有钱又傲慢。|king
-artificial|adj.|人造的|These flowers are artificial.|这些花是假的。|apologize
+artificial|adj.|人造的|These flowers are artificial.|这些花是假的。|x_robot
 assemble|v.|组装；集合|I assembled the shelf myself.|架子是我自己装的。|teamwork
 assess|v.|评估|Assess the damage first.|先评估损失。|test
 assign|v.|分配|The teacher assigned homework.|老师布置了作业。|homework
 assist|v.|协助|A nurse assisted the doctor.|护士协助医生。|help
-associate|v.|联系；联想|I associate summer with watermelon.|说到夏天我就想到西瓜。|sun
+associate|v.|联系；联想|I associate summer with watermelon.|说到夏天我就想到西瓜。|x_magnet
 assume|v.|假定|I assumed you were joking.|我以为你在开玩笑。|kidding
 assure|v.|向……保证|I assure you it's safe.|我保证很安全。|reliable
 astonish|v.|使吃惊|The news astonished us.|这消息把我们惊呆了。|surprise
 attain|v.|达到；获得|He attained his goal.|他达成了目标。|focus
-attribute|v.|归因于|She attributes her success to luck.|她把成功归功于运气。|luck
+attribute|v.|归因于|She attributes her success to luck.|她把成功归功于运气。|x_magnet
 authentic|adj.|正宗的；真的|This place has authentic noodles.|这家的面很正宗。|spicy
-authority|n.|权威；当局|Who has the authority here?|这儿谁说了算？|king
-barrier|n.|障碍|Language is a barrier.|语言是个障碍。|word
+authority|n.|权威；当局|Who has the authority here?|这儿谁说了算？|x_gavel
+barrier|n.|障碍|Language is a barrier.|语言是个障碍。|x_wall
 bizarre|adj.|离奇的|I had a bizarre dream.|我做了个怪梦。|dream
 boost|v.|促进；提升|Coffee boosts my energy.|咖啡让我来精神。|coffee
 boundary|n.|边界|Set clear boundaries.|把界限划清楚。|wild
 burden|n.|负担|I don't want to be a burden.|我不想成为负担。|stubborn
 capable|adj.|有能力的|She's capable of anything.|她什么都干得了。|muscle
-capacity|n.|容量；能力|The bus is at full capacity.|公交车满员了。|bus
+capacity|n.|容量；能力|The bus is at full capacity.|公交车满员了。|x_jar
 cautious|adj.|谨慎的|Be cautious with strangers.|对陌生人要小心。|stranger
 cease|v.|停止|The noise finally ceased.|噪音终于停了。|calm
 circumstance|n.|情况|Under no circumstances open it.|任何情况下都别打开。|secret
 clarify|v.|澄清|Let me clarify one thing.|我澄清一件事。|explain
 coincidence|n.|巧合|What a coincidence!|太巧了！|luck
-collapse|v.|倒塌；累垮|The bridge collapsed.|桥塌了。|exhausted
+collapse|v.|倒塌；累垮|The bridge collapsed.|桥塌了。|x_domino
 commit|v.|承诺；犯（错）|He's afraid to commit.|他害怕做出承诺。|promise
 compensate|v.|补偿|They compensated us for the delay.|他们赔偿了我们的延误。|late
 competent|adj.|能胜任的|He's a competent driver.|他车开得不错。|traffic
-complex|adj.|复杂的|The rules are too complex.|规则太复杂了。|hard
+complex|adj.|复杂的|The rules are too complex.|规则太复杂了。|x_maze
 comprehensive|adj.|全面的|We need a comprehensive plan.|我们需要全面的计划。|meeting
-compromise|n.|妥协|Marriage takes compromise.|婚姻需要妥协。|wedding
-conceal|v.|隐藏|She concealed her anger.|她把火气藏了起来。|stranger
+compromise|n.|妥协|Marriage takes compromise.|婚姻需要妥协。|x_bridge
+conceal|v.|隐藏|She concealed her anger.|她把火气藏了起来。|x_mask
 concentrate|v.|集中注意力|I can't concentrate here.|我在这儿没法专心。|focus
 concept|n.|概念|It's a simple concept.|这个概念很简单。|easy
-condemn|v.|谴责|Everyone condemned the attack.|所有人都谴责了袭击。|argue
+condemn|v.|谴责|Everyone condemned the attack.|所有人都谴责了袭击。|x_gavel
 conduct|v.|进行；实施|They conducted a survey.|他们做了一项调查。|curious
 confess|v.|坦白|I confess I ate the cake.|我坦白，蛋糕是我吃的。|cake
 conflict|n.|冲突|I try to avoid conflict.|我尽量避免冲突。|enemy
 confront|v.|面对；对质|She confronted her fear.|她直面了自己的恐惧。|fear
 conscience|n.|良心|My conscience is clear.|我问心无愧。|angel
 conscious|adj.|有意识的|He's conscious of his weight.|他很在意体重。|healthy
-consequence|n.|后果|Actions have consequences.|做事要承担后果。|scapegoat
+consequence|n.|后果|Actions have consequences.|做事要承担后果。|x_domino
 conservative|adj.|保守的|My dad is quite conservative.|我爸挺保守的。|habit
 considerable|adj.|相当大的|It took considerable effort.|这费了很大劲。|muscle
-consume|v.|消耗；吃喝|He consumes a lot of coffee.|他喝很多咖啡。|coffee
-contemporary|adj.|当代的|I like contemporary music.|我喜欢当代音乐。|listen
+consume|v.|消耗；吃喝|He consumes a lot of coffee.|他喝很多咖啡。|x_jar
+contemporary|adj.|当代的|I like contemporary music.|我喜欢当代音乐。|x_canvas
 contradict|v.|反驳；矛盾|His words contradict the facts.|他的话跟事实对不上。|truth
 contrary|adj.|相反的|On the contrary, I love it.|恰恰相反，我很喜欢。|love
 controversial|adj.|有争议的|It's a controversial topic.|这话题争议很大。|argue
 convey|v.|传达|Words can't convey my thanks.|语言表达不了我的感谢。|grateful
-corrupt|adj.|腐败的|The king was corrupt.|那个国王很腐败。|king
+corrupt|adj.|腐败的|The king was corrupt.|那个国王很腐败。|x_gavel
 credible|adj.|可信的|Is the source credible?|消息来源可信吗？|gossip
 crucial|adj.|至关重要的|Timing is crucial.|时机很关键。|time
-cultivate|v.|培养|Cultivate good habits early.|早点养成好习惯。|habit
+cultivate|v.|培养|Cultivate good habits early.|早点养成好习惯。|x_sprouts
 curb|v.|抑制|I need to curb my spending.|我得少花点钱。|broke
 decay|n.|腐烂；衰败|Sugar causes tooth decay.|糖会让牙齿蛀掉。|tooth
 dedicate|v.|奉献|She dedicated her life to art.|她一生献给了艺术。|scenery
@@ -94,19 +94,19 @@ deliberate|adj.|故意的|That was deliberate!|那是故意的！|angry
 delicate|adj.|精致的；易碎的|Be careful, it's delicate.|小心，它很娇气。|souvenir
 derive|v.|源自|This word derives from Latin.|这个词源自拉丁语。|word
 desperate|adj.|绝望的；极想的|I'm desperate for a nap.|我太想睡一觉了。|nap
-detect|v.|察觉|Dogs can detect fear.|狗能察觉到害怕。|dog
+detect|v.|察觉|Dogs can detect fear.|狗能察觉到害怕。|x_microscope
 diminish|v.|减少|My energy diminishes after lunch.|午饭后我就没精神。|battery
 discipline|n.|纪律；自律|Running takes discipline.|跑步需要自律。|run
-disguise|n.|伪装|He wore a clever disguise.|他伪装得很巧妙。|stranger
+disguise|n.|伪装|He wore a clever disguise.|他伪装得很巧妙。|x_mask
 disgust|n.|厌恶|She left in disgust.|她厌恶地走了。|rat
 dispose|v.|处理掉|Dispose of the trash properly.|垃圾要扔对地方。|rat
 dispute|n.|争端|The dispute is over money.|这场纠纷是为了钱。|argue
 distinct|adj.|明显不同的|It has a distinct smell.|它有股特别的味道。|nose
 distract|v.|使分心|My phone distracts me.|手机让我分心。|phone
 disturb|v.|打扰|Do not disturb.|请勿打扰。|hotel
-diverse|adj.|多样的|The city is very diverse.|这座城市很多元。|word
-dominate|v.|支配；占主导|They dominated the game.|他们全程压制。|win
-dramatic|adj.|戏剧性的；夸张的|Stop being so dramatic.|别那么夸张。|cry
+diverse|adj.|多样的|The city is very diverse.|这座城市很多元。|x_city
+dominate|v.|支配；占主导|They dominated the game.|他们全程压制。|x_chess
+dramatic|adj.|戏剧性的；夸张的|Stop being so dramatic.|别那么夸张。|x_mask
 eager|adj.|渴望的|The puppy is eager to play.|小狗急着要玩。|puppy
 efficient|adj.|高效的|Trains are more efficient.|火车效率更高。|busy
 elaborate|adj.|精心制作的|She made an elaborate cake.|她做了个很精致的蛋糕。|wedding
@@ -123,11 +123,11 @@ equivalent|adj.|等同的|One mile is equivalent to 1.6 km.|一英里等于 1.6 
 erase|v.|擦掉|I erased the whole page.|我把整页都擦了。|test
 essence|n.|本质|Trust is the essence of love.|信任是爱的本质。|trust
 evaluate|v.|评价|Teachers evaluate students.|老师评价学生。|grade
-eventually|adv.|最终|Eventually, the rain stopped.|雨最后停了。|rain
+eventually|adv.|最终|Eventually, the rain stopped.|雨最后停了。|x_domino
 evident|adj.|明显的|Her joy was evident.|她的高兴写在脸上。|happy
 exaggerate|v.|夸张|You always exaggerate.|你总是夸大其词。|nonsense
 exceed|v.|超过|Don't exceed the speed limit.|别超速。|traffic
-exclude|v.|排除|The price excludes tax.|价格不含税。|cheap
+exclude|v.|排除|The price excludes tax.|价格不含税。|x_wall
 execute|v.|执行|He executed the plan perfectly.|他完美执行了计划。|focus
 exhibit|v.|展示|The museum exhibits old coins.|博物馆展出古钱币。|gold
 exotic|adj.|异国的|I love exotic fruit.|我喜欢异国水果。|beach
@@ -143,11 +143,11 @@ fulfill|v.|实现；履行|He fulfilled his dream.|他实现了梦想。|dream
 fundamental|adj.|根本的|Sleep is a fundamental need.|睡眠是基本需求。|sleep
 genuine|adj.|真正的；真诚的|Her smile was genuine.|她的笑是真心的。|kidding
 grab|v.|抓取|Grab a snack before we go.|走之前拿点零食。|snack
-gradual|adj.|逐渐的|Progress is gradual.|进步是慢慢来的。|practice
+gradual|adj.|逐渐的|Progress is gradual.|进步是慢慢来的。|x_sprouts
 harsh|adj.|严厉的；刺耳的|His words were too harsh.|他话说得太重了。|sarcastic
 hesitate|v.|犹豫|Don't hesitate to ask.|想问就问，别犹豫。|awkward
 hostile|adj.|敌对的|The crowd was hostile.|人群充满敌意。|enemy
-illustrate|v.|说明；配图|She illustrates children's books.|她给童书画插图。|read
+illustrate|v.|说明；配图|She illustrates children's books.|她给童书画插图。|x_canvas
 implement|v.|实施|They implemented new rules.|他们实行了新规定。|meeting
 imply|v.|暗示|Are you implying I'm lazy?|你是在说我懒吗？|procrastinate
 impose|v.|强加|Don't impose your ideas on me.|别把想法强加给我。|boss
@@ -155,23 +155,23 @@ impulse|n.|冲动|I bought it on impulse.|我一冲动就买了。|bargain
 incentive|n.|激励|Money is a strong incentive.|钱是很强的动力。|money
 incident|n.|事件|The incident went viral.|这件事上了热搜。|viral
 indifferent|adj.|冷漠的|Cats seem indifferent to us.|猫好像不在乎我们。|cat
-inevitable|adj.|不可避免的|Change is inevitable.|变化不可避免。|time
+inevitable|adj.|不可避免的|Change is inevitable.|变化不可避免。|x_domino
 inferior|adj.|较差的|I feel inferior to him.|我觉得自己不如他。|jealous
-inherit|v.|继承|She inherited a castle.|她继承了一座城堡。|castle
+inherit|v.|继承|She inherited a castle.|她继承了一座城堡。|x_dna
 initial|adj.|最初的|My initial plan failed.|我最初的计划失败了。|mistake
-innocent|adj.|无辜的；天真的|He's innocent, trust me.|他是无辜的，相信我。|angel
-innovation|n.|创新|Innovation drives growth.|创新推动增长。|idea
+innocent|adj.|无辜的；天真的|He's innocent, trust me.|他是无辜的，相信我。|x_gavel
+innovation|n.|创新|Innovation drives growth.|创新推动增长。|x_robot
 insight|n.|洞察；见解|Thanks for the insight.|谢谢你的见解。|brilliant
 inspire|v.|激励；启发|Her story inspired me.|她的故事激励了我。|perseverance
 integrity|n.|正直|He's a man of integrity.|他是个正直的人。|reliable
-intense|adj.|强烈的|The pain was intense.|疼得厉害。|stomach
+intense|adj.|强烈的|The pain was intense.|疼得厉害。|x_volcano
 interfere|v.|干涉|Don't interfere in my life.|别干涉我的生活。|neighbor
 interpret|v.|解释；口译|How do you interpret this dream?|你怎么解这个梦？|dream
 intimate|adj.|亲密的|They're intimate friends.|他们是亲密的朋友。|friend
-isolate|v.|隔离；孤立|He felt isolated at school.|他在学校觉得孤立。|lonely
-justify|v.|证明……有理|Nothing justifies violence.|暴力没有理由可讲。|enemy
+isolate|v.|隔离；孤立|He felt isolated at school.|他在学校觉得孤立。|x_cage
+justify|v.|证明……有理|Nothing justifies violence.|暴力没有理由可讲。|x_gavel
 keen|adj.|热衷的；敏锐的|She's keen on sports.|她热衷运动。|exercise
-legitimate|adj.|合法的；正当的|Is this website legitimate?|这网站正规吗？|clickbait
+legitimate|adj.|合法的；正当的|Is this website legitimate?|这网站正规吗？|x_gavel
 linger|v.|逗留|The smell lingered for days.|那味道好几天不散。|nose
 mature|adj.|成熟的|She's mature for her age.|她比同龄人成熟。|calm
 mild|adj.|温和的|The weather is mild today.|今天天气温和。|weather
@@ -179,16 +179,16 @@ miserable|adj.|悲惨的|I had a miserable cold.|我感冒难受死了。|sneeze
 mislead|v.|误导|The title misled everyone.|标题误导了所有人。|clickbait
 modest|adj.|谦虚的；适度的|He's modest about his success.|他很成功但很谦虚。|proud
 motive|n.|动机|What was his motive?|他的动机是什么？|curious
-negotiate|v.|谈判|I negotiated a higher salary.|我谈到了更高的工资。|salary
+negotiate|v.|谈判|I negotiated a higher salary.|我谈到了更高的工资。|x_chess
 neutral|adj.|中立的|I'd rather stay neutral.|我想保持中立。|truth
 notorious|adj.|臭名昭著的|He's notorious for being late.|他是出了名的爱迟到。|late
 obligation|n.|义务|You have no obligation to buy.|你没有义务买。|cheap
 obscure|adj.|晦涩的；不出名的|I like obscure films.|我喜欢冷门电影。|watch
 obsess|v.|使着迷|She's obsessed with cats.|她迷猫迷得不行。|kitten
-obstacle|n.|障碍|Every obstacle makes you stronger.|每道坎都让你更强。|stubborn
+obstacle|n.|障碍|Every obstacle makes you stronger.|每道坎都让你更强。|x_wall
 offend|v.|冒犯|I didn't mean to offend you.|我无意冒犯你。|sorry
 optimistic|adj.|乐观的|I'm optimistic about it.|我对此很乐观。|sun
-overcome|v.|克服|She overcame her fear.|她克服了恐惧。|fear
+overcome|v.|克服|She overcame her fear.|她克服了恐惧。|x_bridge
 overlook|v.|忽略；俯瞰|You overlooked one detail.|你漏了一个细节。|curious
 panic|n.|恐慌|Don't panic!|别慌！|overwhelmed
 patient|adj.|耐心的|Be patient with kids.|对孩子要耐心。|kid

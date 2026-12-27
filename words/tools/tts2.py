@@ -8,7 +8,7 @@ rd=lambda f,a:json.loads(open(f,encoding='utf8').read().split(a,1)[1].rstrip().r
 for u in U:
     for i,w in enumerate(u['w']):
         for k,x,sp in(('w',w['w']+'.',.88),('e',w['ex'],.92)):
-            f=f"aud/{u['k']}_{i}_{k}.mp3"
+            f=f"aud/x/{w['w']}_{k}.mp3" if u.get('g') else f"aud/{u['k']}_{i}_{k}.mp3"   # 考试词按词命名，换册不用重录
             if os.path.exists(f):continue
             x=x.replace('1.6 km','one point six kilometers').replace('1920','nineteen twenty').replace('200','two hundred');a=np.array(t.generate(x,sid=0,speed=sp).samples,np.float32);a=a/max(1e-3,abs(a).max())*.89;q=0
             subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(t.sample_rate),'-ac','1','-i','-','-af','silenceremove=start_periods=1:start_threshold=-45dB','-b:a','32k',f],input=a.tobytes(),check=True);n=globals().get('n',0)+1;n%50 or print(n,flush=True)

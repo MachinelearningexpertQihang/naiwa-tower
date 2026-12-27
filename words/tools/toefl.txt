@@ -1,14 +1,14 @@
-abolish|v.|废除|They abolished the old law.|他们废除了旧法律。|quit
+abolish|v.|废除|They abolished the old law.|他们废除了旧法律。|x_gavel
 absurd|adj.|荒谬的|That's an absurd idea.|这想法太荒唐了。|nonsense
-accuse|v.|指控|She accused him of lying.|她指责他撒谎。|lie
-adhere|v.|遵守；粘附|Adhere to the rules.|要遵守规则。|clingy
+accuse|v.|指控|She accused him of lying.|她指责他撒谎。|x_gavel
+adhere|v.|遵守；粘附|Adhere to the rules.|要遵守规则。|x_gavel
 adjacent|adj.|相邻的|Our rooms are adjacent.|我们房间挨着。|neighbor
 adverse|adj.|不利的|Adverse weather delayed us.|天气不好耽误了我们。|rain
-aesthetic|adj.|审美的|The cafe has a nice aesthetic.|这咖啡馆很有美感。|serendipity
+aesthetic|adj.|审美的|The cafe has a nice aesthetic.|这咖啡馆很有美感。|x_canvas
 agile|adj.|敏捷的|Cats are agile climbers.|猫爬高很灵活。|kitten
 allocate|v.|分配|Allocate your time wisely.|合理分配时间。|time
-ancestor|n.|祖先|Our ancestors were farmers.|我们祖先是农民。|horse
-ancient|adj.|古老的|We visited an ancient castle.|我们参观了一座古堡。|castle
+ancestor|n.|祖先|Our ancestors were farmers.|我们祖先是农民。|x_fossil
+ancient|adj.|古老的|We visited an ancient castle.|我们参观了一座古堡。|x_fossil
 annual|adj.|每年的|It's our annual trip.|这是我们一年一次的旅行。|beach
 anonymous|adj.|匿名的|I got an anonymous letter.|我收到一封匿名信。|crush
 apparatus|n.|仪器|The apparatus is very old.|这套仪器很老了。|genius
@@ -21,51 +21,51 @@ astronomy|n.|天文学|I studied astronomy in college.|我大学学天文学。|
 atmosphere|n.|大气；气氛|The atmosphere was tense.|气氛很紧张。|nervous
 barren|adj.|贫瘠的|Nothing grows on barren land.|贫瘠的地什么都不长。|wild
 beneficial|adj.|有益的|Laughter is beneficial.|笑对人有好处。|laugh
-biology|n.|生物学|Biology is my favorite class.|生物是我最爱的课。|frog
+biology|n.|生物学|Biology is my favorite class.|生物是我最爱的课。|x_microscope
 blend|v.|混合|Blend the fruit with ice.|把水果和冰打在一起。|healthy
 bloom|v.|开花|Roses bloom in May.|玫瑰五月开花。|love
 breed|n.|品种|What breed is your dog?|你的狗是什么品种？|dog
 brilliance|n.|才华；光辉|His brilliance shocked us.|他的才华震惊了我们。|brilliant
-bulk|n.|大量；大部分|We buy rice in bulk.|我们大批买米。|errand
+bulk|n.|大量；大部分|We buy rice in bulk.|我们大批买米。|x_jar
 cascade|n.|小瀑布|We heard a cascade nearby.|我们听见附近有瀑布。|scenery
-catastrophe|n.|大灾难|The flood was a catastrophe.|那场洪水是场大灾难。|sea
+catastrophe|n.|大灾难|The flood was a catastrophe.|那场洪水是场大灾难。|x_volcano
 celestial|adj.|天上的|The moon is a celestial body.|月亮是一个天体。|moon
 chaos|n.|混乱|The kitchen was in chaos.|厨房里一团乱。|messy
 chronic|adj.|长期的；慢性的|He has chronic back pain.|他有慢性背痛。|exhausted
-civilization|n.|文明|Ancient civilizations studied stars.|古代文明研究星星。|star
+civilization|n.|文明|Ancient civilizations studied stars.|古代文明研究星星。|x_city
 climate|n.|气候|The climate is changing.|气候在变化。|weather
 coarse|adj.|粗糙的|The sand here is coarse.|这里的沙子很粗。|beach
 coherent|adj.|连贯的|He was too tired to be coherent.|他累得话都说不清。|tired
-colony|n.|殖民地；群落|Ants live in colonies.|蚂蚁成群生活。|creature
+colony|n.|殖民地；群落|Ants live in colonies.|蚂蚁成群生活。|x_hive
 commence|v.|开始|The meeting will commence soon.|会议马上开始。|meeting
-commodity|n.|商品|Coffee is a global commodity.|咖啡是全球性商品。|coffee
+commodity|n.|商品|Coffee is a global commodity.|咖啡是全球性商品。|x_factory
 compact|adj.|紧凑的|I drive a compact car.|我开一辆小车。|go
 compel|v.|强迫|Hunger compelled him to cook.|他饿得只好自己做饭。|starving
 compile|v.|编纂；汇编|She compiled a word list.|她整理了一份单词表。|word
 complement|v.|补足；相配|Cheese complements bread.|奶酪和面包很配。|bread
-component|n.|组成部分|Trust is a key component.|信任是关键的一环。|trust
+component|n.|组成部分|Trust is a key component.|信任是关键的一环。|x_dna
 compose|v.|作曲；组成|He composed this song.|这首歌是他写的。|practice
 comprehend|v.|理解|I can't comprehend this.|我理解不了这个。|hard
 compress|v.|压缩|Compress the file first.|先把文件压缩一下。|download
 conceive|v.|构想|Who conceived this plan?|这计划是谁想的？|idea
 concise|adj.|简洁的|Write a concise summary.|写个简短的总结。|write
 condense|v.|浓缩；凝结|Condense it into one page.|把它缩成一页。|grade
-confine|v.|限制|He's confined to bed.|他只能卧床。|bed
-conform|v.|遵从|I refuse to conform.|我拒绝随大流。|unicorn
-congestion|n.|拥堵|Congestion is worse on Fridays.|周五更堵。|traffic
+confine|v.|限制|He's confined to bed.|他只能卧床。|x_cage
+conform|v.|遵从|I refuse to conform.|我拒绝随大流。|x_gavel
+congestion|n.|拥堵|Congestion is worse on Fridays.|周五更堵。|x_city
 consecutive|adj.|连续的|It rained for five consecutive days.|连着下了五天雨。|rain
 consensus|n.|共识|We finally reached a consensus.|我们终于达成了共识。|agree
 conserve|v.|保存；节约|Turn it off to conserve energy.|关掉它，省点电。|battery
 considerate|adj.|体贴的|How considerate of you!|你真体贴！|generous
 console|v.|安慰|I consoled my crying friend.|我安慰了哭着的朋友。|cry
-contaminate|v.|污染|The river is contaminated.|这条河被污染了。|rat
+contaminate|v.|污染|The river is contaminated.|这条河被污染了。|x_factory
 contemplate|v.|沉思|He contemplated the moon.|他望着月亮沉思。|moon
-converge|v.|汇合|The two roads converge here.|两条路在这里汇合。|road
+converge|v.|汇合|The two roads converge here.|两条路在这里汇合。|x_magnet
 convert|v.|转换|Convert dollars to euros.|把美元换成欧元。|money
 cope|v.|应付|How do you cope with stress?|你怎么应付压力？|overwhelmed
 core|n.|核心|He threw away the apple core.|他扔掉了苹果核。|apple
 cosmic|adj.|宇宙的|It was a cosmic event.|那是一次宇宙级事件。|star
-costume|n.|服装；戏服|I made my own costume.|我自己做了戏服。|joke
+costume|n.|服装；戏服|I made my own costume.|我自己做了戏服。|x_mask
 counterpart|n.|对应的人或物|She met her French counterpart.|她见了法国的同行。|soulmate
 craft|n.|手艺；工艺|Baking bread is a craft.|烤面包是门手艺。|bread
 crater|n.|火山口；陨石坑|The moon is full of craters.|月亮上全是坑。|moon
@@ -79,24 +79,24 @@ decent|adj.|体面的；不错的|The food was decent.|饭还不错。|delicious
 deduce|v.|推断|I deduced the answer.|我推出了答案。|figure_out
 deficiency|n.|缺乏|He has a vitamin deficiency.|他缺维生素。|head
 dense|adj.|稠密的|The forest is dense.|森林很密。|snake
-depict|v.|描绘|The painting depicts a storm.|这幅画画的是暴风雨。|scenery
+depict|v.|描绘|The painting depicts a storm.|这幅画画的是暴风雨。|x_canvas
 deplete|v.|耗尽|We depleted our savings.|我们把积蓄花光了。|broke
 deposit|n.|押金；存款|Do you need a deposit?|需要交押金吗？|hotel
 descend|v.|下降|The plane began to descend.|飞机开始下降。|airport
 deteriorate|v.|恶化|His health deteriorated.|他身体变差了。|sick
-devastate|v.|毁灭|The storm devastated the town.|暴风雨毁了小镇。|home
-deviate|v.|偏离|Don't deviate from the path.|别偏离这条路。|lost
-devise|v.|设计；想出|They devised a clever trap.|他们设计了一个巧妙的陷阱。|mouse
+devastate|v.|毁灭|The storm devastated the town.|暴风雨毁了小镇。|x_volcano
+deviate|v.|偏离|Don't deviate from the path.|别偏离这条路。|x_maze
+devise|v.|设计；想出|They devised a clever trap.|他们设计了一个巧妙的陷阱。|x_chess
 devote|v.|致力于|He devotes Sundays to his kids.|他周日都陪孩子。|family
 diagnose|v.|诊断|She was diagnosed with a cold.|她被诊断为感冒。|fever
-dilemma|n.|困境|I'm in a dilemma.|我左右为难。|lost
+dilemma|n.|困境|I'm in a dilemma.|我左右为难。|x_maze
 discard|v.|丢弃|Discard the old bread.|把旧面包扔掉。|leftovers
 discern|v.|辨别|I can't discern any difference.|我看不出区别。|eye
 disperse|v.|分散|The crowd dispersed quietly.|人群安静地散了。|annoying
 distort|v.|歪曲|The news distorted the facts.|新闻歪曲了事实。|gossip
 domain|n.|领域|Math is not my domain.|数学不是我的领域。|hard
 domestic|adj.|国内的；家庭的|I took a domestic flight.|我坐了国内航班。|airport
-dormant|adj.|休眠的|The volcano is dormant.|这座火山在休眠。|angry
+dormant|adj.|休眠的|The volcano is dormant.|这座火山在休眠。|x_volcano
 drain|v.|排出；耗尽|Work drains me.|上班把我掏空了。|burnout
 drastic|adj.|剧烈的|Don't do anything drastic.|别做冲动的事。|dizzy
 durable|adj.|耐用的|These shoes are durable.|这双鞋很耐穿。|shoe
@@ -109,72 +109,72 @@ elastic|adj.|有弹性的|The waistband is elastic.|这裤腰有弹性。|flexib
 embark|v.|开始；登上|They embarked on a journey.|他们踏上了旅程。|luggage
 embed|v.|嵌入|A gem was embedded in the crown.|皇冠上嵌着一颗宝石。|brilliant
 eminent|adj.|杰出的|She's an eminent scientist.|她是杰出的科学家。|genius
-emit|v.|发出|The lamp emits warm light.|这灯发出暖光。|cram
-empirical|adj.|以实验为据的|We need empirical evidence.|我们需要实验证据。|curious
-endanger|v.|危及|Plastic endangers sea life.|塑料危害海洋生物。|creature
+emit|v.|发出|The lamp emits warm light.|这灯发出暖光。|x_factory
+empirical|adj.|以实验为据的|We need empirical evidence.|我们需要实验证据。|x_microscope
+endanger|v.|危及|Plastic endangers sea life.|塑料危害海洋生物。|x_cage
 enlighten|v.|启发|Please enlighten me.|请指点我一下。|explain
 ensure|v.|确保|Ensure the door is locked.|确保门锁好了。|password
 epidemic|n.|流行病|The flu epidemic is over.|流感过去了。|sneeze
 erode|v.|侵蚀|Waves erode the beach.|海浪侵蚀海滩。|sea
-erupt|v.|爆发|The volcano erupted at dawn.|火山清晨爆发了。|angry
+erupt|v.|爆发|The volcano erupted at dawn.|火山清晨爆发了。|x_volcano
 evaporate|v.|蒸发|Water evaporates in the sun.|水在太阳下会蒸发。|sun
 evoke|v.|唤起|The smell evokes childhood.|那气味让人想起童年。|nostalgic
-evolve|v.|进化|Birds evolved from dinosaurs.|鸟是恐龙进化来的。|chicken
-excavate|v.|挖掘|They excavated an old tomb.|他们挖掘了一座古墓。|ghost
+evolve|v.|进化|Birds evolved from dinosaurs.|鸟是恐龙进化来的。|x_dna
+excavate|v.|挖掘|They excavated an old tomb.|他们挖掘了一座古墓。|x_fossil
 exert|v.|施加；努力|Don't exert yourself today.|今天别太使劲。|exercise
 expedition|n.|远征；探险|They joined an expedition.|他们参加了探险队。|adventure
 explicit|adj.|明确的|She gave explicit instructions.|她说得很明确。|explain
 exploit|v.|利用；剥削|They exploit cheap labor.|他们剥削廉价劳工。|overtime
-extinct|adj.|灭绝的|Dinosaurs are extinct.|恐龙灭绝了。|dragon
+extinct|adj.|灭绝的|Dinosaurs are extinct.|恐龙灭绝了。|x_fossil
 extract|v.|提取；拔出|The dentist extracted my tooth.|牙医拔了我的牙。|tooth
-fabricate|v.|编造；制造|He fabricated the whole story.|整个故事都是他编的。|lie
+fabricate|v.|编造；制造|He fabricated the whole story.|整个故事都是他编的。|x_mask
 facilitate|v.|促进；使便利|Maps facilitate travel.|地图让旅行更方便。|map
 feeble|adj.|虚弱的|He gave a feeble excuse.|他找了个很弱的借口。|awkward
-fertile|adj.|肥沃的|The soil here is fertile.|这里土地肥沃。|newbie
+fertile|adj.|肥沃的|The soil here is fertile.|这里土地肥沃。|x_sprouts
 fierce|adj.|凶猛的|The tiger looked fierce.|老虎看着很凶。|monster
-flourish|v.|繁荣；茂盛|My plants are flourishing.|我的植物长得很好。|newbie
+flourish|v.|繁荣；茂盛|My plants are flourishing.|我的植物长得很好。|x_sprouts
 fluctuate|v.|波动|Prices fluctuate daily.|价格每天都在波动。|trend
 foremost|adj.|最重要的|Safety is foremost.|安全最重要。|help
-formidable|adj.|强大可畏的|She's a formidable player.|她是个可怕的对手。|enemy
-fossil|n.|化石|He found a fossil in the rock.|他在石头里发现了化石。|stubborn
+formidable|adj.|强大可畏的|She's a formidable player.|她是个可怕的对手。|x_chess
+fossil|n.|化石|He found a fossil in the rock.|他在石头里发现了化石。|x_fossil
 foster|v.|培养；收养|They fostered a kitten.|他们收养了一只小猫。|kitten
 fragment|n.|碎片|I found a fragment of glass.|我发现一块碎玻璃。|mistake
 friction|n.|摩擦|Friction creates heat.|摩擦生热。|fire
 fuse|v.|融合|The chef fuses two styles.|这位厨师融合了两种风格。|spicy
-genetic|adj.|遗传的|Eye color is genetic.|眼睛颜色是遗传的。|eye
+genetic|adj.|遗传的|Eye color is genetic.|眼睛颜色是遗传的。|x_dna
 glacier|n.|冰川|The glacier is melting.|冰川在融化。|ice
 glimpse|n.|一瞥|I caught a glimpse of the sea.|我瞥见了大海。|sea
 grasp|v.|抓住；领会|I can't grasp the concept.|我领会不了这个概念。|hand
 gravity|n.|重力|Gravity pulls everything down.|重力把一切往下拉。|sad
-habitat|n.|栖息地|Pandas are losing their habitat.|熊猫正在失去栖息地。|clingy
+habitat|n.|栖息地|Pandas are losing their habitat.|熊猫正在失去栖息地。|x_hive
 halt|v.|停止|The bus came to a halt.|公交车停了下来。|bus
 hazard|n.|危险|Smoking is a health hazard.|吸烟危害健康。|allergic
 heritage|n.|遗产|The old town is world heritage.|这座古镇是世界遗产。|souvenir
-hinder|v.|阻碍|Snow hindered our trip.|大雪耽误了我们的行程。|ice
-hypothesis|n.|假设|Test your hypothesis.|验证你的假设。|genius
+hinder|v.|阻碍|Snow hindered our trip.|大雪耽误了我们的行程。|x_wall
+hypothesis|n.|假设|Test your hypothesis.|验证你的假设。|x_microscope
 illuminate|v.|照亮|Candles illuminated the room.|蜡烛照亮了房间。|calm
 immense|adj.|巨大的|The desert is immense.|沙漠无边无际。|wild
 impair|v.|损害|Loud music impairs hearing.|大声的音乐会损伤听力。|listen
 imperative|adj.|必要的；紧急的|It's imperative to rest.|必须休息。|sleep
 implicit|adj.|含蓄的|There was an implicit threat.|话里带着威胁。|whisper
-impede|v.|妨碍|Fear impedes learning.|害怕会妨碍学习。|test
+impede|v.|妨碍|Fear impedes learning.|害怕会妨碍学习。|x_wall
 incorporate|v.|包含；合并|Incorporate more vegetables.|多加点蔬菜。|healthy
 indigenous|adj.|土生土长的|Kangaroos are indigenous to Australia.|袋鼠原产于澳大利亚。|souvenir
 induce|v.|引起|Warm milk induces sleep.|热牛奶助眠。|milk
 infer|v.|推断|What can we infer from this?|从中能推出什么？|brain
 ingenious|adj.|巧妙的|What an ingenious trick!|好巧妙的把戏！|magic
-inhabit|v.|居住于|Strange fish inhabit the deep.|深海里住着怪鱼。|creature
+inhabit|v.|居住于|Strange fish inhabit the deep.|深海里住着怪鱼。|x_hive
 inherent|adj.|固有的|Risk is inherent in travel.|旅行本来就有风险。|adventure
-inhibit|v.|抑制|Stress inhibits sleep.|压力让人睡不着。|insomnia
+inhibit|v.|抑制|Stress inhibits sleep.|压力让人睡不着。|x_cage
 initiate|v.|发起|She initiated the conversation.|是她先开口的。|say
 intact|adj.|完好无损的|The eggs are still intact.|鸡蛋都完好。|egg
-integrate|v.|融合|New students integrate quickly.|新同学很快融入了。|friend
+integrate|v.|融合|New students integrate quickly.|新同学很快融入了。|x_bridge
 intermittent|adj.|断断续续的|The signal is intermittent.|信号时断时续。|link
-intricate|adj.|错综复杂的|The lock is very intricate.|这把锁很复杂。|password
+intricate|adj.|错综复杂的|The lock is very intricate.|这把锁很复杂。|x_maze
 intriguing|adj.|引人入胜的|That's an intriguing question.|这问题很有意思。|curious
-intrinsic|adj.|内在的|Gold has intrinsic value.|黄金本身就有价值。|gold
+intrinsic|adj.|内在的|Gold has intrinsic value.|黄金本身就有价值。|x_dna
 intuition|n.|直觉|Trust your intuition.|相信你的直觉。|heart
-irrigate|v.|灌溉|Farmers irrigate the fields.|农民给田里浇水。|newbie
+irrigate|v.|灌溉|Farmers irrigate the fields.|农民给田里浇水。|x_sprouts
 lucrative|adj.|赚钱的|It's a lucrative business.|这生意很赚钱。|treasure
 luminous|adj.|发光的|Her watch has luminous hands.|她的表针会发光。|night
 magnitude|n.|巨大；量级|I underestimated the magnitude.|我低估了规模。|elephant
@@ -184,14 +184,14 @@ meticulous|adj.|一丝不苟的|He's meticulous about cleaning.|他打扫一丝�
 migrate|v.|迁徙|Birds migrate in winter.|鸟冬天会迁徙。|bird
 mimic|v.|模仿|Parrots mimic human speech.|鹦鹉会学人说话。|kidding
 minute|adj.|微小的|Check every minute detail.|每个小细节都要查。|curious
-molecule|n.|分子|Water is a simple molecule.|水是一种简单的分子。|genius
-momentum|n.|势头|Keep up the momentum.|保持这个势头。|run
+molecule|n.|分子|Water is a simple molecule.|水是一种简单的分子。|x_dna
+momentum|n.|势头|Keep up the momentum.|保持这个势头。|x_domino
 monotonous|adj.|单调的|The work is monotonous.|这活儿很单调。|bored
 mutual|adj.|相互的|The feeling is mutual.|彼此彼此。|hug
 nocturnal|adj.|夜间活动的|Owls are nocturnal.|猫头鹰是夜行动物。|night
 novel|adj.|新奇的|What a novel idea!|好新奇的点子！|idea
-nurture|v.|培育|She nurtures young talent.|她培养年轻人才。|baby
-obsolete|adj.|过时的|Tapes are obsolete now.|磁带早过时了。|nostalgic
+nurture|v.|培育|She nurtures young talent.|她培养年轻人才。|x_sprouts
+obsolete|adj.|过时的|Tapes are obsolete now.|磁带早过时了。|x_fossil
 offspring|n.|后代|Tigers protect their offspring.|老虎会保护幼崽。|chicken
 omit|v.|省略|You omitted a word.|你漏了一个词。|sorry
 opaque|adj.|不透明的|The glass is opaque.|这玻璃不透明。|whisper
