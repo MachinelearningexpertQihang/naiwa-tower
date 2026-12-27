@@ -12,7 +12,7 @@ const ICO={3:'<path d="M6 17h12M7.500 17c0-7 1.500-10 4.500-10s4.500 3 4.500 10M
 const ico=k=>{if(P.ic===k)return;P.ic=k;$('#bl svg').innerHTML=ICO[k]};
 const spr=(n,ord,o)=>G.sprite(n,ord,o);
 // ---------- 盖房间 ----------
-function build(r,cp){R=r;P={L:r.L,got:!r.relic,calm:0,cd:0,light:false,wk:0,on:false,st:[],rec:[],T0:0};t=0;const b=$('#bl');b.classList.toggle('off',r.L<2||!P.got&&r.L>2);if(r.L>=2)ico(r.L===7?2:r.L);
+function build(r,cp){for(const k of['ec','gs','fr'])if(P[k]){P[k].vis=false;G.rem(P[k].g);P[k].tails.forEach(G.rem);G.rem(P[k].gl);G.rem(P[k].gs)}R=r;P={L:r.L,got:!r.relic,calm:0,cd:0,light:false,wk:0,on:false,st:[],rec:[],T0:0};t=0;const b=$('#bl');b.classList.toggle('off',r.L<2||!P.got&&r.L>2);if(r.L>=2)ico(r.L===7?2:r.L);
  P.sh=plane(softT(),1.5,.30,47.5,{a:.55});
  if(r.L>2){b.classList.remove('no');if(cp!=null&&cp>(r.relic?r.relic[0]:0))P.got=true;b.classList.toggle('off',!P.got)}
  if(r.relic){P.rs=spr(['','','','rbell','rweight','rlens','rtag'][r.L],44,{br:1.3});P.rg=G.glow(1.1,[1,.75,.42],.35,43.5);G.add(P.rg)}

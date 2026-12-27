@@ -25,7 +25,8 @@ const quad=new T.PlaneGeometry(1,1);
 function tex(im,lin){const t=new T.Texture(im);t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t}
 const IM={};function pre(l){for(const s of l)if(!IM[s]){IM[s]=load0(s);IM[s].catch(()=>delete IM[s])}}
 function load(s){const p=IM[s];if(p){delete IM[s];return p.catch(()=>load0(s))}return load0(s)}
-function load0(s){return new Promise((k,e)=>{const i=new Image();i.onload=()=>k(i);i.onerror=()=>e(s);i.src=(window.AS&&AS[s])||AP+s+'.webp'})}
+const PC={};async function bag(s){const k=PK[s];if(!k)return null;const P=PC[k]||(PC[k]=fetch('pk/'+k+'.json').then(r=>{if(!r.ok)throw s;return r.json()}));let j;try{j=await P}catch(e){delete PC[k];throw e}clearTimeout(PC['t'+k]);PC['t'+k]=setTimeout(()=>delete PC[k],4000);return j[s]}// 试玩网页把一间房的图装成一包
+async function load0(s){const u=window.PK?await bag(s):null;return new Promise((k,e)=>{const i=new Image();i.onload=()=>k(i);i.onerror=()=>e(s);i.src=u||(window.AS&&AS[s])||AP+s+'.webp'})}
 async function tri(n){return(await Promise.all([load(n+'_b'),load(n+'_a'),load(n+'_n')])).map(tex)}
 const PT={};let PB;
 async function props(){PB=await(window.PJ?PJ:fetch(AP+'props.json').then(r=>r.json()))}
