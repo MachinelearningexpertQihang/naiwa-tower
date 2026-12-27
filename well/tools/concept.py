@@ -63,11 +63,9 @@ for i in range(46):
     x=random.uniform(-14,14);y=random.choice([1.2,6.5,10,13]);z=random.uniform(3,15);l=random.uniform(1.5,6);tube(MS,[(x,y,z),(x+random.uniform(-.4,.4),y-.2,z-l*.5),(x+random.uniform(-.6,.6),y,z-l)],random.uniform(.02,.06),True)
 for i in range(120):x=random.choice([random.uniform(-13,-2.2),random.uniform(1.8,13)]);ball(MS,random.uniform(.05,.22),(x,random.uniform(-1,1),.02),(1.5,1.2,.4),sub=2,j=.4)
 # 深处的东西：一只贴在井壁上的巨眼，几条手一样的根
-E=Vector((-5.6,12.6,7.0));ball(ST2,5.2,(-6.4,17.2,7.2),(1.35,.72,1.02),j=.32);ball(mat((.62,.55,.34),.35,em=.5,b=.25,sc=3),1.75,E,(1.12,.6,1));ball(mat((.85,.40,.06),.3,em=1.5,b=.5,sc=8),.86,E+Vector((.42,-.62,-.12)),(1,.55,1));ball(BK,.52,E+Vector((.52,-1.02,-.14)),(.34,.3,1.25))
-for sg,rz in((1,.10),(-1,-.12)):  # 上下眼皮，一层层石头皮
-    for k in range(4):ball(ST2,2.35-.18*k,E+Vector((-.05,.18-.32*k*.4,sg*(1.72+.34*k)*(1 if sg>0 else 1.12))),(1.28+.05*k,.72,.52),(0,rz,0),j=.16)
-for k,(x,l) in enumerate(((-7.7,4.2),(-6.75,4.8),(-5.8,4.5),(-4.9,3.6))):  # 搭在栈道边上的长手指
-    tube(ST2,[(x-.3,9.8,2.6),(x,7.6,5.35),(x+.1,5.6,5.0),(x+.16,4.75,4.85-l*.42)],.21);ball(ST2,.27,(x,7.5,5.32),j=.3,sub=3);ball(mat((.05,.045,.04),.35,b=0),.15,(x+.16,4.62,4.80-l*.42),(.8,.5,1.7),sub=3)
+ball(ST2,4.6,(-6.5,15.5,7.5),(1.25,.7,1),j=.35);ball(EY,1.55,(-5.6,12.1,7.6),(1,.55,1));ball(BK,.62,(-5.05,11.25,7.2),(.55,.4,1.25))
+for k in range(5):
+    a=-.9+k*.38;tube(ST2,[(-6.5+math.sin(a)*3,14,5),(-5+math.sin(a)*6,11.5,3.5-abs(a)),(-4+math.sin(a)*8,9.4,.5-k%2)],.42,True)
 # 奇幻的东西，点到为止：雾里往上飘的灯水母、石缝里的荧光菌、停在半空的石头
 def emi(c,e,al=1):
     m=mat(c,.5,em=e,b=0);m.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=al;return m
@@ -93,7 +91,7 @@ bm=bmesh.new();n=40;prof=[(.40,.10),(.42,.14),(.36,.45),(.28,.72),(.23,.86)];V=[
 for a,b in zip(V,V[1:]):
     for i in range(n):bm.faces.new((a[i],a[(i+1)%n],b[(i+1)%n],b[i]))
 add(mesh(bm,True),CL,(X,0,Z));ball(CL,.335,(X+.03,.03,Z+1.08),(1.02,1,1.02));ball(SK,.285,(X-.10,-.10,Z+1.06),(1,1,.98))
-for s,(dx,dy) in((1,(-.345,-.20)),(2,(-.20,-.345))):ball(mat((.10,.24,.06),.6,b=0),.085,(X+dx*.93,dy*.93,Z+1.13),(1,1,1.05));ball(BK,.052,(X+dx*1.16,dy*1.16,Z+1.13),(1,1,1.1))
+for s,(dx,dy) in((1,(-.345,-.20)),(2,(-.20,-.345))):ball(BK,.048,(X+dx,dy,Z+1.12),(.8,.8,1.1))
 ball(SC,.27,(X,0,Z+.85),(1.02,1,.30));tube(SC,[(X+.2,.05,Z+.86),(X+.55,.1,Z+.80),(X+.95,.05,Z+.92),(X+1.25,.1,Z+.80)],.065,True)
 for s in(-.14,.16):ball(SK,.11,(X+s,-.04,Z+.08),(1.4,1.1,.8))
 tube(SK,[(X-.25,-.18,Z+.60),(X-.50,-.24,Z+.70)],.055);tube(IR,[(X-.52,-.24,Z+.70),(X-.56,-.24,Z+.60)],.012);cone(IR,.09,.03,.05,(X-.56,-.24,Z+.58));ball(GL,.062,(X-.56,-.24,Z+.47),(1,1,1.3));cone(IR,.09,.09,.03,(X-.56,-.24,Z+.36))
@@ -104,7 +102,7 @@ def light(t,e,p,c,r=(0,0,0),**k):
     o=bpy.data.objects.new('l',d);o.location=p;o.rotation_euler=r;C.objects.link(o)
 light('POINT',85,(X-.60,-.55,Z+.52),(1,.55,.20),shadow_soft_size=.06)
 light('SPOT',26000,(3.5,6,34),(.62,.82,.95),(.04,.02,0),spot_size=.62,spot_blend=.9,shadow_soft_size=1.2);light('AREA',900,(0,14,22),(.45,.68,.78),(-.4,0,0),size=16)
-light('AREA',260,(-10,-8,9),(.30,.46,.55),(.9,0,-.8),size=8);light('POINT',260,(-4.9,10.4,6.9),(1,.72,.32),shadow_soft_size=.5)
+light('AREA',260,(-10,-8,9),(.30,.46,.55),(.9,0,-.8),size=8);light('POINT',900,(-5.2,10.2,7.4),(.85,.85,.55),shadow_soft_size=.8)
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;b=w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground');b.inputs[0].default_value=(.10,.17,.20,1);b.inputs[1].default_value=.35
 cd=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',cd);C.objects.link(cam);S.camera=cam;cam.location=(.6,-14.2,2.9);cam.rotation_euler=(math.radians(88.5),0,0);cd.lens=34
 S.render.engine='CYCLES';S.cycles.device='CPU';S.cycles.samples=SP;S.cycles.use_denoising=True;S.cycles.max_bounces=4;S.cycles.adaptive_threshold=.04;S.render.resolution_x=1600;S.render.resolution_y=900;S.view_settings.view_transform='AgX';S.view_settings.exposure=.5
