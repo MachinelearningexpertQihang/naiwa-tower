@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
  <section class="log" id="log" hidden><div class="logIn" id="logIn"></div></section>
  <div class="zbox" id="zbox" hidden><div class="card"><img src="zanshang.jpg" alt="微信赞赏码"><h3>请作者喝杯奶茶</h3><p>在微信里打开：长按二维码识别<br>在别的地方：截图后用微信扫一扫，从相册选图</p><button class="go2" id="zX">好的</button></div></div>
  <div class="toast" id="toast"></div>
- <div class="ver">v6.6</div>
+ <div class="ver">v6.7</div>
 </div>
 <script src="vox.js"></script><script src="sx.js"></script><script src="audio.js"></script>
 <script>
@@ -138,6 +138,10 @@ const GAMES=[
   hl:"没有血条！打得越惨飞得越远，把对手轰出屏幕就赢。15 只奶蛙、9 张场地，还能把你的影子发给朋友隔空打一架。",
   ds:"横屏格斗：15 只奶蛙、9 张场地，单挑或四蛙混战，把对手轰出屏幕。",
   up:"1.3.2：骸骨主教和彩虹奶蛙变清楚了，手机开低电量也不糊。1.3：技能要冷却了，不能再一直按；按钮上有倒数。1.1：十五只奶蛙，大魔王、礼帽先生、神射手、盾卫、赤纹将军、骸骨主教、彩虹奶蛙全到齐；闯关 15 场；每人三条命；出招更连贯。"},
+ {k:"words",n:"奶蛙背单词",v:"1.1.0",nw:"新游戏",hot:1,toy:"beidanci",q:"奶蛙背单词",cat:["learn","new"],go:"去拆包",gn:"英语 · 拆卡包 · 图鉴",dt:"12-27",
+  hl:"撕开一包，搓出五张，每张都是一个词。点一下就念给你听，抽到老朋友还要考考你。",
+  ds:"拆卡包背英语。撕开包装，搓一张记一个词，集齐整本图鉴。",
+  up:"1.1.0：多了动物、心情、日常三包，一共 80 张卡，首页左右滑换包。"},
  {k:"history",n:"奶蛙讲历史",v:"1.1.4",nw:"新游戏",hot:1,toy:"history",q:"奶蛙讲历史",cat:["learn"],gn:"历史 · 地图 · 猜一猜",dt:"12-23",
   hl:"假如你在884年去大唐，能活下来吗？点开地图，看每个朝代的初期、中期、晚期、末期，每个地方的人过得怎么样。",
   ds:"点地图看历史：中国、日本、法国、德国、美国、奥斯曼、印度，94 个年份，从凑合能过到人间地狱。",
@@ -216,7 +220,7 @@ const nwCls=n=>n==="圣诞"?"nw xmas":"nw";
 /* ===== 右边：选择游戏 ===== */
 const RK="naiwa-hub-recent";function recent(){try{return JSON.parse(localStorage.getItem(RK)||"[]")}catch(e){return[]}}
 let sel=0;try{const last=localStorage.getItem("naiwa-hub-sel");const i=LIST.findIndex(g=>g.k===last);if(i>=0)sel=i}catch(e){}
-/* 分区：学习专区里目前是奶蛙讲历史，以后学习类的都放 cat:["learn"] */
+/* 分区：学习专区：讲历史、背单词，以后学习类的都放 cat:["learn"] */
 const ZONES=[["all","全部"],["jump","奶蛙跳动"],["hajimi","哈基米"],["learn","学习"],["act","动作"],["card","卡牌"]];
 let zone="all",VIS=[];const inZone=(g,z)=>(z==="all"&&g.k!=="jump")||(g.cat||[]).includes(z);
 $("#zones").innerHTML=ZONES.map(([k,t])=>`<button data-z="${k}">${t}${k==="jump"?"<em></em>":""}</button>`).join("");
