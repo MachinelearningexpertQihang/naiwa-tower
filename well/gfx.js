@@ -1,14 +1,14 @@
 // 画面：预渲的层 + 提灯实时照上去 + 飘的雾；主角、围巾、触手是实时 3D
 const G=(()=>{
 const T=THREE,PI=Math.PI,P=8*PI/180,sP=Math.sin(P),cP=Math.cos(P),VH=7.8;
-let R,S,cam,W=1,H=1,root,noiseT,layers=[],AP='a/';
-const U={L0:{value:new T.Vector3(0,1,1)},C0:{value:new T.Color(1,.56,.24)},I0:{value:1},L1:{value:new T.Vector3(0,0,-99)},C1:{value:new T.Color(.8,.85,.55)},I1:{value:0},t:{value:0},N:{value:null},fog:{value:new T.Color(.105,.165,.205)},amb:{value:1},low:{value:-1}};
+const mx=(a,b,t)=>a+(b-a)*t;let R,S,cam,W=1,H=1,root,noiseT,layers=[],AP='a/';
+const U={L0:{value:new T.Vector3(0,1,1)},C0:{value:new T.Color(1,.56,.24)},I0:{value:1},L1:{value:new T.Vector3(0,0,-99)},C1:{value:new T.Color(.8,.85,.55)},I1:{value:0},t:{value:0},N:{value:null},fog:{value:new T.Color(.105,.165,.205)},amb:{value:1},low:{value:-1},sat:{value:1}};
 const cs=(x,y,z,o)=>(o||new T.Vector3()).set(x,y*sP+z*cP,-y*cP+z*sP);   // 世界 → 屏幕朝向的坐标
 const V=z=>z*cP;
-const LIT=`uniform vec3 L0,C0,L1,C1;uniform float I0,I1;
+const LIT=`uniform vec3 L0,C0,L1,C1;uniform float I0,I1,sat;
 vec3 lamp(vec3 p,vec3 n,vec3 a){vec3 d=L0-p;float r=length(d);float k=max(0.,dot(n,d/r)*.8+.2)*I0/(.32+r*r*.42)*smoothstep(7.5,2.,r);vec3 c=a*C0*k;
  d=L1-p;r=length(d);c+=a*C1*max(0.,dot(n,d/r)*.7+.3)*I1/(1.+r*r*.10)*smoothstep(12.,3.,r);return c;}
-vec3 tone(vec3 c){return c/(1.+max(0.,max(c.r,max(c.g,c.b))-.75)*.8);}`;
+vec3 tone(vec3 c){c=mix(vec3(dot(c,vec3(.34,.50,.16))),c,sat);return c/(1.+max(0.,max(c.r,max(c.g,c.b))-.75)*.8);}`;
 const VS=`varying vec2 u;varying vec2 w;void main(){u=uv;vec4 q=modelMatrix*vec4(position,1.);w=q.xy;gl_Position=projectionMatrix*viewMatrix*q;}`;
 function lmat(b,a,n,o){
  return new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:Object.assign({tb:{value:b},ta:{value:a},tn:{value:n},ref:{value:o.ref||0},dk:{value:o.dk==null?1:o.dk},fa:{value:o.fa||0},fb:{value:o.fb||0},off:{value:new T.Vector2()},rot:{value:0},sq:{value:o.sq||1},clip:{value:new T.Vector2(-9,9)},al:{value:1},br:{value:o.br||1},eye:{value:new T.Vector4(0,0,0,0)}},U),
@@ -35,7 +35,7 @@ function clear(){for(const g of room){S.remove(g);g.traverse&&g.traverse(o=>{if(
 async function layer(n,x,v,w,h,f,ord,o){const tx=await tri(n),m=new T.Mesh(quad,lmat(...tx,o));m.scale.set(w,h,1);m.renderOrder=ord;S.add(m);const l={m,tx,x:x+w/2,y:v+h/2,f,ax:o.ax||0,ay:o.ay||0};layers.push(l);return l}
 async function flat(n,x,v,w,h,f,ord,o){const t=tex(await load(n)),m=new T.Mesh(quad,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{tb:{value:t},k:{value:o.k||1},al:{value:o.al||1}},vertexShader:VS,fragmentShader:`uniform sampler2D tb;uniform float k,al;varying vec2 u;void main(){vec4 c=texture2D(tb,u);gl_FragColor=vec4(c.rgb*k,c.a*al);}`}));m.scale.set(w,h,1);m.renderOrder=ord;S.add(m);const l={m,tx:[t],x:x+w/2,y:v+h/2,f,ax:o.ax||0,ay:o.ay||0};layers.push(l);return l}
 // 满屏的：天、雾、收尾
-function full(ord,fs,un={},add){const m=new T.Mesh(quad,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,uniforms:Object.assign({asp:{value:2},cx:{value:new T.Vector2()}},un,U),vertexShader:VS,fragmentShader:`uniform sampler2D N;uniform float t,asp,low,amb;uniform vec3 fog;uniform vec2 cx;varying vec2 u,w;`+fs}));m.renderOrder=ord;S.add(m);m.frustumCulled=false;fulls.push(m);return m}
+function full(ord,fs,un={},add){const m=new T.Mesh(quad,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,uniforms:Object.assign({asp:{value:2},cx:{value:new T.Vector2()}},un,U),vertexShader:VS,fragmentShader:`uniform sampler2D N;uniform float t,asp,low,amb,sat;uniform vec3 fog;uniform vec2 cx;varying vec2 u,w;vec3 sg(vec3 c){return mix(vec3(dot(c,vec3(.34,.50,.16))),c,sat);}`+fs}));m.renderOrder=ord;S.add(m);m.frustumCulled=false;fulls.push(m);return m}
 const fulls=[];let sky,fogA,fogB,post,fadeV=1;
 // 主角和触手的材质
 function skin(c,o={}){return new T.ShaderMaterial({side:o.ds?T.DoubleSide:T.FrontSide,transparent:true,uniforms:Object.assign({c:{value:new T.Color(...c)},sc:{value:o.sc||6},nb:{value:o.nb==null?.5:o.nb},em:{value:o.em||0},sway:o.sway||{value:new T.Vector2()},shade:o.shade||{value:1},fa:{value:o.fa||0}},U),
@@ -51,11 +51,11 @@ function init(cv){
  let mi=9,ma=0;f.forEach(v=>{mi=Math.min(mi,v);ma=Math.max(ma,v)});f.forEach((v,i)=>{const q=(v-mi)/(ma-mi)*255;d[i*4]=d[i*4+1]=d[i*4+2]=q;d[i*4+3]=255});
  noiseT=new T.DataTexture(d,n,n,T.RGBAFormat);noiseT.wrapS=noiseT.wrapT=T.RepeatWrapping;noiseT.magFilter=T.LinearFilter;noiseT.minFilter=T.LinearFilter;noiseT.needsUpdate=true;U.N.value=noiseT;
  root=new T.Group();root.rotation.x=-(PI/2-P);S.add(root);
- sky=full(0,`void main(){float y=u.y,m=texture2D(N,w*vec2(.012,.02)+cx*.01+t*.003).r;vec3 c=mix(vec3(.045,.075,.10),vec3(.17,.255,.30),smoothstep(-.1,1.05,y+.25*(m-.5)));gl_FragColor=vec4(c*amb,1.);}`);
+ sky=full(0,`void main(){float y=u.y,m=texture2D(N,w*vec2(.012,.02)+cx*.01+t*.003).r;vec3 c=mix(vec3(.045,.075,.10),vec3(.17,.255,.30),smoothstep(-.1,1.05,y+.25*(m-.5)));gl_FragColor=vec4(sg(c*amb),1.);}`);
  // 中间的雾，带斜着下来的光柱
- fogA=full(30,`uniform float k;void main(){float m=texture2D(N,(w+cx*.5)*vec2(.018,.045)+vec2(t*.010,0.)).r,m2=texture2D(N,(w+cx*.5)*vec2(.045,.08)-vec2(t*.016,t*.003)).r;float x=w.x+cx.x*.35+w.y*.32;float s=texture2D(N,vec2(x*.035,.31)).r*.65+texture2D(N,vec2(x*.09+t*.002,.77)).r*.35;s=smoothstep(.50,.80,s)*smoothstep(.0,.75,u.y);float a=(.10+.42*smoothstep(.75,.0,u.y)*m2+.18*m)*k;vec3 c=fog*(1.0+.25*m)*amb;c+=vec3(.36,.50,.55)*s*.55*amb;gl_FragColor=vec4(c,clamp(a+s*.30*k,0.,.92));}`,{k:{value:1}});
+ fogA=full(30,`uniform float k;void main(){float m=texture2D(N,(w+cx*.5)*vec2(.018,.045)+vec2(t*.010,0.)).r,m2=texture2D(N,(w+cx*.5)*vec2(.045,.08)-vec2(t*.016,t*.003)).r;float x=w.x+cx.x*.35+w.y*.32;float s=texture2D(N,vec2(x*.035,.31)).r*.65+texture2D(N,vec2(x*.09+t*.002,.77)).r*.35;s=smoothstep(.50,.80,s)*smoothstep(.0,.75,u.y);float a=(.10+.42*smoothstep(.75,.0,u.y)*m2+.18*m)*k;vec3 c=fog*(1.0+.25*m)*amb;c+=vec3(.36,.50,.55)*s*.55*amb;gl_FragColor=vec4(sg(c),clamp(a+s*.30*k,0.,.92));}`,{k:{value:1}});
  // 脚前贴地的雾
- fogB=full(80,`uniform float k;void main(){float m=texture2D(N,w*vec2(.05,.10)+vec2(t*.018,0.)).r,m2=texture2D(N,w*vec2(.021,.05)-vec2(t*.011,0.)).r;float a=smoothstep(.55,-.05,u.y)*(.15+.75*m*m2*1.7)*k;gl_FragColor=vec4(fog*(.62+.4*m)*amb,a);}`,{k:{value:.8}});
+ fogB=full(80,`uniform float k;void main(){float m=texture2D(N,w*vec2(.05,.10)+vec2(t*.018,0.)).r,m2=texture2D(N,w*vec2(.021,.05)-vec2(t*.011,0.)).r;float a=smoothstep(.55,-.05,u.y)*(.15+.75*m*m2*1.7)*k;gl_FragColor=vec4(sg(fog*(.62+.4*m)*amb),a);}`,{k:{value:.8}});
  post=full(100,`uniform float fade,dan;float r(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}void main(){vec2 q=u-.5;float v=dot(q*vec2(1.0,1.12),q*vec2(1.,1.12));float g=r(floor(gl_FragCoord.xy*.7)+floor(t*14.))-.5;float a=smoothstep(.09,.52,v)*.82;a=max(a,dan*smoothstep(.02,.26,v));vec3 c=vec3(.008,.014,.018)+g*.05;a=clamp(a+abs(g)*.055,0.,1.);gl_FragColor=vec4(c*(1.-fade),mix(a,1.,fade));}`,{fade:{value:1},dan:{value:0}});
 }
 // 柔光点（灯晕、浮尘、水母的光）
@@ -85,8 +85,8 @@ function frog(){
   ft.forEach((f,i)=>{const q=ph+i*PI;f.position.y=-.06-(s.air?(i?.10:-.12):Math.cos(q)*.17*Math.min(1,v*2));f.position.z=.08+(s.air?.05:Math.max(0,Math.sin(q))*.15*Math.min(1,v*2))});
   bd.position.z=(s.air?.03:Math.abs(Math.sin(ph))*.055*v)-(s.quiet?.07:0)-(s.sq||0)*.16+Math.sin(U.t.value*1.7)*.006;bd.scale.set(1+(s.sq||0)*.14,1+(s.sq||0)*.14,1-(s.sq||0)*.16+(s.air?.03:0));bd.rotation.x=(s.air?-.05:.13*v)+(s.quiet?.10:0)+(s.push?.20:0);bd.rotation.y=Math.sin(ph)*.045*v;hd.rotation.z=s.hz||0;hd.rotation.x=(s.hx||0)-(s.quiet?.08:0);
   const bl=(U.t.value%3.7)<.11?.12:1;ey.forEach(e=>e.scale.z=1.1*bl*(s.fear?1.35:1));mouth.scale.set(1,.35,s.mouth||.01);
-  arm.rotation.x=(s.carry?-.1:-.05)-v*.12*Math.sin(ph)+(s.lift||0)*-1.1;lan.rotation.x=-bd.rotation.x-arm.rotation.x+Math.sin(ph*1)*.16*v;lan.rotation.y=Math.sin(U.t.value*1.3)*.05;
-  g.updateMatrixWorld(true);lan.localToWorld(LW.set(0,-.0,-.23));gl.position.set(LW.x,LW.y,0);gs.position.set(LW.x,LW.y,0);const fl=1+.05*Math.sin(U.t.value*9)+.04*Math.sin(U.t.value*23.7);U.L0.value.set(LW.x,LW.y,LW.z+.22);U.I0.value=(s.lamp==null?1:s.lamp)*fl*2.1;gl.material.opacity=.40*fl*(s.lamp==null?1:s.lamp);
+  arm.rotation.x=(s.carry?-.1:-.05)-v*.12*Math.sin(ph)+(s.lift||0)*-1.1+(1-(s.lamp==null?1:s.lamp))*.35;lan.rotation.x=-bd.rotation.x-arm.rotation.x+Math.sin(ph*1)*.16*v;lan.rotation.y=Math.sin(U.t.value*1.3)*.05;
+  g.updateMatrixWorld(true);lan.localToWorld(LW.set(0,-.0,-.23));gl.position.set(LW.x,LW.y,0);gs.position.set(LW.x,LW.y,0);const fl=1+.05*Math.sin(U.t.value*9)+.04*Math.sin(U.t.value*23.7);U.L0.value.set(LW.x,LW.y,LW.z+.22);U.I0.value=(s.lamp==null?1:s.lamp)*fl*2.1;{const L=s.lamp==null?1:s.lamp,q=U.sat.value;gl.material.opacity=.40*fl*L;gs.material.opacity=.8*L;GL.uniforms.em.value=1.5*L;GL.uniforms.c.value.setRGB(.12+.88*L,.12+.62*L,.12+.24*L);gl.material.color.setRGB(mx(.62,1,q),mx(.62,.55,q),mx(.62,.2,q));gs.material.color.setRGB(mx(.85,1,q),mx(.85,.8,q),mx(.85,.5,q))}
   // 围巾
   const bx=s.x-Math.sin(yaw)*.24,by=.20*Math.cos(yaw),bz=s.z+bd.position.z+.86,p=sc.pts,L=.135;if(first){p.forEach((q,i)=>{q.set(bx-s.dir*i*L*.6,by,bz-i*L*.7);old[i].copy(q)});first=0}
   p[0].set(bx,by,bz);const wd=Math.sin(U.t.value*2.1)*.6+Math.sin(U.t.value*.7)*.5;for(let i=1;i<p.length;i++){const q=p[i],o=old[i],vx=(q.x-o.x)*.93,vy=(q.y-o.y)*.9,vz=(q.z-o.z)*.93;o.copy(q);q.x+=vx+(-s.dir*1.5+wd)*dt*dt*2.2;q.y+=vy+(.25-q.y)*.05;q.z+=vz+(-5.2+Math.sin(U.t.value*5+i*.9)*2.4*(.4+v))*dt*dt}

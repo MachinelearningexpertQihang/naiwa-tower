@@ -77,6 +77,105 @@ def arch(x0,x1,z,h,y,th=.8,dp=1.4):
     for x in(x0-th/2,x1+th/2):
         q=z
         while q<z+h:box(ST,(th*1.1,dp,.72),(x,y,q+.36),(0,0,U(-.03,.03)),j=.08,b=.06);q+=.74
+# ---------- 第二层：菌林 ----------
+SOIL=mat((.085,.080,.070),1,b=1,sc=5);BARK=mat((.12,.095,.075),.95,b=1,sc=7);STEM=mat((.30,.30,.27),.8,b=.5,sc=7);CAP=mat((.17,.115,.10),.55,b=.6,sc=5);CAP2=mat((.12,.15,.155),.55,b=.6,sc=5);LEAF=mat((.050,.088,.062),.9,b=.4,sc=12);GILL=emi((.10,.40,.37),.30);DOT=emi((.35,.80,.72),1.1);PALEM=mat((.50,.48,.42),.75,b=.5,sc=10)
+def lathe(m,pr,p,rot=(0,0,0),n=40,w=0,sm=True):
+    bm=bmesh.new();V=[[bm.verts.new((math.cos(i/n*math.tau)*max(r,.002)*(1+w*math.sin(i/n*math.tau*5+z*3)),math.sin(i/n*math.tau)*max(r,.002)*(1+w*math.sin(i/n*math.tau*5+z*3)),z)) for i in range(n)] for r,z in pr]
+    for a,b in zip(V,V[1:]):
+        for i in range(n):bm.faces.new((a[i],a[(i+1)%n],b[(i+1)%n],b[i]))
+    return add(mesh(bm,sm),m,p,rot)
+def shroom(x,y,z,h,r,m=None,lean=0,glow=True,ring=True,q=1):
+    """一朵大蘑菇：柄、裙边、菌盖、发一点光的菌褶"""
+    m=m or random.choice([CAP,CAP,CAP2]);tx=x+lean
+    P_=[(x,y,z-1),(x+lean*.25+U(-.1,.1)*r,y,z+h*.4),(tx,y,z+h)];c=bpy.data.curves.new('s','CURVE');c.dimensions='3D';c.bevel_depth=1;c.bevel_resolution=6;s=c.splines.new('BEZIER');s.bezier_points.add(2)
+    for k,(b,a) in enumerate(zip(s.bezier_points,P_)):b.co=a;b.handle_left_type=b.handle_right_type='AUTO';b.radius=r*(.30,.19,.17)[k]
+    o=bpy.data.objects.new('s',c);o.data.materials.append(STEM);C.objects.link(o);tl=(U(-.10,.10),lean*.05+U(-.10,.10),0);H_=r*.62*q
+    lathe(m,[(r*.97,-.05*r),(r*1.02,.02*r),(r*.97,H_*.34),(r*.80,H_*.66),(r*.52,H_*.90),(r*.22,H_*1.0),(0,H_*1.02)],(tx,y,z+h),tl,48,.02)
+    lathe(GILL if glow else STEM,[(r*.98,-.04*r),(r*.62,.10*r),(r*.17,.03*r)],(tx,y,z+h),tl,64)
+    for i in range(int(20+r*10)):
+        a=i/int(20+r*10)*math.tau;tube(STEM,[(tx+math.cos(a)*r*.95,y+math.sin(a)*r*.95,z+h-.05*r),(tx+math.cos(a)*r*.2,y+math.sin(a)*r*.2,z+h+.0*r)],.018*r)
+    if ring:lathe(PALEM,[(r*.18,0),(r*.30,-.10*r),(r*.36,-.24*r)],(tx-lean*.1,y,z+h*.80),tl,30,.08)
+    for i in range(int(9+r*6)):
+        a,e=U(0,6.28),U(.25,.88);ball(PALEM,U(.03,.075)*r,(tx+math.cos(a)*r*e,y+math.sin(a)*r*e,z+h+H_*math.sqrt(max(0,1-e*e))*.97),(1,1,.5),j=.3,sub=2)
+    if glow:light('POINT',3.6*r*r,(tx,y-.2,z+h-.35*r),(.40,.95,.88),shadow_soft_size=r*.5)
+def soil(x0,x1,z,bot,y0=-1.25,y1=2.4):
+    """土坎：圆石、树根缠着，顶上落叶和小菌"""
+    w=x1-x0;box(SOIL,(w,y1-y0,z-bot-.1),((x0+x1)/2,(y0+y1)/2,(z+bot)/2-.05),j=.10,b=.1)
+    for i in range(int(w*(z-bot)*1.15)):ball(random.choice([ST,ST2,SOIL,SOIL]),U(.22,.62),(U(x0+.2,x1-.2),y0+U(.05,.25),U(bot,z-.45)),(1.35,.55,.9),(0,0,U(-.3,.3)),j=.5,sub=3)
+    for i in range(int(w*3.4)):ball(SOIL if i%3 else ST2,U(.25,.5),(U(x0+.2,x1-.2),U(y0+.15,y1),z-.16),(1.7,1.5,.42),j=.4,sub=3)
+    for i in range(int(w*.9)):
+        x=U(x0,x1);tube(BARK,[(x,y0+.1,z-.02),(x+U(-.7,.7),y0-.10,z-U(.8,1.6)),(x+U(-1.3,1.3),y0-.02,z-U(2,4.4))],U(.05,.15),True)
+    for i in range(int(w*.45)):x=U(x0,x1-1);tube(BARK,[(x,U(-1,1.6),z-.03),(x+U(.5,1),U(-1,1.6),z+U(.02,.14)),(x+U(1.2,2.4),U(-1,1.6),z-.08)],U(.05,.11),True)
+    moss(x0,x1,y0,y1,z,int(w*4.5));
+    for i in range(int(w*.8)):
+        x,y=U(x0+.2,x1-.2),U(.9,1.9);q=U(.05,.12);tube(STEM,[(x,y,z),(x+U(-.05,.05),y,z+q*3)],q*.22);lathe(random.choice([CAP,CAP2,PALEM]),[(q,0),(q*.95,q*.3),(q*.5,q*.62),(0,q*.7)],(x,y,z+q*3),n=14)
+def hang(x,y,z,h,r=.5,lv=9,lf=1):
+    """倒着长的树：根在顶上，枝叶朝下"""
+    P_=[(x,y,z+1),(x+U(-.5,.5),y,z-h*.35),(x+U(-.6,.6),y,z-h*.7),(x+U(-.5,.5),y,z-h)];tube(BARK,P_,r,True)
+    for i in range(7):a=U(0,6.28);tube(BARK,[(x,y,z-.4),(x+math.cos(a)*r*2.2,y+math.sin(a)*r*1.4,z+.1),(x+math.cos(a)*r*5,y+math.sin(a)*r*2,z+.9)],r*.42,True)
+    for i in range(lv):
+        t=.30+.68*i/lv;bx,bz=x+U(-.2,.2),z-h*t;s=1 if i%2 else -1;L=h*U(.22,.36)*(1.15-t*.6);ex,ez=bx+s*L,bz-L*U(.35,.8);tube(BARK,[(bx,y,bz),(bx+s*L*.5,y+U(-.4,.4),bz-L*.16),(ex,y,ez)],r*.26*(1.2-t),True)
+        for k in range(int(7*lf)):f=U(.45,1.05);ball(LEAF,U(.16,.34)*(.7+r),(bx+s*L*f+U(-.3,.3),y+U(-.4,.4),bz-(bz-ez)*f+U(-.35,.2)),(1.3,.9,.62),(0,U(-.4,.4),0),j=.55,sub=3)
+def shelf(x0,x1,z):
+    """架在崖上的大菌板：扁的，边上卷，底下有褶"""
+    c,w=(x0+x1)/2,(x1-x0)/2;o=lathe(CAP2,[(.98,-.16),(1.02,-.03),(.98,.0),(.5,.0),(0,.0)],(c,.7,z),n=60,w=.015);o.scale=(w,1.9,1);o=lathe(STEM,[(.98,-.15),(.84,-.36),(.5,-.52),(.1,-.58)],(c,.7,z),n=60,w=.02);o.scale=(w,1.9,1)
+    for i in range(34):a=i/34*math.tau;tube(STEM,[(c+math.cos(a)*w*.95,.7+math.sin(a)*1.8,z-.17),(c+math.cos(a)*w*.72,.7+math.sin(a)*1.36,z-.43),(c+math.cos(a)*w*.3,.7+math.sin(a)*.6,z-.57)],.035)
+    moss(x0+.3,x1-.3,-.6,1.6,z,int(w*7));light('POINT',9,(c,-.6,z-1.0),(.40,.95,.88),shadow_soft_size=.8);s=1 if c>10 else -1
+    tube(BARK,[(c+s*w*.8,2.0,z-.3),(c+s*(w+1.2),2.2,z-1.2),(c+s*(w+2.6),2.6,z-2.8)],.34)
+def hut(x,y,z,s=1,lit=1):
+    lathe(WD,[(.95*s,0),(1.0*s,.8*s),(.9*s,1.5*s)],(x,y,z),n=14,sm=False);lathe(CAP,[(1.45*s,1.35*s),(1.2*s,1.75*s),(.6*s,2.25*s),(.05*s,2.6*s)],(x,y,z),n=24,w=.02)
+    box(VOID if not lit else WARM,(.34*s,.1,.42*s),(x-.3*s,y-.97*s,z+.95*s));box(VOID,(.44*s,.1,.85*s),(x+.36*s,y-.93*s,z+.42*s));tube(IR,[(x+.8*s,y,z+2.0*s),(x+.85*s,y,z+2.7*s)],.10*s)
+    if lit:light('POINT',30*s*s,(x-.3*s,y-1.5*s,z+.95*s),(1,.55,.22),shadow_soft_size=.2)
+def snail(x,y,z,s):
+    for i in range(30):a=i*.42;r=s*(1-.030*i);ball(PALEM if i%4 else BN,r*.52,(x+math.cos(a)*r*.62,y+.02*i,z+s*.95+math.sin(a)*r*.62),(1,.9,1),j=.12,sub=3)
+    ball(VOID,s*.42,(x+s*.86,y-.35*s,z+s*.38),(.8,.5,1),sub=3)
+def play2():
+    w=R['w'];bot=R['v0']-3
+    for x0,x1,z,k in R['solids']:
+        if k=='soil':soil(x0,x1,z,bot)
+        else:shelf(x0,x1,z)
+    if RM=='s1':
+        shroom(9.6,3.2,0,5.4,2.5,CAP,.4);shroom(12.2,2.4,0,2.3,1.1,CAP2,-.2);snail(1.8,2.6,0,1.25);hang(6.5,3.4,11,5.2,.4);hang(23,3.2,11,6.0,.5)
+        shroom(20.6,3.0,1.4,3.4,1.7,CAP2,-.3);hut(24.6,3.2,1.4,1.05,0);shroom(33.6,3.3,4.6,3.2,2.1,CAP,.3);lamp(36.8,1.3,6.9,1.6);tube(WD,[(36.8,2.4,4.6),(36.9,2.4,8.6),(36.8,1.3,8.5)],.07);shroom(46.4,2.6,1,2.6,1.3)
+        for x in(2.8,11,19.2,29,34.8):fungi(x,1.5,.02+(0 if x<15 else 1.4 if x<30 else 4.6),5,1.1)
+        hang(41.5,3.6,11,5.0,.42)
+    if RM=='s2':
+        shroom(4.4,3.1,0,3.8,1.9,CAP2,.3);hang(9.6,3.4,9,5.6,.5);shroom(14.2,3.3,0,5.6,2.6,CAP,-.5);hut(8.2,2.9,0,.95,1);hang(20,3.6,9,4.2,.6,11);shroom(24.0,2.5,0,1.7,.85,CAP2);arch(30.6,34.8,0,2.4,2.8,.8);snail(36.4,2.5,0,.9);shroom(45.4,3.0,0,4.4,2.2,CAP,.4);hang(50.4,3.4,9,5.2,.5);statue(49.6,3.3,0,.8,SOIL)
+        for x in(16.6,25.4,28.7,37.4,43.0,47.4,53.6):fungi(x,.9,.02,6,1.1)
+        for x in(53.4,55.8):shroom(x,2.4,0,3.0,1.0,CAP2)
+    if RM=='s3':
+        shroom(3.6,3.1,0,4.6,2.1,CAP,-.3);shroom(13.4,2.9,-.4,3.4,.01,CAP2,0,False,False);hang(7.2,3.5,9,4.4,.45);hang(18.0,3.4,9,5.4,.55);hut(17.4,3.0,0,.9,1);snail(26.0,2.8,0,1.2);shroom(29.2,3.0,0,3.4,1.6,CAP2,.3);hang(33.4,3.6,9,4.6,.5);ribs(36.6,4,1.3,1.6,0,4.2);shroom(42.8,3.1,0,5.0,2.3,CAP,-.4)
+        for x in(1.8,6.8,16.0,25.0,30.4,36.0,41.0):fungi(x,1.3,.02,6,1.1)
+    if RM=='s4':
+        for x in(-.6,20.8):
+            for z in range(-6,33,3):tube(BARK,[(x+U(-.4,.4),2.8,z),(x+U(-.6,.6),2.6,z+2),(x+U(-.4,.4),2.8,z+4)],U(.8,1.25))
+        for i in range(34):x=random.choice([U(-.4,1.4),U(18.6,20.4)]);z=U(0,29);q=U(.3,.85);o=lathe(random.choice([CAP,CAP2]),[(q,0),(q*1.03,q*.08),(q*.7,q*.3),(0,q*.4)],(x,1.7,z),(0,0,0),n=26,w=.03);tube(STEM,[(x,2.4,z-.3),(x,1.8,z)],q*.3)
+        for i in range(16):vine(random.choice([U(.6,3),U(17.4,19.6)]),2.0,U(4,30),U(1.5,4))
+        tube(WD,[(17.8,1.6,22.3),(17.9,1.6,25.4),(17.0,1.3,25.7)],.08);box(ST,(1.3,1.2,.5),(18.9,1.2,22.6),j=.1,b=.08);statue(15.0,3.6,22.4,.5)
+        fungi(6,1.4,.02,6,1.2);fungi(16,1.4,22.42,5)
+def mid2():
+    w=R['w']
+    if RM=='s4':
+        for x,h,r in((3,14,4),(16,22,4.6),(8,30,4),(20,9,3.4),(-1,24,3.2)):shroom(x,13+U(-2,3),-7,h+7,r,None,U(-1,1),True,True,.8)
+        for x,z in((6,33),(15,34),(20,31),(0,33)):hang(x,12,z,U(9,14),.9,12)
+        hut(3,12.6,17.6,1.3,1);hut(17,12.6,25.8,1.1,1)
+        for i in range(12):x=-3+i*2.2;tube(BARK,[(x,15,-8),(x+U(-2,2),15,14),(x+U(-2,2),15,36)],U(.5,1.1))
+        return
+    sg={'s1':((3,8.6,3.4),(12.5,12.4,4.6),(22,6.4,3.0),(30.5,13.5,4.8),(41,9.6,3.8),(49,12,4)),'s2':((-1,11,4),(9,7.4,3.0),(18.5,13,4.8),(29,8.6,3.2),(39.5,12.6,4.6),(50,7.8,3.2),(58,12,4)),'s3':((1,10,3.6),(11,13,4.6),(22,7.6,3.4),(33,12.2,4.4),(43.5,8.8,3.6))}[RM]
+    for k,(x,h,r) in enumerate(sg):
+        y=11+(k%2)*3.2;shroom(x,y,-7,h*.72+4,r,None,U(-1.2,1.2),True,True,.85)
+        if k%3==1:hut(x-.6,y-.6,h*.72-3+r*.50,1.35,1);hut(x+1.7,y+.2,h*.72-3+r*.36,1.0,0)
+    for i in range(int(w/6)):hang(3+i*6.2+U(-1.5,1.5),12+U(-2,3),12+U(0,1.5),U(4.5,8.5),.75,11,1.2)
+    # 菌盖之间的吊桥
+    a=(sg[1][0]+sg[1][2]*.8,11.8,sg[1][1]*.72-2.6);b=(sg[2][0]-sg[2][2]*.6,11.8,sg[2][1]*.72-2.4)
+    for i in range(26):
+        f=(i+.5)/26
+        if i in(11,12,17):continue
+        box(WD,(.42,1.2,.09),(a[0]+(b[0]-a[0])*f,11.8,a[2]+(b[2]-a[2])*f-2.0*math.sin(f*math.pi)),(0,U(-.1,.1),0),j=.02)
+    for q in(-.6,.6):rope((a[0],11.8+q,a[2]+.8),(b[0],11.8+q,b[2]+.8),.05,3.9,CL)
+    for i in range(int(w*.5)):x=U(-3,w+3);tube(BARK,[(x,16.5,-8),(x+U(-1.5,1.5),16.5,2),(x+U(-2,2),16.5,15)],U(.18,.6))
+    if RM=='s3':statue(27.5,12.5,-4,2.2,SOIL)
+    if RM=='s2':snail(24,11,-4,4.0)
 R=next((r for r in D['rooms'] if r['id']==RM),None);random.seed(sum(map(ord,RM+LY))*7)
 def play():
     w=R['w'];bot=R['v0']-3
@@ -229,7 +328,41 @@ def door():
     ball(ST2,.34,(0,-.24,2.2),(1,.4,1),j=.05);ball(VOID,.12,(0,-.40,2.2),(1,.4,1))
 def hammer():tube(WD,[(-1.9,0,0),(1.9,0,0)],.13);cone(ST,.34,.30,.85,(1.75,0,-.28),n=16);box(WD,(.8,.9,.3),(-1.9,0,.1),(0,.2,0),j=.04)
 def scarf():tube(RED,[(0,0,0),(.05,-.05,-.35),(-.12,0,-.8),(-.02,0,-1.3)],.10,True);tube(RED,[(0,0,0),(-.16,-.05,-.3),(-.32,0,-.65),(-.38,0,-1.0)],.085,True);tube(RED,[(-.14,0,.03),(0,-.12,.07),(.14,0,.03)],.10)
-PR=dict(crate=(-.8,-.2,1.6,1.6),bucketb=(-1.7,-.6,3.4,4.8),bucketf=(-1.7,-.6,3.4,2),chime=(-.7,-1.1,1.4,1.3),lever=(-.6,-.2,1.2,1),arm=(-.2,-.2,.4,1.7),wheel=(-1.5,-1.5,3,3),gate=(-.7,-.3,1.4,4.9),orb=(-.5,-.15,1,1.1),bigbell=(-1.8,-.4,3.6,3.7),eye=(-1.7,-1.7,3.4,3.4),lid=(-2,-2,4,4),door=(-.7,-.2,1.4,4.6),hammer=(-2.4,-1,4.8,1.7),scarf=(-.6,-1.5,1.2,1.8))
+def cap():
+    lathe(STEM,[(.34,-.1),(.26,.2),(.24,.42)],(0,0,0));lathe(CAP,[(1.12,.30),(1.20,.36),(1.12,.52),(.86,.66),(.5,.74),(0,.77)],(0,0,0),(.0,0,0),48,.02);lathe(GILL,[(1.13,.31),(.7,.40),(.24,.36)],(0,0,0),n=50)
+    for i in range(34):a=i/34*math.tau;tube(STEM,[(math.cos(a)*1.1,math.sin(a)*1.1,.31),(math.cos(a)*.26,math.sin(a)*.26,.37)],.018)
+    for x,y,q in((-.6,-.5,.12),(.2,-.8,.10),(.65,-.35,.14),(-.1,-.35,.16),(-.9,-.1,.09),(.9,.1,.08)):ball(PALEM,q,(x,y,.66-.16*(x*x+y*y)),(1,1,.45),j=.3,sub=3)
+def frond():
+    m=mat((.075,.135,.085),.7,b=.5,sc=9);tube(BARK,[(0,0,-.05),(1.5,0,.02),(3,0,.0),(4.5,0,-.05)],.10)
+    for i in range(23):
+        x=.12+i*.195
+        for s_ in(-1,1):ball(m,.5,(x+.06,s_*.52,-.02+U(-.02,.02)),(.26,1.0,.09),(s_*-.12,0,s_*-.25),j=.12,sub=3)
+    ball(DOT,.07,(4.52,0,.02));[ball(DOT,.045,(.6+i*.65,-1.0,.0),sub=2) for i in range(7)]
+def jar():
+    g=mat((.45,.62,.62),.12,b=0);g.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=.38;BR=mat((.36,.27,.12),.35,b=.2)
+    lathe(g,[(.02,.02),(.24,.03),(.33,.16),(.34,.36),(.26,.54),(.15,.62),(.15,.70)],(0,0,0));lathe(BR,[(.17,.66),(.18,.72),(.10,.80),(.03,.82)],(0,0,0))
+    for z,r in((.05,.29),(.60,.19)):tube(BR,[(math.cos(a/16*math.tau)*r,math.sin(a/16*math.tau)*r,z) for a in range(17)],.022)
+    for a in range(5):q=a/5*math.tau+.3;tube(BR,[(math.cos(q)*.28,math.sin(q)*.28,.05),(math.cos(q)*.36,math.sin(q)*.36,.32),(math.cos(q)*.19,math.sin(q)*.19,.60)],.016)
+def moth():
+    """扑灯的：一团灰白的软身子，没有眼睛，脸上一个黑洞，两把羽毛须，披着翅膀当斗篷"""
+    F=mat((.40,.39,.35),1,b=1,sc=16);W_=mat((.23,.22,.20),.95,b=.8,sc=7);ball(F,1.0,(0,0,0),(1.05,.8,1.15),j=.18,sub=5);ball(F,.72,(0,-.35,-.95),(1.1,.9,.9),j=.16,sub=5)
+    for i in range(150):a,b_=U(0,6.28),U(-1.2,1.0);k=math.sqrt(max(0,1-(b_/1.25)**2));p_=Vector((math.cos(a)*k*1.05,math.sin(a)*k*.8,b_));tube(F,[tuple(p_),tuple(p_*1.12+Vector((0,-.02,-.12))),tuple(p_*1.16+Vector((0,-.02,-.30)))],.03,True)
+    ball(VOID,.27,(0,-.95,-1.08),(1,.5,1.25),sub=4)
+    for i in range(9):a=i/9*math.tau;cone(PALEM,.045,.005,.20,(math.cos(a)*.24,-1.06,-1.08+math.sin(a)*.30),(math.pi/2,0,0),8)
+    for s_ in(-1,1):
+        q=[(s_*(.3+1.95*f),-.80-.1*f,-.5+3.3*f-1.35*f*f) for f in(0,.33,.66,1)];tube(PALEM,q,.045,True)
+        for i in range(17):f=.12+i*.05;x=s_*(.3+1.95*f);z=-.5+3.3*f-1.35*f*f;tube(PALEM,[(x,-.88,z),(x+s_*.10,-.90,z-.34*(1-f*.6)),(x+s_*.22,-.9,z-.62*(1-f*.6))],.018,True)
+        bm=bmesh.new();c=bm.verts.new((0,.3,.9));E_=[bm.verts.new((s_*(x_),.35+.1*math.sin(k),z_)) for k,(x_,z_) in enumerate(((.5,1.3),(1.3,1.25),(1.95,.7),(2.15,-.2),(1.95,-1.2),(1.75,-1.7),(1.55,-1.4),(1.3,-2.0),(1.05,-1.6),(.8,-2.1),(.4,-1.5)))]
+        for a_,b_ in zip(E_,E_[1:]):bm.faces.new((c,a_,b_) if s_>0 else (c,b_,a_))
+        bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=5,use_grid_fill=True)
+        for v in bm.verts:v.co.y+=noise.noise(v.co*2.2)*.16
+        o=add(mesh(bm,True),W_);md=o.modifiers.new('s','SOLIDIFY');md.thickness=.05
+        for r_,m_ in((.42,PALEM),(.31,ST2),(.17,VOID)):ball(m_,r_,(s_*1.35,.16-(.45-r_)*.35,-.15),(1,.12,1.1),sub=4)
+def oldlamp():
+    tube(IR,[(0,0,0),(0,0,-.28)],.014);cone(IR,.15,.05,.09,(0,0,-.32));cone(IR,.15,.15,.04,(0,0,-.74));ball(VOID,.08,(0,0,-.55),(1,1,1.3),sub=3)
+    for a in range(4):tube(IR,[(.13*math.cos(a*1.57+.78),.13*math.sin(a*1.57+.78),z) for z in(-.72,-.36)],.012)
+    tube(RED,[(0,-.02,-.26),(.10,-.04,-.42),(.05,-.04,-.62)],.035,True)
+PR=dict(cap=(-1.35,-.35,2.7,1.45),frond=(-.3,-.5,5.1,1.0),jar=(-.5,-.15,1,1.15),moth=(-2.6,-2.6,5.2,4.4),oldlamp=(-.35,-.95,.7,1.1),crate=(-.8,-.2,1.6,1.6),bucketb=(-1.7,-.6,3.4,4.8),bucketf=(-1.7,-.6,3.4,2),chime=(-.7,-1.1,1.4,1.3),lever=(-.6,-.2,1.2,1),arm=(-.2,-.2,.4,1.7),wheel=(-1.5,-1.5,3,3),gate=(-.7,-.3,1.4,4.9),orb=(-.5,-.15,1,1.1),bigbell=(-1.8,-.4,3.6,3.7),eye=(-1.7,-1.7,3.4,3.4),lid=(-2,-2,4,4),door=(-.7,-.2,1.4,4.6),hammer=(-2.4,-1,4.8,1.7),scarf=(-.6,-1.5,1.2,1.8))
 if RM=='props':
     json.dump(PR,open(OUT+'/props.json','w'))
     for n,q in PR.items():
@@ -242,9 +375,10 @@ if RM=='fg':
     for x in range(1,40,3):vine(x+U(-1,1),0,9,U(1.5,4.5),.06)
     light('AREA',900,(20,6,14),(.42,.62,.75),(-.7,0,0),shape='RECTANGLE',size=40,size_y=6);shoot('fg',0,-6,40,14,30*K)
 if R:
-    (play if LY=='play' else mid)()
-    if LY=='play':lights(R['w'],2 if RM in('r1','r5') else 0);shoot(RM+'_play',0,R['v0'],R['w'],R['h'],80*K)
+    if RM[0]=='s':(play2 if LY=='play' else mid2)()
+    else:(play if LY=='play' else mid)()
+    if LY=='play':lights(R['w'],22 if RM=='s4' else 2 if RM in('r1','r5','s1') else 0);shoot(RM+'_play',0,R['v0'],R['w'],R['h'],80*K)
     else:
-        light('AREA',R['w']*160,(R['w']/2,4,20),(.45,.66,.78),(.45,0,0),shape='RECTANGLE',size=R['w'],size_y=8)
+        light('AREA',R['w']*(420 if RM=='s4' else 160),(R['w']/2,4,40 if RM=='s4' else 20),(.45,.66,.78),(.45,0,0),shape='RECTANGLE',size=R['w'],size_y=8)
         for x in range(2,int(R['w']),13):light('SPOT',9000,(x+3,9,26),(.62,.82,.95),(.06,-.12,0),spot_size=.4,spot_blend=1,shadow_soft_size=1)
         shoot(RM+'_mid',-3,R['v0']+.5,R['w']+6,R['h']+1,44*K,ref=9)
