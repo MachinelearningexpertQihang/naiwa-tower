@@ -1,9 +1,10 @@
 /* ===================== 奶蛙背单词 · 存档 / 规则 / 云存档 / 声音 ===================== */
-const VER="1.0.0",SKEY="nwwords1";
+const VER="1.1.0",SKEY="nwwords1";
 const LIM=[50,100];                                   // 每天新词上限：普通 / 三连过
 const LV=[[0,1,2,8,9],[3,4,10,11,16],[5,6,12,13,17],[7,14,15,18,19]];   // 每关 5 个词：常见词打底，越往后越难
 const RK={R:1,UR:2,SR:3,SSR:4},RN={R:"入门",UR:"常用",SR:"进阶",SSR:"稀有词"};
 const UK={};UNITS.forEach((u,i)=>{u.i=i;UK[u.k]=u;u.w.forEach((w,j)=>{w.id=u.k+j;w.u=u;w.j=j})});
+/* 画好了、放进游戏的主题，按这个顺序翻 */const OPEN=["food","animal","mood","life"].map(k=>UK[k]),ALLW=OPEN.flatMap(u=>u.w);
 const WORDS={};UNITS.forEach(u=>u.w.forEach(w=>WORDS[w.id]=w));
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const newDay=()=>({d:today(),nw:0,xp:0,pk:0,pf:0,rv:0,cl:{}});
