@@ -20,6 +20,7 @@ for a in {AC[w] for w in WD}|{PK[k] for k in OP}|{'i5'}:
     if os.path.exists(f'art/{a}.webp'):shutil.copy(f'art/{a}.webp',D+'/art/')
 for f in [w+'.webp' for w in WD]:shutil.copy('prop/'+f,D+'/prop/')
 for f in os.listdir('img'):shutil.copy('img/'+f,D+'/img/')
+for k in OP:p=f'{D}/a_{k}.js';h,j=open(p).read().split(']=',1);q=json.loads(j.rstrip(';'));open(p,'w').write(h+']='+json.dumps({a:b for a,b in q.items() if a[-1]!='s'},separators=(',',':'))+';')   # 俗语的录音游戏里没用到，不带
 os.makedirs('download',exist_ok=True);o=f'download/naiwa-beidanci-v{V}.zip'
 with zipfile.ZipFile(o,'w',zipfile.ZIP_DEFLATED) as z:
     for r,_,q in os.walk(D):

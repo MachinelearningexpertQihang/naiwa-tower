@@ -12,7 +12,7 @@ for l in open(src,encoding='utf8'):
     f=l.split('|');jobs+=[(f'{u}_{i}_w',f[1]+'.','af_heart',.88),(f'{u}_{i}_e',f[5],'af_heart',.92),(f'{u}_{i}_s',f[8],'am_michael',.92)];i+=1
 for j,(id,t,v,sp) in enumerate(jobs):
     if j%n!=me:continue
-    out=f'/home/claude/naiwa-words/aud/{id}.mp3'
+    out=f'/home/claude/naiwa-tower/words/aud/{id}.mp3'
     if os.path.exists(out):continue
     a,sr=k.create(t,voice=v,speed=sp,lang='en-us');a=np.asarray(a);a=a/max(1e-3,abs(a).max())*.89
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(sr),'-ac','1','-i','-','-af','silenceremove=start_periods=1:start_threshold=-45dB','-b:a','32k',out],input=a.astype('float32').tobytes(),check=True)
