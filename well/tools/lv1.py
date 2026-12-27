@@ -1,0 +1,250 @@
+"""第一层的场景：PYTHONPATH=/tmp/bl python3 lv1.py 房间号|props|fg 层(play|mid) 输出目录 采样 [倍率]
+每层出三张：_b 冷光成品（带透明）、_a 受光底色（白天光照出来的，自带缝里的黑）、_n 法线xy+深度"""
+import sys,os,json,math,random
+H=os.path.dirname(os.path.abspath(__file__));RM,LY,OUT,SPP=sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]);K=float(sys.argv[5]) if len(sys.argv)>5 else 1
+os.makedirs(OUT,exist_ok=True);src=open(H+'/concept.py').read();sys.argv=['x',OUT,str(SPP)]
+exec(src[:src.index('# 井壁：')]);exec(src[src.index('def emi('):src.index('for q in((-.55,7.5')]);exec(src[src.index('def fungi('):src.index('fungi(-4.4')]);exec(src[src.index('def light('):src.index("light('POINT',85")])
+D=json.load(open(H+'/../rooms.json'));P=math.radians(D['pitch']);U=random.uniform
+BN=mat((.46,.44,.37),.85,b=.6,sc=3);SH=mat((.55,.52,.46),.6,b=.3,sc=12);MO=mat((.055,.085,.045),1,sc=9);RED=mat((.42,.08,.06),.9,b=.4,sc=18);WARM=emi((1,.55,.2),9);VOID=mat((.006,.008,.01),1,b=0)
+def nz(*a):return noise.noise(Vector(a))
+def bricks(x0,x1,z0,z1,y,hole=None,m=None,bh=.72,bw=1.25,dp=1.1,j=.09):
+    r=0;z=z0
+    while z<z1-.05:
+        h=min(bh*U(.86,1.12),z1-z);x=x0-(bw*.5 if r%2 else 0)
+        while x<x1:
+            w=bw*U(.75,1.3);a,b_=max(x,x0),min(x+w,x1)
+            if b_-a>.18 and not(hole and hole((a+b_)/2,z+h/2)):box(m or random.choice([ST,ST,ST2]),(b_-a-.035,dp+U(-.12,.12),h-.03),((a+b_)/2,y+dp/2+U(-.07,.07),z+h/2),(U(-.015,.015),U(-.02,.02),U(-.015,.015)),j=j,b=.05)
+            x+=w
+        z+=h;r+=1
+def moss(x0,x1,y0,y1,z,n,s=1):
+    for i in range(n):ball(MO,U(.06,.24)*s,(U(x0,x1),U(y0,y1),z+.01),(1.6,1.25,.34),(0,0,U(0,3)),j=.4,sub=3)
+def vine(x,y,z,l,r=.035):
+    tube(MO,[(x,y,z),(x+U(-.2,.2),y-.08,z-l*.5),(x+U(-.35,.35),y-.03,z-l)],r,True)
+    for i in range(int(l*5)):q=U(.05,1);ball(MO,U(.05,.10),(x+U(-.16,.16)*q,y-.08,z-l*q),(1.2,.5,.8),j=.4,sub=2)
+def rope(a,b,r=.035,sag=.4,m=None):A,B=Vector(a),Vector(b);tube(m or WD,[a,tuple((A+B)/2+Vector((0,0,-sag))),b],r)
+def lamp(x,y,z,l=1):
+    rope((x,y,z+l),(x,y,z+.2),.015,0,IR);cone(IR,.13,.05,.09,(x,y,z+.15));ball(WARM,.075,(x,y,z),(1,1,1.3),sub=3);cone(IR,.12,.12,.03,(x,y,z-.12));light('POINT',26,(x,y-.25,z),(1,.55,.22),shadow_soft_size=.08)
+def deck(x0,x1,z,bot):
+    x=x0
+    while x<x1-.05:
+        w=min(U(.5,.78),x1-x);box(WD,(w-.045,U(2.5,2.9),.17),(x+w/2,U(-.08,.08)+.15,z-.09+U(-.025,.0)),(U(-.02,.02),U(-.02,.02),U(-.03,.03)),j=.025,b=.02);x+=w
+    for y in(-.9,1.2):box(WD,(x1-x0,.2,.26),((x0+x1)/2,y,z-.32),j=.02)
+    q=x0+.6
+    while q<x1:
+        for y in(-.85,1.2):
+            box(WD,(.24,.24,z-bot),(q,y,(z+bot)/2-.2),(0,U(-.015,.015),0),j=.05)
+            if q+2.6<x1:tube(WD,[(q,y,z-2.4),(q+2.6,y,z-.4)],.075);tube(WD,[(q,y,z-4.6),(q+2.6,y,z-2.6)],.065)
+        q+=2.6
+    # 后栏杆
+    q=x0+.4
+    while q<x1-.2:box(WD,(.13,.13,1.15),(q,1.42,z+.55),(U(-.04,.04),U(-.05,.05),0),j=.03);ball(WD,.10,(q,1.42,z+1.15),sub=2);q+=2.2
+    q=x0+.4
+    while q+2.2<x1-.2:rope((q,1.42,z+1.0),(q+2.2,1.42,z+1.0),.032,U(.1,.24),CL);q+=2.2
+    moss(x0,x1,-1.1,1.3,z,int((x1-x0)*3.2))
+def ledge(x0,x1,z,bot,front=-1.25):
+    bricks(x0,x1,bot,z-.28,front+.12,dp=1.3)
+    x=x0
+    while x<x1-.05:
+        w=min(U(1.0,1.9),x1-x);y=front
+        while y<2.2:d=U(.8,1.3);box(random.choice([ST,ST2,ST]),(w-.04,d-.04,.34),(x+w/2,y+d/2,z-.17+U(-.02,.0)),(U(-.012,.012),U(-.012,.012),0),j=.05,b=.05);y+=d
+        x+=w
+    moss(x0,x1,front,2,z,int((x1-x0)*3.5));moss(x0,x1,front-.05,front+.1,z-.1,int((x1-x0)*2),1.3)
+    for i in range(int((x1-x0)*.7)):vine(U(x0,x1),front-.03,z-.05,U(.5,2.6),.025)
+def shells(x0,x1,z):
+    for i in range(int((x1-x0)*62)):
+        x,y,s=U(x0,x1),U(-1.1,1.5),U(.07,.17)
+        if random.random()<.72:ball(SH if random.random()<.8 else BN,s,(x,y,z+s*.22),(1.2,.85,.36),(U(-.5,.5),U(-.5,.5),U(0,6)),j=.18,sub=3)
+        else:tube(BN,[(x,y,z+.05),(x+U(-.2,.2),y+U(-.2,.2),z+U(.05,.22))],.028,True)
+def hole_rim(x,y,z,r,m=None):
+    n=int(r*7)
+    for i in range(n):t=i/n*math.tau;box(m or ST,(r*.42,1.2,r*.36),(x+math.cos(t)*r*1.12,y,z+math.sin(t)*r*1.12),(0,-t,U(-.06,.06)),j=.1,b=.07)
+def ribs(x0,n,dx,y,z,h,lean=.0):
+    for i in range(n):
+        x=x0+i*dx;k=h*(1-.35*abs(i/(n-1)*2-1)**2)
+        tube(BN,[(x,y+3.2,z-1),(x-.6+lean,y+2.6,z+k*.62),(x+.1,y+.3,z+k),(x+.7,y-1.6,z+k*.80)],.34,True)
+        ball(BN,.55,(x,y+3.3,z-.6),(1,1.2,.9),j=.3)
+def statue(x,y,z,s,m=None):
+    m=m or ST;ball(m,2.0*s,(x,y,z+1.6*s),(1,.9,1.0),j=.14,sub=5);ball(m,1.45*s,(x,y-.5*s,z+3.9*s),(1.18,1,.84),j=.12,sub=5)
+    for q in(-1,1):ball(m,.50*s,(x+.80*s*q,y-.7*s,z+4.9*s),j=.1);ball(VOID,.25*s,(x+.84*s*q,y-1.12*s,z+4.9*s),sub=3);ball(m,.85*s,(x+1.5*s*q,y-.9*s,z+.5*s),(1.3,1,.65),j=.2);tube(m,[(x+1.0*s*q,y-1.2*s,z+2.6*s),(x+.7*s*q,y-1.9*s,z+2.0*s),(x+.25*s*q,y-2.0*s,z+2.3*s)],.24*s)
+    tube(VOID,[(x-.8*s,y-1.72*s,z+3.6*s),(x,y-1.93*s,z+3.45*s),(x+.8*s,y-1.72*s,z+3.6*s)],.05*s)
+    for i in range(int(26*s)):t=U(0,6.28);ball(MO,U(.1,.34)*s,(x+math.cos(t)*U(.3,1.5)*s,y-1.0*s,z+U(4.4,5.0)*s),(1.4,1,.4),j=.4,sub=3)
+def fall(x,y,z0,z1,w):
+    m=emi((.42,.60,.68),.32,.55);N=m.node_tree.nodes;L=m.node_tree.links;t=N.new('ShaderNodeTexCoord');q=N.new('ShaderNodeMapping');q.inputs['Scale'].default_value=(5,1,.22);n=N.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=1.5;n.inputs['Detail'].default_value=5;r=N.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=.38;r.color_ramp.elements[1].position=.7;L.new(t.outputs['Object'],q.inputs[0]);L.new(q.outputs[0],n.inputs[0]);L.new(n.outputs[0],r.inputs[0]);L.new(r.outputs[0],N.get('Principled BSDF').inputs['Alpha'])
+    box(m,(w,.08,z1-z0),(x,y,(z0+z1)/2),b=.01)
+def arch(x0,x1,z,h,y,th=.8,dp=1.4):
+    c=(x0+x1)/2;r=(x1-x0)/2;n=int(r*4.6)
+    for i in range(n+1):t=math.pi*i/n;box(random.choice([ST,ST2]),(math.pi*r/n*1.02,dp,th),(c+math.cos(t)*(r+th/2),y,z+h+math.sin(t)*(r+th/2)),(0,-t+math.pi/2,0),j=.08,b=.06)
+    for x in(x0-th/2,x1+th/2):
+        q=z
+        while q<z+h:box(ST,(th*1.1,dp,.72),(x,y,q+.36),(0,0,U(-.03,.03)),j=.08,b=.06);q+=.74
+R=next((r for r in D['rooms'] if r['id']==RM),None);random.seed(sum(map(ord,RM+LY))*7)
+def play():
+    w=R['w'];bot=R['v0']-3
+    for x0,x1,z,k in R['solids']:(deck if k=='wood' else ledge)(x0,x1,z,bot)
+    for x0,x1,z in R.get('steps',[]):box(ST if RM!='r4' else WD,(x1-x0,2.5,z+.1-(.8 if RM=='r4' else 0)),((x0+x1)/2,.2,(z+(.8 if RM=='r4' else 0))/2-.03),j=.06,b=.06);moss(x0,x1,-.9,1.2,z,10)
+    for a,b in R.get('shells',[]):shells(a,b,0)
+    if RM=='r1':
+        # 坑边：身后是最后几间工棚，起重架，灯绳
+        for x in(.6,8.2,21.5,29.5,36.8):box(WD,(.24,.24,4.3),(x,1.75,2.0+(2.2 if x>27 else 0)),(0,U(-.03,.03),0),j=.05)
+        P_=[(.6,4.1),(8.2,4.0),(21.5,4.1),(29.5,6.2),(36.8,6.2)]
+        for (a,za),(b,zb) in zip(P_,P_[1:]):rope((a,1.75,za),(b,1.75,zb),.022,.75,IR)
+        for x,z in((4.4,2.45),(14.6,2.45),(25.4,3.75),(33.0,4.65)):lamp(x,1.7,z,.75)
+        # 工棚
+        for x in(5.0,5.9,6.8,7.7):box(WD,(.86,.14,2.7),(x-.3,2.6,1.2),(0,U(-.02,.02),0),j=.04)
+        box(WD,(4.4,2.4,.14),(5.9,2.2,2.75),(-.22,.03,0),j=.05);box(VOID,(.9,.05,1.3),(5.8,2.50,.95));box(CL,(1.1,.06,.6),(5.8,2.42,1.45),(0,.06,0),j=.08)
+        for x,s in((9.3,.42),(9.95,.35),(9.6,.3)):cone(WD,s,s*.9,s*2.1,(x,1.0,s*1.05),n=20);cone(IR,s*1.0,s*1.0,.06,(x,1.0,s*1.6),n=20)
+        for q in range(5):bm=bpy.data.curves.new('k','CURVE');tube(CL,[(17.0+.5*math.cos(t*.7),1.0+.4*math.sin(t*.7),.08+q*.08) for t in range(9)],.045)
+        # 高台吊架
+        for y in(.9,2.0):tube(WD,[(36.0,y,2.2),(37.4,y,8.6)],.17);tube(WD,[(39.2,y,-.5),(37.6,y,8.6)],.17)
+        box(WD,(8,.34,.4),(39.4,1.4,8.7),(0,-.04,0),j=.05)
+        fungi(16.2,.9,.02,5);fungi(28.0,1.2,2.22,4,.9)
+    if RM=='r2':
+        bricks(-1,8.2,0,9,2.3,lambda x,z:nz(x*.2,z*.25,4)>.24);arch(6.2,8.4,0,2.2,2.2);bricks(14,23,0,9,2.4,lambda x,z:(x-18.6)**2+(z-2)**2<3.6 or nz(x*.22,z*.25,8)>.18);hole_rim(18.6,2.3,2.0,1.9)
+        for x in(23.2,40.6):
+            for i in range(11):box(ST,(1.1-.02*i,1.1,.84),(x,2.3,.4+i*.82),(0,0,U(-.1,.1)),j=.09,b=.08)
+        bricks(41.5,49,0,9,2.4,lambda x,z:abs(x-46.4)<1.0 and z<2.7);arch(45.4,47.4,0,1.7,2.0,.6);box(VOID,(2.4,.1,3.4),(46.4,3.2,1.5))
+        for x in(2.2,5.0,15.4,21.4,42.4):
+            for i in range(3):vine(x+U(-.6,.6),2.1,U(5,8.4),U(1.5,4.5))
+        fungi(3.4,1.4,.02,7,1.3);fungi(24.6,1.5,.02,6,1.2);fungi(39.4,1.4,.02,6,1.1);lamp(8.3,1.3,2.5,1.2);tube(WD,[(8.3,2.4,3.75),(8.3,1.2,3.7)],.05)
+        for x in(11.5,17.5):box(WD,(.16,.16,4.2),(x-.9,1.4,2.0),(0,.03,0),j=.05);box(WD,(2.0,.13,.13),(x-.1,1.0,3.95),(0,.05,.1),j=.04)
+        # 水碓架子
+        for x in(41.9,44.2):box(WD,(.22,.22,3.4),(x,1.5,1.6),j=.05)
+        box(ST,(1.3,1.1,.45),(43,1.2,.2),j=.1,b=.1)
+        for x0 in(33,):
+            for i in range(5):tube(BN,[(x0-3+i*.9,2.0,0),(x0-3.2+i*.9,1.8,1.5),(x0-2.5+i*.9,.9,2.2-.2*abs(i-2))],.10,True)
+    if RM=='r3':
+        bricks(-1,41,0,10,3.0,lambda x,z:(x-19.5)**2/11+(z-4.3)**2/5.8<1 or(6<x<9 and 2<z<5.5) or(28<x<31.5 and 2.4<z<6.6) or nz(x*.16,z*.2,3)>.34)
+        for x in(2.6,15.6,33.6):
+            for i in range(12):cone(ST,.62-.01*i,.60-.01*i,.80,(x,2.5,.4+i*.81),(U(-.02,.02),U(-.02,.02),U(0,3)),14)
+            box(ST,(1.7,1.6,.4),(x,2.4,.2),j=.06,b=.06)
+        for x in(23.25,24.75):
+            for i in range(6):box(ST,(.62,1.9,.78),(x,.5+.3,.4+i*.76),j=.06,b=.06)
+        box(ST,(2.7,2.0,.7),(24,.8,4.9),j=.08,b=.08)
+        cone(ST,.62,.46,.55,(36,.1,.28),n=8);cone(ST,.52,.60,.18,(36,.1,.62),n=8)
+        for x in(37.9,39.3):
+            for i in range(6):box(ST,(.6,2.0,.78),(x,.8,.4+i*.76),j=.06,b=.06)
+        box(ST,(2.6,2.1,.8),(38.6,.8,4.9),j=.08,b=.08);statue(36.1,3.0,.9,.62)
+        box(ST2,(.9,1.0,.5),(20,1.2,.25),j=.06);fungi(7.6,1.5,.02,6,1.2);fungi(16.8,1.8,.02,7,1.3);fungi(33.0,1.6,.02,5);fungi(12.9,1.2,2.22,4,.8)
+        for x in(4.6,8.9,13.4,27.2,32.2,34.6):vine(x,2.8,U(6,9),U(2,4.6));vine(x+.5,2.8,U(6,9),U(1.5,4))
+    if RM=='r4':
+        ribs(9.5,5,2.7,1.2,0,7.2);ribs(33,6,3.1,1.4,.4,7.6,.2);bricks(-1,7.4,0,9,2.4,lambda x,z:(x-2.6)**2+(z-2.2)**2<5.0 or nz(x*.2,z*.25,2)>.3);hole_rim(2.6,2.3,2.2,2.3)
+        for i in range(22):x=8+i*2.2;ball(BN,.72,(x,4.8,6.9+.8*math.sin(i*.33)),(1.2,1,.95),(0,U(-.2,.2),0),j=.3,sub=4);tube(BN,[(x,4.8,7.4),(x-.3,4.8,8.6)],.2,True)
+        for x in(23.5,41.5,56):lamp(x,1.4,2.9+(0 if x<40 else .7),2.6)
+        for y in(.9,2.0):tube(WD,[(61.6,y,.2),(63.2,y,7.2)],.17);tube(WD,[(65.2,y,-3),(63.4,y,7.2)],.17)
+        box(WD,(7,.34,.4),(65.0,1.4,7.3),(0,-.04,0),j=.05);fungi(33.4,1.4,.82,6,1.2);fungi(28,1.2,.02,5)
+    if RM=='r5':
+        a,b,z0,z1,n=R['stairs'];dx=(b-a)/n
+        for i in range(n):z=z0+(z1-z0)*(i+1)/n;box(random.choice([ST,ST2]),(dx-.03,3.0,z+.6),(a+dx*(i+.5),.3,z/2-.3),(0,0,U(-.01,.01)),j=.06,b=.06);moss(a+dx*i,a+dx*(i+1),-1.1,1.5,z,5)
+        bricks(a,b,-7,0,-1.1,dp=1);statue(6.0,4.2,-.3,1.25)
+        for x in(13.5,19.5):
+            for i in range(13):cone(ST,.7-.012*i,.68-.012*i,.86,(x,3.1,.4+i*.85),(0,0,U(0,3)),14)
+        fungi(3.0,1.6,.02,8,1.5);fungi(9.2,1.4,.02,6,1.2);fungi(26.5,1.5,4.52,5);arch(29.6,33.4,4.5,2.2,2.6,.8);
+        tube(WD,[(28.2,1.4,4.4),(28.5,1.4,6.0),(29.5,1.2,6.9),(30.1,1.1,7.0)],.10,True);tube(WD,[(28.45,1.4,5.8),(27.7,1.3,6.7)],.06,True)
+        for i in range(8):vine(U(11,24),2.9,U(7,10),U(2,5))
+def mid():
+    w=R['w'];z0=-6;z1=12
+    if RM=='r2':
+        bricks(-4,w+4,z0,z1,13,lambda x,z:(x-32)**2/19+(z-2.4)**2/10<1 or nz(x*.12,z*.14,6)>.30,bh=1.3,bw=2.3,dp=1.8,j=.16)
+        ball(ST2,3.6,(32,16.6,2.4),(1.3,.6,1),j=.3,sub=5);[ball(ST2,U(.45,.95),(32+math.cos(t)*4.7,12.8,2.4+math.sin(t)*3.5),j=.5) for t in [i/22*6.28 for i in range(22)]]
+        for a in(7,14.5):arch(a,a+4.6,-5,6.5,9.5,1.0,1.8)
+        fall(24.2,11.5,-6,12,1.6);fall(41.5,11.8,-6,12,1.1);stairsz(44,9,10,-4)
+    if RM=='r3':
+        bricks(-4,w+4,z0,z1,14,lambda x,z:(x-19.5)**2/19+(z-2.9)**2/10<1 or nz(x*.12,z*.14,9)>.30,bh=1.3,bw=2.3,dp=1.8,j=.16);ball(ST2,3.9,(19.5,14.2,2.9),(1.3,.5,1),j=.3,sub=5);statue(8,11,-2,1.7);statue(30,11,-2,1.7)
+    if RM=='r4':
+        bricks(-4,w+4,z0,1.5,15,lambda x,z:nz(x*.12,z*.14,5)>.25,bh=1.3,bw=2.3,dp=1.8,j=.16);ribs(2,18,4.2,8,-1,11);ball(BN,4.2,(63,11,3.2),(1.5,1,.95),(0,.12,0),j=.2,sub=5);ball(VOID,1.15,(65.2,7.2,4.2),sub=4);ball(VOID,.5,(68.3,8,2.6),(1,1,1.4),sub=3)
+        for i in range(7):cone(BN,.26,.03,1.5,(63+i*.8,7.4,-.3),(math.pi,0,0),10)
+    if RM=='r5':
+        bricks(-4,w+4,z0,14,14,lambda x,z:nz(x*.12,z*.14,12)>.22 or(x-31)**2+(z-8)**2<16,bh=1.3,bw=2.3,dp=1.8,j=.16);statue(17,11,-4,2.4);fall(9.5,11,-6,13,1.4)
+    for i in range(int(w*.5)):vine(U(-3,w+3),12.2,U(4,12),U(2,6),.06)
+def stairsz(x,y,z,z1):
+    s=-1
+    while z>z1:
+        for i in range(12):box(WD,(.5,1.2,.1),(x+s*i*.42,y,z-i*.25),j=.02)
+        for q in(-.55,.55):tube(WD,[(x,y+q,z+.7),(x+s*4.8,y+q,z-2.3)],.05)
+        x+=s*4.9;z-=3;box(WD,(1.6,1.6,.14),(x,y,z));s=-s
+def shoot(name,x0,v0,w,h,ppu,ref=0,mode='room'):
+    cd=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',cd);C.objects.link(cam);S.camera=cam;cd.type='ORTHO';cd.ortho_scale=max(w,h);cd.clip_end=200
+    v=v0+h/2;up=Vector((0,math.sin(P),math.cos(P)));f=Vector((0,math.cos(P),-math.sin(P)));cam.location=Vector((x0+w/2,0,0))+up*v-f*60;cam.rotation_euler=(math.pi/2-P,0,0)
+    S.render.engine='CYCLES';S.cycles.device='CPU';S.cycles.use_denoising=True;S.cycles.max_bounces=4;S.cycles.transparent_max_bounces=6;S.cycles.adaptive_threshold=.05;S.render.resolution_x=round(w*ppu);S.render.resolution_y=round(h*ppu);S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA';S.view_settings.view_transform='AgX';S.view_settings.exposure=.5
+    wd=bpy.data.worlds.new('w');S.world=wd;wd.use_nodes=True;b=wd.node_tree.nodes.get('Background') or wd.node_tree.nodes.new('ShaderNodeBackground');b.inputs[0].default_value=(.10,.17,.20,1);b.inputs[1].default_value=.55
+    S.cycles.samples=SPP;S.render.filepath=f'{OUT}/{name}_b.png';bpy.ops.render.render(write_still=True)
+    ls=[o for o in bpy.data.objects if o.type=='LIGHT']
+    for o in ls:o.hide_render=True
+    b.inputs[0].default_value=(1,1,1,1);b.inputs[1].default_value=1;S.cycles.max_bounces=1;S.cycles.samples=max(8,SPP//2);S.view_settings.view_transform='Standard';S.view_settings.exposure=1.1;S.render.filepath=f'{OUT}/{name}_a.png';bpy.ops.render.render(write_still=True)
+    m=bpy.data.materials.new('n');m.use_nodes=True;N=m.node_tree.nodes;L=m.node_tree.links;N.clear();g=N.new('ShaderNodeNewGeometry');t=N.new('ShaderNodeVectorTransform');t.vector_type='NORMAL';t.convert_from='WORLD';t.convert_to='CAMERA';L.new(g.outputs['Normal'],t.inputs[0]);s=N.new('ShaderNodeSeparateXYZ');L.new(t.outputs[0],s.inputs[0]);sp=N.new('ShaderNodeSeparateXYZ');L.new(g.outputs['Position'],sp.inputs[0]);c=N.new('ShaderNodeCombineXYZ')
+    def ma(o,a,q):k=N.new('ShaderNodeMath');k.operation='MULTIPLY_ADD';k.inputs[1].default_value=a;k.inputs[2].default_value=q;L.new(o,k.inputs[0]);return k.outputs[0]
+    L.new(ma(s.outputs[0],.5,.5),c.inputs[0]);L.new(ma(s.outputs[1],.5,.5),c.inputs[1]);L.new(ma(sp.outputs[1],1/12,(3-ref)/12),c.inputs[2]);e=N.new('ShaderNodeEmission');L.new(c.outputs[0],e.inputs[0]);u=N.new('ShaderNodeOutputMaterial');L.new(e.outputs[0],u.inputs[0])
+    bpy.context.view_layer.material_override=m;S.cycles.samples=6;S.cycles.use_denoising=False;S.view_settings.view_transform='Raw';S.view_settings.exposure=0;S.render.filepath=f'{OUT}/{name}_n.png';bpy.ops.render.render(write_still=True);bpy.context.view_layer.material_override=None;S.cycles.use_denoising=True
+def lights(w,top=0):
+    x=-2
+    while x<w+4:
+        light('SPOT',U(9000,17000),(x+4,-3.2,22+top),(.60,.80,.95),(.16,-.17,0),spot_size=U(.22,.36),spot_blend=1,shadow_soft_size=.8);x+=U(7,12)
+    light('AREA',w*24,(w/2,-9,14+top),(.42,.62,.75),(.62,0,0),shape='RECTANGLE',size=w,size_y=6)
+def clear():
+    for o in list(bpy.data.objects):bpy.data.objects.remove(o,do_unlink=True)
+def plight():light('SPOT',9000,(1.5,-4,22),(.60,.80,.95),(.18,-.05,0),spot_size=.5,spot_blend=1,shadow_soft_size=1);light('AREA',420,(0,-9,12),(.42,.62,.75),(.62,0,0),size=8)
+def crate():
+    box(WD,(1.06,1.06,1.06),(0,0,.55),b=.02)
+    for z in(.09,1.01):
+        for y in(-.56,.56):box(WD,(1.18,.09,.17),(0,y,z),j=.02)
+    for x in(-.53,.53):box(WD,(.16,.09,1.1),(x,-.58,.55),j=.02);box(IR,(.17,.05,.17),(x,-.63,1.0));box(IR,(.17,.05,.17),(x,-.63,.1))
+    box(WD,(.15,.07,1.25),(0,-.57,.55),(0,.78,0),j=.02);moss(-.5,.5,-.5,.5,1.09,7)
+def bucket(front):
+    for i in range(26):
+        a=i/26*math.tau
+        if (math.sin(a)<-.05)==front:box(WD,(.36,.10,1.25),(math.cos(a)*1.4,math.sin(a)*1.4*.8,.52),(0,0,a+math.pi/2),j=.02)
+    for z in(.12,.95):
+        a0=math.pi if front else 0;tube(IR,[(math.cos(a0+t/8*math.pi)*1.47,math.sin(a0+t/8*math.pi)*1.47*.8,z) for t in range(9)],.06)
+    if not front:
+        cone(WD,1.38,1.38,.12,(0,0,-.05));[tube(IR,[(x,.0,1.0),(x*.55,0,2.6),(0,0,3.9)],.035) for x in(-1.42,1.42)]
+def chime():
+    tube(IR,[(-.5,0,0),(0,0,.05),(.5,0,0)],.03)
+    for i in range(6):x=-.42+i*.168;l=U(.35,.8);tube(CL,[(x,0,0),(x,0,-l)],.010);ball(SH,.10,(x,0,-l),(1,.5,1.15),(0,U(-.4,.4),0),j=.15);ball(BN,.05,(x,0,-l*.5),(1,1,1.5))
+def lever():
+    box(ST,(.8,.8,.34),(0,0,.17),j=.05,b=.06);cone(IR,.2,.2,.26,(0,0,.45),(math.pi/2,0,0))
+def arm():tube(WD,[(0,0,0),(0,0,1.25)],.055);ball(IR,.12,(0,0,1.28));ball(RED,.085,(0,-.09,1.28))
+def wheel():
+    for i in range(20):a=i/20*math.tau;box(WD,(.33,.16,.17),(math.cos(a)*1.0,0,math.sin(a)*1.0),(0,-a+math.pi/2,0),j=.02)
+    for i in range(8):a=i/8*math.tau;tube(WD,[(0,0,0),(math.cos(a)*1.32,0,math.sin(a)*1.32)],.05);ball(IR,.065,(math.cos(a)*1.32,0,math.sin(a)*1.32))
+    cone(IR,.24,.24,.35,(0,0,0),(math.pi/2,0,0))
+def gate():
+    for i in range(3):tube(IR,[(-.42+i*.42,0,0),(-.42+i*.42,0,4.4)],.07);cone(IR,.0,.09,.25,(-.42+i*.42,0,-.05),(math.pi,0,0))
+    for z in(.5,1.5,2.5,3.5):box(IR,(1.1,.12,.12),(0,0,z),j=.02)
+def orb():
+    ball(mat((.10,.11,.12),.35,b=.35,sc=8),.36,(0,0,.38),j=.05,sub=5)
+    for t in(-.35,.1,.5):r=.375*math.cos(t);tube(mat((.36,.27,.12),.35,b=.2),[(math.cos(a/16*math.tau)*r,math.sin(a/16*math.tau)*r,.38+.375*math.sin(t)) for a in range(17)],.018)
+    ball(VOID,.13,(0,-.31,.40),(1,.4,1),sub=4);cone(mat((.36,.27,.12),.35),.12,.07,.10,(0,0,.77))
+def bigbell():
+    pr=[(1.55,0),(1.42,.18),(1.15,.7),(.98,1.5),(.80,2.1),(.35,2.42),(0,2.5)];bm=bmesh.new();n=48;V=[[bm.verts.new((math.cos(i/n*math.tau)*r+.0001*i,math.sin(i/n*math.tau)*r,z)) for i in range(n)] for r,z in pr]
+    for a,b in zip(V,V[1:]):
+        for i in range(n):bm.faces.new((a[i],a[(i+1)%n],b[(i+1)%n],b[i]))
+    BR=mat((.17,.17,.10),.45,b=.5,sc=7);add(mesh(bm,True),BR)
+    for r,z in((1.47,.16),(1.12,.95),(.93,1.75)):tube(BR,[(math.cos(a/16*math.tau)*r,math.sin(a/16*math.tau)*r,z) for a in range(17)],.05)
+    tube(IR,[(-.25,0,2.4),(0,0,2.9),(.25,0,2.4)],.09);moss(-.6,.6,-.5,.2,2.2,8)
+def eye():ball(mat((.72,.70,.56),.25,em=.5,b=.12,sc=3),1.55,(0,0,0),(1,.55,1),sub=6)
+def lid():
+    ball(ST2,1.75,(0,-.12,0),(1.04,.72,1),j=.10,sub=6);[tube(ST2,[(-1.5,-.7,.5-i*.3),(0,-1.36+.05*i,.32-i*.33),(1.5,-.7,.5-i*.3)],.08) for i in range(3)]
+def door():
+    for i in range(4):box(ST,(1.05,.5,1.06),(0,0,.53+i*1.06),j=.05,b=.05)
+    ball(ST2,.34,(0,-.24,2.2),(1,.4,1),j=.05);ball(VOID,.12,(0,-.40,2.2),(1,.4,1))
+def hammer():tube(WD,[(-1.9,0,0),(1.9,0,0)],.13);cone(ST,.34,.30,.85,(1.75,0,-.28),n=16);box(WD,(.8,.9,.3),(-1.9,0,.1),(0,.2,0),j=.04)
+def scarf():tube(RED,[(0,0,0),(.05,-.05,-.35),(-.12,0,-.8),(-.02,0,-1.3)],.10,True);tube(RED,[(0,0,0),(-.16,-.05,-.3),(-.32,0,-.65),(-.38,0,-1.0)],.085,True);tube(RED,[(-.14,0,.03),(0,-.12,.07),(.14,0,.03)],.10)
+PR=dict(crate=(-.8,-.2,1.6,1.6),bucketb=(-1.7,-.6,3.4,4.8),bucketf=(-1.7,-.6,3.4,2),chime=(-.7,-1.1,1.4,1.3),lever=(-.6,-.2,1.2,1),arm=(-.2,-.2,.4,1.7),wheel=(-1.5,-1.5,3,3),gate=(-.7,-.3,1.4,4.9),orb=(-.5,-.15,1,1.1),bigbell=(-1.8,-.4,3.6,3.7),eye=(-1.7,-1.7,3.4,3.4),lid=(-2,-2,4,4),door=(-.7,-.2,1.4,4.6),hammer=(-2.4,-1,4.8,1.7),scarf=(-.6,-1.5,1.2,1.8))
+if RM=='props':
+    json.dump(PR,open(OUT+'/props.json','w'))
+    for n,q in PR.items():
+        if LY!='all' and LY!=n:continue
+        clear();random.seed(7);{'bucketb':lambda:bucket(False),'bucketf':lambda:bucket(True)}.get(n,globals().get(n))();plight();shoot('p_'+n,*q,90*K)
+if RM=='fg':
+    # 近景：黑的剪影，渲出来再糊
+    tube(WD,[(9,0,-7),(9.3,0,9)],.30);rope((9.2,0,5),(20,0,6.4),.05,1.7,IR)
+    for x in(2,17,24,33):[tube(MO,[(x+U(-.5,.5),0,-6.4),(x+U(-1,1),0,-4.4),(x+U(-2.4,2.4),0,U(-4.0,-2.6))],.085,True) for i in range(18)]
+    for x in range(1,40,3):vine(x+U(-1,1),0,9,U(1.5,4.5),.06)
+    light('AREA',900,(20,6,14),(.42,.62,.75),(-.7,0,0),shape='RECTANGLE',size=40,size_y=6);shoot('fg',0,-6,40,14,30*K)
+if R:
+    (play if LY=='play' else mid)()
+    if LY=='play':lights(R['w'],2 if RM in('r1','r5') else 0);shoot(RM+'_play',0,R['v0'],R['w'],R['h'],80*K)
+    else:
+        light('AREA',R['w']*160,(R['w']/2,4,20),(.45,.66,.78),(.45,0,0),shape='RECTANGLE',size=R['w'],size_y=8)
+        for x in range(2,int(R['w']),13):light('SPOT',9000,(x+3,9,26),(.62,.82,.95),(.06,-.12,0),spot_size=.4,spot_blend=1,shadow_soft_size=1)
+        shoot(RM+'_mid',-3,R['v0']+.5,R['w']+6,R['h']+1,44*K,ref=9)
