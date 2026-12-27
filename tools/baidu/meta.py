@@ -6,7 +6,7 @@ H=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(os.path.dirname(H
 # 名字(换行用|) 简介 主体在大图里的横向中心(0-1) 图标用谁 图标底色 横屏?
 M=dict(hajimi=('哈基米大乱斗','哈一口气，把对面的猫打上天',.70,'@hajimi',(255,150,60),1),yongzhe=('奶蛙|勇者之歌','一个人，打穿三片海的首领',.66,'v_bdragon2',(70,60,140),1),treexian=('奶蛙|星空修仙传','砍树也能修仙，一路修到真神',.74,'nw',(150,40,50),0),marble=('奶蛙弹珠赛跑','十二颗弹珠冲下去，猜谁第一',.70,'mg',(50,140,230),0),planet=('奶蛙星球扩张','从五厘米长到比宇宙还大',.72,'nw',(90,60,170),0),persona=('奶蛙人格测试','三十六道题，测你是哪只奶蛙',.70,'xsr',(255,190,30),0),history=('奶蛙讲历史','换个年份，看看那里怎么过日子',.62,'m6',(180,50,30),0),
  gates2=('奶蛙数字门 2','过门翻倍，带一万只奶蛙冲锋',.70,'kn',(220,90,40),0),tennis=('奶蛙网球','划一下屏幕，打出完美扣杀',.68,'nw',(30,110,200),0),brawl=('奶蛙大乱斗','十五只奶蛙，见面就开打',.68,'n1',(110,70,160),1),adventure=('奶蛙冒险队','拉开弹弓，守住三条路',.70,'dm',(130,60,190),0),
- snooker=('奶蛙台球','一轮一轮打上去，打进世锦赛',.67,'i5',(20,110,70),0),words=('奶蛙背单词','撕开卡包，抽一张背一个词',.72,'nw',(255,140,40),0),racing=('哈基米赛马','挑一匹马，再挑一只猫骑它',.72,'@racing',(230,150,60),0),
+ snooker=('哈基米台球','一轮一轮打上去，打进世锦赛',.67,'cat0',(20,120,78),0),words=('奶蛙背单词','撕开卡包，抽一张背一个词',.72,'nw',(255,140,40),0),racing=('哈基米赛马','挑一匹马，再挑一只猫骑它',.72,'@racing',(230,150,60),0),
  survivor=('奶蛙幸存者','边跑边打，扛过一波又一波',.74,'v_shielder',(50,110,90),0),coudaqian=('奶蛙凑大钱','凑牌型换大钱，越滚越多',.78,'v_vamp',(30,120,80),0),merge=('奶蛙挤挤乐','两只一样的撞一起，变只大的',.72,'bx',(220,90,170),0),pool=('奶蛙池','一池子奶蛙，看着它满出来',.72,'nw',(240,170,60),0),lottery=('奶蛙刮刮乐','撕开卡包，刮出稀有奶蛙',.70,'xsr',(220,50,40),0))
 CV=dict(coudaqian='cash')
 def txt(im,s,box,size,al='l'):
@@ -44,8 +44,8 @@ def meta(g):
     elif ic=='@racing':
         I=A.crop((1050,170,1430,550)).resize((1024,1024),Image.LANCZOS)
     else:
-        p=next(f for f in(f'{R}/brawl/img/{dict(nw="naiwa",bx="king",n1="kungfu",xsr="rainbow",dm="hat",v_shielder="shield",v_vamp="vamp",kn="kn",mg="mg").get(ic,ic)}.webp',f'{R}/img/{ic}.webp') if os.path.exists(f));a=Image.open(p).convert('RGBA');a=a.crop(a.getbbox());k=min(840/a.height,900/a.width);a=a.resize((int(a.width*k),int(a.height*k)),Image.LANCZOS)
-        if ic in('nw','xsr','kn','dm','v_shielder','mg','bx'):k=1.45;a=a.resize((int(a.width*k),int(a.height*k)),Image.LANCZOS);y=90
+        p=next(f for f in(f'{R}/brawl/img/{dict(nw="naiwa",bx="king",n1="kungfu",xsr="rainbow",dm="hat",v_shielder="shield",v_vamp="vamp",kn="kn",mg="mg").get(ic,ic)}.webp',f'{R}/img/{ic}.webp','/tmp/catb/'+ic.replace('cat','u')+'.png') if os.path.exists(f));a=Image.open(p).convert('RGBA');a=a.crop(a.getbbox());k=min(840/a.height,900/a.width);a=a.resize((int(a.width*k),int(a.height*k)),Image.LANCZOS)
+        if ic in('cat0','nw','xsr','kn','dm','v_shielder','mg','bx'):k=1.45;a=a.resize((int(a.width*k),int(a.height*k)),Image.LANCZOS);y=90
         else:y=1024-a.height-80
         s=Image.new('RGBA',I.size);s.paste((0,0,0,130),((1024-a.width)//2+10,y+26),a);I=Image.alpha_composite(I.convert('RGBA'),s.filter(ImageFilter.GaussianBlur(22)));s=Image.new('RGBA',I.size);s.paste(a,((1024-a.width)//2,y),a);I=Image.alpha_composite(I,s).convert('RGB')
     I.save(O+'/i.jpg',quality=93)

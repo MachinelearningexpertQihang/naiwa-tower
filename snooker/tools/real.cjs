@@ -1,0 +1,14 @@
+// 跟真实数据对：node tools/real.cjs。数据来自 Alciatore（科罗拉多州立大学，billiards.colostate.edu TP B.2/B.6/3.1/3.3，drdavepoolinfo.com 物性表）
+const P=require('../phys.js'),T=P.table(1),{W,L,R}=P,g=9.81;let bad=0;const ck=(n,v,lo,hi,u='')=>{const ok=v>=lo&&v<=hi;if(!ok)bad++;console.log(ok?'✓':'✗',n,v.toFixed(3)+u,`（真实 ${lo}–${hi}${u}）`)},deg=180/Math.PI;
+const far={S:[],P:[],mr:.01};
+{const o=P.mk(0,'w',0,0),B=[o];P.strike(B,0,.7,0,0);let t=0,x=0;while(P.step(far,B,[],P.DT)){t+=P.DT;const u=Math.abs(o.vx-R*o.wy);if(!x&&u<.004){ck('滑到滚：速度剩下的比例',o.vx/.7,.705,.722);ck('滑多远开始滚',o.x,+(12*.49/(49*.2*g)*.95).toFixed(3),+(12*.49/(49*.2*g)*1.05).toFixed(3),' 米');x=o.x;var v0=o.vx}}ck('滚动能滚多远（公式 v²/2μg）',(o.x-x)/(v0*v0/2/.01/g),.98,1.02,' 倍')}
+{const o=P.mk(0,'w',0,0),B=[o];o.wz=60;o.mv=1;let t=0;while(P.step(far,B,[],P.DT)&&t<30)t+=P.DT;ck('侧旋每秒掉多少',(60-1.5)/t,5,15,' rad/s²')}
+const hit=(v,frac,roll,a=0,b=0)=>{const off=(1-frac)*2*R,B=[P.mk(0,'w',0,0),P.mk(1,'r',.3,off)],c=B[0];if(roll){c.vx=v;c.wy=v/R;c.mv=1;c.x=.3-Math.sqrt(4*R*R-off*off)-.004}else{P.strike(B,0,v,a,b);c.x=.3-Math.sqrt(4*R*R-off*off)-.0015}const ev=[];let q=0;while(P.step(far,B,ev,P.DT)){if(ev.length&&!q)q={o:Math.atan2(B[1].vy,B[1].vx)*deg,c:Math.atan2(c.vy,c.vx)*deg,vo:Math.hypot(B[1].vx,B[1].vy),vc:Math.hypot(c.vx,c.vy)};if(q&&Math.hypot(c.vx-R*c.wy,c.vy+R*c.wx)<.004)break}q.f=Math.atan2(c.vy,c.vx)*deg;q.geo=Math.asin(off/2/R)*deg;return q};
+{const q=hit(3,.5,0);ck('定杆半颗球：两球分开的角度',q.o-q.c,84,92,'°');const r=hit(2,.5,1);ck('滚着打半颗球：白球最后偏',Math.abs(r.f),30,36,'°');const s=hit(2,.75,1);ck('滚着打四分之三：白球偏',Math.abs(s.f),24,32,'°')}
+{const q=hit(3,1,0);ck('正撞：把多少速度给出去',q.vo/3,.95,.985);ck('正撞后白球剩',q.vc/3,.01,.05)}
+{for(const[v,lo,hi]of[[.6,1.5,6],[2,1.0,5],[6,.3,3]]){const q=hit(v,.5,0);ck(`半颗球带偏（投掷）${v} 米每秒`,q.geo-q.o,lo,hi,'°')}}
+{let m=0;for(const v of[1,3,5,7])for(let f=.15;f<1;f+=.1){const B=[P.mk(0,'w',0,0),P.mk(1,'r',.5,(1-f)*2*R)];P.strike(B,0,v);const ev=[];while(P.step(far,B,ev,P.DT)&&!ev.length);const th=Math.asin(1-f)*deg,o=Math.atan2(B[1].vy,B[1].vx)*deg;m=Math.max(m,Math.abs(th-o))}ck('大力小力、厚薄都算上，角度最多差（投掷之外不该再歪）',m,0,6.5,'°')}
+const bank=(v,an,roll,a=0)=>{const o=P.mk(0,'w',.6,1.8),B=[o];o.vx=-v*Math.cos(an/deg);o.vy=v*Math.sin(an/deg);if(roll){o.wx=-o.vy/R;o.wy=o.vx/R}o.wz=a;o.mv=1;o.x=R+.004;o.y=1.2;const ev=[];while(P.step(T,B,ev,P.DT)&&!ev.length);return{v:Math.hypot(o.vx,o.vy),e:Math.abs(o.vx)/(v*Math.cos(an/deg)),out:Math.atan2(o.vy,o.vx)*deg}};
+{for(const v of[1,3,6])ck(`直着吃库弹回多少 ${v} 米每秒`,bank(v,0,1).e,.6,.9);const q=bank(2,45,1);ck('45 度滚着吃库：弹出角',q.out,38,54,'°')}
+{const l=(v,mr)=>{const TT=P.table(1);TT.mr=mr;const B=[P.mk(0,'w',W/2,.4)];P.strike(B,Math.PI/2,v,0,0);const ev=[],o=B[0];let d=0,x=o.x,y=o.y;while(P.step(TT,B,ev,P.DT)){d+=Math.hypot(o.x-x,o.y-y);x=o.x;y=o.y;if(!o.on)break}return d/L};console.log('  大力（15 英里/时）跑',l(6.7,.0088).toFixed(1),'个台长，中等（7 英里/时）',l(3.13,.0095).toFixed(1),'个')}
+console.log(bad?bad+' 处对不上':'全对上')
