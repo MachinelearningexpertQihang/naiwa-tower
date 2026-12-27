@@ -10,7 +10,20 @@ _G=B.glob.glob
 def _glob(p,**k):
     m=re.search(r'naiwa-(racing|words|snooker)-v\*',p)
     return _G(p.replace(m[0][:-1],pick(m[1])+'-v')) if m else _G(p,**k)
-B.glob.glob=_glob
+# 老六款没有新规则，直接拿已经清干净的百度 / TapTap 包转
+OLD={'gates':'download/baidu/naiwa-gates-baidu-v1.6.1.zip','pusher':'download/baidu/naiwa-pusher-baidu-v1.7.1.zip','pai':'233&taptap/pai-taptap-v2.8.0.zip','zhua':'233&taptap/zhua-taptap-v12.7.0.zip','tower':'233&taptap/tower-taptap-v6.4.3.zip','cardshop':'download/baidu/naiwa-cardshop-tcg-baidu-v2.3.0.zip'}
+_g0=_glob
+def _glob2(p,**k):
+    m=re.search(r'naiwa-(%s)-v\*'%'|'.join(OLD),p);return [ROOT+'/'+OLD[m[1]]] if m else _g0(p,**k)
+B.glob.glob=_glob2
+def outline(s):
+    '''写在网页里的脚本搬到单独文件'''
+    h=s.F['index.html'];n=[0]
+    def rep(m):
+        n[0]+=1;f=f'xin{n[0]}.js';s.F[f]=m[2];return f'<script src="{f}"></script>'
+    h=re.sub(r'<script((?![^>]*\bsrc=)[^>]*)>(.*?)</script>',rep,h,flags=re.S);s.F['index.html']=h
+def oldgen(s):
+    h=s.F['index.html'];h=re.sub(r'<meta name="viewport"[^>]*>',B.VP,h);s.F['index.html']=h;outline(s)
 def generic(s):
     B.generic(s);h=s.F['index.html'];h=re.sub(r'<script src="safe\.js"></script>','',h);os.path.exists(s.D+'/safe.js') and os.remove(s.D+'/safe.js');s.F['index.html']=h
 def finish(s):
@@ -104,7 +117,7 @@ def pack(s,bad):
         if len(seen)<=25:print('  !!',*b)
     print(('✗ 太大' if sz>10<<20 or raw>30<<20 or n>2000 else '✓'),s.g,s.ver,f'{sz/1048576:.1f}MB 解压 {raw/1048576:.1f}MB {n} 个文件，要看的 {len(seen)} 处')
 def run(g):
-    s=B.Pk(g);s.ori='portrait';ns={'XH':H};own=f'{H}/g/{g}.py';p=own if os.path.exists(own) else f'{B.H}/g/{g}.py';exec(open(p,encoding='utf8').read(),ns);ns.get('pre',lambda s:0)(s);generic(s);ns['go'](s);ns.get('xhs',lambda s:0)(s);noinline(s);ns.get('SH') and shrink(s,ns['SH']);finish(s);B.fix(s);pack(s,write(s))
+    s=B.Pk(g);s.ori='portrait';ns={'XH':H};own=f'{H}/g/{g}.py';p=own if os.path.exists(own) else f'{B.H}/g/{g}.py';exec(open(p,encoding='utf8').read(),ns);ns.get('pre',lambda s:0)(s);(oldgen if g in OLD else generic)(s);ns['go'](s);ns.get('xhs',lambda s:0)(s);noinline(s);ns.get('SH') and shrink(s,ns['SH']);finish(s);B.fix(s);pack(s,write(s))
 if __name__=='__main__':
     for g in sys.argv[1:]:
         try:run(g)

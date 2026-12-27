@@ -121,6 +121,9 @@ def hajimi():
 def racing():
     """哈基米赛马：游戏里实拍，node hub/racing_hero.cjs"""
     c=Image.open(OUT+'h_racing_src.jpg').convert('RGB');c.crop((560,60,1600,645)).resize((640,360),Image.LANCZOS).save(OUT+'racing.webp',quality=86,method=6);fin(c,'racing',.5)
+def snooker():
+    """奶蛙台球：游戏里实拍，node hub/snooker_hero.cjs"""
+    c=Image.open(OUT+'h_snooker_src.jpg').convert('RGB');c.crop((560,0,1600,585)).resize((640,360),Image.LANCZOS).save(OUT+'snooker.webp',quality=86,method=6);fin(c,'snooker',.45)
 def words():
     """奶蛙背单词：四包卡，node hub/words_hero.cjs"""
     c=Image.open(OUT+'h_words_src.jpg').convert('RGB');c.crop((660,170,1600,699)).resize((640,360),Image.LANCZOS).save(OUT+'words.webp',quality=86,method=6);fin(c.crop((0,80,1600,820)),'words',.45)
