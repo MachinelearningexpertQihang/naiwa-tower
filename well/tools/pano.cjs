@@ -1,4 +1,4 @@
 // 一间房从左到右拍几屏拼一张：node tools/pano.cjs 第几间(0起) 屏数 输出
 const{open}=require('./shot.cjs');const{execSync}=require('child_process');(async()=>{const[i,n,o]=[+process.argv[2],+process.argv[3],process.argv[4]];const{p,er,end}=await open({vp:{width:1000,height:462}});await p.evaluate('GM.start()');await p.waitForFunction('GM.mode==="play"',null,{timeout:120000});await p.evaluate(`GM.load(${i})`);await p.waitForFunction(`GM.mode==="play"&&GM.r.i===${i}`,null,{timeout:120000});const f=[],RD=require('../rooms.json').rooms[i];
 for(let k=0;k<n;k++){await p.evaluate(([k,n,R])=>{const w=R.w;const x=3+(w-6)*(n<2?0:k/(n-1));GM.h.x=x;GM.fade=0;let z=0;for(const s of R.solids)if(x>s[0]&&x<s[1])z=Math.max(z,s[2]);GM.h.z=z+.1;GM.al=0;for(let t=0;t<100;t++){GM.h.x=x;GM.step(1/60)}GM.draw()},[k,n,RD]);const q=`/tmp/pano_${i}_${k}.png`;await p.screenshot({path:q});f.push(q)}
-if(er.length)console.log(er);await end();execSync(`montage ${f.join(' ')} -tile 2x -geometry 1000x+4+4 -background '#222' ${o}`)})()
+if(er.length)console.log(er.map(x=>x.slice(0,300)).join("\n").slice(0,900));await end();execSync(`montage ${f.join(' ')} -tile 2x -geometry 1000x+4+4 -background '#222' ${o}`)})()

@@ -178,6 +178,7 @@ def mid2():
     if RM=='s2':snail(24,11,-4,4.0)
 import mathutils
 exec(open(H+'/deco.py',encoding='utf8').read())
+exec(open(H+'/deco2.py',encoding='utf8').read());exec(open(H+'/deco3.py',encoding='utf8').read())
 R=next((r for r in D['rooms'] if r['id']==RM),None);random.seed(sum(map(ord,RM+LY))*7)
 def play():
     w=R['w'];bot=R['v0']-3
@@ -361,7 +362,7 @@ def shoot(name,x0,v0,w,h,ppu,ref=0,mode='room'):
     def ma(o,a,q):k=N.new('ShaderNodeMath');k.operation='MULTIPLY_ADD';k.inputs[1].default_value=a;k.inputs[2].default_value=q;L.new(o,k.inputs[0]);return k.outputs[0]
     L.new(ma(s.outputs[0],.5,.5),c.inputs[0]);L.new(ma(s.outputs[1],.5,.5),c.inputs[1]);L.new(ma(sp.outputs[1],1/12,(3-ref)/12),c.inputs[2]);e=N.new('ShaderNodeEmission');L.new(c.outputs[0],e.inputs[0]);u=N.new('ShaderNodeOutputMaterial');L.new(e.outputs[0],u.inputs[0])
     bpy.context.view_layer.material_override=m;S.cycles.samples=6;S.cycles.use_denoising=False;S.view_settings.view_transform='Raw';S.view_settings.exposure=0;S.render.filepath=f'{OUT}/{name}_n.png';bpy.ops.render.render(write_still=True);bpy.context.view_layer.material_override=None;S.cycles.use_denoising=True
-TINT={'k1':((.80,.82,.96),(.48,.56,.74)),'k2':((1,.84,.86),(.60,.58,.74)),'r1':((.60,.80,.95),(.42,.62,.75)),'r2':((.62,.86,.86),(.44,.64,.66)),'r3':((.74,.84,.70),(.40,.62,.60)),'r4':((.66,.74,.98),(.46,.54,.76)),'r5':((1,.86,.62),(.50,.62,.70)),'s1':((.86,.80,.98),(.46,.60,.72)),'s2':((.98,.84,.74),(.50,.58,.72)),'s3':((.66,.86,.94),(.42,.60,.70)),'s4':((.88,.84,.94),(.46,.60,.72))}
+TINT={'w1':((.96,.94,.88),(.56,.62,.66)),'w2':((.90,.94,.98),(.56,.62,.66)),'w3':((.96,.96,.94),(.58,.64,.70)),'p1':((1,.94,.66),(.50,.60,.42)),'p2':((1,.92,.62),(.50,.60,.42)),'p3':((.84,.94,.72),(.44,.56,.44)),'b1':((.78,.86,1),(.46,.50,.58)),'b2':((.78,.84,1),(.46,.50,.58)),'b3':((.74,.80,.94),(.44,.48,.56)),'c1':((1,.80,.44),(.60,.46,.28)),'c2':((1,.78,.40),(.60,.46,.28)),'c3':((1,.82,.48),(.62,.48,.30)),'z1':((.56,.66,.94),(.34,.42,.58)),'z2':((.56,.66,.94),(.34,.42,.58)),'k1':((.80,.82,.96),(.48,.56,.74)),'k2':((1,.84,.86),(.60,.58,.74)),'r1':((.60,.80,.95),(.42,.62,.75)),'r2':((.62,.86,.86),(.44,.64,.66)),'r3':((.74,.84,.70),(.40,.62,.60)),'r4':((.66,.74,.98),(.46,.54,.76)),'r5':((1,.86,.62),(.50,.62,.70)),'s1':((.86,.80,.98),(.46,.60,.72)),'s2':((.98,.84,.74),(.50,.58,.72)),'s3':((.66,.86,.94),(.42,.60,.70)),'s4':((.88,.84,.94),(.46,.60,.72))}
 def lights(w,top=0):
     """光从左后上方斜着扫过来，一束一束，中间留黑；正面只补一点点"""
     x=-6;c1,c2=TINT.get(RM,TINT['r1'])
@@ -436,12 +437,16 @@ def oldlamp():
     tube(IR,[(0,0,0),(0,0,-.28)],.014);cone(IR,.15,.05,.09,(0,0,-.32));cone(IR,.15,.15,.04,(0,0,-.74));ball(VOID,.08,(0,0,-.55),(1,1,1.3),sub=3)
     for a in range(4):tube(IR,[(.13*math.cos(a*1.57+.78),.13*math.sin(a*1.57+.78),z) for z in(-.72,-.36)],.012)
     tube(RED,[(0,-.02,-.26),(.10,-.04,-.42),(.05,-.04,-.62)],.035,True)
-PR=dict(bel=(-.8,-2.0,1.6,2.1),drape=(-2.2,-3.2,4.4,3.4),budc=(-1.0,-.2,2.0,4.8),budo=(-1.5,-.2,3.0,4.8),cap=(-1.35,-.35,2.7,1.45),frond=(-.3,-.5,5.1,1.0),jar=(-.5,-.15,1,1.15),moth=(-2.4,-1.9,4.8,3.6),mothw=(-2.7,-2.2,5.4,4.6),oldlamp=(-.35,-.95,.7,1.1),crate=(-.8,-.2,1.6,1.6),bucketb=(-1.7,-.6,3.4,4.8),bucketf=(-1.7,-.6,3.4,2),chime=(-.7,-1.1,1.4,1.3),lever=(-.6,-.2,1.2,1),arm=(-.2,-.2,.4,1.7),wheel=(-1.5,-1.5,3,3),gate=(-.7,-.3,1.4,4.9),orb=(-.5,-.15,1,1.1),bigbell=(-1.8,-.4,3.6,3.7),eye=(-1.7,-1.7,3.4,3.4),lid=(-2,-2,4,4),door=(-.7,-.2,1.4,4.6),hammer=(-2.4,-1,4.8,1.7),scarf=(-.6,-1.5,1.2,1.8))
+PR=dict(slab=(-2.3,-1.9,4.6,2.2),fdoor=(-.7,-.2,1.4,4.8),kite=(-1.5,-3.2,3.0,5.2),ray=(-4.6,-1.5,8.2,3.4),rbell=(-.4,-.2,.8,.9),plate=(-1.0,-.4,2.0,.7),lure=(-.6,-.1,1.2,1.4),mawb=(-2.5,-.6,5.0,1.6),mawf=(-2.5,-.9,5.0,1.6),rweight=(-.4,-.15,.8,.8),skull=(-1.1,-.2,2.2,1.6),pbridge=(-3.2,-.8,6.4,2.2),rlens=(-.35,-.15,.7,.8),diary=(-.6,-.15,1.2,.9),stoad=(-.75,-.25,1.5,2.1),wtoad=(-.75,-.25,1.5,2.1),rtag=(-.4,-.15,.8,.6),zdoor=(-.8,-.25,1.6,4.8),bel=(-.8,-2.0,1.6,2.1),drape=(-2.2,-3.2,4.4,3.4),budc=(-1.0,-.2,2.0,4.8),budo=(-1.5,-.2,3.0,4.8),cap=(-1.35,-.35,2.7,1.45),frond=(-.3,-.5,5.1,1.0),jar=(-.5,-.15,1,1.15),moth=(-2.4,-1.9,4.8,3.6),mothw=(-2.7,-2.2,5.4,4.6),oldlamp=(-.35,-.95,.7,1.1),crate=(-.8,-.2,1.6,1.6),bucketb=(-1.7,-.6,3.4,4.8),bucketf=(-1.7,-.6,3.4,2),chime=(-.7,-1.1,1.4,1.3),lever=(-.6,-.2,1.2,1),arm=(-.2,-.2,.4,1.7),wheel=(-1.5,-1.5,3,3),gate=(-.7,-.3,1.4,4.9),orb=(-.5,-.15,1,1.1),bigbell=(-1.8,-.4,3.6,3.7),eye=(-1.7,-1.7,3.4,3.4),lid=(-2,-2,4,4),door=(-.7,-.2,1.4,4.6),hammer=(-2.4,-1,4.8,1.7),scarf=(-.6,-1.5,1.2,1.8))
 if RM=='props':
     json.dump(PR,open(OUT+'/props.json','w'))
     for n,q in PR.items():
         if LY!='all' and LY!=n:continue
         clear();random.seed(7);{'bucketb':lambda:bucket(False),'bucketf':lambda:bucket(True)}.get(n,globals().get(n))();plight();shoot('p_'+n,*q,90*K)
+if RM[:3]=='far' and RM!='far2':
+    L_=int(RM[3]);deep_far(L_,int(LY));c1,c2={3:((.80,.86,.90),(.60,.66,.72)),4:((.90,.92,.66),(.50,.62,.36)),5:((.66,.72,.84),(.40,.46,.58)),6:((1,.80,.46),(.80,.56,.26)),7:((.42,.50,.72),(.30,.50,.56))}[L_];light('AREA',1500,(15,-12,22),c1,(.5,0,0),shape='RECTANGLE',size=34,size_y=8);light('AREA',1100,(15,9,20),c1,(-.5,0,0),shape='RECTANGLE',size=34,size_y=4);light('AREA',500,(15,-8,1),c2,(1.9,0,0),shape='RECTANGLE',size=34,size_y=4);ONLYB=1;shoot(f'{RM}{LY}',0,0,30,16.9,54*K)
+if RM in('fg3','fg5','fg6'):
+    deep_fg(int(RM[2]));light('AREA',900,(20,6,14),(.46,.52,.62),(-.7,0,0),shape='RECTANGLE',size=40,size_y=6);shoot(RM,0,-6,40,14,30*K)
 if RM=='far2':
     [soft(m) for m in(STEM,CAP,CAP2,BARK)];far2(int(LY));light('AREA',2600,(15,-12,22),(.62,.66,.90),(.5,0,0),shape='RECTANGLE',size=34,size_y=8);light('AREA',1800,(15,-8,1),(.35,.80,.80),(1.9,0,0),shape='RECTANGLE',size=34,size_y=4)
     ONLYB=1;shoot(f'far2{LY}',0,0,30,16.9,54*K)
@@ -459,9 +464,10 @@ if RM=='fg':
 if R:grade()
 if R:
     if RM[0]=='s' or RM=='k2':[soft(m) for m in(STEM,CAP,CAP2,SOIL,BARK)];(play2 if LY=='play' else mid2)();(more2 if LY=='play' else moremid2)()
+    elif R['L']>2:pal(R['L']);(deep_play if LY=='play' else deep_mid)()
     else:(play if LY=='play' else mid)();more() if LY=='play' else 0
-    if LY=='play':lights(R['w'],22 if RM=='s4' else 2 if RM in('r1','r5','s1') else 0);shoot(RM+'_play',0,R['v0'],R['w'],R['h'],80*K)
+    if LY=='play':lights(R['w'],22 if RM=='s4' else 18 if RM=='w3' else 4 if RM=='p2' else 2 if RM in('r1','r5','s1') else 0);shoot(RM+'_play',0,R['v0'],R['w'],R['h'],80*K)
     else:
-        light('AREA',R['w']*(200 if RM=='s4' else 70),(R['w']/2,4,40 if RM=='s4' else 20),(.45,.66,.78),(.45,0,0),shape='RECTANGLE',size=R['w'],size_y=8)
-        for x in range(2,int(R['w']),13):light('SPOT',16000,(x+9,17,25),(.72,.84,.95),(-.30,.34,0),spot_size=.46,spot_blend=.9,shadow_soft_size=.6)
+        light('AREA',R['w']*(200 if RM in('s4','w3') else 70),(R['w']/2,4,40 if RM in('s4','w3') else 20),(.45,.66,.78),(.45,0,0),shape='RECTANGLE',size=R['w'],size_y=8)
+        for x in range(2,int(R['w']),13):light('SPOT',26000 if RM[0] in 'wpc' else 16000,(x+9,17,25),(.72,.84,.95),(-.30,.34,0),spot_size=.46,spot_blend=.9,shadow_soft_size=.6)
         shoot(RM+'_mid',-3,R['v0']+.5,R['w']+6,R['h']+1,44*K,ref=9)
