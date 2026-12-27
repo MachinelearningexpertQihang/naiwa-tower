@@ -20,9 +20,9 @@ cardD=function(){const C=CM,n=C.card,k=n.s[C.tab],run=n.run,t=C.t-C.ct,u=easeOut
  g.save();g.globalAlpha=Math.min(1,u*1.8);splitBg(c,268,200,lock?"？":nm.slice(0,1),u);const X=362+(1-v)*170;
  if(run){const R_=RUNP[k],im=SP[R_[0]],bob=Math.abs(Math.sin(C.t*3))*6,h=R_[2]?120:166,w=h*im.width/im.height;g.save();if(lock)g.filter="brightness(0)";g.translate(X,240-bob);g.rotate(Math.sin(C.t*3)*.04);g.imageSmoothingEnabled=true;g.drawImage(im,-w/2,-h,w,h);g.restore()}
  else bossLive(k,X,302,k==="lava"||k==="plague"?250:282,{dark:lock,po:bt>.35&&bt<.95&&!lock?"roar":null});
- g.translate(-(1-u)*300,0);const pl=run?(RG_LV[k].auto?"跑酷关":"小怪关"):STAGES[k].place.split("　")[0],tw=bigW(pl,13)+18;C.rects.push({x:0,y:0,w:90,h:32,f:()=>{C.card=null;SFX.ui()}});bt_("‹ 回海图",12,9,12.5,GY);
+ g.translate(-(1-u)*300,0);const pl=run?(RG_LV[k].auto?"跑酷关 · 可选":"小怪关 · 可选"):STAGES[k].place.split("　")[0],tw=bigW(pl,13)+18;C.rects.push({x:0,y:0,w:90,h:32,f:()=>{C.card=null;SFX.ui()}});bt_("‹ 回海图",12,9,12.5,GY);
  slab(x+4,33,tw,20,hue(c,.46));big(pl,x+4+tw/2,36,13,"#fff","center");if(dn){slab(x+tw+12,33,24,20,YL);big(dn,x+tw+24,35.4,14,BK,"center")}
- const H=nameD(nm,x+2,58,46,bt),y=64+Math.max(H,46);const L=wrap(inf.c,14);L.forEach((l,i)=>bt_(l,x-2-i*1.6,y+i*18,13.4,"#dcdce6"));
+ const H=nameD(nm,x+2,58,46,bt),y=64+Math.max(H,46);const L=wrap(inf.c,14);if(run&&!lock&&!dn)L.push("不闯也能去下一座岛。");L.forEach((l,i)=>bt_(l,x-2-i*1.6,y+i*18,13.4,"#dcdce6"));
  const by=y+L.length*18+(H<60?18:6);lives(x-8,by,d.hp,14,16);big(d.n,x-2+d.hp*16,by+1,14,d.c);
  const bY=226,w=132,h=36,bx=x-14;C.rects.push({x:0,y:bY-8,w:170,h:52,f:()=>cardGo(n,k)});if(lock){const q=prevK(k);plaque(bx,bY,w+24,h,q?(RUNT[q]?"先闯过"+RUNT[q].t:"先打赢"+STAGES[q].boss):"还没开",{dis:1,size:13})}else{const p=.5+.5*Math.sin(C.t*4.4);slab(bx+4,bY+4,w,h,hue(c,.46));plaque(bx-p*1.2,bY-p*1.2,w,h,"开打",{white:1,size:25})}g.restore();g.globalAlpha=1;
  /* 这座岛上另一位 */if(n.s.length>1){g.globalAlpha=clamp((t-.3)/.25,0,1);n.s.forEach((s,i)=>{const on=C.tab===i,x=450-CR,y=34+i*56,r=on?18:14;C.rects.push({x:x-30,y:y-26,w:60,h:54,f:()=>{if(C.tab!==i){C.tab=i;C.tabT=C.t;SFX.card()}}});headSq(s,x,y,r,{lock:!nOpen(s),on})});g.globalAlpha=1}
