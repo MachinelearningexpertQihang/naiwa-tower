@@ -50,18 +50,13 @@ ring(a,720,560,690,215,3,3,4,(.15,3.0))
 word(a,335,170,'abandon:',108,6,('放弃',78));word(a,1100,170,'ability:',108,-6 if 0 else 6,('能力',78));word(a,270,455,'able:',104,-7,('能够的',74));word(a,1185,455,'abandon:',100,8,('还是放弃',74))
 A=tag(a,'普通人积累的单词')
 # ---------- 下：奶蛙封神 ----------
-b=sky(11,1);cx,cy=430,300;an=np.arctan2(yy-cy,xx-cx);rd=np.hypot(xx-cx,yy-cy);r=np.random.default_rng(5);ray=np.interp(an,np.linspace(-np.pi,np.pi,361),np.convolve(np.tile(r.random(360)**2.2,3),np.ones(3)/3,'same')[360:721].astype(np.float32)).astype(np.float32)
+b=sky(11,1);cx,cy=325,265;an=np.arctan2(yy-cy,xx-cx);rd=np.hypot(xx-cx,yy-cy);r=np.random.default_rng(5);ray=np.interp(an,np.linspace(-np.pi,np.pi,361),np.convolve(np.tile(r.random(360)**2.2,3),np.ones(3)/3,'same')[360:721].astype(np.float32)).astype(np.float32)
 b=scr(b,((ray*1.5+.25)*np.clip(1-rd/900,0,1)**1.3)[...,None]*np.array([255,190,96]));b=scr(b,(np.clip(1-rd/460,0,1)**1.4)[...,None]*np.array([255,226,150])*1.2)
 for q,w in((330,9),(296,3),(372,3)):
     l=np.zeros((H,W),np.float32);cv2.circle(l,(cx,cy),q,255.,w,cv2.LINE_AA);b=scr(b,(l+blur(l,9)*2)[...,None]/255*np.array([255,206,110]))
 leg=L(R+'/tools/leg.png');leg[...,:3]=np.clip(leg[...,:3]*np.array([1.12,1.05,.95]),0,255)
 put(b,leg,70,240,210,25,(255,230,160),bl=2.5);put(b,leg,800,105,170,-40,(255,230,160),bl=3,flip=1)
 put(b,L(R+'/art/m3.webp'),425,600,860,0,(255,240,190),(7,7),(1.06,1.0,.93))
-# 皇冠
-im=Image.new('RGBA',(520,320));d=ImageDraw.Draw(im);d.polygon([(30,270),(10,70),(130,170),(260,14),(390,170),(510,70),(490,270)],(255,204,64,255),(140,70,10,255));d.rectangle((30,250,490,300),(236,160,34,255),(140,70,10,255))
-for x,y,k in((10,66,20),(260,18,24),(510,66,20)):d.ellipse((x-k,y-k,x+k,y+k),(255,238,170,255),(140,70,10,255))
-for x,k in((110,(214,40,46)),(260,(48,130,220)),(410,(214,40,46))):d.ellipse((x-19,256,x+19,294),k+(255,),(140,70,10,255))
-put(b,np.asarray(im).astype(np.float32),412,166,128,-9,(255,250,220),(4,4))
 put(b,leg,255,770,430,8,(255,236,170),(6,6));put(b,leg,900,790,370,-14,(255,236,170),(6,6),flip=1)
 l=np.zeros((H,W),np.float32);r=np.random.default_rng(9)
 for _ in range(260):
