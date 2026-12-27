@@ -1,0 +1,7 @@
+// 主角放大看：各个姿势贴近拍。node tools/hero.cjs 输出.png
+const{open}=require('./shot.cjs');const{execSync}=require('child_process');(async()=>{const{p,er,end}=await open({vp:{width:900,height:416}});await p.evaluate('GM.start()');await p.waitForFunction('GM.mode==="play"',null,{timeout:120000});
+const P=[['站','{}',30],['走','{ArrowRight:1}',50],['蹑脚','{ArrowRight:1,ShiftLeft:1}',50],['往左','{ArrowLeft:1}',35],['跳','{ArrowRight:1}',12,1],['落地','{}',14,2]];const fs=[];for(const[n,k,c,j]of P){await p.evaluate(([k,c,j])=>{const K=GM.keys;for(const a of['ArrowRight','ArrowLeft','ShiftLeft'])K[a]=0;Object.assign(K,eval('('+k+')'));if(j==1)GM.I.jump=.1;for(let i=0;i<c;i++)GM.step(1/60);
+ // 临时把镜头推近
+ const e=G.gl;const s=G.size;const c0=window._sz=[innerWidth,innerHeight];GM.draw();},[k,c,j]);
+ const u=await p.evaluate(()=>{const cam=G.cam,h=GM.h,q=G.cs(h.x,0,h.z+.75);cam.zoom=3.6;cam.updateProjectionMatrix();const o=cam.position.clone();const d=G.gl.render;G.gl.setPixelRatio(1.5);cam.position.set(q.x,q.y,0);G.gl.render(G.scene,cam);const s=G.gl.domElement.toDataURL('image/jpeg',.93);G.gl.setPixelRatio(1);cam.zoom=1;cam.updateProjectionMatrix();return s});const f=`/tmp/hero_${fs.length}.jpg`;require('fs').writeFileSync(f,Buffer.from(u.split(',')[1],'base64'));fs.push(f)}
+console.log(er.length?er:'没报错');await end();execSync(`montage ${fs.join(' ')} -crop 700x624+325+0 +repage -tile 3x -geometry 620x+4+4 -background '#111' ${process.argv[2]||'/tmp/hero.png'}`)})()

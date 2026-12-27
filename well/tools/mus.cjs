@@ -1,0 +1,2 @@
+// 每间该放哪首、危险时加层有没有推上来：node tools/mus.cjs
+const{open}=require('./shot.cjs');(async()=>{const{p,er,end}=await open();await p.mouse.click(300,200);await p.evaluate('GM.start()');for(let i=0;i<9;i++){if(i)await p.evaluate(`GM.load(${i})`);await p.waitForFunction(`GM.mode==="play"&&GM.r.i===${i}`,null,{timeout:120000});await p.waitForTimeout(1500);const a=await p.evaluate('SX.now');console.log(i+1,a)}await p.evaluate('SX.danger(.9)');await p.waitForTimeout(1500);console.log('加层音量',await p.evaluate('SX.xg'));console.log(er.length?er:'没报错');await end()})()

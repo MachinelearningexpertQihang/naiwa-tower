@@ -39,11 +39,23 @@ function full(ord,fs,un={},add){const m=new T.Mesh(quad,new T.ShaderMaterial({tr
 const fulls=[];let sky,fogA,fogB,post,fadeV=1;
 // 主角和触手的材质
 function skin(c,o={}){return new T.ShaderMaterial({side:o.ds?T.DoubleSide:T.FrontSide,transparent:true,uniforms:Object.assign({c:{value:new T.Color(...c)},sc:{value:o.sc||6},nb:{value:o.nb==null?.5:o.nb},em:{value:o.em||0},sway:o.sway||{value:new T.Vector2()},shade:o.shade||{value:1},fa:{value:o.fa||0}},U),
- vertexShader:`varying vec3 n,p,o;uniform vec2 sway;void main(){o=position;vec3 q=position;n=normalize(mat3(modelMatrix)*normal);vec4 m=modelMatrix*vec4(q,1.);p=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}`,
- fragmentShader:`uniform sampler2D N;uniform vec3 c,fog;uniform float sc,nb,em,amb,shade,fa;varying vec3 n,p,o;${LIT}
+ defines:{KIND:o.kind||0},vertexShader:`attribute float occ;varying float oc;varying vec3 n,p,o;uniform vec2 sway;void main(){oc=occ;o=position;vec3 q=position;n=normalize(mat3(modelMatrix)*normal);vec4 m=modelMatrix*vec4(q,1.);p=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}`,
+ fragmentShader:`uniform sampler2D N;uniform vec3 c,fog;uniform float sc,nb,em,amb,shade,fa;varying vec3 n,p,o;varying float oc;${LIT}
  float h(vec3 q){return texture2D(N,q.xy*sc*.11+q.z*.13).r*.6+texture2D(N,q.zx*sc*.17+.3).r*.4;}
- void main(){vec3 k=normalize(n);float a=h(o),b=h(o+vec3(.02,0.,.0)),d=h(o+vec3(0.,.0,.02));k=normalize(k+nb*vec3(a-b,a-d,0.)*1.6);vec3 al=c*(.78+.44*a);
- float up=k.y*.5+.5;vec3 col=al*(vec3(.13,.20,.25)*(.35+1.1*up)+vec3(.20,.31,.37)*pow(up,3.))*1.25*amb;vec3 lm=lamp(p,k,al)*.62;col+=mix(lm,vec3(dot(lm,vec3(.4,.45,.15))),.26);float rim=pow(1.-clamp(k.z,0.,1.),3.);col+=vec3(.16,.25,.30)*rim*up*amb*(.3+al);col+=c*em;gl_FragColor=vec4(tone(mix(col*shade,fog*1.1,fa)),1.);}`})}
+ void main(){vec3 k=normalize(n);float a=h(o),b=h(o+vec3(.02,0.,.0)),d=h(o+vec3(0.,.0,.02));k=normalize(k+nb*vec3(a-b,a-d,0.)*1.6);vec3 al=c*(.78+.44*a)*(1.-.62*oc);
+ #if KIND==1
+ float an=atan(o.z,o.x);float wv=sin(an*150.)*sin(o.y*420.);al*=1.+.07*wv;al*=1.-.30*smoothstep(.26,.10,o.y)*(.4+.9*a);
+ float st=step(fract(an*7.5),.58)*smoothstep(.0055,.0025,abs(o.y-.175));al=mix(al,vec3(.66,.60,.48),st*.75);
+ vec2 pq=vec2((an-.35)/.30,(o.y-.34)/.085);float bx=max(abs(pq.x),abs(pq.y)+.06*sin(pq.x*5.));al=mix(al,vec3(.36,.30,.23)*(.75+.5*a),smoothstep(1.02,.97,bx));al*=1.-.55*smoothstep(.10,.0,abs(bx-1.02));float ps=smoothstep(.10,.05,abs(bx-.80))*step(fract((abs(pq.x)>abs(pq.y)?pq.y:pq.x*1.6)*3.2),.5);al=mix(al,vec3(.70,.62,.47),ps*.7);
+ #endif
+ #if KIND==2
+ al*=1.+.045*sin((o.x+o.y)*190.)*sin(o.z*210.);
+ #endif
+ float up=k.y*.5+.5;vec3 col=al*(vec3(.13,.20,.25)*(.35+1.1*up)+vec3(.20,.31,.37)*pow(up,3.))*1.25*amb;vec3 lm=lamp(p,k,al)*.62;col+=mix(lm,vec3(dot(lm,vec3(.4,.45,.15))),.26);
+ #if KIND==3
+ col=mix(col,vec3(dot(col,vec3(.4,.45,.15)))*vec3(1.22,1.0,.52),.55*smoothstep(.55,.0,dot(lm,vec3(.5))));
+ #endif
+ float rim=pow(1.-clamp(k.z,0.,1.),3.);col+=vec3(.16,.25,.30)*rim*up*amb*(.3+al);col+=c*em;gl_FragColor=vec4(tone(mix(col*shade,fog*1.1,fa)),1.);}`})}
 function init(cv){
  R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.setClearColor(0x05080a);R.sortObjects=true;R.autoClear=true;S=new T.Scene();cam=new T.OrthographicCamera(-1,1,1,-1,-60,60);cam.position.z=0;
  const n=256,d=new Uint8Array(n*n*4),f=new Float32Array(n*n);let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -67,19 +79,34 @@ const clr=r=>{r.state.buffers.depth.setMask(true);r.clearDepth()},o_clr=o=>o!==5
 function tube(n,seg,mat,ord){const g=new T.BufferGeometry(),pos=new Float32Array(n*seg*3),nor=new Float32Array(n*seg*3),ix=[];for(let i=0;i<n-1;i++)for(let j=0;j<seg;j++){const a=i*seg+j,b=i*seg+(j+1)%seg;ix.push(a,b,a+seg,b,b+seg,a+seg)}
  g.setIndex(ix);g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));const m=new T.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=ord;if(o_clr(ord))m.onBeforeRender=clr;m.pts=Array.from({length:n},()=>new T.Vector3());
  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),q=new T.Vector3();
- m.upd=rad=>{for(let i=0;i<n;i++){const p=m.pts[i];a.subVectors(m.pts[Math.min(n-1,i+1)],m.pts[Math.max(0,i-1)]).normalize();b.set(0,1,.001);if(Math.abs(a.y)>.95)b.set(1,0,0);b.cross(a).normalize();c.crossVectors(a,b);const r=rad(i/(n-1));for(let j=0;j<seg;j++){const t=j/seg*PI*2;q.copy(b).multiplyScalar(Math.cos(t)).addScaledVector(c,Math.sin(t));const k=(i*seg+j)*3;nor[k]=q.x;nor[k+1]=q.y;nor[k+2]=q.z;pos[k]=p.x+q.x*r;pos[k+1]=p.y+q.y*r;pos[k+2]=p.z+q.z*r}}g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true};return m}
+ m.upd=(rad,fl=1)=>{for(let i=0;i<n;i++){const p=m.pts[i];a.subVectors(m.pts[Math.min(n-1,i+1)],m.pts[Math.max(0,i-1)]).normalize();b.set(0,1,.001);if(Math.abs(a.y)>.95)b.set(1,0,0);b.cross(a).normalize();c.crossVectors(a,b);const r=rad(i/(n-1));for(let j=0;j<seg;j++){const t=j/seg*PI*2;q.copy(b).multiplyScalar(Math.cos(t)).addScaledVector(c,Math.sin(t)*fl);const k=(i*seg+j)*3;if(fl<1){const X=b.x*Math.cos(t)*fl+c.x*Math.sin(t),Y=b.y*Math.cos(t)*fl+c.y*Math.sin(t),Z=b.z*Math.cos(t)*fl+c.z*Math.sin(t);nor[k]=X;nor[k+1]=Y;nor[k+2]=Z}else{nor[k]=q.x;nor[k+1]=q.y;nor[k+2]=q.z}pos[k]=p.x+q.x*r;pos[k+1]=p.y+q.y*r;pos[k+2]=p.z+q.z*r}}g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true};return m}
 // 小奶蛙：跟概念图同一套尺寸
 function frog(){
- const g=new T.Group(),bd=new T.Group(),hd=new T.Group(),sh={value:1},ord=50;root.add(g);{const z=new T.Mesh(quad,new T.MeshBasicMaterial({transparent:true,opacity:0,depthTest:false,depthWrite:false}));z.scale.setScalar(.001);z.renderOrder=49.9;z.frustumCulled=false;z.onBeforeRender=clr;g.add(z)}g.add(bd);bd.add(hd);const k=(c,o)=>skin(c,Object.assign({shade:sh},o)),CL=k([.50,.485,.44],{sc:30,nb:.9,ds:1}),SK=k([.92,.66,.17],{nb:.12}),SC=k([.62,.12,.085],{sc:24,nb:.6}),BK=k([.012,.012,.012],{nb:0}),IR=k([.13,.11,.10],{nb:.2}),GL=k([1,.74,.36],{em:1.5,nb:0});
- const ball=(par,m,r,p,s=[1,1,1])=>{const o=new T.Mesh(new T.SphereGeometry(r,28,20),m);o.position.set(...p);o.scale.set(...s);o.renderOrder=ord;par.add(o);return o};
- const cloak=new T.Mesh(new T.LatheGeometry([[.36,.10],[.41,.11],[.42,.15],[.395,.30],[.36,.45],[.315,.60],[.28,.72],[.24,.84],[.18,.90]].map(a=>new T.Vector2(...a)),36),CL);cloak.rotation.x=PI/2;cloak.renderOrder=ord;{const a=cloak.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),y=a.getY(i),t=Math.atan2(z,x),q=1+.05*Math.sin(t*7)*(1-y);a.setX(i,x*q);a.setZ(i,z*q*.92)}cloak.geometry.computeVertexNormals()}bd.add(cloak);
- ball(hd,CL,.335,[0,.03,1.08],[1.02,1,1.02]);ball(hd,SK,.285,[0,-.141,1.06],[1,1,.98]);const ey=[-1,1].map(s=>ball(hd,BK,.048,[.399*Math.sin(s*.262),-.399*Math.cos(.262),1.12],[.85,.8,1.1]));const mouth=ball(hd,BK,.05,[0,-.418,.985],[1,.35,.01]);
- ball(bd,SC,.27,[0,0,.85],[1.02,1,.30]);const ft=[-1,1].map(s=>ball(g,SK,.11,[.15*s,-.06,.08],[1.05,1.4,.8]));
+ const g=new T.Group(),bd=new T.Group(),hd=new T.Group(),sh={value:1},ord=50;root.add(g);{const z=new T.Mesh(quad,new T.MeshBasicMaterial({transparent:true,opacity:0,depthTest:false,depthWrite:false}));z.scale.setScalar(.001);z.renderOrder=49.9;z.frustumCulled=false;z.onBeforeRender=clr;g.add(z)}g.add(bd);bd.add(hd);const k=(c,o)=>skin(c,Object.assign({shade:sh},o)),CL=k([.50,.485,.44],{sc:30,nb:.9,ds:1}),SK=k([.92,.66,.17],{nb:.12,kind:3}),SC=k([.62,.12,.085],{sc:24,nb:.6}),BK=k([.012,.012,.012],{nb:0}),IR=k([.13,.11,.10],{nb:.2}),GL=k([1,.74,.36],{em:1.5,nb:0});
+ const ball=(par,m,r,p,s=[1,1,1],q=28)=>{const o=new T.Mesh(new T.SphereGeometry(r,q,q*.72|0),m);o.position.set(...p);o.scale.set(...s);o.renderOrder=ord;par.add(o);return o};
+ const put=(par,geo,m,p,r)=>{const o=new T.Mesh(geo,m);p&&o.position.set(...p);r&&o.rotation.set(...r);o.renderOrder=ord;par.add(o);return o};
+ // 改顶点：f(x,y,z) → [x,y,z,凹多深]
+ const bend=(geo,f)=>{const a=geo.attributes.position,oc=new Float32Array(a.count);for(let i=0;i<a.count;i++){const q=f(a.getX(i),a.getY(i),a.getZ(i));a.setXYZ(i,q[0],q[1],q[2]);oc[i]=q[3]||0}geo.setAttribute('occ',new T.BufferAttribute(oc,1));geo.computeVertexNormals();return geo};
+ const wob=(t,a,b)=>Math.sin(t*a+b)*.6+Math.sin(t*(a+3)+b*2.3)*.4;
+ // 斗篷：下摆的褶子越往下越深，正面一道开缝，最底下翻一圈边
+ const cg=bend(new T.LatheGeometry([[.33,.115],[.375,.10],[.41,.105],[.425,.13],[.418,.17],[.405,.235],[.392,.30],[.375,.38],[.355,.46],[.333,.54],[.31,.61],[.29,.68],[.268,.75],[.245,.81],[.215,.86],[.175,.90]].map(a=>new T.Vector2(...a)),112),(x,y,z)=>{const t=Math.atan2(z,x),dn=Math.max(0,1-y/.86),w=wob(t,8,1.3),f=w*dn;let r=1+.085*f+.02*Math.sin(t*23+y*9)*dn;const sl=Math.exp(-Math.pow((t-1.72+.10*Math.sin(y*6))/.055,2));r-=.07*sl*Math.min(1,dn*2);return[x*r,y+.022*w*Math.max(0,1-y/.3),z*r*.93,Math.min(1,Math.max(0,-w)*.75*dn+sl*.9+Math.max(0,(y-.74)/.16)*.8)]});
+ const CK=k([.50,.485,.44],{sc:26,nb:.8,ds:1,kind:1});put(bd,cg,CK,0,[PI/2,0,0]);
+ // 帽兜：后脑勺有几道褶、一点垂下来的尖，脸边上卷一圈厚边
+ const HD=k([.50,.485,.44],{sc:26,nb:.8,ds:1,kind:2});
+ {const g2=bend(new T.SphereGeometry(.335,56,40),(x,y,z)=>{const b=Math.max(0,y/.335),u=z/.335,t=Math.atan2(x,z),w=wob(t,5,.7)*b*b;const tip=Math.pow(Math.max(0,y*.80+z*.42)/.335,7);return[x*(1.02+.03*w),y*(1+.03*w)+.075*tip,z*(1.02+.02*w)-.03*tip,Math.min(1,Math.max(0,-w)*.9+Math.max(0,-u-.45)*1.3)]});put(hd,g2,HD,[0,.03,1.08])}
+ const rim=bend(new T.TorusGeometry(.287,.033,12,72),(x,y,z)=>{const t=Math.atan2(y,x),q=1+.022*Math.sin(t*6+1)+.012*Math.sin(t*13);return[x*q,y*q,z+.008*Math.sin(t*5),.15+.25*Math.max(0,Math.sin(t*9))]});put(hd,rim,HD,[0,-.137,1.063],[PI/2,0,0]);
+ ball(hd,SK,.285,[0,-.141,1.06],[1,1,.98],36);const ey=[-1,1].map(s=>ball(hd,BK,.048,[.399*Math.sin(s*.262),-.399*Math.cos(.262),1.12],[.85,.8,1.1]));const mouth=ball(hd,BK,.05,[0,-.418,.985],[1,.35,.01]);
+ // 围巾：贴着脖子绕两圈，后面打一个结，两条尾巴从结里长出来
+ const SW=k([.62,.12,.085],{sc:24,nb:.55,kind:2,ds:1}),wrap=(R0,r,z,tx,ty,ph)=>put(bd,bend(new T.TorusGeometry(R0,r,14,80),(x,y,zz)=>{const t=Math.atan2(y,x),d=Math.hypot(x,y)-R0,w=wob(t,7,ph),c=Math.atan2(zz,d);const fo=Math.sin(c*4+t*2+ph)*.10;const rr=r*(1+.13*w+fo);return[(R0+Math.cos(c)*rr*.92)*Math.cos(t),(R0+Math.cos(c)*rr*.92)*Math.sin(t),Math.sin(c)*rr*1.08,Math.min(1,Math.max(0,-w)*.45+Math.max(0,-fo*7)*.7+Math.max(0,-Math.cos(c))*.6)]}),SW,[0,-.005,z],[tx,ty,0]);
+ wrap(.222,.070,.800,.10,.05,.4);wrap(.232,.066,.868,-.10,-.07,2.1);
+ const knot=new T.Group();knot.position.set(-.075,.275,.832);bd.add(knot);put(knot,bend(new T.SphereGeometry(.082,24,18),(x,y,z)=>{const w=Math.sin(Math.atan2(z,x)*3+y*22);return[x*(1.12+.10*w),y*(.86+.08*w),z*(1.02+.10*w),Math.max(0,-w)*.7]}),SW);
+ const ft=[-1,1].map(s=>{const f=new T.Group();f.position.set(.15*s,-.06,.08);g.add(f);ball(f,SK,.11,[0,0,0],[1.05,1.32,.8]);for(let i=-1;i<2;i++)ball(f,SK,.045,[i*.062,-.125-(i?0:.018),-.030],[1,1.25,.85],14);return f});
  const arm=new T.Group();bd.add(arm);arm.position.set(-.12,-.22,.62);const a1=new T.Mesh(new T.CylinderGeometry(.052,.058,.34,12),SK);a1.position.set(0,-.13,.04);a1.rotation.x=.35;a1.renderOrder=ord;arm.add(a1);
- const lan=new T.Group();lan.position.set(0,-.31,.09);arm.add(lan);const cyl=(r1,r2,h,z,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,16),m);o.rotation.x=PI/2;o.position.z=z;o.renderOrder=ord;lan.add(o)};cyl(.012,.012,.10,-.05,IR);cyl(.03,.09,.05,-.12,IR);ball(lan,GL,.066,[0,0,-.23],[1,1,1.3]);cyl(.09,.09,.03,-.34,IR);for(let i=0;i<4;i++){const o=new T.Mesh(new T.CylinderGeometry(.008,.008,.21,6),IR);o.rotation.x=PI/2;o.position.set(.08*Math.cos(i*1.57+.78),.08*Math.sin(i*1.57+.78),-.235);o.renderOrder=ord;lan.add(o)}
- const sc=tube(10,8,SC,ord);root.add(sc);const old=sc.pts.map(p=>p.clone());let first=1,yaw=.9;const LW=new T.Vector3();
+ put(arm,bend(new T.CylinderGeometry(.092,.070,.15,30,4,true),(x,y,z)=>{const t=Math.atan2(z,x),w=Math.sin(t*5);return[x*(1+.09*w),y,z*(1+.09*w),Math.max(0,-w)*.5]}),CL,[0,-.055,.07],[.35,0,0]);put(arm,new T.TorusGeometry(.078,.013,8,28),CL,[0,-.122,.045],[1.92,0,0]);ball(arm,SK,.066,[0,-.292,-.005],[1,1,.95],20);for(let i=-1;i<2;i++)ball(arm,SK,.026,[i*.036,-.335,-.018],[1,1.1,1.25],12);
+ const lan=new T.Group();lan.position.set(0,-.31,.09);arm.add(lan);const cyl=(r1,r2,h,z,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,16),m);o.rotation.x=PI/2;o.position.z=z;o.renderOrder=ord;lan.add(o)};cyl(.012,.012,.10,-.05,IR);cyl(.03,.09,.05,-.12,IR);ball(lan,GL,.066,[0,0,-.23],[1,1,1.3]);cyl(.092,.092,.026,-.342,IR);cyl(.078,.078,.02,-.362,IR);cyl(.095,.095,.012,-.146,IR);cyl(.022,.045,.045,-.088,IR);put(lan,new T.TorusGeometry(.034,.0085,8,24),IR,[0,0,-.030],[PI/2,0,0]);for(let i=0;i<4;i++){const o=new T.Mesh(new T.CylinderGeometry(.008,.008,.21,6),IR);o.rotation.x=PI/2;o.position.set(.08*Math.cos(i*1.57+.78),.08*Math.sin(i*1.57+.78),-.235);o.renderOrder=ord;lan.add(o)}
+ const tails=[[11,.128,0],[7,.105,1]].map(([n,L,i])=>{const m=tube((n-1)*4+1,14,k([.62,.12,.085],{sc:24,nb:.45,kind:2,ds:1}),ord);root.add(m);m.onBeforeRender=()=>{};m.L=L;m.i=i;m.sp=Array.from({length:n},()=>new T.Vector3());m.old=m.sp.map(p=>p.clone());return m});let first=1,yaw=.9;const KP=new T.Vector3(),KQ=new T.Vector3(),RI=new T.Matrix4();const LW=new T.Vector3();
  const gl=glow(1.5,[1,.55,.2],.42,62),gs=glow(.34,[1,.8,.5],.8,63);
- return{g,sh,LW,mouth,gl,gs,set vis(v){g.visible=sc.visible=v;gl.visible=gs.visible=v},snap(){first=1},
+ return{g,sh,LW,mouth,gl,gs,tails,set vis(v){g.visible=v;tails.forEach(m=>m.visible=v);gl.visible=gs.visible=v},snap(){first=1},
  // s: x z 朝向 速度 步相 是否在空中 蹑脚 抱东西
  upd(s,dt){g.position.set(s.x,0,s.z);const ty=s.look!=null?s.look:s.dir*(s.quiet?.75:1.05);yaw+=(ty-yaw)*Math.min(1,dt*11);g.rotation.z=yaw;const v=Math.min(1,Math.abs(s.vx)/3.6),ph=s.ph;
   ft.forEach((f,i)=>{const q=ph+i*PI;f.position.y=-.06-(s.air?(i?.10:-.12):Math.cos(q)*.17*Math.min(1,v*2));f.position.z=.08+(s.air?.05:Math.max(0,Math.sin(q))*.15*Math.min(1,v*2))});
@@ -87,13 +114,19 @@ function frog(){
   const bl=(U.t.value%3.7)<.11?.12:1;ey.forEach(e=>e.scale.z=1.1*bl*(s.fear?1.35:1));mouth.scale.set(1,.35,s.mouth||.01);
   arm.rotation.x=(s.carry?-.1:-.05)-v*.12*Math.sin(ph)+(s.lift||0)*-1.1+(1-(s.lamp==null?1:s.lamp))*.35;lan.rotation.x=-bd.rotation.x-arm.rotation.x+Math.sin(ph*1)*.16*v;lan.rotation.y=Math.sin(U.t.value*1.3)*.05;
   g.updateMatrixWorld(true);lan.localToWorld(LW.set(0,-.0,-.23));gl.position.set(LW.x,LW.y,0);gs.position.set(LW.x,LW.y,0);const fl=1+.05*Math.sin(U.t.value*9)+.04*Math.sin(U.t.value*23.7);U.L0.value.set(LW.x,LW.y,LW.z+.22);U.I0.value=(s.lamp==null?1:s.lamp)*fl*2.1;{const L=s.lamp==null?1:s.lamp,q=U.sat.value;gl.material.opacity=.40*fl*L;gs.material.opacity=.8*L;GL.uniforms.em.value=1.5*L;GL.uniforms.c.value.setRGB(.12+.88*L,.12+.62*L,.12+.24*L);gl.material.color.setRGB(mx(.62,1,q),mx(.62,.55,q),mx(.62,.2,q));gs.material.color.setRGB(mx(.85,1,q),mx(.85,.8,q),mx(.85,.5,q))}
-  // 围巾
-  const bx=s.x-Math.sin(yaw)*.24,by=.20*Math.cos(yaw),bz=s.z+bd.position.z+.86,p=sc.pts,L=.135;if(first){p.forEach((q,i)=>{q.set(bx-s.dir*i*L*.6,by,bz-i*L*.7);old[i].copy(q)});first=0}
-  p[0].set(bx,by,bz);const wd=Math.sin(U.t.value*2.1)*.6+Math.sin(U.t.value*.7)*.5;for(let i=1;i<p.length;i++){const q=p[i],o=old[i],vx=(q.x-o.x)*.93,vy=(q.y-o.y)*.9,vz=(q.z-o.z)*.93;o.copy(q);q.x+=vx+(-s.dir*1.5+wd)*dt*dt*2.2;q.y+=vy+(.25-q.y)*.05;q.z+=vz+(-5.2+Math.sin(U.t.value*5+i*.9)*2.4*(.4+v))*dt*dt}
-  for(let k=0;k<3;k++)for(let i=1;i<p.length;i++){const q=p[i],o=p[i-1],dx=q.x-o.x,dy=q.y-o.y,dz=q.z-o.z,l=Math.hypot(dx,dy,dz)||1;q.set(o.x+dx/l*L,o.y+dy/l*L,Math.max(s.z+.05,o.z+dz/l*L))}
-  sc.upd(t=>.075*(1-.45*t)*(t>.98?.3:1))}}
+  // 围巾尾巴：从结的世界坐标换回 root 坐标再接上去，身体怎么压怎么歪都不脱开
+  RI.copy(root.matrixWorld).invert();knot.localToWorld(KP.set(0,.02,-.02)).applyMatrix4(RI);knot.localToWorld(KQ.set(-.02,.20,-.10)).applyMatrix4(RI);KQ.sub(KP).normalize();
+  const tt=U.t.value,wd=Math.sin(tt*2.1)*.6+Math.sin(tt*.7)*.5;for(const m of tails){const p=m.sp,L=m.L,o=m.old,N=p.length,sd=m.i?1:-1;if(first)p.forEach((q,i)=>{q.copy(KP).addScaledVector(KQ,i*L*.5);q.z-=i*L*.8;o[i].copy(q)});
+   p[0].copy(KP);p[1].copy(KP).addScaledVector(KQ,L*.85);p[1].x+=sd*.02;p[1].z-=.03+(m.i?.03:0);o[0].copy(p[0]);o[1].copy(p[1]);
+   for(let i=2;i<N;i++){const q=p[i],a=o[i],vx=(q.x-a.x)*.93,vy=(q.y-a.y)*.9,vz=(q.z-a.z)*.93;a.copy(q);q.x+=vx+(-s.dir*1.5+wd+sd*.5)*dt*dt*2.2;q.y+=vy+(.28-q.y)*.05;q.z+=vz+(-5.2+Math.sin(tt*5+i*.9+m.i*2)*2.4*(.4+v))*dt*dt}
+   for(let k=0;k<4;k++)for(let i=2;i<N;i++){const q=p[i],a=p[i-1],dx=q.x-a.x,dy=q.y-a.y,dz=q.z-a.z,l=Math.hypot(dx,dy,dz)||1;q.set(a.x+dx/l*L,a.y+dy/l*L,Math.max(s.z+.05,a.z+dz/l*L));
+     // 别钻进斗篷里
+     const ex=q.x-s.x,ey_=q.y,hz=q.z-s.z,rb=hz<.86?.44-.24*hz:.36,d=Math.hypot(ex,ey_);if(d<rb&&hz<1.35){const w=rb/(d||.01);q.x=s.x+ex*w;q.y=ey_*w}}
+   for(let i=2;i<N;i++){const q=p[i],a=p[i-2],dx=q.x-a.x,dy=q.y-a.y,dz=q.z-a.z,l=Math.hypot(dx,dy,dz)||.01;if(l<L*1.72){const w=(L*1.72-l)*.6/l;q.x+=dx*w;q.y+=dy*w;q.z=Math.max(s.z+.05,q.z+dz*w)}}
+   for(let i=0;i<m.pts.length;i++){const u=i/4,j=Math.min(N-2,u|0),f=u-j,A=p[Math.max(0,j-1)],B=p[j],C=p[j+1],D=p[Math.min(N-1,j+2)];for(const k of['x','y','z'])m.pts[i][k]=.5*(2*B[k]+(C[k]-A[k])*f+(2*A[k]-5*B[k]+4*C[k]-D[k])*f*f+(3*B[k]-A[k]-3*C[k]+D[k])*f*f*f)}
+   m.upd(t=>(m.i?.86:1)*(.050+.042*Math.min(1,t*3.5))*(1-.12*t),.24)}first=0}}
 }
 function size(w,h,dpr){W=w;H=h;R.setPixelRatio(dpr);R.setSize(w,h,false);const a=w/h;G.hw=VH/2*a;cam.left=-G.hw;cam.right=G.hw;cam.top=VH/2;cam.bottom=-VH/2;cam.updateProjectionMatrix()}
 function draw(cx,cy,shx=0,shy=0){cam.position.set(cx+shx,cy+shy,0);for(const l of layers)l.m.position.set(l.x+(cx-l.ax)*(1-l.f),l.y+(cy-l.ay)*(1-l.f),0);for(const m of fulls){m.position.set(cx+shx,cy+shy,0);m.scale.set(G.hw*2.06,VH*1.06,1);m.material.uniforms.cx.value.set(0,0)}R.render(S,cam)}
-return{init,size,draw,U,V,VH,cs,sP,cP,props,sprite,layer,flat,clear,tube,skin,frog,glow,add:(o)=>{S.add(o);room.push(o);return o},addW:o=>{root.add(o);return o},rem:o=>{S.remove(o);root.remove(o)},shift:(l,c)=>[(c.x-l.ax)*(1-l.f),(c.y-l.ay)*(1-l.f)],get post(){return post.material.uniforms},get fogA(){return fogA.material.uniforms},get fogB(){return fogB.material.uniforms},get gl(){return R},hw:1}
+return{init,size,draw,get cam(){return cam},get scene(){return S},U,V,VH,cs,sP,cP,props,sprite,layer,flat,clear,tube,skin,frog,glow,add:(o)=>{S.add(o);room.push(o);return o},addW:o=>{root.add(o);return o},rem:o=>{S.remove(o);root.remove(o)},shift:(l,c)=>[(c.x-l.ax)*(1-l.f),(c.y-l.ay)*(1-l.f)],get post(){return post.material.uniforms},get fogA(){return fogA.material.uniforms},get fogB(){return fogB.material.uniforms},get gl(){return R},hw:1}
 })();
