@@ -11,7 +11,7 @@ const MUS={cur:null,buf:{},ld:{},want:"",k:1.5,ONE:{post:1,win:1},
   /* 手机内存小：长曲子最多留两首 */const k=Object.keys(this.buf).filter(q=>!this.ONE[q]);if(!this.ONE[n]&&k.length>1)for(const q of k)if(!this.cur||q!==this.cur.n){delete this.buf[q];break}return this.buf[n]={b,x,L:m[2]}},
  set(n){if(n===this.want)return;this.want=n;this.go(n)},
  async go(n){if(!this.bus()||!n)return;try{const d=await this.get(n);if(!d||this.want!==n||this.cur&&this.cur.n===n)return;this.stop(this.ONE[n]?.25:.8);const c=this.c,t=c.currentTime+.04,g=c.createGain(),one=this.ONE[n];g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(1,t+(one?.02:.35));g.connect(this.g);
-   const mk=(b,v)=>{const s=c.createBufferSource(),q=c.createGain();s.buffer=b;if(!one){s.loop=true;s.loopStart=.12;s.loopEnd=.12+d.L}q.gain.value=v;s.connect(q);q.connect(g);s.start(t,.12);return{s,q}},o=this.cur={n,g,a:mk(d.b,1),x:d.x?mk(d.x,one?.8:0):null};
+   const mk=(b,v)=>{const s=c.createBufferSource(),q=c.createGain();s.buffer=b;if(!one){s.loop=true;s.loopStart=.12;s.loopEnd=.12+d.L}q.gain.value=v*(n==='hall'?.72:1);s.connect(q);q.connect(g);s.start(t,.12);return{s,q}},o=this.cur={n,g,a:mk(d.b,1),x:d.x?mk(d.x,one?.8:0):null};
    if(one)o.a.s.onended=()=>{if(this.cur===o){this.cur=null;if(this.want===n)this.set(this.nx||"hall")}}}catch(e){if(this.want===n)this.want=""}},
  stop(f=.6){const q=this.cur;if(!q)return;this.cur=null;const t=this.c.currentTime;try{q.g.gain.cancelScheduledValues(t);q.g.gain.setTargetAtTime(0,t,f/3);for(const s of[q.a,q.x])if(s)s.s.stop(t+f+.3)}catch(e){}},
  /* 最后直道：第二层推上来 */hot(v){const q=this.cur;if(q&&q.x&&!this.ONE[q.n])q.x.q.gain.setTargetAtTime(v?1:0,this.c.currentTime,.45)}};

@@ -13,7 +13,8 @@ for fn in ['words.txt','words2.txt']:
         f=l.split('|');need.add(f[10]);cur['w'].append(dict(zip(['r','w','p','pos','zh','ex','exz','t','say','sayz','img'],f)))
 open('words.js','w',encoding='utf8').write('/* 自动生成：tools/build_words.py */\nconst UNITS='+json.dumps(U,ensure_ascii=False,separators=(',',':'))+';\n')
 shutil.rmtree('art',ignore_errors=True);os.makedirs('art')
-for i in need:shutil.copy(f'/home/claude/naiwa-unbox/art/{i}.webp','art/')
+for i in need|{'fgmt','fcap','c1','ck'}:
+    b=f'/home/claude/naiwa-tower/img/{i}.webp';shutil.copy(b if os.path.exists(b) else f'/home/claude/naiwa-tower/unbox/art/{i}.webp','art/')
 miss=0
 for u in U:
     d={}

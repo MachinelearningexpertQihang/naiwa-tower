@@ -91,11 +91,101 @@ def post():
         for x in('c4','e4','g4','c5'):s.n('hrn',t*e,pn(x),d*e,92)
     for k in range(8):s.dr('sn',(16+k)*e,.14+.04*k)
     s.dr('cr',24*e,.7);s.dr('big',24*e,.9);s.n('timp',24*e,36,1,96);return s,2
+
+# ======== 1.5.1：主页要丰富但平和、比赛要更燃（用户 12-27） ========
+P.update({'egl':(30,-.62,.10,1.05,130),'egr':(29,.62,.10,1.05,130),'egs':(30,.08,.34,.95,220),'pbs':(34,0,.06,1.15,35),'mar':(12,-.25,.32,.95,180),'kal':(108,.2,.36,1.0,250),'vib':(11,.25,.45,.8,200),'bras':(61,.2,.36,.9,90)})
+def quiet(bpm,parts,**o):
+    """安静的小合奏：木吉他指弹、低音提琴、弦乐垫底，主旋律在几样乐器之间传，长音后面有人答一句"""
+    def f():
+        global rng;rng=np.random.default_rng(int(bpm*5)+len(parts));s=Song(bpm,4);B=s.bar;e=B/8;b0=0;prev=[55,59,62,67];bal(gtr=1.35,vln=1.3,vla=1.35,cel=1.0,abs=1.15,flt=.75,hmc=.62,harp=.95,celt=.62,celo=1.25,solo=.8,glk=.35,oboe=.6,**o.get('bal',{}))
+        for pi,(ch,tune,lv,q) in enumerate(parts):
+            q={**o,**q};ch=ch.split();M,nb=mel(tune)
+            for i in range(nb):
+                t=(b0+i)*B;r,qq,bs=chd(ch[i%len(ch)]);tn=[(r+x)%12 for x in qq];v=[]
+                for p in prev:v.append(min((near(x,p) for x in tn),key=lambda m:abs(m-p)+(9 if m in v else 0)))
+                prev=[near(x%12,c) for x,c in zip(v,(55,60,64,69))];S=sorted(set(prev));rt=near(bs,41);ff=near((r+7)%12,rt+5)
+                s.n('abs',t,rt,e*3.4,78+lv*5)
+                if lv>=1:s.n('abs',t+4*e,ff if i%2 else rt,e*2.6,68+lv*5)
+                if lv>=1 and i%2:s.n('abs',t+7*e,near(chd(ch[(i+1)%len(ch)])[2],rt)-1,e*.8,60)
+                # 指弹：低音弦和高音弦来回
+                R=q.get('pat',[0,2,1,3,2,1,3,2])
+                for k in range(8):
+                    m=S[R[k]%len(S)]+(0 if k%4 else 0);s.n(q.get('comp','gtr'),t+k*e+(e*.10 if k%2 and q.get('sw') else 0),m,e*1.7,(60 if k%4==0 else 47)+lv*4)
+                if lv>=1:
+                    for m in S[:3]:s.n('vla' if m<60 else 'vln',t,m,B*1.03,36+lv*8)
+                if lv>=2:
+                    s.n('cel',t,rt+12 if rt<45 else rt,B*1.02,50)
+                    for m in S[1:]:s.n('hrn',t,m-12 if m>62 else m,B,34)
+                if q.get('harp',1) and i%4==3:
+                    H=[near(x,c) for c in(60,72,84) for x in tn];H=sorted(set(H))[:9]
+                    for k,m in enumerate(H):s.n('harp',t+4*e+k*e*.42,m,1.2,50+k*2)
+                if lv>=1 and q.get('kit',1):
+                    for k in range(8):s.dr('shk',t+k*e,(.34 if k%2 else .20)*(1+.2*lv))
+                    s.dr('brs',t+2*e,.30+.08*lv);s.dr('brs',t+6*e,.34+.08*lv)
+                    if lv>=2:s.dr('kk',t,.35);s.dr('kk',t+5*e,.22)
+            for p,m,d in M:
+                t=(b0+p)*B;i=int(p);r,qq,_=chd(ch[i%len(ch)])
+                for ins,oc,g in q['lead']:s.n(ins,t+(e*.08 if ins in('celo','solo','hmc') else 0),m+oc,d*B*1.02+.05,(72+lv*5+(6 if abs(p*2-round(p*2))<1e-6 else 0))*g)
+                if q.get('two') and d>=.24:
+                    c=[near((r+x)%12,m-5) for x in qq];c=[x for x in c if x<m-2] or c;s.n(q['two'],t,max(c),d*B,50)
+                if d>=.36 and q.get('ans','celt'):
+                    S=sorted(near((r+x)%12,84) for x in qq[:3])
+                    for k,x in enumerate(S[::-1] if i%2 else S):s.n(q.get('ans','celt'),t+d*B-(3-k)*e/1.0*.5-.02,x,e*1.4,46)
+            b0+=nb
+        return s,b0
+    return f
+def burn(bpm,parts,**o):
+    """燃：奔马骑行节奏的双吉他 + 双踩 + 军鼓重拍 + 铜管主题 + 独奏吉他。加层再叠合唱和满拍鼓"""
+    g=make(bpm,[(c,t,l,{k:v for k,v in q.items() if k not in('gt','solo')}) for c,t,l,q in parts],long=0,**o)
+    def f():
+        s,b=g();B=s.bar;e=B/16;bal(hrn=.62,spc=2.6,cel=1.9,vln=1.6,vla=1.6,tpt=1.25,tbn=1.0,cho=1.0,pbs=.95);b0=0
+        for pi,(ch,tune,lv,q) in enumerate(parts):
+            ch=ch.split();M,nb=mel(tune);tr=q.get('tr',0);gt=q.get('gt',lv)
+            for i in range(nb):
+                t=(b0+i)*B;r,qq,bs=chd(ch[i%len(ch)]);rt=near((r+tr)%12,43);lb=near((bs+tr)%12,33)
+                if rt<40:rt+=12
+                pat={0:'x...............',1:'x.xxx.xxx.xxx.xx',2:'x.xxx.xxx.xxx.xx',3:'x.xxx.xxx.xxx.xx'}[min(gt,3)]
+                if q.get('hold') and i%4==0:pat='x...............'
+                for k in range(16):
+                    if pat[k]!='x':continue
+                    L_=B*.98 if pat.count('x')==1 else e*(1.7 if k%4==0 else .72);vv=104 if k%4==0 else 78
+                    for ins in('egl','egr'):
+                        s.n(ins,t+k*e,rt,L_,vv);s.n(ins,t+k*e,rt+7,L_,vv-6)
+                        if k%4==0:s.n(ins,t+k*e,rt+12,L_,vv-8)
+                    s.n('pbs',t+k*e,lb,e*.9 if L_<B*.5 else L_,100 if k%4==0 else 84)
+                if gt>=1:
+                    for k in(0,8):s.dr('kk',t+k*e,.85);s.dr('big',t+k*e,.22)
+                    for k in(3,6,11,14) if gt<3 else (2,3,6,7,10,11,14,15):s.dr('kk',t+k*e,.62)
+                    for k in(4,12):s.dr('sn',t+k*e,1.0);s.dr('tam',t+k*e,.7)
+                    for k in range(0,16,2):s.dr('shk',t+k*e,.75 if k%4==0 else .5)
+                    if gt>=2:
+                        for k in(0,8) if i%2==0 else (0,):s.dr('cr',t+k*e,.40 if k==0 else .22)
+                    if i%4==3:
+                        for k in range(8,16):s.dr('sn',t+k*e,.35+.09*(k-8))
+                for k in range(16):
+                    if k%4!=1:s.dr('hf' if (k//4)%2 else 'hg',t+k*e,.5*(1 if k%4==0 else .6))
+                # 加层：满拍的底鼓、合唱长音
+                for k in(0,4,8,12):s.dr('kk',t+k*e,.8,1);s.dr('tam',t+(k+2)*e,.7,1)
+                for x in qq[:3]:s.n('cho',t,near((r+x+tr)%12,70),B,96,1)
+                s.n('bras',t,rt+12,e*3,100,1);s.n('bras',t+6*e,rt+12,e*2,92,1);s.n('bras',t+12*e,rt+19,e*3,98,1)
+            if q.get('solo'):
+                for p,m,d in M:
+                    t=(b0+p)*B
+                    if d<.13 and rng.random()<.5:s.n('egs',t-.05,m+tr-2,.06,70)
+                    s.n('egs',t,m+tr,d*B*1.02+.03,104)
+                    if d>=.24:
+                        i=int(p);r,qq,_=chd(ch[i%len(ch)]);c=[near((r+x+tr)%12,m+tr-4) for x in qq];c=[x for x in c if x<m+tr-2] or c;s.n('egs',t,max(c),d*B,84)
+            b0+=nb
+        return s,b
+    return f
+MA='b4 - d5 - g5 - - d5|a5 - f#5 - d5 - - -|g5 - - e5 b4 - d5 e5|e5 - d5 - b4 - - -|d5 - g5 - b5 - - a5|c6 - b5 a5 e5 - - -|f#5 - a5 - c6 - a5 f#5|g5 - - - d5 - - -';MAC='G D/F# Em7 CM7 G/B Am7 D7 G'
+MB='e5 - g5 - c6 - - b5|d6 - - b5 g5 - - -|c6 - a5 - e5 - g5 a5|b5 - - - g5 - e5 -|g5 - e5 - c5 - e5 g5|a5 - - f#5 d5 - f#5 a5|b5 - a5 - f#5 - d5 -|a5 - - - - - d5 -';MBC='C G/B Am7 Em7 C D7 Bm7 D'
+MC='e5 - - g5 b5 - - -|d6 - b5 - a5 - f#5 -|g5 - - e5 b5 - g5 -|d5 - - - g5 - b5 -|c6 - - b5 a5 - g5 -|b5 - - - e5 - g5 -|a5 - - c#6 e6 - c#6 -|d6 - - - c6 - a5 f#5';MCC='Em7 Bm7 CM7 G/B Am7 Em7 A7 D7'
 RACE={
- 'hall':folk(112,[(HAC,HA,0,{'lead':[('gtr',0,1.25),('flt',12,.55)]}),(HBC,HB,1,{'lead':[('flt',0,1.0),('gtr',0,.8)]}),(HAC,HA,1,{'lead':LG}),(HBC,HB,2,{'lead':[('fid',0,.95),('flt',12,.6)]})],trot=0,ans='xyl'),
+ 'hall':quiet(86,[(MAC,MA,0,{'lead':[('gtr',0,1.35)],'ans':'celt'}),(MBC,MB,1,{'lead':[('flt',0,1.0)],'ans':'harp'}),(MCC,MC,2,{'lead':[('celo',-12,1.15),('hmc',0,.55)],'ans':'celt'}),(MAC,MA,2,{'lead':[('solo',0,.95),('flt',12,.40)],'two':'oboe','ans':'glk'})]),
  'tour':folk(132,[(WAC,WA,1,{'lead':[('hmc',0,1.1)]}),(WBC,WB,1,{'lead':[('fid',0,1.0)]}),(WAC,WA,2,{'lead':[('fid',0,.9),('tpt',-12,.75)],'two':'acc'}),(WBC,WB,2,{'lead':[('hrn',-12,1.1),('fid',0,.9),('picc',12,.5)],'two':'tpt'})],trot=1,ans='bjo'),
- 'race':gallop(156,[(RAC,RA,1,{}),(RBC,RB,2,{}),(RCC,RC,3,{}),(RAC,RA,2,{'ost':'drv'}),(RCC,RC,3,{'tr':2})],lead=LD(('hrn',0,1),('hrn',0,1)),ost='gal',per='chase'),
- 'cup':gallop(146,[(KAC,KA,1,{}),(KBC,KB,2,{}),(RBC,RB,3,{}),(RCC,RC,3,{'ost':'run'}),(KBC,KB,3,{'ost':'gal'})],lead=EP,ost='drv',per='war',stab=1),
+ 'race':burn(168,[(RAC,RA,1,{'gt':1}),(RBC,RB,2,{'gt':2}),(RCC,RC,3,{'gt':3}),(RAC,RA,2,{'ost':'drv','gt':2,'solo':1}),(RCC,RC,3,{'tr':2,'gt':3,'solo':1})],lead=LD(('hrn',0,1),('hrn',0,1)),ost='gal',per='chase'),
+ 'cup':burn(158,[(KAC,KA,1,{'gt':1}),(KBC,KB,2,{'gt':2,'solo':1}),(RBC,RB,3,{'gt':3}),(RCC,RC,3,{'ost':'run','gt':3,'solo':1}),(KBC,KB,3,{'ost':'gal','gt':3})],lead=EP,ost='drv',per='war',stab=1),
  'win':make(126,[(VAC,VA,3,{'fan':1}),('G','g6 - - - - - - -',2,{'hit':0})],long=0,lead=EP,ost='gal',per='march'),
  'post':post}
-CHK={'hall':[(HAC,HA),(HBC,HB)],'tour':[(WAC,WA),(WBC,WB)],'race':[(RAC,RA),(RBC,RB),(RCC,RC)],'cup':[(KAC,KA),(KBC,KB)],'win':[(VAC,VA)]}
+CHK={'hall':[(MAC,MA),(MBC,MB),(MCC,MC)],'tour':[(WAC,WA),(WBC,WB)],'race':[(RAC,RA),(RBC,RB),(RCC,RC)],'cup':[(KAC,KA),(KBC,KB)],'win':[(VAC,VA)]}
