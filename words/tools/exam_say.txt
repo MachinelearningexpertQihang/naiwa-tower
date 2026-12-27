@@ -1,0 +1,600 @@
+ability|to the best of my ability|尽我所能
+accept|accept the challenge|接受挑战
+account|take it into account|把它考虑进去
+active|an active volcano|活火山
+actual|in actual fact|事实上
+advance|pay in advance|提前付款
+affect|affect the result|影响结果
+allow|allow me to explain|容我解释
+amount|a large amount of|大量的
+apply|apply for a job|申请工作
+argument|win an argument|吵赢了
+arrive|arrive on time|准时到达
+attack|*Attack is the best defense.|进攻就是最好的防守。
+attempt|in an attempt to|试图去做
+attend|attend a class|上课
+average|above average|高于平均
+avoid|*avoid it like the plague|像躲瘟疫一样躲开
+aware|be aware of|意识到
+balance|*strike a balance|找到平衡
+base|be based on|以……为基础
+behave|*Behave yourself!|放规矩点！
+benefit|*give him the benefit of the doubt|姑且信他一次
+blame|take the blame|背锅；担责
+borrow|*live on borrowed time|过一天赚一天
+brief|in brief|简单说
+budget|on a tight budget|手头很紧
+calculate|a calculated risk|算计好的冒险
+cancel|cancel the order|取消订单
+career|a career change|转行
+cause|cause and effect|因果
+celebrate|*That calls for a celebration!|这得庆祝一下！
+challenge|rise to the challenge|迎难而上
+charge|*Who's in charge here?|这里谁负责？
+cheat|cheat on a test|考试作弊
+choice|have no choice but to|不得不
+claim|*claim to fame|成名的资本
+collect|collect dust|积灰；闲置
+combine|combine A with B|把 A 和 B 结合
+comfort|*step out of your comfort zone|走出舒适区
+common|*Common sense is not so common.|常识其实并不常见。
+communicate|communicate with|和……沟通
+compare|*compare apples to oranges|拿不能比的东西来比
+compete|compete with|和……竞争
+complain|*Can't complain.|还过得去。
+complete|a complete waste of time|完全浪费时间
+concern|as far as I'm concerned|就我而言
+condition|on one condition|有一个条件
+confident|be confident in|对……有信心
+confirm|confirm a booking|确认预订
+connect|*connect the dots|把线索串起来
+consider|*Consider it done.|包在我身上。
+consist|consist of|由……组成
+constant|constant change|不断变化
+contain|*contain your excitement|压住兴奋
+content|content with|对……满意
+continue|*to be continued|未完待续
+contract|sign a contract|签合同
+contribute|contribute to|促成；为……出力
+control|*out of control|失控
+convenient|a convenient excuse|现成的借口
+conversation|strike up a conversation|搭话
+convince|convince me of it|让我相信
+cost|*cost an arm and a leg|贵得要命
+courage|pluck up the courage|鼓起勇气
+crash|*crash course|速成班
+create|create a scene|当众闹起来
+crowd|*Three's a crowd.|三个人就嫌多了。
+cure|*Prevention is better than cure.|预防胜于治疗。
+custom|a local custom|当地习俗
+customer|*The customer is always right.|顾客永远是对的。
+damage|do damage to|对……造成损害
+deal|*It's not a big deal.|没什么大不了。
+debate|under debate|正在争论中
+debt|*be in your debt|欠你一个人情
+decide|decide on|选定
+declare|declare war|宣战
+decline|decline an offer|谢绝提议
+decorate|decorate with|用……装饰
+defend|defend yourself|保护自己
+delay|without delay|马上
+deliver|*deliver the goods|说到做到
+demand|in great demand|需求很大
+deny|*There's no denying it.|这没法否认。
+depend|*It depends.|看情况。
+describe|beyond description|难以形容
+deserve|*You deserve it.|你应得的。
+design|by design|故意地
+desire|leave much to be desired|很不如人意
+destroy|destroy the evidence|销毁证据
+develop|develop a habit|养成习惯
+device|*leave him to his own devices|随他自己折腾
+disappear|*disappear into thin air|凭空消失
+disappointed|be disappointed with|对……失望
+discover|discover the truth|发现真相
+discuss|discuss the matter|讨论这件事
+disease|heart disease|心脏病
+distance|*go the distance|坚持到底
+divide|*divide and conquer|各个击破
+doubt|*without a doubt|毫无疑问
+drop|*a drop in the ocean|九牛一毛
+duty|on duty|值班
+earn|*earn your keep|自食其力
+education|higher education|高等教育
+effect|come into effect|生效
+effort|spare no effort|不遗余力
+emergency|emergency exit|紧急出口
+employ|employ a trick|用计
+encourage|encourage him to try|鼓励他试试
+energy|save energy|节约能源
+engage|engage in|参与
+entertain|entertain an idea|考虑一个想法
+environment|a friendly environment|友好的环境
+equipment|office equipment|办公设备
+escape|*a narrow escape|死里逃生
+essential|be essential to|对……必不可少
+establish|establish a rule|立下规矩
+event|in any event|无论如何
+evidence|hard evidence|铁证
+examine|examine closely|仔细检查
+excellent|excellent at|擅长
+exchange|in exchange for|作为交换
+excuse|*Excuse my French.|原谅我说粗话。
+exist|cease to exist|不复存在
+expand|expand your horizons|开阔眼界
+expect|*expect the unexpected|凡事做好准备
+experience|*Experience is the best teacher.|经验是最好的老师。
+expert|an expert in|……方面的专家
+express|express yourself|表达自己
+extra|*go the extra mile|多出一份力
+extreme|*go to extremes|走极端
+fail|*without fail|务必；每次都
+familiar|*ring a bell|听着耳熟
+famous|*famous last words|话别说太满
+fault|find fault with|挑……的毛病
+favor|return the favor|还人情
+figure|*Go figure.|真搞不懂。
+flavor|*flavor of the month|一时的红人
+foreign|foreign exchange|外汇
+freedom|freedom of speech|言论自由
+frequent|a frequent flyer|常坐飞机的人
+function|function as|起……作用
+gather|*A rolling stone gathers no moss.|滚石不生苔。
+generation|generation gap|代沟
+global|global warming|全球变暖
+goal|*move the goalposts|临时改规矩
+growth|economic growth|经济增长
+guarantee|a two-year guarantee|两年保修
+guess|*Your guess is as good as mine.|我也不知道。
+guide|a guide dog|导盲犬
+handle|*too hot to handle|烫手山芋
+harm|*No harm done.|没事，没关系。
+hire|*for hire|供出租
+honest|*Honesty is the best policy.|诚实为上策。
+identify|identify with|认同
+ignore|*Ignorance is bliss.|无知是福。
+imagine|*Imagine that!|真想不到！
+immediate|immediate family|直系亲属
+impress|be impressed by|对……印象深刻
+improve|room for improvement|进步空间
+include|tax included|含税
+income|a steady income|稳定收入
+increase|on the increase|在增加
+independent|independent of|不依赖
+industry|heavy industry|重工业
+influence|under the influence of|受……影响
+inform|*keep me informed|有消息告诉我
+injury|*add insult to injury|伤口上撒盐
+insist|*If you insist.|你非要的话，那好吧。
+install|install a camera|装摄像头
+intend|*No pun intended.|没有双关的意思。
+interview|a job interview|求职面试
+invent|*Necessity is the mother of invention.|需求是发明之母。
+invest|invest in yourself|投资自己
+involve|be involved in|卷入
+issue|*make an issue of it|小题大做
+journey|*Safe journey!|一路平安！
+judge|judging by|从……来看
+lack|for lack of|因为缺少
+launch|launch a product|发布产品
+limit|*The sky's the limit.|前途无限。
+maintain|maintain order|维持秩序
+manage|*I'll manage.|我自己能行。
+material|raw material|原材料
+measure|take measures|采取措施
+method|*There's a method to my madness.|我看着疯，其实有数。
+native|native to|原产于
+observe|observe the rules|遵守规则
+obtain|obtain permission|获得许可
+occur|occur to|被……想到
+offer|*an offer you can't refuse|无法拒绝的条件
+opinion|a matter of opinion|看法不同而已
+opportunity|*Opportunity knocks but once.|机不可失。
+oppose|as opposed to|而不是
+perform|perform well|表现好
+population|population growth|人口增长
+positive|think positive|往好处想
+prevent|prevent him from leaving|不让他走
+refuse|refuse to give up|不肯放弃
+research|do research on|研究
+survive|*survival of the fittest|适者生存
+abandon|*abandon ship|弃船；跑路
+abnormal|abnormal behavior|反常行为
+absorb|be absorbed in|全神贯注于
+abstract|in the abstract|抽象地说
+abundant|be abundant in|富含
+accelerate|accelerate growth|加速增长
+accommodate|accommodate your needs|满足你的需要
+accompany|be accompanied by|由……陪同
+accomplish|*Mission accomplished!|任务完成！
+accumulate|accumulate wealth|积累财富
+accurate|to be accurate|准确地说
+acknowledge|acknowledge receipt of|确认收到
+acquire|*an acquired taste|慢慢才会喜欢的东西
+adapt|adapt to|适应
+adequate|be adequate for|足够应付
+adjust|adjust to|适应
+advocate|*play devil's advocate|故意唱反调
+aggressive|aggressive marketing|强势推销
+alternative|have no alternative|别无选择
+ambiguous|an ambiguous answer|含糊的回答
+ambition|a burning ambition|强烈的野心
+amuse|*We are not amused.|这并不好笑。
+analyze|analyze the problem|分析问题
+anticipate|than anticipated|比预料的
+anxiety|separation anxiety|分离焦虑
+apparent|for no apparent reason|莫名其妙地
+appeal|appeal to|吸引
+appreciate|*Much appreciated!|非常感谢！
+approach|approach the problem|着手解决问题
+appropriate|as appropriate|视情况而定
+approve|approve of|赞成
+arise|arise from|由……引起
+arrogant|an arrogant attitude|傲慢的态度
+artificial|artificial intelligence|人工智能
+assemble|*some assembly required|需自行组装
+assess|assess the risk|评估风险
+assign|assign a task|分配任务
+assist|assist with|帮忙做
+associate|be associated with|和……有关
+assume|*Never assume anything.|别想当然。
+assure|*Rest assured.|尽管放心。
+astonish|be astonished at|对……大吃一惊
+attain|attain perfection|达到完美
+attribute|attribute A to B|把 A 归因于 B
+authentic|an authentic painting|真迹
+authority|the local authorities|当地政府
+barrier|break down barriers|打破隔阂
+bizarre|a bizarre story|离奇的故事
+boost|a confidence boost|信心大增
+boundary|push the boundaries|突破界限
+burden|*the burden of proof|举证责任
+capable|be capable of|能够
+capacity|in my capacity as|以我……的身份
+cautious|cautiously optimistic|谨慎乐观
+cease|*wonders never cease|真是无奇不有
+circumstance|under the circumstances|在这种情况下
+clarify|clarify a point|澄清一点
+coincidence|by coincidence|碰巧
+collapse|*collapse like a house of cards|像纸牌屋一样垮掉
+commit|commit to memory|牢牢记住
+compensate|compensate for|弥补
+competent|highly competent|非常能干
+complex|an inferiority complex|自卑情结
+comprehensive|a comprehensive guide|全面指南
+compromise|reach a compromise|达成妥协
+conceal|conceal the truth|隐瞒真相
+concentrate|concentrate on|集中于
+concept|have no concept of|完全不懂
+condemn|condemn violence|谴责暴力
+conduct|conduct an experiment|做实验
+confess|confess to|承认
+conflict|a conflict of interest|利益冲突
+confront|be confronted with|面临
+conscience|a guilty conscience|良心不安
+conscious|be conscious of|意识到
+consequence|as a consequence|因此
+conservative|a conservative estimate|保守估计
+considerable|a considerable amount of|相当多的
+consume|time-consuming|费时间的
+contemporary|contemporary art|当代艺术
+contradict|contradict yourself|自相矛盾
+contrary|contrary to popular belief|和大家想的相反
+controversial|a controversial issue|有争议的问题
+convey|convey a message|传达信息
+corrupt|*Power corrupts.|权力使人腐败。
+credible|a credible witness|可信的证人
+crucial|play a crucial role|起关键作用
+cultivate|cultivate a friendship|培养友谊
+curb|curb your appetite|控制食欲
+decay|fall into decay|衰败
+dedicate|be dedicated to|献给；致力于
+defect|a birth defect|先天缺陷
+deliberate|a deliberate mistake|故意犯的错
+delicate|a delicate balance|微妙的平衡
+derive|be derived from|源自
+desperate|*Desperate times call for desperate measures.|非常时期，非常手段。
+detect|a lie detector|测谎仪
+diminish|*diminishing returns|收益递减
+discipline|self-discipline|自律
+disguise|*a blessing in disguise|塞翁失马
+disgust|be disgusted with|厌恶
+dispose|dispose of|处理掉
+dispute|beyond dispute|毫无争议
+distinct|be distinct from|和……截然不同
+distract|distract attention from|转移注意力
+disturb|disturb the peace|扰乱治安
+diverse|diverse cultures|多元文化
+dominate|dominate the market|垄断市场
+dramatic|a dramatic change|剧变
+eager|*an eager beaver|特别积极的人
+efficient|energy-efficient|节能的
+elaborate|elaborate on|详细说明
+elegant|an elegant solution|漂亮的解决办法
+eliminate|eliminate the risk|消除风险
+embrace|embrace the unknown|拥抱未知
+emerge|emerge from|从……中出现
+emphasize|emphasize the importance of|强调……的重要性
+endure|endure hardship|吃苦
+enhance|enhance performance|提高性能
+enormous|an enormous success|巨大成功
+enthusiasm|curb your enthusiasm|别太激动
+equivalent|be equivalent to|相当于
+erase|erase from memory|从记忆里抹去
+essence|*Time is of the essence.|时间紧迫。
+evaluate|evaluate the options|评估选项
+eventually|eventually succeed|最终成功
+evident|self-evident|不言而喻的
+exaggerate|*without exaggeration|毫不夸张
+exceed|exceed expectations|超出预期
+exclude|exclude from|排除在外
+execute|execute an order|执行命令
+exhibit|on exhibit|展出中
+exotic|an exotic place|充满异国情调的地方
+expose|be exposed to|接触到；暴露于
+extraordinary|an extraordinary talent|过人的天赋
+fatigue|muscle fatigue|肌肉疲劳
+feasible|a feasible plan|可行的计划
+flaw|a fatal flaw|致命缺陷
+fluent|be fluent in|说得流利
+fragile|*Fragile: handle with care.|易碎品，轻拿轻放。
+frustrated|be frustrated with|对……很恼火
+fulfill|fulfill a promise|兑现诺言
+fundamental|a fundamental change|根本变化
+genuine|the genuine article|正品；真货
+grab|*grab a bite|随便吃点
+gradual|a gradual process|渐进的过程
+harsh|*the harsh reality|残酷的现实
+hesitate|*He who hesitates is lost.|当断不断，反受其乱。
+hostile|a hostile takeover|恶意收购
+illustrate|to illustrate my point|举例来说
+implement|implement a policy|实施政策
+imply|as the name implies|顾名思义
+impose|*I don't want to impose.|我不想给你添麻烦。
+impulse|impulse buying|冲动消费
+incentive|an incentive to work|工作的动力
+incident|without incident|平安无事
+indifferent|be indifferent to|对……漠不关心
+inevitable|accept the inevitable|接受必然
+inferior|be inferior to|不如
+inherit|inherit a fortune|继承一笔财产
+initial|in the initial stage|在最初阶段
+innocent|*innocent until proven guilty|疑罪从无
+innovation|technological innovation|技术创新
+insight|gain insight into|深入了解
+inspire|*awe-inspiring|令人敬畏的
+integrity|personal integrity|为人正直
+intense|intense pressure|巨大的压力
+interfere|interfere with|妨碍
+interpret|interpret it as|把它理解为
+intimate|an intimate knowledge of|对……了如指掌
+isolate|be isolated from|与……隔绝
+justify|*The end justifies the means.|为达目的不择手段。
+keen|*as keen as mustard|热情高涨
+legitimate|a legitimate reason|正当理由
+linger|a lingering doubt|挥之不去的怀疑
+mature|a mature decision|成熟的决定
+mild|*to put it mildly|说得委婉点
+miserable|*Misery loves company.|同病相怜。
+mislead|misleading information|误导信息
+modest|a modest income|不高的收入
+motive|an ulterior motive|别有用心
+negotiate|negotiate a deal|谈成交易
+neutral|on neutral ground|在中立的地方
+notorious|be notorious for|因……臭名昭著
+obligation|under no obligation|没有义务
+obscure|for some obscure reason|不知为什么
+obsess|be obsessed with|对……着迷
+obstacle|overcome obstacles|克服障碍
+offend|*No offense.|无意冒犯。
+optimistic|be optimistic about|对……乐观
+overcome|be overcome with grief|悲痛欲绝
+overlook|overlook the sea|俯瞰大海
+panic|*hit the panic button|慌了神
+patient|*Patience is a virtue.|耐心是美德。
+permanent|a permanent job|稳定的工作
+persist|persist in|坚持做
+pessimistic|be pessimistic about|对……悲观
+precise|to be precise|准确地说
+prejudice|*Pride and Prejudice|《傲慢与偏见》
+privilege|*check your privilege|想想你有多幸运
+abolish|abolish slavery|废除奴隶制
+absurd|*It's absurd!|太荒唐了！
+accuse|accuse him of stealing|指控他偷东西
+adhere|adhere to|遵守；粘在……上
+adjacent|adjacent to|紧挨着
+adverse|adverse effects|不良影响
+aesthetic|aesthetic value|审美价值
+agile|an agile mind|头脑灵活
+allocate|allocate resources|分配资源
+ancestor|a common ancestor|共同的祖先
+ancient|*That's ancient history.|那是陈年旧事了。
+annual|annual leave|年假
+anonymous|remain anonymous|保持匿名
+apparatus|breathing apparatus|呼吸设备
+arbitrary|an arbitrary decision|武断的决定
+arid|an arid climate|干旱气候
+aspire|aspire to greatness|志存高远
+assert|assert yourself|坚持自己的立场
+asset|a valuable asset|宝贵的财富
+astronomy|modern astronomy|现代天文学
+atmosphere|the upper atmosphere|高层大气
+barren|a barren desert|不毛之地
+beneficial|be beneficial to|对……有益
+biology|marine biology|海洋生物学
+blend|*blend in with the crowd|混入人群
+bloom|*a late bloomer|大器晚成的人
+breed|*a dying breed|越来越少见的一类人
+brilliance|a flash of brilliance|灵光一现
+bulk|the bulk of|……的大部分
+cascade|cascade down|倾泻而下
+catastrophe|a natural catastrophe|自然灾难
+celestial|celestial navigation|天文导航
+chaos|*organized chaos|乱中有序
+chronic|chronic disease|慢性病
+civilization|human civilization|人类文明
+climate|climate change|气候变化
+coarse|coarse salt|粗盐
+coherent|a coherent argument|有条理的论证
+colony|a colony of ants|一窝蚂蚁
+commence|*Let the games commence!|比赛开始！
+commodity|*Time is a precious commodity.|时间很宝贵。
+compact|a compact design|紧凑的设计
+compel|feel compelled to|觉得非做不可
+compile|compile a list|列清单
+complement|complement each other|互补
+component|a key component|关键部分
+compose|*compose yourself|镇定下来
+comprehend|*beyond comprehension|无法理解
+compress|compressed air|压缩空气
+conceive|conceive of|想象出
+concise|clear and concise|简洁明了
+condense|condensed milk|炼乳
+confine|be confined to|仅限于
+conform|conform to|符合
+congestion|traffic congestion|交通拥堵
+consecutive|three consecutive wins|三连胜
+consensus|general consensus|普遍共识
+conserve|conserve water|节约用水
+considerate|be considerate of others|体谅别人
+console|a game console|游戏机
+contaminate|contaminated water|受污染的水
+contemplate|contemplate the future|思考未来
+converge|converge on|汇集到
+convert|convert A into B|把 A 转换成 B
+cope|cope with|应付
+core|*rotten to the core|坏透了
+cosmic|cosmic rays|宇宙射线
+costume|a Halloween costume|万圣节服装
+counterpart|his foreign counterpart|他的外国同行
+craft|arts and crafts|手工艺
+crater|an impact crater|撞击坑
+crave|crave attention|渴望关注
+criterion|meet the criteria|符合标准
+crude|crude oil|原油
+crumble|*That's the way the cookie crumbles.|事情就是这样，没办法。
+debris|space debris|太空垃圾
+deceive|*Appearances can be deceiving.|人不可貌相。
+decent|a decent salary|还不错的工资
+deduce|deduce from|从……推断
+deficiency|iron deficiency|缺铁
+dense|dense fog|浓雾
+depict|be depicted as|被描绘成
+deplete|deplete natural resources|耗尽自然资源
+deposit|put down a deposit|付定金
+descend|descend from|是……的后代
+deteriorate|deteriorate rapidly|迅速恶化
+devastate|a devastating blow|沉重打击
+deviate|deviate from the norm|偏离常规
+devise|devise a strategy|制定策略
+devote|devote yourself to|全心投入
+diagnose|be diagnosed with|被诊断出
+dilemma|a moral dilemma|道德困境
+discard|discard the idea|放弃这个想法
+discern|a discerning eye|好眼力
+disperse|disperse seeds|传播种子
+distort|a distorted view|扭曲的看法
+domain|public domain|公有领域
+domestic|domestic animals|家畜
+dormant|lie dormant|休眠
+drain|*a brain drain|人才外流
+drastic|drastic measures|极端措施
+durable|durable goods|耐用品
+dwell|dwell on|老想着
+dwindle|dwindling resources|日益减少的资源
+eccentric|an eccentric artist|古怪的艺术家
+eclipse|a solar eclipse|日食
+edible|edible flowers|可食用的花
+elastic|an elastic band|橡皮筋
+embark|embark on|着手
+embed|be embedded in|嵌在；植根于
+eminent|an eminent professor|著名教授
+emit|emit gas|排放气体
+empirical|empirical research|实证研究
+endanger|endangered species|濒危物种
+enlighten|an enlightening talk|让人开窍的谈话
+ensure|ensure safety|确保安全
+epidemic|a flu epidemic|流感大流行
+erode|soil erosion|水土流失
+erupt|erupt into laughter|哄堂大笑
+evaporate|evaporate into thin air|化为乌有
+evoke|evoke memories|勾起回忆
+evolve|evolve into|演变成
+excavate|excavate a site|发掘遗址
+exert|exert pressure on|向……施压
+expedition|go on an expedition|去探险
+explicit|explicit instructions|明确的指示
+exploit|exploit a weakness|利用弱点
+extinct|become extinct|灭绝
+extract|extract oil from|从……榨油
+fabricate|fabricate evidence|伪造证据
+facilitate|facilitate communication|促进交流
+feeble|a feeble attempt|无力的尝试
+fertile|a fertile imagination|想象力丰富
+fierce|fierce competition|激烈竞争
+flourish|a flourishing business|生意兴隆
+fluctuate|fluctuate between|在……之间波动
+foremost|*first and foremost|首先，最重要的是
+formidable|a formidable opponent|强劲的对手
+fossil|fossil fuel|化石燃料
+foster|foster creativity|培养创造力
+fragment|fragments of memory|记忆碎片
+friction|cause friction|引起摩擦
+fuse|*blow a fuse|大发雷霆
+genetic|genetic engineering|基因工程
+glacier|glacial melting|冰川融化
+glimpse|catch a glimpse of|瞥见
+grasp|*beyond my grasp|超出我的理解
+gravity|*defy gravity|违抗重力
+habitat|natural habitat|自然栖息地
+halt|*grind to a halt|慢慢停下来
+hazard|an occupational hazard|职业危害
+heritage|cultural heritage|文化遗产
+hinder|hinder progress|阻碍进步
+hypothesis|a working hypothesis|暂定的假设
+illuminate|illuminate the sky|照亮天空
+immense|immense pressure|巨大压力
+impair|impaired vision|视力受损
+imperative|a moral imperative|道义上必须做的事
+implicit|implicit bias|隐性偏见
+impede|impede development|阻碍发展
+incorporate|incorporate into|纳入
+indigenous|indigenous people|原住民
+induce|induce sleep|催眠
+infer|infer from|从……推断
+ingenious|an ingenious device|精巧的装置
+inhabit|be inhabited by|居住着
+inherent|inherent in|是……固有的
+inhibit|inhibit growth|抑制生长
+initiate|initiate a project|启动项目
+intact|remain intact|保持完好
+integrate|integrate into|融入
+intermittent|intermittent fasting|间歇性断食
+intricate|an intricate pattern|复杂的图案
+intriguing|an intriguing mystery|引人入胜的谜
+intrinsic|intrinsic value|内在价值
+intuition|women's intuition|女人的直觉
+irrigate|irrigation system|灌溉系统
+lucrative|a lucrative career|赚钱的职业
+luminous|luminous paint|夜光漆
+magnitude|a magnitude 6 earthquake|六级地震
+manifest|manifest itself|显现出来
+marine|marine life|海洋生物
+meticulous|meticulous planning|周密的计划
+migrate|migrate south|向南迁徙
+mimic|mimic his voice|模仿他的声音
+minute|in minute detail|极其详细地
+molecule|a water molecule|水分子
+momentum|gain momentum|势头渐强
+monotonous|a monotonous voice|单调的声音
+mutual|a mutual friend|共同的朋友
+nocturnal|nocturnal animals|夜行动物
+novel|a novel approach|新颖的方法
+nurture|*nature versus nurture|先天还是后天
+obsolete|become obsolete|被淘汰
+offspring|produce offspring|繁衍后代
+omit|omit a detail|漏掉细节
+opaque|opaque glass|毛玻璃
+optimal|optimal conditions|最佳条件
+ornate|ornate decoration|华丽的装饰
+outrage|public outrage|公愤

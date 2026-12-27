@@ -133,3 +133,6 @@ s{border-radius:5px;font-family:var(--sys);font-weight:700;font-size:12px}
 #ui{pointer-events:none}#ui>*{pointer-events:auto}#cb,#xp{pointer-events:none!important}#sk{bottom:calc(var(--uh,200px) - 14px);z-index:5}#ta{bottom:calc(var(--uh,200px) + 34px)}
 .jq #sk{bottom:calc(var(--uh,200px) - 66px)}.jq #cb{visibility:hidden}
 .rk b .tn{display:table;margin:3px 0 0}
+
+/* 1.5：压境、自动砍两个开关；更多三列 */
+#pz{display:flex;gap:8px;margin:8px 4px 4px}#pz button{display:flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 12px;border-radius:17px;background:#ffffff1c;font-family:var(--sys);font-size:13px;color:#fffc;white-space:nowrap}#pz b{font-weight:700;font-size:14px;color:#fff}#pzP{flex:1}#pz .on{background:#6a4ad0}#pzP.on{background:linear-gradient(90deg,#c8702c,#e0a030);color:#fff}#pzP[hidden]{display:none}.gr.g3{grid-template-columns:repeat(3,1fr)}.jq #pz{visibility:hidden}#tab .g3+h3{margin-top:16px}

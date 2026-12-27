@@ -60,7 +60,7 @@ const E={
  luck:S=>Math.min(.66,.25+S.run.up.tree*.011+palSum(S,"luck"))+.04*ef(S.run.c[5]),
  /* 1.1.0：自动砍快四倍，挂着也能涨（用户：挂机修仙，自动很重要） */rate:S=>((S.max>=9?4.4:3.2)+S.run.up.spd*.24)*(1+palSum(S,"spd")+.004*ds(S,0))*(1+.5*ef(S.run.c[1]))*(1+.5*gem(S,1)),
  wood:S=>wl(S.run.s)*(1+palSum(S,"wood"))*(1+palSum(S,"all"))*(1+.25*S.fruit)*(1+1.5*ef(S.run.c[2]))*(1+2*gem(S,2))*(1+.1*clanW(S)),
- auto:S=>true,
+ /* 1.5：自动砍能关（老存档没这一项，当开着） */auto:S=>!(S.af&&S.af.c===0),
  power:S=>Math.round(E.exp(S)*(1+E.crit(S)*(E.cd(S)-1))*10)};
 const UP={tree:["引灵浇灌","掉的法宝品级更高",30,1.62,40],str:["淬体","每一斧都更重",18,1.42,999],spd:["御斧诀","斧头自己飞得更快",70,1.75,20],life:["延寿丹","寿元上限 +6%",120,2.6,10]};
 const cost=(S,k)=>Math.round(UP[k][2]*Math.pow(UP[k][3],S.run.up[k])),palCost=(S,i)=>Math.round(400*Math.pow(1.2,PAL[i][2])*Math.pow(1.7,S.pal[PAL[i][0]]||0));
@@ -84,6 +84,7 @@ const temper=(S,k)=>{const c=slCost(S,k),l=S.run.sl[k]||0;if(l>=9||S.run.w<c)ret
 const sc1=S=>Math.min(166,S.run.s)*100000+Math.min(99999,Math.round(Math.log10(Math.max(1,E.power(S)))*1000)),un4=v=>({s:v%200,p:Math.pow(10,Math.floor(v/200)/1000)}),sc4=S=>Math.min(83e3,Math.round(Math.log10(Math.max(1,E.power(S)))*1000))*200+Math.min(199,S.run.s),un1=v=>({s:Math.floor(v/100000),p:Math.pow(10,v%100000/1000)});
 const stdAt=s=>need(s)/Math.max(8,CHOP(s))*10,sc2=S=>{const s=Math.min(199,S.run.s);return Math.max(0,Math.min(9999,Math.round((Math.log10(Math.max(1,E.power(S))/stdAt(s))+4)*1000)))*200+s},un2=v=>{const s=v%200;return{s,p:stdAt(s)*Math.pow(10,Math.floor(v/200)/1000-4)}};
 /* 早就渡过的劫不用再渡：比前世最高的大境界低两档以上，直接走过去 */const easy=S=>(S.run.s/9|0)+2<=(Math.min(S.max,MAX)/9|0);
+/* 走过的境界里还有天骄没打完、还没同境无敌：圆满了先停下，不自己往上走 */const stay=S=>{if(S.af&&S.af.t===0||!easy(S)||!ready(S))return false;const r=RI(S);return (S.tj[r]||0)<9||!S.inv[r]};
 const ready=S=>S.run.s<MAX&&S.run.s%9===8&&S.run.x>=need(S.run.s);
 /* 品质封顶：学徒级最多紫，每升一个大境界多开一档 */
 const mkA=(q,R)=>{const n=AFN[q],P=[...AF],L=[];for(let i=0;i<n;i++){const a=P.splice(Math.floor(R()*P.length),1)[0];L.push([a[0],+(a[2]*(.8+q*.22)*(.8+R()*.4)).toFixed(3)])}return L};
@@ -101,17 +102,17 @@ function best(S){const B=S.run.bag,K=SLOT.map(s=>s[0]).filter(k=>B[k]);let top=n
 /* 用不上的法宝自动换灵木：普通 1 份 … 永恒 30 份 */const SCR=[1,2,3,5,8,12,18,30];
 /* 平均一斧能得多少灵木 */const wAvg=S=>{const u=E.luck(S),t=qcap(S);let a=0,p=1;for(let q=0;q<=t;q++){const h=q<t?p*(1-u):p;a+=h*SCR[q];p*=u}return E.wood(S)*(.25+E.drop(S)*a)};
 function hit(S,R){R=R||Math.random;const r=S.run,o={};S.hits++;r.n++;/* 修为圆满等渡劫的时候不耗寿元，挂着不会老死 */if(!ready(S)||r.pr)r.age+=YR[ri(r.s)];const c=R()<E.crit(S);o.crit=c;o.e=E.exp(S)*(c?E.cd(S):1);
- r.x+=o.e;r.w+=E.wood(S)*.25;
+ /* 1.5（玩家：轮回瞬间疯狂升级，来不及压境打天骄）：走过的路，一斧最多涨这一小阶的六十分之一；没走过的不管 */const od_=r.s<S.max;r.x+=od_?Math.min(o.e,need(r.s)/Math.max(20,Math.min(60,CHOP(r.s)))):o.e;r.w+=E.wood(S)*.25;
  if(r.n<=3||R()<E.drop(S)){const slot=r.n<=3?r.n-1:Math.floor(R()*slots(S)),u=E.luck(S);let q=0;const top=qcap(S);while(q<top&&R()<u)q++;const k=SLOT[slot][0],x=pick(S,R),e=ri(r.s),g={q,e,p:lv(r.s)*QM[q]*(.85+R()*.3),k:x,a:mkA(q,R)};o.slot=slot;o.q=q;o.e2=e;o.k=x;
   /* 每个部位每一套各留最好的一件在衣柜里；放上去整身更强就自动换 */const b=r.bag[k]||(r.bag[k]={});if(!b[x]||g.p>b[x].p){if(b[x]){o.w=E.wood(S)*SCR[b[x].q];r.sc[0]++;r.sc[1]+=o.w}b[x]={q,p:g.p,e,a:g.a};o.bag=1;o.g=g;const n={...r.g,[k]:g};if(!r.g[k]||score(S,n)>score(S,r.g)){const od=r.kd;o.nk=wear(S,n);o.up=1;if(r.kd!==od)o.kd=r.kd}}else{o.w=E.wood(S)*SCR[q];r.sc[0]++;r.sc[1]+=o.w}if(o.w)r.w+=o.w}
- for(let T;r.x>=(T=tgt(S));){if(r.s%9===8&&r.s<MAX){r.x=T;break}if(r.pr&&r.s<MAX){r.tc|=1<<r.s%9;o.tc=1}r.x-=T;r.s++;o.lvl=1}if(r.s%9===8&&r.s<MAX&&r.x>need(r.s)*PRS)r.x=need(r.s)*PRS;czR(S);if(chkInv(S))o.inv=1;
+ for(let T;r.x>=(T=tgt(S));){if(r.s%9===8&&r.s<MAX){r.x=T;break}if(r.pr&&r.s<MAX){r.tc|=1<<r.s%9;o.tc=1}r.x-=T;r.s++;o.lvl=1;/* 走过的路一斧只升一阶，多出来的最多带半阶 */if(od_){if(r.s<S.max)r.x=Math.min(r.x,need(r.s)*.5);break}}if(r.s%9===8&&r.s<MAX&&r.x>need(r.s)*PRS)r.x=need(r.s)*PRS;czR(S);if(chkInv(S))o.inv=1;
  if(r.s>S.max){S.max=r.s}return o}
 function ascend(S){if(!ready(S))return false;czR(S);chkInv(S);for(const k in S.run.sl)S.run.sb+=S.run.sl[k];S.run.sl={};S.run.tc=0;S.run.x=0;S.run.s++;S.run.age=0;S.run.lx*=.5;S.run.sh=0;S.run.d+=.03;if(S.run.s>S.max)S.max=S.run.s;S.run.pr=wantP(S);return true}
 /* 自动压境：还没全超脱的境界先压着，超脱过的直接走 */const wantP=S=>S.af&&S.af.p&&S.run.s<MAX&&cz9(S,RI(S))<9?1:0;
 /* 轮回：渡劫失败、寿元耗尽、自己想重来，都走这里。道果按这一世走到多远给；这一世涨的道心留一半 */
 const fruits=S=>S.run.s<9?1:S.run.s<18?2:S.run.s<27?3:Math.floor(4+Math.pow(S.run.s-27,1.2));
 function rebirth(S,why){const f=fruits(S);S.fruit+=f;S.reb++;if(why)S.die++;S.dao+=S.run.d*.35*Math.min(1,.35/Math.max(.35,S.dao));S.bt=0;S.run=fresh();S.run.pr=wantP(S);return f}
-/* 按现在的力气，挂着到下一小阶还要多少斧、多少秒 */const eta=S=>{const h=Math.max(0,tgt(S)-S.run.x)/(E.exp(S)*critAvg(S));return{h:Math.ceil(h),t:h/E.rate(S),u:Math.max(0,Math.min(1,S.run.x/tgt(S)))}};
+/* 按现在的力气，挂着到下一小阶还要多少斧、多少秒 */const eta=S=>{const e1=E.exp(S)*critAvg(S),h=Math.max(0,tgt(S)-S.run.x)/(S.run.s<S.max?Math.min(e1,need(S.run.s)/Math.max(20,Math.min(60,CHOP(S.run.s)))):e1);return{h:Math.ceil(h),t:h/E.rate(S),u:Math.max(0,Math.min(1,S.run.x/tgt(S)))}};
 const dead=S=>S.run.age>=E.life(S);
 /* ---------- 机缘（随机事件）：ev.js 里的内容，这里只管抽和结算 ----------
    效果：x 这一阶修为的几成；w 相当于多少斧的灵木；l 寿元（占这个境界寿元的几成，负数是折寿）；d 道心；g [最低品级, 哪一行(-1 随机)]；s 护体灵符（渡劫多一条命）；b [几倍, 秒]；f 记一件事 */
@@ -157,6 +158,6 @@ const skN=(S,i)=>SK[i][3]*(1+.25*((S.sk[i]||1)-1))*(i===2?1+.12*Object.keys(S.fr
 function choose(S,e,i,R){const c=e.c[i],ok=(R||Math.random)()<oddOf(S,c);const o=ok?c.y:c.n;if(!S.run.ev.includes(e.id))S.run.ev.push(e.id);S.evs[e.id]=(S.evs[e.id]||0)+1;return{ok,t:o[0],L:give(S,o[1]||{})}}
 const name=s=>s>=MAX?`真神 第${s-MAX+1}层`:s>=63&&s<72?`${["初等","中等","高等"][(s-63)/3|0]}宇宙尊者 ${NUM[(s-63)%3]}阶`:`${REALM[s/9|0]} ${NUM[s%9]}阶`;
 const fmt=v=>{const v0=v;if(v<1e4)return String(Math.floor(v));const U=["万","亿","兆","京","垓","秭","穰","沟","涧","正","载","极","恒河沙","阿僧祇","那由他","不可思议","无量大数"];let i=-1;while(v>=1e4&&i<U.length-1){v/=1e4;i++}if(v>=1e4)return v0.toExponential(2).replace("e+","×10^");return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+U[i]};
-const N={SCR,wAvg,critAvg,chopE,winT,dur,gain,gem,ttl,ttls,mlN,ds,PERM,perm,base,dsoft,cz9,clanW,mAt,wantP,palSum,UPD:null,MS,MON,SK,FR,ri,RN,bon,relic,rollMon,gk,bosses,monT,monS,monPw,STG,monHp,monHit,win,skN,ITEMS,itN,itD,itK,lg,PRS,tgt,bits,marks,isInv,slFull,slCost,temper,chkInv,RI,sc1,un1,sc4,un4,sc2,un2,stdAt,easy,LIFE,YR,CHOP,dead,setEV,eta,rollEv,choose,oddOf,std,give,get EV(){return EV},SO,SETO,SM,slots,sets,mul,SET,CB,kind,cnt,score,wear,best,same,ef,qcap,NEED,REALM,PLACE,NUM,Q,QM,SLOT,PAL,MAX,UP,need,E,cost,palCost,buy,buyPal,ready,hit,ascend,fruits,rebirth,name,fmt,mk,fresh};
+const N={SCR,wAvg,critAvg,chopE,winT,dur,gain,gem,ttl,ttls,mlN,ds,PERM,perm,base,dsoft,cz9,clanW,mAt,wantP,palSum,UPD:null,MS,MON,SK,FR,ri,RN,bon,relic,rollMon,gk,bosses,monT,monS,monPw,STG,monHp,monHit,win,skN,ITEMS,itN,itD,itK,lg,PRS,tgt,bits,marks,isInv,slFull,slCost,temper,chkInv,RI,sc1,un1,sc4,un4,sc2,un2,stdAt,easy,stay,LIFE,YR,CHOP,dead,setEV,eta,rollEv,choose,oddOf,std,give,get EV(){return EV},SO,SETO,SM,slots,sets,mul,SET,CB,kind,cnt,score,wear,best,same,ef,qcap,NEED,REALM,PLACE,NUM,Q,QM,SLOT,PAL,MAX,UP,need,E,cost,palCost,buy,buyPal,ready,hit,ascend,fruits,rebirth,name,fmt,mk,fresh};
 if(typeof module!=="undefined")module.exports=N;else G.N=N;
 })(typeof window!=="undefined"?window:globalThis);
