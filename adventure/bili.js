@@ -8,7 +8,7 @@
  window.SAFE=function(){var t=Math.max(env(),SF);
   /* 安卓有的机型两个数都是 0，但网页其实铺满到顶：屏幕高和网页高差得不多就按 30 算 */
   if(!t&&phone&&bili&&innerHeight>innerWidth&&screen.height-innerHeight<130)t=30;
-  var s=t>0?Math.round(t+BAR):0;document.documentElement.style.setProperty("--sat",s+"px");return{t:s,b:0}};
+  /* 有的安卓机报的高度已经算进胶囊那排（90 多），别再加一遍（12-27 台球踩过） */var s=t>0?Math.round(t>=70?t+4:t+BAR):0;document.documentElement.style.setProperty("--sat",s+"px");return{t:s,b:0}};
  function got(st){var a=st&&st.safeArea;if(a&&a.top!==SF){SF=+a.top||0;dispatchEvent(new Event("resize"))}}
  function hook(){var t=window.toy;if(!t)return false;try{if(t.onContainerChange)t.onContainerChange(got)}catch(e){}try{if(t.getContainerState)Promise.resolve(t.getContainerState()).then(got,function(){})}catch(e){}return true}
  var n=0,iv=setInterval(function(){if(hook()||++n>30)clearInterval(iv)},300);[400,1500].forEach(function(ms){setTimeout(function(){dispatchEvent(new Event("resize"))},ms)});

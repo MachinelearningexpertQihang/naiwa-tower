@@ -8,13 +8,13 @@
  window.SAFE=function(){var t=Math.max(env(),SF);
   /* 安卓有的机型两个数都是 0，但网页其实铺满到顶：屏幕高和网页高差得不多就按 30 算 */
   if(!t&&phone&&bili&&innerHeight>innerWidth&&screen.height-innerHeight<130)t=30;
-  var s=t>0?Math.round(t+BAR):0;document.documentElement.style.setProperty("--sat",s+"px");return{t:s,b:0}};
+  /* 有的安卓机报回来的高度已经把那排胶囊算进去了（90 多）：不能再加一遍，12-27 台球比分条被推到球桌中间就是这个 */var s=t>0?Math.round(t>=70?t+4:t+BAR):0;document.documentElement.style.setProperty("--sat",s+"px");return{t:s,b:0}};
  function got(st){var a=st&&st.safeArea;if(a&&a.top!==SF){SF=+a.top||0;dispatchEvent(new Event("resize"))}}
  function hook(){var t=window.toy;if(!t)return false;try{if(t.onContainerChange)t.onContainerChange(got)}catch(e){}try{if(t.getContainerState)Promise.resolve(t.getContainerState()).then(got,function(){})}catch(e){}return true}
  var n=0,iv=setInterval(function(){if(hook()||++n>30)clearInterval(iv)},300);[400,1500].forEach(function(ms){setTimeout(function(){dispatchEvent(new Event("resize"))},ms)});
  /* 只拦「确定不在 B站」的：微信、QQ、微博等 App，或者一直等不到 B站 SDK。
     别用 getContainerState 判断：它只有手机 App 里能用，电脑网页版 B站 一调就报错，会把正常玩家拦在外面（12-22 线上踩过） */
- var d=null;function block(){if(d)return;d=document.createElement("div");d.id="bz";d.innerHTML='<img src="img/naiwa.webp" alt=""><h1>请到 B站 里玩</h1><p>打开 B站 App，搜「奶蛙背单词」</p><a href="https://search.bilibili.com/all?keyword=奶蛙背单词">去 B站 打开</a>';["pointerdown","touchstart","click"].forEach(function(e){d.addEventListener(e,function(v){v.stopPropagation()})});document.body.appendChild(d)}
+ var d=null;function block(){if(d)return;d=document.createElement("div");d.id="bz";d.innerHTML='<img src="img/naiwa.webp" alt=""><h1>请到 B站 里玩</h1><p>打开 B站 App，搜「哈基米台球」</p><a href="https://search.bilibili.com/all?keyword=哈基米台球">去 B站 打开</a>';["pointerdown","touchstart","click"].forEach(function(e){d.addEventListener(e,function(v){v.stopPropagation()})});document.body.appendChild(d)}
  if(/MicroMessenger|QQ\/|MQQBrowser|Weibo|DingTalk|AlipayClient/i.test(ua)&&!bili){document.body?block():document.addEventListener("DOMContentLoaded",block);return}
  /* 网址或外层页面就是 bilibili.com：一定在 B站 里，永远不拦（用户 12-22 20:28：不许再误拦） */
  var onB=/(^|\.)(bilibili\.com|bilibili\.cn|biligame\.com|hdslb\.com|b23\.tv)$/i,inB=onB.test(location.hostname);try{var ao=location.ancestorOrigins;for(var ai=0;ao&&ai<ao.length;ai++)if(onB.test(new URL(ao[ai]).hostname))inB=true;if(document.referrer&&onB.test(new URL(document.referrer).hostname))inB=true}catch(e){}
