@@ -1,9 +1,11 @@
 """python3 tools/build_toy.py 版本号 → download/naiwa-beidanci-v*.zip（只带画好的主题；字体只留用到的分片）"""
 import os,re,sys,shutil,zipfile
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));V=sys.argv[1];rd=lambda f:open(f,encoding='utf8').read();assert f'VER="{V}"' in rd('core.js')
-T=['index.html','style.css','words.js','core.js','face.js','pack3d.js','net.js','game.js','follow.js','bili.js','mus.js'];need={ord(c) for f in T for c in rd(f)}|set(range(32,127));keep=[];fs=set()
-OP=re.findall(r'"(\w+)"',re.search(r'OPEN=\[([^\]]*)\]',rd('core.js')).group(1));import subprocess,json
-WD=json.loads(subprocess.check_output(['node','-e','const fs=require("fs");eval(fs.readFileSync("words.js","utf8")+";globalThis.U=UNITS");console.log(JSON.stringify(U.filter(u=>process.argv.slice(1).includes(u.k)).map(u=>u.w.map(w=>w.w.replace(/ /g,"_")))))']+OP));WD={w for u in WD for w in u}
+T=['index.html','style.css','words.js','words_exam.js','core.js','face.js','pack3d.js','net.js','game.js','follow.js','bili.js','mus.js'];need={ord(c) for f in T for c in rd(f)}|set(range(32,127));keep=[];fs=set()
+import subprocess,json
+UU=json.loads(subprocess.check_output(['node','-e','const fs=require("fs");eval(fs.readFileSync("words.js","utf8")+";globalThis.U=UNITS;"+fs.readFileSync("words_exam.js","utf8"));console.log(JSON.stringify(U))']))
+OP=re.findall(r'"(\w+)"',re.search(r'OPEN=\[([^\]]*)\]',rd('core.js')).group(1))+[u['k'] for u in UU if u.get('g')];UU=[u for u in UU if u['k'] in OP]
+WD={w['w'].replace(' ','_') for u in UU if not u.get('g') for w in u['w']};PC={w['pic'] for u in UU if u.get('g') for w in u['w']};assert PC<=WD,PC-WD
 for m in re.finditer(r'@font-face\s*\{([^}]*)\}',rd('fonts.css')):
     b=m.group(1);u=re.search(r'unicode-range:([^;}]+)',b);f=re.search(r'url\(["\']?(fonts/[^)"\']+)',b)
     if not f:continue
@@ -16,7 +18,7 @@ open(D+'/fonts.css','w',encoding='utf8').write('\n'.join(keep))
 for f in T+['audio.js','vox.js','snd.js','three.min.js']+['a_%s.js'%k for k in OP]:shutil.copy(f,D)
 FC=rd('face.js');AC={m[0]:m[1] for m in re.findall(r'(\w+):\["(\w+)",[.\d]+,',FC)};PK={m[0]:m[1] for m in re.findall(r'(\w+):\["[A-Z]+","(\w+)"',FC)}
 for w in WD:assert w in AC and os.path.exists(f'prop/{w}.webp'),w
-for a in {AC[w] for w in WD}|{PK[k] for k in OP}|{'i5'}:
+for a in {AC[w] for w in WD}|{PK[k] for k in OP if k in PK}|set(re.search(r'POOL="([^"]*)"',FC).group(1).split())|{'i5'}:
     if os.path.exists(f'art/{a}.webp'):shutil.copy(f'art/{a}.webp',D+'/art/')
 for f in [w+'.webp' for w in WD]:shutil.copy('prop/'+f,D+'/prop/')
 for f in os.listdir('img'):shutil.copy('img/'+f,D+'/img/')

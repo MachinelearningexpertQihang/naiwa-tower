@@ -128,9 +128,18 @@ def ground(n):
         rr=random.Random(3)
         for k in range(170):
             x,y=rr.uniform(-3.4,3.4),rr.uniform(.35,1.45) if k%4 else rr.uniform(-2.6,-1.9);h=rr.uniform(.12,.30);o=lathe([(0,0),(.028,0),(.02,h*.6),(0,h)],m_(rr.choice(['7cc653','5aa63c','8ed463']),rough=.7,coat=0),6);put(o,(x,y,0),(rr.uniform(-14,14),rr.uniform(-22,22),0))
+# 主题写成「cut」开头（OUT 目录名带 _cut）：桌子只接影子，出来是透明底，能拼
+CUT='_cut' in OUT0;_N=set()
+def n0():_N.clear();_N.update(D.objects)
+def catch():
+    for o in list(D.objects):
+        if o in _N:continue
+        if o.location.y>.3 and o.dimensions.x<.6:D.objects.remove(o,do_unlink=True);continue   # 草
+        if o.dimensions.x<5:D.objects.remove(o,do_unlink=True);continue
+        o.is_shadow_catcher=True
 for jb in JOB:
     deck,_,ws=jb.partition(':');SCN={};GR='wood';exec(open(f'{HERE}/sc_{deck}.py',encoding='utf8').read())
     for w in(ws.split(',') if ws else SCN):
         if os.path.exists(f'{OUT0}/{w.replace(" ","_")}.png') and not ws:continue   # 渲过的跳过，要重渲就写 主题:词
-        t0=time.time();clear();M.clear();D.orphans_purge(do_recursive=True);R.seed(7);ground(GR);SCN[w]();c=D.cameras.new('c');c.lens=70;o=D.objects.new('c',c);C.collection.objects.link(o);o.location=(0,-9.2,4.1);o.rotation_euler=(Vector((0,0,.88))-o.location).to_track_quat('-Z','Y').to_euler();S.camera=o
+        t0=time.time();clear();M.clear();D.orphans_purge(do_recursive=True);R.seed(7);CUT and n0();ground(GR);CUT and catch();SCN[w]();c=D.cameras.new('c');c.lens=70;o=D.objects.new('c',c);C.collection.objects.link(o);o.location=(0,-9.2,4.1);o.rotation_euler=(Vector((0,0,.88))-o.location).to_track_quat('-Z','Y').to_euler();S.camera=o
         light((-4,-4,6),620,3.2,'fff1dc');light((5,-2,3.2),160,3,'cfe2ff');light((2.5,4.5,4.5),420,2,'ffd9a8');os.makedirs(OUT0,exist_ok=True);S.render.filepath=f'{OUT0}/{w.replace(" ","_")}.png';bpy.ops.render.render(write_still=True);print('好了',w,round(time.time()-t0),flush=True)

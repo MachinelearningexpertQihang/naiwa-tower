@@ -1,0 +1,200 @@
+ability|n.|能力|She has the ability to learn fast.|她学东西很快。|genius
+accept|v.|接受|I accept your apology.|我接受你的道歉。|agree
+account|n.|账户；描述|I opened a bank account.|我开了个银行账户。|money
+active|adj.|活跃的|Stay active as you get older.|年纪大了也要多活动。|exercise
+actual|adj.|实际的|The actual cost was higher.|实际花费更高。|expensive
+advance|v.|前进；提前|Book your ticket in advance.|提前把票订好。|ticket
+affect|v.|影响|Sleep affects your mood.|睡眠会影响心情。|sleep
+allow|v.|允许|Pets are not allowed here.|这里不许带宠物。|cat
+amount|n.|数量|A large amount of money was lost.|丢了一大笔钱。|money
+apply|v.|申请；应用|I applied for three jobs.|我申请了三份工作。|job
+argument|n.|争论；论点|They had an argument last night.|他们昨晚吵了一架。|argue
+arrive|v.|到达|We arrived at midnight.|我们半夜才到。|airport
+attack|v.|攻击|The dog attacked the mailman.|狗袭击了邮递员。|enemy
+attempt|n.|尝试|He passed on his first attempt.|他第一次就考过了。|test
+attend|v.|参加；出席|I attended the meeting online.|我在线上参加了会议。|meeting
+average|adj.|平均的；普通的|The average age is twenty.|平均年龄二十岁。|grade
+avoid|v.|避免|Avoid sugar before bed.|睡前别吃糖。|nap
+aware|adj.|意识到的|Are you aware of the risk?|你知道有风险吗？|traffic
+balance|n.|平衡|I need work-life balance.|我需要工作和生活平衡。|truth
+base|n.|基础；基地|The base of the tower is stone.|塔的底座是石头。|castle
+behave|v.|表现|Behave yourself at dinner.|吃饭时规矩点。|kid
+benefit|n.|好处|Walking has many benefits.|走路好处很多。|healthy
+blame|v.|责怪|Don't blame me for this.|这事别怪我。|scapegoat
+borrow|v.|借入|Can I borrow your pen?|能借一下你的笔吗？|write
+brief|adj.|简短的|Keep it brief, please.|请长话短说。|email
+budget|n.|预算|We're over budget again.|我们又超预算了。|salary
+calculate|v.|计算|Calculate the total cost.|算一下总花费。|easy
+cancel|v.|取消|They canceled the flight.|航班取消了。|passport
+career|n.|职业；事业|She changed careers at forty.|她四十岁转了行。|promotion
+cause|n.|原因|What was the cause of the fire?|起火原因是什么？|fire
+celebrate|v.|庆祝|Let's celebrate your birthday.|来庆祝你的生日吧。|happy
+challenge|n.|挑战|I love a good challenge.|我就喜欢有挑战的。|perseverance
+charge|v.|收费；充电|They charged me ten dollars.|他们收了我十美元。|charger
+cheat|v.|作弊；欺骗|He cheated on the exam.|他考试作弊了。|lie
+choice|n.|选择|You made the right choice.|你选对了。|lost
+claim|v.|声称|He claims he saw a ghost.|他说自己见过鬼。|ghost
+collect|v.|收集|I collect old coins.|我收集旧硬币。|gold
+combine|v.|结合|Combine the eggs and milk.|把鸡蛋和牛奶混在一起。|milk
+comfort|n.|舒适；安慰|Her words gave me comfort.|她的话安慰了我。|hug
+common|adj.|常见的|It's a common mistake.|这是个常见错误。|mistake
+communicate|v.|沟通|We communicate by email.|我们用邮件联系。|email
+compare|v.|比较|Don't compare yourself to others.|别拿自己跟别人比。|truth
+compete|v.|竞争|Ten teams compete for the cup.|十支队伍争夺奖杯。|win
+complain|v.|抱怨|He complains about everything.|他什么都要抱怨。|annoying
+complete|v.|完成|I completed the puzzle.|我把拼图拼完了。|teamwork
+concern|n.|担心；关心|Thank you for your concern.|谢谢你的关心。|nervous
+condition|n.|状况；条件|The car is in good condition.|这车状况很好。|go
+confident|adj.|自信的|She sounds confident.|她听起来很自信。|proud
+confirm|v.|确认|Please confirm your address.|请确认你的地址。|agree
+connect|v.|连接|I can't connect to the wifi.|我连不上无线网。|link
+consider|v.|考虑|I'll consider your offer.|我会考虑你的提议。|idea
+consist|v.|由……组成|The team consists of six people.|这个队由六个人组成。|family
+constant|adj.|不断的|The constant noise drives me crazy.|吵个不停，我要疯了。|neighbor
+contain|v.|包含|This box contains glass.|这箱里是玻璃。|exhausted
+content|n.|内容|I like the content of this book.|我喜欢这本书的内容。|read
+continue|v.|继续|The rain continued all day.|雨下了一整天。|rain
+contract|n.|合同|Read the contract first.|先把合同看了。|secret
+contribute|v.|贡献|Everyone contributed ten dollars.|每人出了十块。|share
+control|v.|控制|I can't control my laughter.|我忍不住笑。|laugh
+convenient|adj.|方便的|Is Monday convenient for you?|周一你方便吗？|deadline
+conversation|n.|对话|We had a long conversation.|我们聊了很久。|say
+convince|v.|说服|You convinced me.|你说服我了。|persuade
+cost|n.|花费|The cost of living is high.|生活成本很高。|expensive
+courage|n.|勇气|It takes courage to say no.|拒绝人是需要勇气的。|reliable
+crash|v.|撞毁；崩溃|My computer crashed again.|我电脑又崩了。|glitch
+create|v.|创造|She creates her own music.|她自己做音乐。|listen
+crowd|n.|人群|He got lost in the crowd.|他在人群里走丢了。|family
+cure|n.|治愈方法|There's no cure for a cold.|感冒没有特效药。|sick
+custom|n.|习俗|It's a local custom.|这是当地的习俗。|souvenir
+customer|n.|顾客|The customer wants a refund.|顾客要退款。|bargain
+damage|n.|损坏|The storm did great damage.|暴风雨造成了很大损失。|rain
+deal|n.|交易|It's a deal!|成交！|trust
+debate|n.|辩论|The debate lasted two hours.|辩论持续了两小时。|argue
+debt|n.|债务|He's deep in debt.|他欠了一屁股债。|broke
+decide|v.|决定|I can't decide what to eat.|我决定不了吃什么。|hungry
+declare|v.|宣布；申报|He declared the game over.|他宣布比赛结束。|nonsense
+decline|v.|下降；谢绝|Sales declined this year.|今年销量下滑了。|broke
+decorate|v.|装饰|We decorated the cake.|我们装饰了蛋糕。|wedding
+defend|v.|保卫；辩护|He defended his friend.|他替朋友说话。|reliable
+delay|n.|延误|Sorry for the delay.|抱歉耽误了。|late
+deliver|v.|递送|They deliver in thirty minutes.|三十分钟送到。|takeout
+demand|n.|需求；要求|The demand for masks is high.|口罩需求量很大。|meeting
+deny|v.|否认|He denied everything.|他什么都不认。|lie
+depend|v.|取决于；依靠|It depends on the weather.|得看天气。|weather
+describe|v.|描述|Describe your dream house.|描述一下你的理想房子。|home
+deserve|v.|值得|You deserve a break.|你该歇歇了。|weekend
+design|n.|设计|I love the design of this shoe.|我喜欢这双鞋的设计。|shoe
+desire|n.|渴望|He has a desire to travel.|他很想去旅行。|wanderlust
+destroy|v.|摧毁|The fire destroyed the house.|大火烧毁了房子。|fire
+develop|v.|发展；开发|They develop phone games.|他们开发手机游戏。|game
+device|n.|设备|Turn off your devices.|请关掉你的设备。|phone
+disappear|v.|消失|The cat disappeared.|猫不见了。|invisible
+disappointed|adj.|失望的|I'm disappointed in you.|我对你很失望。|sad
+discover|v.|发现|She discovered a new star.|她发现了一颗新的星星。|star
+discuss|v.|讨论|Let's discuss it tomorrow.|明天再讨论吧。|meeting
+disease|n.|疾病|The disease spreads fast.|这种病传得很快。|sick
+distance|n.|距离|Keep a safe distance.|保持安全距离。|road
+divide|v.|分开|Divide the pizza into six.|把披萨分成六块。|share
+doubt|n.|怀疑|I have no doubt about it.|这点我毫不怀疑。|curious
+drop|v.|掉落；放弃|I dropped my ice cream.|我冰淇淋掉了。|sad
+duty|n.|职责|It's my duty to help.|帮忙是我分内的事。|help
+earn|v.|赚得；赢得|She earns a good living.|她收入不错。|salary
+education|n.|教育|Education changes lives.|教育改变人生。|learn
+effect|n.|效果；影响|The medicine has side effects.|这药有副作用。|head
+effort|n.|努力|Thanks for your effort.|谢谢你的努力。|muscle
+emergency|n.|紧急情况|Call this number in an emergency.|有急事打这个电话。|foot
+employ|v.|雇用|The factory employs 200 people.|这家工厂雇了两百人。|boss
+encourage|v.|鼓励|My mom always encourages me.|我妈总是鼓励我。|compliment
+energy|n.|精力；能量|Kids have so much energy.|小孩精力太旺盛了。|battery
+engage|v.|参与；订婚|They got engaged last week.|他们上周订婚了。|promise
+entertain|v.|使快乐；招待|The clown entertained the kids.|小丑逗乐了孩子们。|laugh
+environment|n.|环境|Protect the environment.|保护环境。|bird
+equipment|n.|装备|Check your equipment first.|先检查装备。|adventure
+escape|v.|逃脱|The bird escaped from its cage.|鸟从笼子里逃走了。|bird
+essential|adj.|必不可少的|Water is essential to life.|水是生命必需的。|muscle
+establish|v.|建立|The hotel was established in 1920.|这家酒店建于 1920 年。|hotel
+event|n.|事件；活动|It's the event of the year.|这是今年的大事。|ticket
+evidence|n.|证据|There is no evidence.|没有证据。|truth
+examine|v.|检查|The doctor examined my eyes.|医生检查了我的眼睛。|eye
+excellent|adj.|优秀的|You did an excellent job.|你干得漂亮。|grade
+exchange|v.|交换|We exchanged gifts.|我们交换了礼物。|generous
+excuse|n.|借口|That's just an excuse.|那只是借口。|awkward
+exist|v.|存在|Do aliens exist?|外星人存在吗？|star
+expand|v.|扩大|The company is expanding.|公司正在扩张。|trend
+expect|v.|期待；预料|I didn't expect to win.|我没想到会赢。|win
+experience|n.|经验；经历|It was a great experience.|那是很棒的经历。|adventure
+expert|n.|专家|She's an expert on snakes.|她是研究蛇的专家。|snake
+express|v.|表达|He can't express his love.|他不会表达爱意。|crush
+extra|adj.|额外的|I need an extra pillow.|我要多一个枕头。|tired
+extreme|adj.|极端的|The heat was extreme.|热得要命。|sun
+fail|v.|失败；不及格|I failed the driving test.|我驾照没考过。|lose
+familiar|adj.|熟悉的|This song sounds familiar.|这首歌听着耳熟。|nostalgic
+famous|adj.|著名的|She became famous overnight.|她一夜成名。|viral
+fault|n.|过错|It's not your fault.|不是你的错。|scapegoat
+favor|n.|帮忙；好感|Can you do me a favor?|能帮我个忙吗？|help
+figure|n.|数字；人物|The figures don't add up.|这些数字对不上。|promotion
+flavor|n.|味道|What flavor do you want?|你要什么口味？|dessert
+foreign|adj.|外国的|She speaks two foreign languages.|她会两门外语。|word
+freedom|n.|自由|Freedom isn't free.|自由不是白来的。|bird
+frequent|adj.|频繁的|He makes frequent trips to Japan.|他经常去日本。|luggage
+function|n.|功能|This button has no function.|这个按钮没用。|scroll
+gather|v.|聚集；收集|We gathered around the fire.|我们围着火堆。|fire
+generation|n.|一代人|My generation grew up online.|我们这代人在网上长大。|family
+global|adj.|全球的|It's a global problem.|这是个全球性问题。|wanderlust
+goal|n.|目标|My goal is to run a marathon.|我的目标是跑马拉松。|run
+growth|n.|成长；增长|The company saw fast growth.|公司增长很快。|trend
+guarantee|v.|保证|I guarantee you'll like it.|我保证你会喜欢。|promise
+guess|v.|猜|Guess what I bought!|猜我买了什么！|surprise
+guide|n.|导游；指南|Our guide knows every street.|我们的导游每条街都熟。|map
+handle|v.|处理|I can handle it.|我能搞定。|overwhelmed
+harm|n.|伤害|A little salt does no harm.|放点盐没坏处。|soup
+hire|v.|雇用|We hired a new cook.|我们雇了个新厨师。|recipe
+honest|adj.|诚实的|To be honest, I forgot.|说实话，我忘了。|truth
+identify|v.|认出|Can you identify this bird?|你认得这是什么鸟吗？|bird
+ignore|v.|忽视|She ignored my message.|她没理我的消息。|phone
+imagine|v.|想象|Imagine life without phones.|想象没有手机的生活。|dream
+immediate|adj.|立即的|I need an immediate answer.|我现在就要答案。|late
+impress|v.|使印象深刻|He tried to impress her.|他想给她留下好印象。|love
+improve|v.|改进；提高|My English is improving.|我的英语在进步。|promotion
+include|v.|包括|Breakfast is included.|含早餐。|egg
+income|n.|收入|Her income doubled.|她收入翻了一倍。|salary
+increase|v.|增加|Prices increased again.|又涨价了。|trend
+independent|adj.|独立的|She's very independent.|她很独立。|home
+industry|n.|行业；工业|He works in the food industry.|他在食品行业工作。|takeout
+influence|n.|影响|He's a bad influence.|他会带坏人。|gossip
+inform|v.|通知|Please inform the teacher.|请通知老师。|email
+injury|n.|受伤|The injury ended his career.|这次受伤断送了他的职业生涯。|head
+insist|v.|坚持|She insisted on paying.|她非要付钱。|bargain
+install|v.|安装|Install the app first.|先装好这个应用。|download
+intend|v.|打算|I intend to leave early.|我打算早点走。|deadline
+interview|n.|面试；采访|I have an interview tomorrow.|我明天有面试。|job
+invent|v.|发明|Who invented the lamp?|灯是谁发明的？|idea
+invest|v.|投资|He invested in a cafe.|他投资了一家咖啡馆。|serendipity
+involve|v.|牵涉；包含|Don't involve me in this.|别把我扯进来。|gossip
+issue|n.|问题；议题|We have a serious issue.|我们有个严重的问题。|glitch
+journey|n.|旅程|The journey took three days.|路上花了三天。|road
+judge|v.|判断；评判|Don't judge a book by its cover.|别以貌取人。|book
+lack|n.|缺乏|I'm tired from lack of sleep.|没睡够，我好累。|insomnia
+launch|v.|发射；推出|They launched a rocket.|他们发射了一枚火箭。|moon
+limit|n.|限制|There's a time limit.|有时间限制。|test
+maintain|v.|维持；保养|It's hard to maintain a garden.|打理花园不容易。|grateful
+manage|v.|管理；设法做到|She manages a small team.|她管一个小团队。|teamwork
+material|n.|材料|What material is this shirt?|这衬衫什么料子？|laundry
+measure|v.|测量|Measure the flour first.|先称好面粉。|recipe
+method|n.|方法|Try a new method.|换个新方法试试。|figure_out
+native|adj.|本地的；母语的|She's a native speaker.|她说母语。|say
+observe|v.|观察|He observes birds at dawn.|他清晨观鸟。|star
+obtain|v.|获得|He obtained a visa.|他拿到了签证。|passport
+occur|v.|发生；想到|It never occurred to me.|我压根没想到。|idea
+offer|n.|提议；录用|I got a job offer!|我拿到录用通知了！|job
+opinion|n.|意见|In my opinion, it's too long.|我觉得太长了。|comment
+opportunity|n.|机会|Don't miss this opportunity.|别错过这个机会。|forget
+oppose|v.|反对|I oppose this plan.|我反对这个计划。|argue
+perform|v.|表演；执行|She performed on stage.|她在台上表演。|eloquent
+population|n.|人口|The population is growing.|人口在增长。|family
+positive|adj.|积极的|Stay positive!|保持乐观！|kidding
+prevent|v.|防止|Brushing prevents tooth problems.|刷牙能防牙病。|tooth
+refuse|v.|拒绝|He refused to eat carrots.|他死活不吃胡萝卜。|horse
+research|n.|研究|More research is needed.|还需要更多研究。|genius
+survive|v.|存活|Only two people survived.|只有两个人活下来。|help
