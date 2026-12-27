@@ -205,7 +205,7 @@ def assas():# 追杀的人：斗篷、长钩
     s.pg([(48,8),(76,36),(88,81),(14,81),(24,34)],'#383048');s.pg([(52,10),(76,36),(88,81),(58,81)],'#181420');s.pg([(30,30),(60,28),(70,42),(26,44)],'#a01c30');s.pg([(62,40),(92,52),(84,60),(64,48)],'#f04858')
     s.bl([(43,24,17,17,0)]);s.el(38,26,11,10,'#08040c');s.eye(33,26,2,'#f04858',0);s.eye(42,26,2,'#f04858',0);s.ln([(20,81),(12,14)],'#605878',3);s.d.arc((-14,2,24,40),215,350,fill='#ffffff',width=4);s.el(17,50,4,4,'#a8a0c0');s.ln([(18,50),(34,54)],'#605878',5);return s
 F=[tiangou,juhou,star,vine,skull,hawk,icefire,moro,burst,butter,mili,mantis,energy,mud,gas,king,mecha,black,jelly,city]
-o=Image.new('RGBA',(480,420))
+o=Image.new('RGBA',(480,336))
 for i,f in enumerate(F):o.paste(f().out(),(i%5*96,i//5*84))
 assas().out().save('img/hunt.png');o.save('img/mon2.png')
 # 神王的尸体：躺着，肚子里是一个宇宙

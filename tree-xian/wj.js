@@ -12,8 +12,8 @@ const top=S=>{if(S.jb>=8)return 13;if(S.vd>=3)return 12;let t=0;for(let r=0;r<11
 const sc3=S=>top(S)*1e6+N.ttls(S)*1e4+Math.min(9999,S.reb+1),un3=v=>({t:Math.min(13,Math.floor(v/1e6)),n:Math.floor(v%1e6/1e4),reb:v%1e4});
 /* ---------- 闯轮回：三步，每步先看那几个境界超脱没有，再打赢那时候的自己 ---------- */
 const STEP=[{n:"前世路",rs:[0,1,2,3],at:98,h:5.5,jb:0,m:"前世的你",d:"拿着第一把柴斧，还不知道后面有这么远。"},{n:"今生路",rs:[4,5,6,7],at:104,h:7.5,jb:3,m:"今生的你",d:"你会的他都会，你刚学的他也会。"},{n:"来世路",rs:[8,9,10],at:111,h:9.5,jb:6,m:"来世的你",d:"他比你多走了一步，回头等你跟上来。"}];
-const stepMiss=(S,k)=>STEP[k].rs.filter(r=>N.cz9(S,r)<9),stepOpen=(S,k)=>S.max>=N.MAX&&(S.vd||0)>=k&&(S.jb||0)>=STEP[k].jb;
-const stepM=k=>({r2:10,i:5,mir:k+1,sp:8,race:"hun",wy:[["yao"],["yao","chong"],["hun","huo"]][k],n:STEP[k].m,d:STEP[k].d,at:STEP[k].at,h:STEP[k].h,T:90,pk:3,hh:5});
+const stepMiss=(S,k)=>STEP[k].rs.filter(r=>N.cz9(S,r)<9),/* 1.6：第一次闯要先是宇宙海第一；每一步的走法都得在蛙之世界里学会 */walkOk=(S,k)=>!N.X6||(S.vd||0)>k||N.has6(S,"wk",k),seaOk=S=>!N.X6||(S.vd||0)>0||N.X6(S).sea===1,stepOpen=(S,k)=>S.max>=N.MAX&&(S.vd||0)>=k&&(S.jb||0)>=STEP[k].jb&&seaOk(S)&&walkOk(S,k);
+/* 1.6：连打三场不回血，要的灵魂一步比一步高 */const stepM=(k,w=2)=>({wv:w,soul:[900,1050,1200][k],r2:10,i:5,mir:k+1,sp:w===2?8:.5,race:"hun",wy:[["yao"],["yao","chong"],["hun","huo"]][k],n:["刚上路的你","走到一半的你",STEP[k].m][w],d:["他还不知道会输。","他开始怕了，所以更狠。",STEP[k].d][w],at:STEP[k].at-[4,2,0][w],h:[2.6,3.4,STEP[k].h*1.15][w],T:[55,60,95][w],pk:[2,2.5,3][w],hh:5});
 /* 磨练：走完一步，那一步能磨 9 重，每重根骨 ×1.15 */
 const mlCost=(S,k)=>Math.round(E.wood(S)*600*Math.pow(1.9,(S.ml3[k]||0))*(1+k*1.5)),mlUp=(S,k)=>{const c=mlCost(S,k);if((S.vd||0)<=k||S.ml3[k]>=9||S.run.w<c)return 0;S.run.w-=c;S.ml3[k]++;return 1};
 /* ---------- 界兽：一只，打一次进化一次，一共八阶 ---------- */
@@ -21,7 +21,7 @@ const BE=[["刚醒","还没睡明白，张嘴就啃。",["chong"]],["生口","�
 const BAT=[99,101,103,106,109,112,116,120],beast=k=>({r2:10,i:5,jb:k,sp:6+k*2,race:"shou",wy:BE[k-1][2],n:`界兽 ${K9[k-1]}阶`,sn:BE[k-1][0],d:BE[k-1][1],at:BAT[k-1],h:5+k*1.55,T:k===8?160:95,pk:4,hh:k>5?6:5});
 const beOpen=(S,k)=>(S.vd||0)>=Math.ceil(k/3)&&(S.jb||0)>=k-1;
 /* 护体界壳：打第 k 阶，前 k 样没到顶的，每样让你的伤害只剩两成 */
-const cnt=o=>Object.keys(o||{}).length,ASP=[["斗技",S=>[cnt(S.sk),N.SK.length],"十一门全学会"],["异火",S=>[cnt(S.fr),N.FR.length],"十一朵全降服"],["道心",S=>[+E.dao(S).toFixed(3),1.9],"道心到 1.9"],["阵法",S=>[S.run.kd,14],"身上是七星阵"],["法宝",S=>[N.SLOT.reduce((a,t)=>a+Math.min(9,S.run.sl[t[0]]||0),0),63],"七件全淬到九阶"],["盟友",S=>[Object.values(S.rc||{}).filter(c=>c>=3).length,Object.keys(RACE).length],"十五族全结盟"],["灵物",S=>[Object.keys(S.rel||{}).length,99],"九十九样集齐"],["无敌",S=>[N.REALM.filter((_,r)=>S.inv[r]).length,11],"十一个境界都做到过同境无敌"]];
+const cnt=o=>Object.keys(o||{}).length,ASP=[["斗技",S=>[Object.keys(S.sk||{}).filter(k=>k<11).length,11],"十一门全学会"],["异火",S=>[cnt(S.fr),N.FR.length],"十一朵全降服"],["道心",S=>[+E.dao(S).toFixed(3),1.9],"道心到 1.9"],["阵法",S=>[S.run.kd,14],"身上是七星阵"],["法宝",S=>[N.SLOT.reduce((a,t)=>a+Math.min(9,S.run.sl[t[0]]||0),0),63],"七件全淬到九阶"],["盟友",S=>[Object.values(S.rc||{}).filter(c=>c>=3).length,Object.keys(RACE).length],"十五族全结盟"],["灵物",S=>[Object.keys(S.rel||{}).length,99],"九十九样集齐"],["无敌",S=>[N.REALM.filter((_,r)=>S.inv[r]).length,11],"十一个境界都做到过同境无敌"]];
 const aspOk=(S,i)=>{const[a,b]=ASP[i][1](S);return a>=b},shell=(S,k)=>ASP.slice(0,k).filter((_,i)=>!aspOk(S,i)).length;
 /* ---------- 绝地：八处，连打三场不回血，最后拿宇宙至宝 ---------- */
 const GEM=[["鸿蒙斧胎","世上第一把斧头，还没开刃。","根骨 ×2"],["时之沙漏","倒过来，这一刻再过一遍。","自动砍 ×1.5"],["万象鼎","丢一根柴进去，出来三根。","灵木 ×3"],["定界珠","握着它，天塌下来也有地方站。","寿元上限 ×2，天劫多扛 2 道"],["照见天眼","看什么都先看见裂缝。","暴击倍数 +5"],["诸天镜","照一照，对面就矮一截。","对怪物伤害 ×2"],["轮回盘","转一圈，想起来好多事。","道心 +0.15，不受快慢影响"],["开天印","盖在哪儿，哪儿就是新的开头。","所有收益 ×3"]];
@@ -34,7 +34,7 @@ const rvM=v=>({...MON[v.r2][v.i],r2:v.r2,i:v.i,rv:v.rv,n:v.n,d:v.d,up:v.up,h:MON
 /* ---------- 奶蛙族：不朽以后开宗立族，从万族榜第 16 名往上打 ---------- */
 const WAR=["jun","ye","chong","zhi","huo","yin","shi","ji","lei","yao","sha","jing","hun","yan","shou"],WN=["第一","第二","第三","第四","第五","第六","第七","第八","第九","第十","第十一","第十二","第十三","第十四","第十五","第十六"];
 const clanCap=S=>Math.floor(100*Math.pow(10,.45*S.clan.lv+(Math.min(120,S.max)-54)/18)),clanUp=(S,dt)=>{const c=S.clan;if(!c.on)return;const m=clanCap(S);if(c.n<m)c.n=Math.min(m,c.n+Math.max(.05,m/2400)*dt)};
-const clanPw=S=>E.power(S)*(1+.1*N.clanW(S))*(1+.01*S.dis.reduce((a,d)=>a+d.lv,0)),warPw=i=>stdAt(56+i*4)*1.6;
+const clanPw=S=>E.power(S)*(1+.1*N.clanW(S))*(1+.01*S.dis.reduce((a,d)=>a+d.lv,0))*(N.hrW?Math.sqrt(N.hrW(S)):1),warPw=i=>stdAt(56+i*4)*1.6;
 /* 庇护：你比来的人强三倍，他到山门口看一眼就走；不然族人要遭殃 */const guard=(S,m)=>E.power(S)>=3*N.monPw(m);
 /* ---------- 弟子 ---------- */
 const DN="小满 阿柴 青苗 豆包 石头 小雨 半夏 阿荣 米粒 麦子 小寒 木生 阿光 团子 竹节 十七".split(" "),DK=[["砍法","自动砍",.004],["悟性","暴击倍数",.02],["心法","修为",.004]],AP=["平平","尚可","聪慧","天才","妖孽"],DMAX=40;
@@ -44,5 +44,5 @@ const disX=(S,d,v)=>{let u=0;d.x+=v;while(d.lv<DMAX&&d.x>=disNeed(d.lv)){d.x-=di
 const disTick=(S,dt)=>{for(const d of S.dis){d.cd=Math.max(0,(d.cd||0)-dt);if(d.lv<DMAX)disX(S,d,dt*(.6+.2*d.ap))}};
 const TEACH=[["斧头别握太死。","明白了，手松一点。"],["先看哪儿有裂缝。","好像真的有。"],["砍不动就歇会儿。","师父你也歇会儿？"],["你站太近了。","……退好了。"],["这一斧不错。","再来一斧！"],["别学我，我当年乱砍的。","那我也乱砍试试。"],["闭上眼，听声音。","听见肚子叫了。"],["今天到这儿。","再练十下！"]];
 /* 渡劫的几样帮手 */const pillCost=S=>Math.round(E.wood(S)*500*Math.pow(3,S.run.pill||0));
-Object.assign(N,{TJN,TJW,tjPw,RN2,TTN,top,sc3,un3,STEP,stepMiss,stepOpen,stepM,mlCost,mlUp,BE,beast,beOpen,ASP,aspOk,shell,GEM,JD,jdOpen,jdM,venge,rvM,WAR,WN,clanCap,clanUp,clanPw,warPw,guard,DN,DK,AP,DMAX,disMax,disCost,disNeed,disNew,disX,disTick,TEACH,pillCost,K9,me:S=>S.vd>=3&&S.run.s>=N.MAX?`虚空真神 第${S.run.s-N.MAX+1}层`:N.name(S.run.s)});
+Object.assign(N,{walkOk,seaOk,TJN,TJW,tjPw,RN2,TTN,top,sc3,un3,STEP,stepMiss,stepOpen,stepM,mlCost,mlUp,BE,beast,beOpen,ASP,aspOk,shell,GEM,JD,jdOpen,jdM,venge,rvM,WAR,WN,clanCap,clanUp,clanPw,warPw,guard,DN,DK,AP,DMAX,disMax,disCost,disNeed,disNew,disX,disTick,TEACH,pillCost,K9,me:S=>S.vd>=3&&S.run.s>=N.MAX?`虚空真神 第${S.run.s-N.MAX+1}层`:N.name(S.run.s)});
 if(typeof module!=="undefined")module.exports=N})(typeof window!=="undefined"?window:globalThis);

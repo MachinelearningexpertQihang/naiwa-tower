@@ -5,7 +5,7 @@ T=['index.html','style.css','words.js','words_exam.js','core.js','face.js','pack
 import subprocess,json
 UU=json.loads(subprocess.check_output(['node','-e','const fs=require("fs");eval(fs.readFileSync("words.js","utf8")+";globalThis.U=UNITS;"+fs.readFileSync("words_exam.js","utf8"));console.log(JSON.stringify(U))']))
 OP=re.findall(r'"(\w+)"',re.search(r'OPEN=\[([^\]]*)\]',rd('core.js')).group(1))+[u['k'] for u in UU if u.get('g')];UU=[u for u in UU if u['k'] in OP]
-WD={w['w'].replace(' ','_') for u in UU if not u.get('g') for w in u['w']};PC={w['pic'] for u in UU if u.get('g') for w in u['w']};assert PC<=WD,PC-WD
+WD={w['w'].replace(' ','_') for u in UU if not u.get('g') for w in u['w']};PC={w['pic'] for u in UU if u.get('g') for w in u['w']};XP=PC-WD;assert all(x[:2]=='x_' for x in XP),XP   # 考试词专用的画
 for m in re.finditer(r'@font-face\s*\{([^}]*)\}',rd('fonts.css')):
     b=m.group(1);u=re.search(r'unicode-range:([^;}]+)',b);f=re.search(r'url\(["\']?(fonts/[^)"\']+)',b)
     if not f:continue
@@ -20,7 +20,7 @@ FC=rd('face.js');AC={m[0]:m[1] for m in re.findall(r'(\w+):\["(\w+)",[.\d]+,',FC
 for w in WD:assert w in AC and os.path.exists(f'prop/{w}.webp'),w
 for a in {AC[w] for w in WD}|{PK[k] for k in OP if k in PK}|set(re.search(r'POOL="([^"]*)"',FC).group(1).split())|{'i5'}:
     if os.path.exists(f'art/{a}.webp'):shutil.copy(f'art/{a}.webp',D+'/art/')
-for f in [w+'.webp' for w in WD]:shutil.copy('prop/'+f,D+'/prop/')
+for f in [w+'.webp' for w in WD|XP]:shutil.copy('prop/'+f,D+'/prop/')
 for f in os.listdir('img'):shutil.copy('img/'+f,D+'/img/')
 for k in OP:p=f'{D}/a_{k}.js';h,j=open(p).read().split(']=',1);q=json.loads(j.rstrip(';'));open(p,'w').write(h+']='+json.dumps({a:b for a,b in q.items() if a[-1]!='s'},separators=(',',':'))+';')   # 俗语的录音游戏里没用到，不带
 os.makedirs('download',exist_ok=True);o=f'download/naiwa-beidanci-v{V}.zip'
