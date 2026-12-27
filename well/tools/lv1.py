@@ -161,7 +161,7 @@ def mid2():
         hut(3,12.6,17.6,1.3,1);hut(17,12.6,25.8,1.1,1)
         for i in range(12):x=-3+i*2.2;tube(BARK,[(x,15,-8),(x+U(-2,2),15,14),(x+U(-2,2),15,36)],U(.5,1.1))
         return
-    sg={'s1':((3,8.6,3.4),(12.5,12.4,4.6),(22,6.4,3.0),(30.5,13.5,4.8),(41,9.6,3.8),(49,12,4)),'s2':((-1,11,4),(9,7.4,3.0),(18.5,13,4.8),(29,8.6,3.2),(39.5,12.6,4.6),(50,7.8,3.2),(58,12,4)),'s3':((1,10,3.6),(11,13,4.6),(22,7.6,3.4),(33,12.2,4.4),(43.5,8.8,3.6))}[RM]
+    sg={'k2':((0,10,3.8),(10.5,7,3.0),(20.5,12.6,4.4),(31,8,3.2),(41,12,4.4),(51.5,8.4,3.4),(61,12.6,4.4)),'s1':((3,8.6,3.4),(12.5,12.4,4.6),(22,6.4,3.0),(30.5,13.5,4.8),(41,9.6,3.8),(49,12,4)),'s2':((-1,11,4),(9,7.4,3.0),(18.5,13,4.8),(29,8.6,3.2),(39.5,12.6,4.6),(50,7.8,3.2),(58,12,4)),'s3':((1,10,3.6),(11,13,4.6),(22,7.6,3.4),(33,12.2,4.4),(43.5,8.8,3.6))}[RM]
     for k,(x,h,r) in enumerate(sg):
         y=11+(k%2)*3.2;shroom(x,y,-7,h*.72+4,r,None,U(-1.2,1.2),True,True,.85)
         if k%3==1:hut(x-.6,y-.6,h*.72-3+r*.50,1.35,1);hut(x+1.7,y+.2,h*.72-3+r*.36,1.0,0)
@@ -263,6 +263,26 @@ def more():
         for i in range(8):X=9.5+i*.55;Z=4.42-.5*math.sin((X-9)/5*3.14)*.98;tube(SLA,[(X,1.7,Z),(X+.02,1.7,Z-.22)],.012);ball(random.choice([SLA,CLY,PLA]),.17,(X,1.68,Z-.45),(.55,.35,1.5),j=.1);cone(SLA,.13,.01,.2,(X,1.68,Z-.78),(0,0,0),8)
         gong(25.8,1.9,0,.92);junk(23.6,27,1.7,0,7);cage(37.5,2.6,3.3,.9,8);cage(39.0,3.0,4.6,.7,8,0);bloom(30.9,1.8,0,5,1.0);bloom(38.6,1.7,0,5,1.1,PNK);roots(24,40,2.9,4.2,10,14,.17)
         window(44.0,2.36,4.6,.95,1,TEA);banner(48.1,2.2,4.6,.9,2.6,RUS);pot(45.0,1.5,0,.9);pot(48.2,1.4,0,1.2,TEA)
+    if RM=='k1': # 钟室：敲钟的人把顺序画在墙上，再用布盖住
+        bricks(-1,11.4,0,9,2.6,lambda x,z:nz(x*.2,z*.25,14)>.30);mural(7.4,2.48,2.15,3.5,2.7,3);candles(7.4,1.8,0,7,1.5);lamp(3.0,1.7,2.7,1.3);tube(WD,[(3.0,2.5,4.1),(3.0,1.6,4.05)],.05);banner(1.6,2.5,6.4,1.0,2.6,TEA);jars(4.5,2.35,1.6,3);window(10.6,2.6,4.6,.9,0,OCH);barrel(10.4,1.8,0,1);horn(4.6,1.9,.5,.8,(1.3,0,.6))
+        for x in(12.9,15.6):box(WD,(.22,.22,3.4),(x,1.5,1.6),j=.05)
+        box(ST,(1.3,1.1,.45),(14.4,1.2,.2),j=.1,b=.1);fungi(11.8,1.5,.02,6,1.2)
+        for x in(16.8,25.0,37.6):
+            for i in range(11):cone(ST,.60-.01*i,.58-.01*i,.84,(x,2.5,.4+i*.82),(U(-.02,.02),U(-.02,.02),U(0,3)),14)
+            box(ST,(1.6,1.5,.4),(x,2.4,.2),j=.06,b=.06)
+        ribs(18.4,5,1.6,1.8,0,4.6);bloom(18.2,1.7,0,6,1.1);bloom(23.6,1.8,0,5,1.0,PNK);junk(18.6,24.4,1.7,0,10)
+        box(WD,(12.4,.36,.42),(31,.62,3.80),(0,.008,0),j=.05,b=.05)
+        for x in(25.4,29.05,33.0,36.7):box(WD,(.26,.26,3.9),(x,1.1,1.9),(0,U(-.02,.02),0),j=.05);tube(WD,[(x,1.1,2.7),(x+.75,.8,3.6)],.08)
+        for x,n in((27,2),(31,3),(35,1)):
+            box(ST2,(1.5,1.0,.34),(x,.95,.17),j=.05,b=.05)
+            for i in range(n):cone(CRM,.055,.05,.24,(x+(-.42+i*.28)*1.1,.62,.44),n=12)
+        for x,z,m in((28.9,7.6,RUS),(33.1,7.8,OCH)):banner(x,2.4,z,1.1,3.0,m)
+        for i in range(12):X=25.6+i*1.0;l=U(.4,1.5);tube(CL,[(X,2.6,9.5),(X,2.6,6.9+l)],.012);bellp(X,2.6,6.3+l,.55);ball(random.choice([RUS,CRM,OCH]),.18,(X,2.6,6.35+l),(1.15,1.15,.8),j=.35,sub=3)
+        gong(29.0,2.6,0,.8);drum(33.2,2.3,0,.9,.4);candles(38.8,1.8,0,9,.8)
+        bricks(38.6,47,0,9,2.6,lambda x,z:abs(x-41.4)<1.2 and z<4.4 or nz(x*.2,z*.25,5)>.32)
+        for x in(40.6,42.2):
+            for i in range(6):box(ST,(.6,2.0,.78),(x,.8,.4+i*.76),j=.06,b=.06)
+        box(ST,(2.6,2.1,.8),(41.4,.8,4.9),j=.08,b=.08);statue(44.6,2.0,0,.62);bloom(43.2,1.4,0,4,.9,PNK);roots(16,40,3.0,5.4,10,12,.16)
     if RM=='r3': # 收响器的庙：能出声的都在这儿被拆了
         organ(9.0,2.35,0,7,.86);mural(17.6,2.88,3.6,3.2,2.8,0);mural(26.7,2.88,3.3,2.6,2.6,2);candles(17.7,2.1,0,10,1.0);candles(30.4,1.9,0,8,.9);junk(1.0,3.8,1.6,0,9);junk(26.0,33.2,1.8,0,16);drum(6.6,1.9,0,.9,.4)
         gong(31.0,2.2,0,.95);bellp(14.6,1.9,0,2.0,(.18,.1,0));bellp(22.0,2.3,.05,1.6,(1.45,.2,.5));horn(28.8,2.5,.9,1.0,(1.2,0,.5));banner(4.4,2.85,7.0,1.1,3.0,RUS);banner(6.2,2.85,7.2,1.1,3.2,OCH);banner(14.2,2.7,7.0,.9,2.4,TEA);banner(34.9,2.8,6.8,1.0,2.6,RUS)
@@ -291,6 +311,10 @@ def mid():
         for x,z,m in((11.8,6.6,RUS),(22.3,7.2,OCH),(38.2,7.0,TEA),(42.6,6.6,RUS)):banner(x,11.8,z,1.7,4.6,m)
         for x,z in((-.5,1.0),(9.2,5.6),(13.2,.6),(26.6,6.2),(37.4,1.0),(51,.6)):window(x,12.2,z,1.3,1)
         rope((6.5,11.4,5.2),(15,11.4,4.6),.05,1.2,CL);[cloth([OCH,CRM,RUS,TEA][i%4],7.6+i*1.15,11.4,5.15-.08*i-1.2*math.sin((i+.8)/6.6*3.14),.8,1.2) for i in range(6)]
+    if RM=='k1':
+        [bellp(x,10.8,z,s*2.2) or tube(IR,[(x,10.8,z+1.3*s),(x,10.8,14)],.07) for x,z,s in((8,3.8,1.4),(30,4.6,1.7),(35.6,3.0,1.0),(12.6,5.6,.8),(40,5.2,1.2))]
+        for x,z,s in((3.5,1.4,1.0),(39,.6,1.1)):dwell(x,12.6,z,s);box(ST2,(6.4*s,2.2,.5),(x,12.0,z-.25),j=.12,b=.08)
+        fall(14.6,11.6,-6,13,1.3);stairsz(46,10,8,-4);[banner(x,11.8,z,1.7,4.8,m) for x,z,m in((10.6,7.4,RUS),(33,7.8,TEA))]
     if RM=='r3':
         organ(3,12.0,-3,9,1.9);organ(35.5,12.0,-3,9,1.9);[bellp(x,10.5,z,s*2.2) or tube(IR,[(x,10.5,z+1.3*s),(x,10.5,14)],.07) for x,z,s in((12.4,3.6,1.5),(26.4,4.4,1.2),(31.6,4.8,.8),(8.0,5.4,.8),(15.0,5.6,.6))];[cloth(m,x,8.6,1.75,3.6,1.5,.35) for x,m in((8,RUS),(30,OCH))];candles(19.5,10.6,-1.6,26,4.2)
         for x,m in((17.0,RUS),(22.4,RUS)):banner(x,12.0,7.8,2.0,6.2,m)
@@ -303,17 +327,19 @@ def mid():
     if RM=='r5':
         statue(4,11.4,-4,1.5);statue(28,11.4,-1.6,1.7);candles(17,8.2,-1.2,34,5);[banner(x,11.8,z,1.8,5.4,m) for x,z,m in((1,9.6,OCH),(11.6,9.0,RUS),(23.6,10,TEA),(34.4,9.6,RUS))];roots(-2,37,11,4,14,26,.4)
     if RM=='r2':
-        bricks(-4,w+4,z0,z1,13,lambda x,z:(x-32)**2/19+(z-2.4)**2/10<1 or nz(x*.12,z*.14,6)>.30,bh=1.3,bw=2.3,dp=1.8,j=.16)
+        bricks(-4,w+4,z0,z1,13,lambda x,z:(x-32)**2/19+(z-2.4)**2/10<1 or nz(x*.10,z*.13,6)>.03,bh=1.3,bw=2.3,dp=1.8,j=.16)
         ball(ST2,3.6,(32,16.6,2.4),(1.3,.6,1),j=.3,sub=5);[ball(ST2,U(.45,.95),(32+math.cos(t)*4.7,12.8,2.4+math.sin(t)*3.5),j=.5) for t in [i/22*6.28 for i in range(22)]]
         for a in(7,14.5):arch(a,a+4.6,-5,6.5,9.5,1.0,1.8)
         fall(24.2,11.5,-6,12,1.6);fall(41.5,11.8,-6,12,1.1);stairsz(44,9,10,-4)
+    if RM=='k1':
+        bricks(-4,w+4,z0,z1,14,lambda x,z:(x-22)**2/19+(z-2.9)**2/10<1 or nz(x*.10,z*.13,21)>.02,bh=1.3,bw=2.3,dp=1.8,j=.16);ball(ST2,3.7,(22,16.6,2.9),(1.3,.6,1),j=.3,sub=5);[ball(ST2,U(.45,.95),(22+math.cos(t)*4.7,12.8,2.9+math.sin(t)*3.5),j=.5) for t in [i/22*6.28 for i in range(22)]]
     if RM=='r3':
-        bricks(-4,w+4,z0,z1,14,lambda x,z:(x-19.5)**2/19+(z-2.9)**2/10<1 or nz(x*.12,z*.14,9)>.30,bh=1.3,bw=2.3,dp=1.8,j=.16);ball(ST2,3.9,(19.5,14.2,2.9),(1.3,.5,1),j=.3,sub=5);statue(8,11,-2,1.7);statue(30,11,-2,1.7)
+        bricks(-4,w+4,z0,z1,14,lambda x,z:(x-19.5)**2/19+(z-2.9)**2/10<1 or nz(x*.10,z*.13,9)>.03,bh=1.3,bw=2.3,dp=1.8,j=.16);ball(ST2,3.9,(19.5,14.2,2.9),(1.3,.5,1),j=.3,sub=5);statue(8,11,-2,1.7);statue(30,11,-2,1.7)
     if RM=='r4':
         bricks(-4,w+4,z0,1.5,15,lambda x,z:nz(x*.12,z*.14,5)>.25,bh=1.3,bw=2.3,dp=1.8,j=.16);ribs(2,18,4.2,8,-1,11);ball(BN,4.2,(63,11,3.2),(1.5,1,.95),(0,.12,0),j=.2,sub=5);ball(VOID,1.15,(65.2,7.2,4.2),sub=4);ball(VOID,.5,(68.3,8,2.6),(1,1,1.4),sub=3)
         for i in range(7):cone(BN,.26,.03,1.5,(63+i*.8,7.4,-.3),(math.pi,0,0),10)
     if RM=='r5':
-        bricks(-4,w+4,z0,14,14,lambda x,z:nz(x*.12,z*.14,12)>.22 or(x-31)**2+(z-8)**2<16,bh=1.3,bw=2.3,dp=1.8,j=.16);statue(17,11,-4,2.4);fall(9.5,11,-6,13,1.4)
+        bricks(-4,w+4,z0,14,14,lambda x,z:nz(x*.10,z*.13,12)>.0 or(x-31)**2+(z-8)**2<16,bh=1.3,bw=2.3,dp=1.8,j=.16);statue(17,11,-4,2.4);fall(9.5,11,-6,13,1.4)
     for i in range(int(w*.5)):vine(U(-3,w+3),12.2,U(4,12),U(2,6),.06)
 def stairsz(x,y,z,z1):
     s=-1
@@ -325,8 +351,9 @@ def shoot(name,x0,v0,w,h,ppu,ref=0,mode='room'):
     cd=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',cd);C.objects.link(cam);S.camera=cam;cd.type='ORTHO';cd.ortho_scale=max(w,h);cd.clip_end=200
     v=v0+h/2;up=Vector((0,math.sin(P),math.cos(P)));f=Vector((0,math.cos(P),-math.sin(P)));cam.location=Vector((x0+w/2,0,0))+up*v-f*60;cam.rotation_euler=(math.pi/2-P,0,0)
     S.render.engine='CYCLES';S.cycles.device='CPU';S.cycles.use_denoising=True;S.cycles.max_bounces=4;S.cycles.transparent_max_bounces=6;S.cycles.adaptive_threshold=.05;S.render.resolution_x=round(w*ppu);S.render.resolution_y=round(h*ppu);S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA';S.view_settings.view_transform='AgX';S.view_settings.exposure=.5
-    wd=bpy.data.worlds.new('w');S.world=wd;wd.use_nodes=True;b=wd.node_tree.nodes.get('Background') or wd.node_tree.nodes.new('ShaderNodeBackground');b.inputs[0].default_value=(.10,.17,.20,1);b.inputs[1].default_value=.55
+    wd=bpy.data.worlds.new('w');S.world=wd;wd.use_nodes=True;b=wd.node_tree.nodes.get('Background') or wd.node_tree.nodes.new('ShaderNodeBackground');b.inputs[0].default_value=(.10,.17,.20,1);b.inputs[1].default_value=.24
     S.cycles.samples=SPP;S.render.filepath=f'{OUT}/{name}_b.png';bpy.ops.render.render(write_still=True)
+    if globals().get('ONLYB'):return
     ls=[o for o in bpy.data.objects if o.type=='LIGHT']
     for o in ls:o.hide_render=True
     b.inputs[0].default_value=(1,1,1,1);b.inputs[1].default_value=1;S.cycles.max_bounces=1;S.cycles.samples=max(8,SPP//2);S.view_settings.view_transform='Standard';S.view_settings.exposure=1.1;S.render.filepath=f'{OUT}/{name}_a.png';bpy.ops.render.render(write_still=True)
@@ -334,12 +361,13 @@ def shoot(name,x0,v0,w,h,ppu,ref=0,mode='room'):
     def ma(o,a,q):k=N.new('ShaderNodeMath');k.operation='MULTIPLY_ADD';k.inputs[1].default_value=a;k.inputs[2].default_value=q;L.new(o,k.inputs[0]);return k.outputs[0]
     L.new(ma(s.outputs[0],.5,.5),c.inputs[0]);L.new(ma(s.outputs[1],.5,.5),c.inputs[1]);L.new(ma(sp.outputs[1],1/12,(3-ref)/12),c.inputs[2]);e=N.new('ShaderNodeEmission');L.new(c.outputs[0],e.inputs[0]);u=N.new('ShaderNodeOutputMaterial');L.new(e.outputs[0],u.inputs[0])
     bpy.context.view_layer.material_override=m;S.cycles.samples=6;S.cycles.use_denoising=False;S.view_settings.view_transform='Raw';S.view_settings.exposure=0;S.render.filepath=f'{OUT}/{name}_n.png';bpy.ops.render.render(write_still=True);bpy.context.view_layer.material_override=None;S.cycles.use_denoising=True
-TINT={'r1':((.60,.80,.95),(.42,.62,.75)),'r2':((.62,.86,.86),(.44,.64,.66)),'r3':((.74,.84,.70),(.40,.62,.60)),'r4':((.66,.74,.98),(.46,.54,.76)),'r5':((1,.86,.62),(.50,.62,.70)),'s1':((.86,.80,.98),(.46,.60,.72)),'s2':((.98,.84,.74),(.50,.58,.72)),'s3':((.66,.86,.94),(.42,.60,.70)),'s4':((.88,.84,.94),(.46,.60,.72))}
+TINT={'k1':((.80,.82,.96),(.48,.56,.74)),'k2':((1,.84,.86),(.60,.58,.74)),'r1':((.60,.80,.95),(.42,.62,.75)),'r2':((.62,.86,.86),(.44,.64,.66)),'r3':((.74,.84,.70),(.40,.62,.60)),'r4':((.66,.74,.98),(.46,.54,.76)),'r5':((1,.86,.62),(.50,.62,.70)),'s1':((.86,.80,.98),(.46,.60,.72)),'s2':((.98,.84,.74),(.50,.58,.72)),'s3':((.66,.86,.94),(.42,.60,.70)),'s4':((.88,.84,.94),(.46,.60,.72))}
 def lights(w,top=0):
-    x=-2;c1,c2=TINT.get(RM,TINT['r1'])
+    """光从左后上方斜着扫过来，一束一束，中间留黑；正面只补一点点"""
+    x=-6;c1,c2=TINT.get(RM,TINT['r1'])
     while x<w+4:
-        light('SPOT',U(9000,17000),(x+4,-3.2,22+top),c1,(.16,-.17,0),spot_size=U(.22,.36),spot_blend=1,shadow_soft_size=.8);x+=U(7,12)
-    light('AREA',w*24,(w/2,-9,14+top),c2,(.62,0,0),shape='RECTANGLE',size=w,size_y=6)
+        o=light('SPOT',U(15000,24000),(x-3,-1.6,20+top),c1,(.0,0,0),spot_size=U(.20,.34),spot_blend=.75,shadow_soft_size=.35);o=o or C.objects[-1];o.rotation_euler=(Vector((x+5.5,.9,0))-Vector((x-3,-1.6,20+top))).to_track_quat('-Z','Y').to_euler();x+=U(8,12.5)
+    light('AREA',w*7,(w/2,-9,14+top),c2,(.62,0,0),shape='RECTANGLE',size=w,size_y=6);light('AREA',w*16,(w/2,5.5,13+top),c2,(-.35,0,0),shape='RECTANGLE',size=w,size_y=2)
 def clear():
     for o in list(bpy.data.objects):bpy.data.objects.remove(o,do_unlink=True)
 def plight():light('SPOT',9000,(1.5,-4,22),(.60,.80,.95),(.18,-.05,0),spot_size=.5,spot_blend=1,shadow_soft_size=1);light('AREA',420,(0,-9,12),(.42,.62,.75),(.62,0,0),size=8)
@@ -408,23 +436,32 @@ def oldlamp():
     tube(IR,[(0,0,0),(0,0,-.28)],.014);cone(IR,.15,.05,.09,(0,0,-.32));cone(IR,.15,.15,.04,(0,0,-.74));ball(VOID,.08,(0,0,-.55),(1,1,1.3),sub=3)
     for a in range(4):tube(IR,[(.13*math.cos(a*1.57+.78),.13*math.sin(a*1.57+.78),z) for z in(-.72,-.36)],.012)
     tube(RED,[(0,-.02,-.26),(.10,-.04,-.42),(.05,-.04,-.62)],.035,True)
-PR=dict(cap=(-1.35,-.35,2.7,1.45),frond=(-.3,-.5,5.1,1.0),jar=(-.5,-.15,1,1.15),moth=(-2.4,-1.9,4.8,3.6),mothw=(-2.7,-2.2,5.4,4.6),oldlamp=(-.35,-.95,.7,1.1),crate=(-.8,-.2,1.6,1.6),bucketb=(-1.7,-.6,3.4,4.8),bucketf=(-1.7,-.6,3.4,2),chime=(-.7,-1.1,1.4,1.3),lever=(-.6,-.2,1.2,1),arm=(-.2,-.2,.4,1.7),wheel=(-1.5,-1.5,3,3),gate=(-.7,-.3,1.4,4.9),orb=(-.5,-.15,1,1.1),bigbell=(-1.8,-.4,3.6,3.7),eye=(-1.7,-1.7,3.4,3.4),lid=(-2,-2,4,4),door=(-.7,-.2,1.4,4.6),hammer=(-2.4,-1,4.8,1.7),scarf=(-.6,-1.5,1.2,1.8))
+PR=dict(bel=(-.8,-2.0,1.6,2.1),drape=(-2.2,-3.2,4.4,3.4),budc=(-1.0,-.2,2.0,4.8),budo=(-1.5,-.2,3.0,4.8),cap=(-1.35,-.35,2.7,1.45),frond=(-.3,-.5,5.1,1.0),jar=(-.5,-.15,1,1.15),moth=(-2.4,-1.9,4.8,3.6),mothw=(-2.7,-2.2,5.4,4.6),oldlamp=(-.35,-.95,.7,1.1),crate=(-.8,-.2,1.6,1.6),bucketb=(-1.7,-.6,3.4,4.8),bucketf=(-1.7,-.6,3.4,2),chime=(-.7,-1.1,1.4,1.3),lever=(-.6,-.2,1.2,1),arm=(-.2,-.2,.4,1.7),wheel=(-1.5,-1.5,3,3),gate=(-.7,-.3,1.4,4.9),orb=(-.5,-.15,1,1.1),bigbell=(-1.8,-.4,3.6,3.7),eye=(-1.7,-1.7,3.4,3.4),lid=(-2,-2,4,4),door=(-.7,-.2,1.4,4.6),hammer=(-2.4,-1,4.8,1.7),scarf=(-.6,-1.5,1.2,1.8))
 if RM=='props':
     json.dump(PR,open(OUT+'/props.json','w'))
     for n,q in PR.items():
         if LY!='all' and LY!=n:continue
         clear();random.seed(7);{'bucketb':lambda:bucket(False),'bucketf':lambda:bucket(True)}.get(n,globals().get(n))();plight();shoot('p_'+n,*q,90*K)
+if RM=='far2':
+    [soft(m) for m in(STEM,CAP,CAP2,BARK)];far2(int(LY));light('AREA',2600,(15,-12,22),(.62,.66,.90),(.5,0,0),shape='RECTANGLE',size=34,size_y=8);light('AREA',1800,(15,-8,1),(.35,.80,.80),(1.9,0,0),shape='RECTANGLE',size=34,size_y=4)
+    ONLYB=1;shoot(f'far2{LY}',0,0,30,16.9,54*K)
+if RM=='fg2':
+    [soft(m) for m in(STEM,CAP,CAP2,BARK)]
+    for x,h,r in((3.5,4.6,1.9),(6.6,2.9,1.1),(19.5,3.4,1.5),(31.5,5.2,2.1),(35.4,2.6,1.0)):shroom(x,0,-7,h,r,CAP,U(-.4,.4),False,True)
+    for x in(0,11,16,24,28,38):[tube(MO,[(x+U(-.5,.5),0,-6.6),(x+U(-1,1),0,-4.6),(x+U(-2.4,2.4),0,U(-4.2,-2.6))],.085,True) for i in range(16)]
+    light('AREA',900,(20,6,14),(.46,.52,.78),(-.7,0,0),shape='RECTANGLE',size=40,size_y=6);shoot('fg2',0,-6,40,14,30*K)
 if RM=='fg':
     # 近景：黑的剪影，渲出来再糊
     tube(WD,[(9,0,-7),(9.3,0,9)],.30);rope((9.2,0,5),(20,0,6.4),.05,1.7,IR)
     for x in(2,17,24,33):[tube(MO,[(x+U(-.5,.5),0,-6.4),(x+U(-1,1),0,-4.4),(x+U(-2.4,2.4),0,U(-4.0,-2.6))],.085,True) for i in range(18)]
     for x in range(1,40,3):vine(x+U(-1,1),0,9,U(1.5,4.5),.06)
     light('AREA',900,(20,6,14),(.42,.62,.75),(-.7,0,0),shape='RECTANGLE',size=40,size_y=6);shoot('fg',0,-6,40,14,30*K)
+if R:grade()
 if R:
-    if RM[0]=='s':[soft(m) for m in(STEM,CAP,CAP2,SOIL,BARK)];(play2 if LY=='play' else mid2)();(more2 if LY=='play' else moremid2)()
+    if RM[0]=='s' or RM=='k2':[soft(m) for m in(STEM,CAP,CAP2,SOIL,BARK)];(play2 if LY=='play' else mid2)();(more2 if LY=='play' else moremid2)()
     else:(play if LY=='play' else mid)();more() if LY=='play' else 0
     if LY=='play':lights(R['w'],22 if RM=='s4' else 2 if RM in('r1','r5','s1') else 0);shoot(RM+'_play',0,R['v0'],R['w'],R['h'],80*K)
     else:
-        light('AREA',R['w']*(420 if RM=='s4' else 160),(R['w']/2,4,40 if RM=='s4' else 20),(.45,.66,.78),(.45,0,0),shape='RECTANGLE',size=R['w'],size_y=8)
-        for x in range(2,int(R['w']),13):light('SPOT',9000,(x+3,9,26),(.62,.82,.95),(.06,-.12,0),spot_size=.4,spot_blend=1,shadow_soft_size=1)
+        light('AREA',R['w']*(200 if RM=='s4' else 70),(R['w']/2,4,40 if RM=='s4' else 20),(.45,.66,.78),(.45,0,0),shape='RECTANGLE',size=R['w'],size_y=8)
+        for x in range(2,int(R['w']),13):light('SPOT',16000,(x+9,17,25),(.72,.84,.95),(-.30,.34,0),spot_size=.46,spot_blend=.9,shadow_soft_size=.6)
         shoot(RM+'_mid',-3,R['v0']+.5,R['w']+6,R['h']+1,44*K,ref=9)

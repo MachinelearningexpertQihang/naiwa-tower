@@ -90,7 +90,8 @@ def roots(x0,x1,y,z0,z1,n,r=.16):
         x=U(x0,x1);l=U(.5,1);tube(BARK,[(x,y,z1),(x+U(-.5,.5),y-.12,z1-(z1-z0)*l*.4),(x+U(-1,1),y-.05,z1-(z1-z0)*l*.75),(x+U(-1.6,1.6),y,z1-(z1-z0)*l)],r*U(.4,1.2),True)
 def mural(x,y,z,w,h,k):
     """墙上的画：灰泥底子掉了皮，画的都是「别出声」"""
-    for i in range(int(w*h*2.4)):box(PLA,(U(.6,1.2),.07,U(.5,.95)),(x+U(-.5,.5)*(w-.7),y+U(-.012,.012),z+U(-.5,.5)*(h-.6)),(0,U(-.25,.25),0),j=.12,b=.01)
+    if k==3:box(PLA,(w+.35,.09,h+.1),(x,y-.02,z+.05),(0,.012,0),j=.07,b=.02);y-=.035
+    for i in range(int(w*h*2.4) if k!=3 else 0):box(PLA,(U(.6,1.2),.07,U(.5,.95)),(x+U(-.5,.5)*(w-.7),y+U(-.012,.012),z+U(-.5,.5)*(h-.6)),(0,U(-.25,.25),0),j=.12,b=.01)
     Y=y-.055
     def ln(m,P,r=.045):tube(m,[(x+a*w,Y+U(-.004,.004),z+b*h) for a,b in P],r)
     def ci(m,a,b,r,rr=.045,t0=0,t1=6.2832,n=20):tube(m,[(x+a*w+math.cos(t0+(t1-t0)*i/n)*r,Y,z+b*h+math.sin(t0+(t1-t0)*i/n)*r) for i in range(n+1)],rr)
@@ -100,6 +101,11 @@ def mural(x,y,z,w,h,k):
         for i in range(6):a=-.40+i*.16;dot(CRM,a,.36,.11,(1,1.1));dot(RUS,a,.27,.10,(1.2,.8));ln(TEA,[(a,.18),(a+U(-.02,.02),.05)],.02)
     if k==1: # 蛙把手指竖在嘴前
         dot(OCH,0,.12,h*.20,(1.15,1));dot(CRM,0,-.24,h*.24,(1,1));[dot(CRM,q*.16,.30,h*.075) for q in(-1,1)];[dot(VOID,q*.16,.30,h*.035) for q in(-1,1)];ln(VOID,[(-.14,.06),(0,.035),(.14,.06)],.03);ln(RUS,[(.02,-.22),(.02,-.02),(.02,.12)],.075);ci(BRS,0,.05,h*.46,.03)
+    if k==3: # 钟室的谜底：三口大小不同的钟，底下点着一、二、三支蜡烛，一根线把它们从一连到三
+        for a,b,r,n in((.33,.10,.40,1),(-.33,.10,.55,2),(.0,.10,.27,3)):
+            X,Z=x+a*w,z+b*h;tube(BRS,[(X-r*.95,Y,Z-r*.75),(X-r*.70,Y,Z-r*.1),(X-r*.42,Y,Z+r*.75),(X,Y,Z+r*1.0),(X+r*.42,Y,Z+r*.75),(X+r*.70,Y,Z-r*.1),(X+r*.95,Y,Z-r*.75)],.055);tube(BRS,[(X-r*1.0,Y,Z-r*.75),(X+r*1.0,Y,Z-r*.75)],.06);lathe(OCH,[(r*.93,-r*.72),(r*.66,-r*.1),(r*.40,r*.72),(0,r*.96)],(X,Y+.05,Z),n=30).scale=(1,.10,1);ball(RUS,r*.18,(X,Y,Z-r*.95),(1,.4,1),sub=3)
+            for i in range(n):q=X+(i-(n-1)/2)*.23;box(CRM,(.085,.06,.30),(q,Y,z-.27*h),b=.01);ball(AMB,.062,(q,Y-.02,z-.27*h+.225),(1,.5,1.7),sub=2)
+        for i in range(5):dot(TEA,-.4+i*.2,-.44,.05,(1.6,.6))
     if k==2: # 往下走的队伍，每个人手里的铃都被布包着
         for i in range(7):a=-.42+i*.135;b=.30-i*.085;dot([OCH,CRM,TEA][i%3],a,b,.13,(.9,1.2));dot(CRM,a,b+.11,.085);dot(RUS,a+.05,b-.02,.055);ln(VOID,[(a-.07,b-.10),(a+.07,b-.10),(a+.07,b-.185)],.03)
         dot(OCH,.40,-.36,h*.07);dot(VOID,.40,-.36,h*.03)
@@ -125,11 +131,12 @@ def soft(m,lo=.72,hi=1.22):
         if n.type=='VALTORGB':
             e=n.color_ramp.elements;c=[(a+b)/2/.975 for a,b in zip(e[0].color[:3],e[1].color[:3])];e[0].color=(*[x*lo for x in c],1);e[1].color=(*[min(1,x*hi) for x in c],1)
     return m
+TBL=mat((.07,.16,.50),.95,b=.4,sc=22);GR2=mat((.10,.42,.12),.95,b=.4,sc=22);ORG=mat((.62,.22,.04),.95,b=.4,sc=22)
 VIO=mat((.25,.13,.33),.95,b=.4,sc=22)
 CAPS=[soft(mat(c,.5,b=.5,sc=5)) for c in((.40,.13,.07),(.07,.25,.27),(.42,.27,.08),(.22,.12,.30),(.36,.20,.17))]
 def vat(x,y,z,s,c):
     lathe(WD,[(.62*s,0),(.70*s,.35*s),(.68*s,.86*s),(.60*s,.86*s),(.60*s,.70*s)],(x,y,z),n=20,sm=False);[add(ring(r*s,.03*s),IR,(x,y,z+q*s)) for q,r in((.14,.66),(.72,.70))]
-    cone(emi(c,.55),.60*s,.60*s,.03,(x,y,z+.74*s),n=28);light('POINT',9*s,(x,y-.1,z+1.15*s),c,shadow_soft_size=.4)
+    cone(emi(c,.9),.60*s,.60*s,.03,(x,y,z+.74*s),n=28);light('POINT',5*s,(x,y-.1,z+1.15*s),c,shadow_soft_size=.4)
     M=mat(c,.4,b=.2)
     for i in range(7):q=U(.25,1);X=x+(-.48+i*.16+U(-.04,.04))*s;Y=y-.70*s*math.sqrt(max(.05,1-((X-x)/(.70*s))**2));ball(M,.055*s,(X,Y,z+.84*s),(1.1,.6,.7),sub=2);tube(M,[(X,Y-.01,z+.85*s),(X+.01,Y-.03,z+(.85-.25*q)*s),(X,Y-.02,z+(.85-.5*q)*s)],.032*s)
 def skein(x,y,z,m,l=1.1):
@@ -196,6 +203,21 @@ def more2():
         bloom(5.8,1.7,0,6,1.1,PNK);bloom(13.0,1.6,0,5,1.0);bloom(22.4,1.8,1.4,6,1.1);bloom(29.4,1.5,1.4,4,.9,PNK);bloom(35.2,1.6,4.6,6,1.1);bloom(47.0,1.6,1,5,1,PNK)
         vat(20.4,1.9,1.4,.85,(.75,.18,.10));vat(22.0,2.2,1.4,.75,(.10,.45,.50));rope((19.0,2.0,4.2),(26.8,2.0,4.4),.028,.6,CL);[cloth([RUS,OCH,TEA,VIO,CRM][i%5],19.9+i*1.1,2.0,4.12-.55*math.sin((i+.8)/7*3.14),.85,1.25) for i in range(6)]
         pot(25.9,1.7,1.4,.9,TEA);jars(12.9,2.3,1.3,3);sack(34.2,1.8,4.6,.9,OCH);ladder(28.9,2.0,1.4,3.6,.5);banner(37.2,2.2,8.3,.9,2.2,VIO)
+    if RM=='k2':
+        RD,YL_,BL=(.46,.085,.06),(.56,.36,.09),(.09,.17,.42);VC={1:RD,2:YL_,4:BL,0:(.26,.34,.36)};SM={1:RUS,2:OCH,4:TBL,0:CRM}
+        for x,z,c in R['vats']:
+            vat(x,1.25,z,1.05,VC[c]);skein(x-1.0,1.7,z+2.5,SM[c]);skein(x+1.0,1.7,z+2.5,SM[c]);tube(WD,[(x-1.3,1.7,z+2.55),(x+1.3,1.7,z+2.55)],.05);[tube(WD,[(x+q,1.8,z),(x+q,1.7,z+2.6)],.06) for q in(-1.3,1.3)]
+            if c==0:fall(x,1.75,z+.6,z+2.6,.34);tube(CLY,[(x,1.9,z+2.5),(x,1.75,z+2.75),(x,2.4,z+3.0)],.12)
+        recipe(17.0,2.0,0,RUS,TBL,VIO);recipe(35.2,2.2,0,OCH,TBL,GR2);recipe(44.8,2.0,0,RUS,OCH,ORG)
+        for x,h,r,i in((3.6,5.0,1.9,0),(10.2,3.4,1.3,2),(19.4,5.6,1.8,3),(28.8,6.2,2.2,1),(41.6,5.2,1.8,4),(51.0,6.0,2.1,3),(56.4,4.0,1.4,0)):shroom(x,3.6,0,h,r,CAPS[i],U(-.4,.4))
+        for x in(4.4,43.0,55.8):hut(x,2.9,0,.95,1)
+        for x in(13,38,48.4,58):[box(ST,(.42,1.3,.66),(x+q*1.02,.9,.3+i*.66),(0,0,U(-.05,.05)),j=.07,b=.05) for q in(-1,1) for i in range(7)];box(ST,(2.8,1.5,.6),(x,.9,4.9),j=.08,b=.07);moss(x-1.3,x+1.3,.3,1.5,5.2,9)
+        for i in range(12):deadlamp(2+i*5.1+U(-.5,.5),2.7,U(4.4,6.4),U(2,3.4),random.choice([CRM,CRM,CLY]))
+        for a,b,z,ms in((1,11,6.6,(CRM,)),(26,34,6.8,(CRM,)),(49.6,57,6.7,(CRM,))):
+            rope((a,2.9,z),(b,2.9,z+.2),.03,.9,CL);n=int((b-a)/1.05);[cloth(ms[i%len(ms)],a+(b-a)*(i+.6)/n,2.9,z-.88*math.sin((i+.6)/n*3.14),.85,U(1.0,1.8)) for i in range(n)]
+        for x,m in((1.4,PNK),(9.2,None),(15.0,PNK),(28.4,None),(32.0,PNK),(42.8,None),(50.4,PNK),(60.4,None)):bloom(x,1.6,0,5,1.05,m)
+        jars(10.6,2.3,1.4,4);jars(29.0,2.4,1.5,4);jars(39.8,2.4,1.5,3);pot(5.4,1.6,0,.9,TEA);pot(27.2,1.5,0,1);sack(11.2,1.5,0,.9,VIO);sack(40.0,1.6,0,.9,OCH);barrel(9.6,1.9,0,1);barrel(50.4,1.8,0,1);snail(19.6,2.6,0,.9)
+        for x in(2.6,16.0,31.8,46.6,56.8):fungi(x,1.0,.02,6,1.1)
     if RM=='s2':
         for x,h,r,i in((1.0,5.2,1.6,3),(11.4,2.6,1.1,0),(22.4,4.8,1.8,2),(33.6,5.4,1.7,4),(41.0,6.8,1.9,1),(52.0,4.8,1.6,0)):shroom(x,3.5,-8 if 38<x<42 else 0,h+(8 if 38<x<42 else 0),r,CAPS[i],U(-.4,.4))
         for x,s,c in((2.6,1.0,(.80,.16,.09)),(6.2,.9,(.75,.45,.08)),(10.6,1.05,(.10,.42,.50)),(17.6,.95,(.42,.14,.60)),(44.0,.9,(.10,.42,.50))):vat(x,1.9,0,s,c)
@@ -225,3 +247,74 @@ def moremid2():
     for i in range(n):x=-1+i*5.2+U(-1,1);h=U(5.6,10.5);r=U(1.3,2.5);y=9.4+U(-.8,.8);shroom(x,y,-7,h,r,CAPS[(i*2+ord(RM[1]))%5],U(-.8,.8),True,True,.8);(hut(x-.2,y-.3,h-7+r*.45,.8,1) if i%3==0 else 0)
     for i in range(int(w/4)):x=U(-2,w+2);z=U(-1,6.5);y=8.4;rope((x,y,z+5),(x,y,z),.02,0,IR);ball(AMB if i%4==0 else CRM,.20,(x,y,z),(1,1,1.3),j=.1,sub=3)
     for i in range(3):a=2+i*w/3;rope((a,8.8,4.4),(a+w/4,8.8,4.4),.05,1.45,CL);[cloth([RUS,OCH,TEA,VIO][(i+k)%4],a+w/4*(k+.7)/7,8.8,4.4-1.4*math.sin((k+.7)/7*3.14),1.0,1.5) for k in range(6)]
+
+# ---------- 解谜用的 ----------
+def bel():
+    """挂着的钟，原点在挂点"""
+    tube(IR,[(0,0,.0),(0,0,-.40)],.035);add(ring(.10,.03),IR,(0,0,-.42),(math.pi/2,0,0));B=soft(mat((.46,.29,.09),.32,b=.35,sc=8))
+    lathe(B,[(.62,-1.72),(.66,-1.66),(.58,-1.52),(.47,-1.20),(.42,-.90),(.36,-.70),(.20,-.54),(0,-.50)],(0,0,0),n=48)
+    for r,z in((.60,-1.56),(.485,-1.24),(.41,-.84)):add(ring(r,.022),B,(0,0,z))
+    for i in range(10):a=i/10*6.28;ball(B,.05,(math.cos(a)*.455,math.sin(a)*.455,-1.02),sub=2)
+    ball(IR,.13,(0,-.05,-1.76),(1,1,1.1),sub=3);tube(IR,[(0,0,-1.3),(0,-.03,-1.72)],.04)
+def drape():
+    """盖着画的布，原点在顶上那根杆"""
+    tube(WD,[(-1.95,0,.02),(1.95,0,.02)],.065);cloth(RUS,0,-.06,.0,3.6,2.9,.12,7,1.2);[ball(WD,.10,(q,0,.02),sub=3) for q in(-1.98,1.98)]
+    for q in(-1.2,0,1.2):add(ring(.09,.025),IR,(q,0,.03),(0,math.pi/2,0))
+def _bud(op):
+    """花墙：藤条编成一道帘子。关着是一串闭着的苞，开了往两边、往上收，花全张开。底子是白的，颜色在游戏里染"""
+    W=soft(mat((.62,.60,.58),.6,b=.3,sc=14));random.seed(5);V_=soft(mat((.10,.12,.09),.9,b=.8,sc=9));GW=emi((.8,.8,.8),.55)
+    for i in range(9):
+        x=-.55+i*.1375
+        if op:s_=-1 if i<4.5 else 1;P_=[(x*.4+s_*.75,.15,4.3),(s_*(.80+.05*(i%3)),.1,2.6),(s_*(.86+.08*(i%4)),-.05,1.0),(s_*(.80+.1*(i%3)),0,-.05)]
+        else:P_=[(x,.15,4.3),(x+U(-.12,.12),-.02,2.9),(x+U(-.16,.16),.08*(-1)**i,1.4),(x+U(-.08,.08),0,-.05)]
+        tube(V_,P_,.045)
+        for k in range(5):
+            f=.10+k*.19+U(-.04,.04);j=min(2,int(f*3));t=f*3-j;p=Vector(P_[j]).lerp(Vector(P_[j+1]),t)+Vector((0,-.10,0));r=U(.10,.15)*(1.35 if op else 1)
+            if op:
+                n=6
+                for q in range(n):a=q/n*6.28+k;ball(W,r*.62,(p.x+math.cos(a)*r*.75,p.y-.02,p.z+math.sin(a)*r*.75),(1.15,.35,.62),(0,-a,0),sub=3)
+                ball(GW,r*.32,(p.x,p.y-.08,p.z),sub=3)
+            else:
+                ball(W,r,tuple(p),(.72,.72,1.25),(U(-.3,.3),U(-.5,.5),0),sub=3)
+                for q in(-1,1):ball(V_,r*.62,(p.x+q*r*.45,p.y+.02,p.z+r*.9),(.5,.6,1.1),(0,q*.5,0),sub=2)
+            if i%2:ball(V_,.13,(p.x+U(-.12,.12),p.y+.05,p.z+U(-.2,.2)),(1.3,.4,.6),(0,U(-.8,.8),0),sub=2)
+def budc():_bud(False)
+def budo():_bud(True)
+def recipe(x,y,z,a,b,c):
+    """晾布架当配方看：上面两块小的，滴下来，下面一块大的"""
+    for q in(-1.15,1.15):tube(WD,[(x+q,y+.1,z),(x+q*.92,y,z+4.0)],.06)
+    tube(WD,[(x-1.25,y,z+3.9),(x+1.25,y,z+3.9)],.05);tube(WD,[(x-1.2,y,z+1.95),(x+1.2,y,z+1.95)],.05)
+    for q,m in((-.58,a),(.58,b)):cloth(m,x+q,y-.06,z+3.9,.82,1.15,.10,3,1.0);[ball(m,.045,(x+q*(1-.35*k),y-.06,z+2.66-.17*k),(1,1,1.5),sub=2) for k in range(3)]
+    cloth(c,x,y-.06,z+1.95,1.75,1.55,.10,5,2.0)
+def far2(k):
+    """菌林的远景，一层比一层远"""
+    random.seed(40+k);n=[13,20,30][k];S_=[1.5,.95,.58][k]
+    for i in range(n):
+        x=-1+i*32/n+U(-.7,.7);h=S_*U(3.2,8.2)+[0,2.2,4.0][k];r=S_*U(.9,2.1);shroom(x,U(0,2),0,h,r,random.choice(CAPS+[CAP,CAP2]),U(-.5,.5)*S_,True,True,.8)
+        for q in range(random.choice([1,2,3])):hx,hs=x+U(-.55,.55)*r,S_*U(.32,.5);hut(hx,-.4,h+r*.40,hs,1)
+        for q in range(4):ball(AMB,.035+.03*S_,(x+U(-.12,.12)*r,-.5,U(1,h-.6)),sub=2)
+    for i in range(int(n*.6)):hang(U(-1,31),2,17+U(-.5,2),S_*U(3,7),.4*S_,9,1)
+    for i in range(int(n*.5)):a=U(0,28);z=U(4,11);rope((a,0,z),(a+U(2,5),0,z+U(-1,1)),.025*S_,U(.5,1.4),CL)
+
+# ---------- 调色 ---------- 用户 12-27：颜色廉价、光影没质感 → 全压成旧布和矿石，一间一个主色
+import colorsys
+def tone(m,sat=.5,val=.8,to=None,k=.0):
+    """饱和度、明度往下压，再往主色靠一点"""
+    def f(c):
+        h,s_,v=colorsys.rgb_to_hsv(*c);c=colorsys.hsv_to_rgb(h,s_*sat,v*val)
+        if to:l=sum(c)/3/(sum(to)/3);c=[a*(1-k)+b*l*k for a,b in zip(c,to)]
+        return (*c,1)
+    for n in m.node_tree.nodes:
+        if n.type=='VALTORGB':
+            for e in n.color_ramp.elements:e.color=f(e.color[:3])
+        if n.type=='BSDF_PRINCIPLED':
+            i=n.inputs['Base Color']
+            if not i.is_linked:i.default_value=f(i.default_value[:3])
+MAIN={'r1':(.40,.44,.46),'r2':(.30,.42,.42),'k1':(.46,.42,.36),'r3':(.38,.42,.34),'r4':(.40,.40,.50),'r5':(.52,.46,.36),'s1':(.34,.42,.44),'k2':(.46,.42,.42),'s2':(.46,.38,.34),'s3':(.32,.42,.46),'s4':(.40,.40,.44)}
+def grade():
+    M=MAIN.get(RM)
+    if not M:M=(.40,.42,.44)
+    for m in(OCH,TEA,RUS,VIO,GRN,CRM):tone(m,.52,.74,M,.34)
+    for m in CAPS:tone(m,.42,.62,M,.42)
+    tone(BRS,.72,.62);tone(CLY,.7,.8);tone(PLA,.8,.80);tone(TBL,.62,.62);tone(GR2,.55,.62);tone(ORG,.66,.66)
+    if RM=='k2':tone(RUS,1.55,.95);tone(OCH,1.5,1.0);tone(VIO,1.6,1.05)

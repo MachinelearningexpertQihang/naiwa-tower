@@ -2,7 +2,7 @@
 const G=(()=>{
 const T=THREE,PI=Math.PI,P=8*PI/180,sP=Math.sin(P),cP=Math.cos(P),VH=7.8;
 const mx=(a,b,t)=>a+(b-a)*t;let R,S,cam,W=1,H=1,root,noiseT,layers=[],AP='a/';
-const U={L0:{value:new T.Vector3(0,1,1)},C0:{value:new T.Color(1,.56,.24)},I0:{value:1},L1:{value:new T.Vector3(0,0,-99)},C1:{value:new T.Color(.8,.85,.55)},I1:{value:0},t:{value:0},N:{value:null},fog:{value:new T.Color(.105,.165,.205)},amb:{value:1},low:{value:-1},sat:{value:1}};
+const U={L0:{value:new T.Vector3(0,1,1)},C0:{value:new T.Color(1,.56,.24)},I0:{value:1},L1:{value:new T.Vector3(0,0,-99)},C1:{value:new T.Color(.8,.85,.55)},I1:{value:0},t:{value:0},N:{value:null},fog:{value:new T.Color(.105,.165,.205)},amb:{value:1},low:{value:-1},sat:{value:1},sun:{value:new T.Vector3(.18,.62,1)},sunc:{value:new T.Color(.42,.52,.56)}};
 const cs=(x,y,z,o)=>(o||new T.Vector3()).set(x,y*sP+z*cP,-y*cP+z*sP);   // 世界 → 屏幕朝向的坐标
 const V=z=>z*cP;
 const LIT=`uniform vec3 L0,C0,L1,C1;uniform float I0,I1,sat;
@@ -11,9 +11,9 @@ vec3 lamp(vec3 p,vec3 n,vec3 a){vec3 d=L0-p;float r=length(d);float k=max(0.,dot
 vec3 tone(vec3 c){c=mix(vec3(dot(c,vec3(.34,.50,.16))),c,sat);return c/(1.+max(0.,max(c.r,max(c.g,c.b))-.75)*.8);}`;
 const VS=`varying vec2 u;varying vec2 w;void main(){u=uv;vec4 q=modelMatrix*vec4(position,1.);w=q.xy;gl_Position=projectionMatrix*viewMatrix*q;}`;
 function lmat(b,a,n,o){
- return new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:Object.assign({tb:{value:b},ta:{value:a},tn:{value:n},ref:{value:o.ref||0},dk:{value:o.dk==null?1:o.dk},fa:{value:o.fa||0},fb:{value:o.fb||0},off:{value:new T.Vector2()},rot:{value:0},sq:{value:o.sq||1},clip:{value:new T.Vector2(-9,9)},al:{value:1},br:{value:o.br||1},eye:{value:new T.Vector4(0,0,0,0)}},U),
- defines:{ISEYE:o.eye?'true':'false'},vertexShader:VS,fragmentShader:`uniform sampler2D tb,ta,tn,N;uniform float ref,dk,fa,fb,t,amb,low,rot,sq,al,br;uniform vec2 off,clip;uniform vec3 fog;uniform vec4 eye;varying vec2 u,w;${LIT}
- void main(){if(u.y<clip.x||u.y>clip.y)discard;vec4 b=texture2D(tb,u);if(b.a<.004)discard;float lid=1.;if(eye.w>-.5&&ISEYE){vec2 e=(u-.5)*2.2;float k=sqrt(max(0.,1.-e.x*e.x*.86));float up=eye.w*1.12*k-e.y,dn=e.y+eye.w*.98*k;float m=min(up,dn);if(m<0.||eye.w<.03)discard;b.a*=smoothstep(0.,.035,m);lid=smoothstep(.0,.42,up)*.75+.25;vec2 q=(e-eye.xy)*vec2(1.42,1.);float r=length(q);float ir=smoothstep(eye.z*1.9,eye.z*1.25,r);b.rgb=mix(b.rgb,vec3(.33,.27,.13),ir*.55);b.rgb*=mix(1.,.015,smoothstep(eye.z*1.04,eye.z*.94,r));b.rgb+=.75*smoothstep(.10,.05,length(e-eye.xy-vec2(-.13,.17)))+0.;}vec3 a=texture2D(ta,u).rgb,n=texture2D(tn,u).rgb;float y=n.z*12.-3.+ref;vec3 k;k.xy=n.xy*2.-1.;
+ return new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:Object.assign({tb:{value:b},ta:{value:a},tn:{value:n},ref:{value:o.ref||0},dk:{value:o.dk==null?1:o.dk},fa:{value:o.fa||0},fb:{value:o.fb||0},off:{value:new T.Vector2()},rot:{value:0},sq:{value:o.sq||1},clip:{value:new T.Vector2(-9,9)},al:{value:1},tint:{value:new T.Vector3(...(o.tint||[1,1,1]))},br:{value:o.br||1},eye:{value:new T.Vector4(0,0,0,0)}},U),
+ defines:{ISEYE:o.eye?'true':'false'},vertexShader:VS,fragmentShader:`uniform sampler2D tb,ta,tn,N;uniform float ref,dk,fa,fb,t,amb,low,rot,sq,al,br;uniform vec2 off,clip;uniform vec3 fog,tint;uniform vec4 eye;varying vec2 u,w;${LIT}
+ void main(){if(u.y<clip.x||u.y>clip.y)discard;vec4 b=texture2D(tb,u);if(b.a<.004)discard;float lid=1.;if(eye.w>-.5&&ISEYE){vec2 e=(u-.5)*2.2;float k=sqrt(max(0.,1.-e.x*e.x*.86));float up=eye.w*1.12*k-e.y,dn=e.y+eye.w*.98*k;float m=min(up,dn);if(m<0.||eye.w<.03)discard;b.a*=smoothstep(0.,.035,m);lid=smoothstep(.0,.42,up)*.75+.25;vec2 q=(e-eye.xy)*vec2(1.42,1.);float r=length(q);float ir=smoothstep(eye.z*1.9,eye.z*1.25,r);b.rgb=mix(b.rgb,vec3(.33,.27,.13),ir*.55);b.rgb*=mix(1.,.015,smoothstep(eye.z*1.04,eye.z*.94,r));b.rgb+=.75*smoothstep(.10,.05,length(e-eye.xy-vec2(-.13,.17)))+0.;}b.rgb*=tint;vec3 a=texture2D(ta,u).rgb*min(tint,1.2),n=texture2D(tn,u).rgb;float y=n.z*12.-3.+ref;vec3 k;k.xy=n.xy*2.-1.;
  float c=cos(rot),s=sin(rot);k.xy=mat2(c,s,-s,c)*k.xy;k.z=sqrt(max(.05,1.-dot(k.xy,k.xy)));
  vec2 q=w;float z=(q.y-y*${sP.toFixed(5)})/${cP.toFixed(5)};vec3 p=vec3(q,(-y*${cP.toFixed(5)}+z*${sP.toFixed(5)})*sq);
  vec3 col=b.rgb*amb*br;col+=lamp(p,k,a*a)*(1.-col*.4)*dk;col*=lid;
@@ -35,12 +35,12 @@ function clear(){for(const g of room){S.remove(g);g.traverse&&g.traverse(o=>{if(
 async function layer(n,x,v,w,h,f,ord,o){const tx=await tri(n),m=new T.Mesh(quad,lmat(...tx,o));m.scale.set(w,h,1);m.renderOrder=ord;S.add(m);const l={m,tx,x:x+w/2,y:v+h/2,f,ax:o.ax||0,ay:o.ay||0};layers.push(l);return l}
 async function flat(n,x,v,w,h,f,ord,o){const t=tex(await load(n)),m=new T.Mesh(quad,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{tb:{value:t},k:{value:o.k||1},al:{value:o.al||1}},vertexShader:VS,fragmentShader:`uniform sampler2D tb;uniform float k,al;varying vec2 u;void main(){vec4 c=texture2D(tb,u);gl_FragColor=vec4(c.rgb*k,c.a*al);}`}));m.scale.set(w,h,1);m.renderOrder=ord;S.add(m);const l={m,tx:[t],x:x+w/2,y:v+h/2,f,ax:o.ax||0,ay:o.ay||0};layers.push(l);return l}
 // 满屏的：天、雾、收尾
-function full(ord,fs,un={},add){const m=new T.Mesh(quad,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,uniforms:Object.assign({asp:{value:2},cx:{value:new T.Vector2()}},un,U),vertexShader:VS,fragmentShader:`uniform sampler2D N;uniform float t,asp,low,amb,sat;uniform vec3 fog;uniform vec2 cx;varying vec2 u,w;vec3 sg(vec3 c){return mix(vec3(dot(c,vec3(.34,.50,.16))),c,sat);}`+fs}));m.renderOrder=ord;S.add(m);m.frustumCulled=false;fulls.push(m);return m}
+function full(ord,fs,un={},add){const m=new T.Mesh(quad,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,uniforms:Object.assign({asp:{value:2},cx:{value:new T.Vector2()}},un,U),vertexShader:VS,fragmentShader:`uniform sampler2D N;uniform float t,asp,low,amb,sat;uniform vec3 fog,sun,sunc;float gl_(vec2 q,float r){vec2 d=(q-sun.xy)*vec2(asp,1.);return exp(-dot(d,d)/(r*r))*sun.z;}float ray(vec2 q){vec2 d=(q-sun.xy-vec2(.10,.42))*vec2(asp,1.);float a=atan(d.x,-d.y);float s=texture2D(N,vec2(a*.62+.13+t*.0016,.37)).r*.62+texture2D(N,vec2(a*1.9-t*.003,.81)).r*.38;s=smoothstep(.47,.72,s);return s*smoothstep(1.9,.15,length(d))*smoothstep(1.25,.2,abs(a))*sun.z;}uniform vec2 cx;varying vec2 u,w;vec3 sg(vec3 c){return mix(vec3(dot(c,vec3(.34,.50,.16))),c,sat);}`+fs}));m.renderOrder=ord;S.add(m);m.frustumCulled=false;fulls.push(m);return m}
 const fulls=[];let sky,fogA,fogB,post,fadeV=1;
 // 主角和触手的材质
-function skin(c,o={}){return new T.ShaderMaterial({side:o.ds?T.DoubleSide:T.FrontSide,transparent:true,uniforms:Object.assign({c:{value:new T.Color(...c)},sc:{value:o.sc||6},nb:{value:o.nb==null?.5:o.nb},em:{value:o.em||0},sway:o.sway||{value:new T.Vector2()},shade:o.shade||{value:1},fa:{value:o.fa||0}},U),
- defines:{KIND:o.kind||0},vertexShader:`attribute float occ;varying float oc;varying vec3 n,p,o;uniform vec2 sway;void main(){oc=occ;o=position;vec3 q=position;n=normalize(mat3(modelMatrix)*normal);vec4 m=modelMatrix*vec4(q,1.);p=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}`,
- fragmentShader:`uniform sampler2D N;uniform vec3 c,fog;uniform float sc,nb,em,amb,shade,fa;varying vec3 n,p,o;varying float oc;${LIT}
+function skin(c,o={}){return new T.ShaderMaterial({side:o.ds?T.DoubleSide:T.FrontSide,transparent:true,uniforms:Object.assign({c:{value:new T.Color(...c)},sc:{value:o.sc||6},nb:{value:o.nb==null?.5:o.nb},em:{value:o.em||0},sway:o.sway||{value:new T.Vector2()},shade:o.shade||{value:1},face:o.face||{value:new T.Vector4(1,0,0,0)},fa:{value:o.fa||0}},U),
+ extensions:{derivatives:true},defines:{KIND:o.kind||0},vertexShader:`attribute float occ;varying float oc;varying vec3 n,p,o;uniform vec2 sway;void main(){oc=occ;o=position;vec3 q=position;n=normalize(mat3(modelMatrix)*normal);vec4 m=modelMatrix*vec4(q,1.);p=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}`,
+ fragmentShader:`uniform sampler2D N;uniform vec3 c,fog;uniform float sc,nb,em,amb,shade,fa;uniform vec4 face;varying vec3 n,p,o;varying float oc;${LIT}
  float h(vec3 q){return texture2D(N,q.xy*sc*.11+q.z*.13).r*.6+texture2D(N,q.zx*sc*.17+.3).r*.4;}
  void main(){vec3 k=normalize(n);float a=h(o),b=h(o+vec3(.02,0.,.0)),d=h(o+vec3(0.,.0,.02));k=normalize(k+nb*vec3(a-b,a-d,0.)*1.6);vec3 al=c*(.78+.44*a)*(1.-.62*oc);
  #if KIND==1
@@ -51,9 +51,20 @@ function skin(c,o={}){return new T.ShaderMaterial({side:o.ds?T.DoubleSide:T.Fron
  #if KIND==2
  al*=1.+.045*sin((o.x+o.y)*190.)*sin(o.z*210.);
  #endif
+ #if KIND==4
+ vec3 fd=normalize(o);float fx=atan(fd.x,-fd.y),fz=asin(clamp(fd.z,-1.,1.));float ax=abs(fx);
+ al=mix(al,vec3(1.,.80,.42),.55*smoothstep(.75,.0,length(vec2(fx*.8,fz+.42))));
+ al=mix(al,vec3(1.,.40,.26),.50*smoothstep(.27,.05,length(vec2((ax-.70)*.85,(fz+.27)*1.25))));
+ #endif
  float up=k.y*.5+.5;vec3 col=al*(vec3(.13,.20,.25)*(.35+1.1*up)+vec3(.20,.31,.37)*pow(up,3.))*1.25*amb;vec3 lm=lamp(p,k,al)*.62;col+=mix(lm,vec3(dot(lm,vec3(.4,.45,.15))),.26);
- #if KIND==3
- col=mix(col,vec3(dot(col,vec3(.4,.45,.15)))*vec3(1.22,1.0,.52),.55*smoothstep(.55,.0,dot(lm,vec3(.5))));
+ #if KIND>=3
+ {/* 皮肤：按亮度走一条暖黄的坡，暗处是蜜色，不发绿也不发灰；明暗交界放软 */
+ float L=dot(lm,vec3(.45,.45,.10))/max(.05,dot(al,vec3(.45,.45,.10)));L=L/(1.+L*.55);float A=(.40+.34*up)*amb;float v=A+L*1.05;vec3 hue=mix(vec3(.80,.56,.27),vec3(1.,.90,.64),smoothstep(.25,1.15,v));vec3 b0=al/max(al.r,.05);col=al*mix(vec3(1.),hue*1.12,.8)*v*1.02;col=mix(col,vec3(dot(col,vec3(.4,.45,.15)))*vec3(1.05,1.,.92),.10);}
+ #endif
+ #if KIND==4
+ {float bl=face.x,fe=face.y;vec2 e=vec2((ax-.40)/(.148+.02*fe),(fz-.01)/((.196+.035*fe)*max(bl,.09)));float r=length(e),w=fwidth(r)+.02;float ink=smoothstep(1.+w,1.-w,r);col=mix(col,vec3(.030,.020,.018)*(1.+1.6*L0.z*0.),ink);
+ if(bl>.5){vec2 h=vec2((fx-sign(fx)*.40)+.045,fz-.085);col+=vec3(.95,.92,.85)*smoothstep(.052,.030,length(h*vec2(1.,.9)))*ink;vec2 h2=vec2((fx-sign(fx)*.40)-.055,fz+.085);col+=vec3(.45,.36,.26)*smoothstep(.034,.014,length(h2))*ink;}
+ /* 嘴：平时一道小小的笑，喊的时候张圆 */float mo=face.z;float mx_=fx/.115;float my=fz+.235-.030*mx_*mx_;float ln=smoothstep(.017,.008,abs(my))*smoothstep(1.06,.92,abs(mx_));col=mix(col,vec3(.16,.055,.03),ln*(1.-mo)*.95);if(mo>.02){float q=length(vec2(fx/.105,(fz+.255)/(.13*mo)));col=mix(col,mix(vec3(.10,.02,.02),vec3(.55,.16,.12),smoothstep(-.29,-.36,fz)),smoothstep(1.06,.94,q));}}
  #endif
  float rim=pow(1.-clamp(k.z,0.,1.),3.);col+=vec3(.16,.25,.30)*rim*up*amb*(.3+al);col+=c*em;gl_FragColor=vec4(tone(mix(col*shade,fog*1.1,fa)),1.);}`})}
 function init(cv){
@@ -63,9 +74,11 @@ function init(cv){
  let mi=9,ma=0;f.forEach(v=>{mi=Math.min(mi,v);ma=Math.max(ma,v)});f.forEach((v,i)=>{const q=(v-mi)/(ma-mi)*255;d[i*4]=d[i*4+1]=d[i*4+2]=q;d[i*4+3]=255});
  noiseT=new T.DataTexture(d,n,n,T.RGBAFormat);noiseT.wrapS=noiseT.wrapT=T.RepeatWrapping;noiseT.magFilter=T.LinearFilter;noiseT.minFilter=T.LinearFilter;noiseT.needsUpdate=true;U.N.value=noiseT;
  root=new T.Group();root.rotation.x=-(PI/2-P);S.add(root);
- sky=full(0,`void main(){float y=u.y,m=texture2D(N,w*vec2(.012,.02)+cx*.01+t*.003).r;vec3 c=mix(vec3(.045,.075,.10),vec3(.17,.255,.30),smoothstep(-.1,1.05,y+.25*(m-.5)));gl_FragColor=vec4(sg(c*amb),1.);}`);
- // 中间的雾，带斜着下来的光柱
- fogA=full(30,`uniform float k;void main(){float m=texture2D(N,(w+cx*.5)*vec2(.018,.045)+vec2(t*.010,0.)).r,m2=texture2D(N,(w+cx*.5)*vec2(.045,.08)-vec2(t*.016,t*.003)).r;float x=w.x+cx.x*.35+w.y*.32;float s=texture2D(N,vec2(x*.035,.31)).r*.65+texture2D(N,vec2(x*.09+t*.002,.77)).r*.35;s=smoothstep(.50,.80,s)*smoothstep(.0,.75,u.y);float a=(.10+.42*smoothstep(.75,.0,u.y)*m2+.18*m)*k;vec3 c=fog*(1.0+.25*m)*amb;c+=vec3(.36,.50,.55)*s*.55*amb;gl_FragColor=vec4(sg(c),clamp(a+s*.30*k,0.,.92));}`,{k:{value:1}});
+ sky=full(0,`void main(){vec2 q=u-.5;float m=texture2D(N,w*vec2(.012,.02)+cx*.01+t*.003).r;vec3 c=mix(fog*.35,fog*1.25,smoothstep(-.1,1.05,u.y+.25*(m-.5)));c+=sunc*gl_(q,.55)*.8;gl_FragColor=vec4(sg(c*amb),1.);}`);
+ // 中间的雾：光源那一片发亮，前面的东西就成了剪影；光柱从光源散开
+ fogA=full(30,`uniform float k;void main(){vec2 q=u-.5;vec2 W=w+cx*.5;float m=texture2D(N,W*vec2(.018,.045)+vec2(t*.010,0.)).r,m2=texture2D(N,W*vec2(.045,.08)-vec2(t*.016,t*.003)).r;float g=gl_(q,.62),r=ray(q);float a=(.12+.42*smoothstep(.75,.0,u.y)*m2+.18*m)*k;vec3 c=fog*(.95+.30*m)*amb;c=mix(c,sunc*(.85+.4*m)*amb,clamp(g*.85+r*.45,0.,1.));a=clamp(a+g*.34*k+r*.30*k*(.55+.8*m2),0.,.93);gl_FragColor=vec4(sg(c),a);}`,{k:{value:1}});
+ // 前面还有很淡的一层光柱，扫过主角
+ full(64,`void main(){vec2 q=u-.5;float r=ray(q*1.02+vec2(.03,0.));float m=texture2D(N,w*vec2(.05,.09)+vec2(t*.014,-t*.006)).r;gl_FragColor=vec4(sg(sunc*r*(.10+.22*m)*amb),1.);}`,{},true);
  // 脚前贴地的雾
  fogB=full(80,`uniform float k;void main(){float m=texture2D(N,w*vec2(.05,.10)+vec2(t*.018,0.)).r,m2=texture2D(N,w*vec2(.021,.05)-vec2(t*.011,0.)).r;float a=smoothstep(.55,-.05,u.y)*(.15+.75*m*m2*1.7)*k;gl_FragColor=vec4(sg(fog*(.62+.4*m)*amb),a);}`,{k:{value:.8}});
  post=full(100,`uniform float fade,dan;float r(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}void main(){vec2 q=u-.5;float v=dot(q*vec2(1.0,1.12),q*vec2(1.,1.12));float g=r(floor(gl_FragCoord.xy*.7)+floor(t*14.))-.5;float a=smoothstep(.09,.52,v)*.82;a=max(a,dan*smoothstep(.02,.26,v));vec3 c=vec3(.008,.014,.018)+g*.05;a=clamp(a+abs(g)*.055,0.,1.);gl_FragColor=vec4(c*(1.-fade),mix(a,1.,fade));}`,{fade:{value:1},dan:{value:0}});
@@ -82,7 +95,7 @@ function tube(n,seg,mat,ord){const g=new T.BufferGeometry(),pos=new Float32Array
  m.upd=(rad,fl=1)=>{for(let i=0;i<n;i++){const p=m.pts[i];a.subVectors(m.pts[Math.min(n-1,i+1)],m.pts[Math.max(0,i-1)]).normalize();b.set(0,1,.001);if(Math.abs(a.y)>.95)b.set(1,0,0);b.cross(a).normalize();c.crossVectors(a,b);const r=rad(i/(n-1));for(let j=0;j<seg;j++){const t=j/seg*PI*2;q.copy(b).multiplyScalar(Math.cos(t)).addScaledVector(c,Math.sin(t)*fl);const k=(i*seg+j)*3;if(fl<1){const X=b.x*Math.cos(t)*fl+c.x*Math.sin(t),Y=b.y*Math.cos(t)*fl+c.y*Math.sin(t),Z=b.z*Math.cos(t)*fl+c.z*Math.sin(t);nor[k]=X;nor[k+1]=Y;nor[k+2]=Z}else{nor[k]=q.x;nor[k+1]=q.y;nor[k+2]=q.z}pos[k]=p.x+q.x*r;pos[k+1]=p.y+q.y*r;pos[k+2]=p.z+q.z*r}}g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true};return m}
 // 小奶蛙：跟概念图同一套尺寸
 function frog(){
- const g=new T.Group(),bd=new T.Group(),hd=new T.Group(),sh={value:1},ord=50;root.add(g);{const z=new T.Mesh(quad,new T.MeshBasicMaterial({transparent:true,opacity:0,depthTest:false,depthWrite:false}));z.scale.setScalar(.001);z.renderOrder=49.9;z.frustumCulled=false;z.onBeforeRender=clr;g.add(z)}g.add(bd);bd.add(hd);const k=(c,o)=>skin(c,Object.assign({shade:sh},o)),CL=k([.50,.485,.44],{sc:30,nb:.9,ds:1}),SK=k([.92,.66,.17],{nb:.12,kind:3}),SC=k([.62,.12,.085],{sc:24,nb:.6}),BK=k([.012,.012,.012],{nb:0}),IR=k([.13,.11,.10],{nb:.2}),GL=k([1,.74,.36],{em:1.5,nb:0});
+ const g=new T.Group(),bd=new T.Group(),hd=new T.Group(),sh={value:1},ord=50;root.add(g);{const z=new T.Mesh(quad,new T.MeshBasicMaterial({transparent:true,opacity:0,depthTest:false,depthWrite:false}));z.scale.setScalar(.001);z.renderOrder=49.9;z.frustumCulled=false;z.onBeforeRender=clr;g.add(z)}g.add(bd);bd.add(hd);hd.scale.setScalar(1.13);hd.position.z=-.115;const k=(c,o)=>skin(c,Object.assign({shade:sh},o)),CL=k([.50,.485,.44],{sc:30,nb:.9,ds:1}),SK=k([.92,.66,.17],{nb:.12,kind:3}),SC=k([.62,.12,.085],{sc:24,nb:.6}),BK=k([.012,.012,.012],{nb:0}),IR=k([.13,.11,.10],{nb:.2}),GL=k([1,.74,.36],{em:1.5,nb:0});
  const ball=(par,m,r,p,s=[1,1,1],q=28)=>{const o=new T.Mesh(new T.SphereGeometry(r,q,q*.72|0),m);o.position.set(...p);o.scale.set(...s);o.renderOrder=ord;par.add(o);return o};
  const put=(par,geo,m,p,r)=>{const o=new T.Mesh(geo,m);p&&o.position.set(...p);r&&o.rotation.set(...r);o.renderOrder=ord;par.add(o);return o};
  // 改顶点：f(x,y,z) → [x,y,z,凹多深]
@@ -95,7 +108,9 @@ function frog(){
  const HD=k([.50,.485,.44],{sc:26,nb:.8,ds:1,kind:2});
  {const g2=bend(new T.SphereGeometry(.335,56,40),(x,y,z)=>{const b=Math.max(0,y/.335),u=z/.335,t=Math.atan2(x,z),w=wob(t,5,.7)*b*b;const tip=Math.pow(Math.max(0,y*.80+z*.42)/.335,7);return[x*(1.02+.03*w),y*(1+.03*w)+.075*tip,z*(1.02+.02*w)-.03*tip,Math.min(1,Math.max(0,-w)*.9+Math.max(0,-u-.45)*1.3)]});put(hd,g2,HD,[0,.03,1.08])}
  const rim=bend(new T.TorusGeometry(.287,.033,12,72),(x,y,z)=>{const t=Math.atan2(y,x),q=1+.022*Math.sin(t*6+1)+.012*Math.sin(t*13);return[x*q,y*q,z+.008*Math.sin(t*5),.15+.25*Math.max(0,Math.sin(t*9))]});put(hd,rim,HD,[0,-.137,1.063],[PI/2,0,0]);
- ball(hd,SK,.285,[0,-.141,1.06],[1,1,.98],36);const ey=[-1,1].map(s=>ball(hd,BK,.048,[.399*Math.sin(s*.262),-.399*Math.cos(.262),1.12],[.85,.8,1.1]));const mouth=ball(hd,BK,.05,[0,-.418,.985],[1,.35,.01]);
+ // 脸：鼓腮、下巴收圆，嵌进帽兜里
+ const FU={value:new T.Vector4(1,0,0,0)},FM=k([.98,.75,.28],{nb:.05,kind:4,face:FU});
+ put(hd,bend(new T.SphereGeometry(.285,64,48),(x,y,z)=>{const u=z/.285,f=Math.max(0,-y/.285),ck=Math.exp(-Math.pow((u+.38)/.36,2))*Math.min(1,Math.abs(x)/.16)*f;return[x*(1.045+.075*ck),y*(.90+.05*ck),z*(u<0?.90:.96)]}),FM,[0,-.128,1.052]);
  // 围巾：贴着脖子绕两圈，后面打一个结，两条尾巴从结里长出来
  const SW=k([.62,.12,.085],{sc:24,nb:.55,kind:2,ds:1}),wrap=(R0,r,z,tx,ty,ph)=>put(bd,bend(new T.TorusGeometry(R0,r,14,80),(x,y,zz)=>{const t=Math.atan2(y,x),d=Math.hypot(x,y)-R0,w=wob(t,7,ph),c=Math.atan2(zz,d);const fo=Math.sin(c*4+t*2+ph)*.10;const rr=r*(1+.13*w+fo);return[(R0+Math.cos(c)*rr*.92)*Math.cos(t),(R0+Math.cos(c)*rr*.92)*Math.sin(t),Math.sin(c)*rr*1.08,Math.min(1,Math.max(0,-w)*.45+Math.max(0,-fo*7)*.7+Math.max(0,-Math.cos(c))*.6)]}),SW,[0,-.005,z],[tx,ty,0]);
  wrap(.222,.070,.800,.10,.05,.4);wrap(.232,.066,.868,-.10,-.07,2.1);
@@ -106,14 +121,14 @@ function frog(){
  const lan=new T.Group();lan.position.set(0,-.31,.09);arm.add(lan);const cyl=(r1,r2,h,z,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,16),m);o.rotation.x=PI/2;o.position.z=z;o.renderOrder=ord;lan.add(o)};cyl(.012,.012,.10,-.05,IR);cyl(.03,.09,.05,-.12,IR);ball(lan,GL,.066,[0,0,-.23],[1,1,1.3]);cyl(.092,.092,.026,-.342,IR);cyl(.078,.078,.02,-.362,IR);cyl(.095,.095,.012,-.146,IR);cyl(.022,.045,.045,-.088,IR);put(lan,new T.TorusGeometry(.034,.0085,8,24),IR,[0,0,-.030],[PI/2,0,0]);for(let i=0;i<4;i++){const o=new T.Mesh(new T.CylinderGeometry(.008,.008,.21,6),IR);o.rotation.x=PI/2;o.position.set(.08*Math.cos(i*1.57+.78),.08*Math.sin(i*1.57+.78),-.235);o.renderOrder=ord;lan.add(o)}
  const tails=[[11,.128,0],[7,.105,1]].map(([n,L,i])=>{const m=tube((n-1)*4+1,14,k([.62,.12,.085],{sc:24,nb:.45,kind:2,ds:1}),ord);root.add(m);m.onBeforeRender=()=>{};m.L=L;m.i=i;m.sp=Array.from({length:n},()=>new T.Vector3());m.old=m.sp.map(p=>p.clone());return m});let first=1,yaw=.9;const KP=new T.Vector3(),KQ=new T.Vector3(),RI=new T.Matrix4();const LW=new T.Vector3();
  const gl=glow(1.5,[1,.55,.2],.42,62),gs=glow(.34,[1,.8,.5],.8,63);
- return{g,sh,LW,mouth,gl,gs,tails,set vis(v){g.visible=v;tails.forEach(m=>m.visible=v);gl.visible=gs.visible=v},snap(){first=1},
+ return{g,sh,LW,gl,gs,tails,set vis(v){g.visible=v;tails.forEach(m=>m.visible=v);gl.visible=gs.visible=v},snap(){first=1},
  // s: x z 朝向 速度 步相 是否在空中 蹑脚 抱东西
- upd(s,dt){g.position.set(s.x,0,s.z);const ty=s.look!=null?s.look:s.dir*(s.quiet?.75:1.05);yaw+=(ty-yaw)*Math.min(1,dt*11);g.rotation.z=yaw;const v=Math.min(1,Math.abs(s.vx)/3.6),ph=s.ph;
+ upd(s,dt){g.position.set(s.x,0,s.z);const ty=s.look!=null?s.look:s.dir*(s.quiet?.62:.80);yaw+=(ty-yaw)*Math.min(1,dt*11);g.rotation.z=yaw;const v=Math.min(1,Math.abs(s.vx)/3.6),ph=s.ph;
   ft.forEach((f,i)=>{const q=ph+i*PI;f.position.y=-.06-(s.air?(i?.10:-.12):Math.cos(q)*.17*Math.min(1,v*2));f.position.z=.08+(s.air?.05:Math.max(0,Math.sin(q))*.15*Math.min(1,v*2))});
   bd.position.z=(s.air?.03:Math.abs(Math.sin(ph))*.055*v)-(s.quiet?.07:0)-(s.sq||0)*.16+Math.sin(U.t.value*1.7)*.006;bd.scale.set(1+(s.sq||0)*.14,1+(s.sq||0)*.14,1-(s.sq||0)*.16+(s.air?.03:0));bd.rotation.x=(s.air?-.05:.13*v)+(s.quiet?.10:0)+(s.push?.20:0);bd.rotation.y=Math.sin(ph)*.045*v;hd.rotation.z=s.hz||0;hd.rotation.x=(s.hx||0)-(s.quiet?.08:0);
-  const bl=(U.t.value%3.7)<.11?.12:1;ey.forEach(e=>e.scale.z=1.1*bl*(s.fear?1.35:1));mouth.scale.set(1,.35,s.mouth||.01);
+  {const q=U.t.value%4.1,b=q<.16?Math.abs(q/.08-1):1;FU.value.set(b,FU.value.y+((s.fear?1:0)-FU.value.y)*Math.min(1,dt*9),FU.value.z+((s.mouth||0)-FU.value.z)*Math.min(1,dt*14),0)}
   arm.rotation.x=(s.carry?-.1:-.05)-v*.12*Math.sin(ph)+(s.lift||0)*-1.1+(1-(s.lamp==null?1:s.lamp))*.35;lan.rotation.x=-bd.rotation.x-arm.rotation.x+Math.sin(ph*1)*.16*v;lan.rotation.y=Math.sin(U.t.value*1.3)*.05;
-  g.updateMatrixWorld(true);lan.localToWorld(LW.set(0,-.0,-.23));gl.position.set(LW.x,LW.y,0);gs.position.set(LW.x,LW.y,0);const fl=1+.05*Math.sin(U.t.value*9)+.04*Math.sin(U.t.value*23.7);U.L0.value.set(LW.x,LW.y,LW.z+.22);U.I0.value=(s.lamp==null?1:s.lamp)*fl*2.1;{const L=s.lamp==null?1:s.lamp,q=U.sat.value;gl.material.opacity=.40*fl*L;gs.material.opacity=.8*L;GL.uniforms.em.value=1.5*L;GL.uniforms.c.value.setRGB(.12+.88*L,.12+.62*L,.12+.24*L);gl.material.color.setRGB(mx(.62,1,q),mx(.62,.55,q),mx(.62,.2,q));gs.material.color.setRGB(mx(.85,1,q),mx(.85,.8,q),mx(.85,.5,q))}
+  g.updateMatrixWorld(true);lan.localToWorld(LW.set(0,-.0,-.23));gl.position.set(LW.x,LW.y,0);gs.position.set(LW.x,LW.y,0);const fl=1+.05*Math.sin(U.t.value*9)+.04*Math.sin(U.t.value*23.7);U.L0.value.set(LW.x,LW.y,LW.z+.22);U.I0.value=(s.lamp==null?1:s.lamp)*fl*2.1;{const L=s.lamp==null?1:s.lamp,q=U.sat.value;gl.material.opacity=.40*fl*L;gs.material.opacity=.8*L;GL.uniforms.em.value=1.5*L;const c=this.tint||[1,.56,.24];U.C0.value.setRGB(...c);GL.uniforms.c.value.setRGB(.12+(.35+.65*c[0])*L,.12+(.25+.62*c[1])*L,.12+(.10+.70*c[2])*L);gl.material.color.setRGB(mx(.62,c[0],q),mx(.62,c[1],q),mx(.62,c[2]*.85,q));gs.material.color.setRGB(mx(.85,.45+.55*c[0],q),mx(.85,.40+.6*c[1],q),mx(.85,.30+.7*c[2],q))}
   // 围巾尾巴：从结的世界坐标换回 root 坐标再接上去，身体怎么压怎么歪都不脱开
   RI.copy(root.matrixWorld).invert();knot.localToWorld(KP.set(0,.02,-.02)).applyMatrix4(RI);knot.localToWorld(KQ.set(-.02,.20,-.10)).applyMatrix4(RI);KQ.sub(KP).normalize();
   const tt=U.t.value,wd=Math.sin(tt*2.1)*.6+Math.sin(tt*.7)*.5;for(const m of tails){const p=m.sp,L=m.L,o=m.old,N=p.length,sd=m.i?1:-1;if(first)p.forEach((q,i)=>{q.copy(KP).addScaledVector(KQ,i*L*.5);q.z-=i*L*.8;o[i].copy(q)});
@@ -126,7 +141,17 @@ function frog(){
    for(let i=0;i<m.pts.length;i++){const u=i/4,j=Math.min(N-2,u|0),f=u-j,A=p[Math.max(0,j-1)],B=p[j],C=p[j+1],D=p[Math.min(N-1,j+2)];for(const k of['x','y','z'])m.pts[i][k]=.5*(2*B[k]+(C[k]-A[k])*f+(2*A[k]-5*B[k]+4*C[k]-D[k])*f*f+(3*B[k]-A[k]-3*C[k]+D[k])*f*f*f)}
    m.upd(t=>(m.i?.86:1)*(.050+.042*Math.min(1,t*3.5))*(1-.12*t),.24)}first=0}}
 }
-function size(w,h,dpr){W=w;H=h;R.setPixelRatio(dpr);R.setSize(w,h,false);const a=w/h;G.hw=VH/2*a;cam.left=-G.hw;cam.right=G.hw;cam.top=VH/2;cam.bottom=-VH/2;cam.updateProjectionMatrix()}
-function draw(cx,cy,shx=0,shy=0){cam.position.set(cx+shx,cy+shy,0);for(const l of layers)l.m.position.set(l.x+(cx-l.ax)*(1-l.f),l.y+(cy-l.ay)*(1-l.f),0);for(const m of fulls){m.position.set(cx+shx,cy+shy,0);m.scale.set(G.hw*2.06,VH*1.06,1);m.material.uniforms.cx.value.set(0,0)}R.render(S,cam)}
-return{init,size,draw,get cam(){return cam},get scene(){return S},U,V,VH,cs,sP,cP,props,sprite,layer,flat,clear,tube,skin,frog,glow,add:(o)=>{S.add(o);room.push(o);return o},addW:o=>{root.add(o);return o},rem:o=>{S.remove(o);root.remove(o)},shift:(l,c)=>[(c.x-l.ax)*(1-l.f),(c.y-l.ay)*(1-l.f)],get post(){return post.material.uniforms},get fogA(){return fogA.material.uniforms},get fogB(){return fogB.material.uniforms},get gl(){return R},hw:1}
+// ---------- 后期：柔光晕 + 调色 ----------
+let RT,B1,B2,B3,B4,pc,ps,pm,mB,mL,mC;
+function mkPost(pw,ph){[RT,B1,B2,B3,B4].forEach(t=>t&&t.dispose());const o={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,stencilBuffer:false},g2=R.capabilities.isWebGL2;RT=g2&&T.WebGLMultisampleRenderTarget?new T.WebGLMultisampleRenderTarget(pw,ph,o):new T.WebGLRenderTarget(pw,ph,o);const q=(k)=>new T.WebGLRenderTarget(Math.max(2,pw/k|0),Math.max(2,ph/k|0),Object.assign({depthBuffer:false},o));B1=q(4);B2=q(4);B3=q(12);B4=q(12);
+ if(!pc){pc=new T.OrthographicCamera(-1,1,1,-1,0,1);ps=new T.Scene();const V='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy*2.,0.,1.);}',M=(f,un)=>new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:un,vertexShader:V,fragmentShader:'varying vec2 u;uniform sampler2D a;'+f});
+  mL=M('void main(){vec3 c=texture2D(a,u).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.46,.92,l),1.);}',{a:{value:null}});
+  mB=M('uniform vec2 d;void main(){vec3 c=texture2D(a,u).rgb*.227;c+=(texture2D(a,u+d*1.385).rgb+texture2D(a,u-d*1.385).rgb)*.316;c+=(texture2D(a,u+d*3.231).rgb+texture2D(a,u-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}',{a:{value:null},d:{value:new T.Vector2()}});
+  mC=M(`uniform sampler2D b,c2;uniform float sat;void main(){vec3 c=texture2D(a,u).rgb,h=texture2D(b,u).rgb,w=texture2D(c2,u).rgb;c+=h*.55+w*.85;
+   float l=dot(c,vec3(.30,.56,.14));c=mix(vec3(l),c,.90);c=c/(1.+max(vec3(0.),c-.62)*.55);c=pow(max(c,0.),vec3(1.10,1.06,1.02));c=mix(c,c*c*(3.-2.*c),.42);float s=smoothstep(.0,.55,l);vec3 g=mix(vec3(.93,1.0,1.06),vec3(1.05,1.0,.93),s);c*=mix(vec3(1.),g,sat);gl_FragColor=vec4(c,1.);}`,{a:{value:null},b:{value:null},c2:{value:null},sat:U.sat});pm=new T.Mesh(quad,mL);pm.frustumCulled=false;ps.add(pm)}}
+function pass(m,src,dst){m.uniforms.a.value=src.texture;pm.material=m;R.setRenderTarget(dst);R.render(ps,pc)}
+function finish(){pass(mL,RT,B1);for(let i=0;i<2;i++){mB.uniforms.d.value.set((1+i)/B1.width,0);pass(mB,B1,B2);mB.uniforms.d.value.set(0,(1+i)/B1.height);pass(mB,B2,B1)}pass(mB,B1,B3);for(let i=0;i<3;i++){mB.uniforms.d.value.set((1+i)/B3.width,0);pass(mB,B3,B4);mB.uniforms.d.value.set(0,(1+i)/B3.height);pass(mB,B4,B3)}mC.uniforms.b.value=B1.texture;mC.uniforms.c2.value=B3.texture;pass(mC,RT,null)}
+function size(w,h,dpr){W=w;H=h;R.setPixelRatio(dpr);R.setSize(w,h,false);mkPost(Math.round(w*dpr),Math.round(h*dpr));const a=w/h;G.hw=VH/2*a;cam.left=-G.hw;cam.right=G.hw;cam.top=VH/2;cam.bottom=-VH/2;cam.updateProjectionMatrix()}
+function draw(cx,cy,shx=0,shy=0){cam.position.set(cx+shx,cy+shy,0);for(const l of layers)l.m.position.set(l.x+(cx-l.ax)*(1-l.f),l.y+(cy-l.ay)*(1-l.f),0);for(const m of fulls){m.position.set(cx+shx,cy+shy,0);m.scale.set(G.hw*2.06,VH*1.06,1);m.material.uniforms.cx.value.set(0,0);m.material.uniforms.asp.value=W/H}R.setRenderTarget(RT);R.render(S,cam);finish()}
+return{init,size,draw,post2(){finish()},get RT(){return RT},get cam(){return cam},get scene(){return S},U,V,VH,cs,sP,cP,props,sprite,layer,flat,clear,tube,skin,frog,glow,add:(o)=>{S.add(o);room.push(o);return o},addW:o=>{root.add(o);return o},rem:o=>{S.remove(o);root.remove(o)},shift:(l,c)=>[(c.x-l.ax)*(1-l.f),(c.y-l.ay)*(1-l.f)],get post(){return post.material.uniforms},get fogA(){return fogA.material.uniforms},get fogB(){return fogB.material.uniforms},get gl(){return R},hw:1}
 })();
