@@ -11,9 +11,9 @@ D='/tmp/snk_dist';shutil.rmtree(D,ignore_errors=True)
 for d in('fonts','art','img'):os.makedirs(D+'/'+d)
 for f in fs:shutil.copy(f,D+'/fonts/')
 open(D+'/fonts.css','w',encoding='utf8').write('\n'.join(keep))
-for f in T+['audio.js','vox.js','snd.js','three.min.js']:shutil.copy(f,D)
+for f in T+['venue.js','audio.js','vox.js','snd.js','three.min.js']:shutil.copy(f,D)
 for f in os.listdir('art'):
-    if re.match(r'(b\d+|v\d|h\d_\w|s\d+h?|u\d+)\.webp$',f):shutil.copy('art/'+f,D+'/art/')
+    if re.match(r'(b\d+|h\d_\w|s\d+h?|u\d+)\.webp$',f):shutil.copy('art/'+f,D+'/art/')
 for f in os.listdir('img'):shutil.copy('img/'+f,D+'/img/')
 os.makedirs('download',exist_ok=True);o=f'download/naiwa-snooker-v{V}.zip'
 with zipfile.ZipFile(o,'w',zipfile.ZIP_DEFLATED) as z:

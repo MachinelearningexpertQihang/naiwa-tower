@@ -1,5 +1,5 @@
 /* 哈基米台球 · 存档、赛程、对手、球杆 */
-const VER="1.2.0",SKEY="nwsnooker1",fmt=n=>String(n);
+const VER="1.2.1",SKEY="nwsnooker1",fmt=n=>String(n);
 /* 五站，一站比一站难；lv 对手水平，bo 几局几胜，red 摆几颗红球，k 袋口大小 */
 const TOUR=[
  {n:"街口球房赛",s:"六颗红球，一局定胜负",v:0,red:6,k:1.16,rd:["八强","半决赛","决赛"],bo:[1,1,1],lv:[.08,.16,.26],pt:200},
