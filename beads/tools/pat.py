@@ -1,5 +1,6 @@
 """图纸：手画的小图（tools/hand.txt）+ 我们自己的奶蛙家族图缩成豆子 → pat.js。python3 tools/pat.py [看图用的输出.png]"""
 import numpy as np,json,os,sys,re
+import math
 from PIL import Image,ImageDraw,ImageFilter
 H=os.path.dirname(os.path.abspath(__file__));R=H+'/../..'
 # 豆子的颜色：代号 名字 颜色
