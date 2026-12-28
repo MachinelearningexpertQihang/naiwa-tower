@@ -127,6 +127,7 @@ function heroUpd(dt){const h=hero;h.coy-=dt;h.sq=Math.max(0,h.sq-dt*5);h.lift=Ma
  if(h.st==='grab'){if(h.up){h.z+=dt*5.5;h.air=true}h.ph+=dt*14;return}
  if(h.st==='dead'){h.vz-=14*dt;h.z+=h.vz*dt;return}
  if(h.st==='ride'){h.x+=(room.bk.x-.1-h.x)*Math.min(1,dt*4);h.vx*=.8;h.z=room.bk.z+.34;h.air=false;h.quiet=false;h.hx=-.12*sm(0,1,h.t=(h.t||0)+dt);h.fear=false;return}
+ if(h.st==='end'&&h.air){/* 跳着碰到结尾：先落地站稳，动画再开始，不然人是悬空的 */h.vx=0;h.vz=Math.max(-12,(h.vz||0)-14*dt);h.z+=h.vz*dt;const f=top(h.x,h.z);if(h.vz<=0&&h.z<=f){h.z=f;h.vz=0;h.air=false;h.sq=1;SX.land(ground(h.x));puff(h.x,f,3)}if(R.L>2)DP.world(dt);h.t=0;return}
  if(h.st==='end'){return R.L>2?DP.end(dt):R.L>1?end2(dt):endUpd(dt)}
  if(h.st==='faint')return FK.faintUpd(dt);
  DP.hero(dt);FK.hero(dt);
