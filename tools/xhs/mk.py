@@ -121,4 +121,4 @@ def run(g):
 if __name__=='__main__':
     for g in sys.argv[1:]:
         try:run(g)
-        except BaseException as e:print('✗',g,type(e).__name__,str(e)[:400])
+        except BaseException as e:import_=__import__('traceback').print_exc();print('✗',g,type(e).__name__,str(e)[:400])

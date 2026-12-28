@@ -120,6 +120,7 @@
 - **台球 30 秒横屏视频：12-27 已出已发**，naiwa 11-20video/hajimi-snooker-trailer.mp4，工程 promo/snooker/（film.cjs p 镜号:帧 看图、r 镜号 渲染，mix.py 配乐加音效）；发布后 BV 号进三连名单（名单已 49 条，一次最多 50）。台球 1.2.0 上线后再发视频。
 - **台球下次发版顺手修**：art/u2.webp（拿杆的奶牛猫）耳朵被切了，用 cats_bake.cjs 重出一张。
 - **三连名单 12-28 又补 3 条（修仙传 BV1QY27ziEfH、背单词 BV1Rg2Ez3EP6、台球 BV1Bw2Ez2EuU），共 52 条，25 条一批分开查**：tools/tri_gate.js 和深渊之下已加，其他游戏下次发版时带上。查新视频：api.bilibili.com/x/series/recArchivesByKeywords?mid=411229659&keywords=&ps=10
+- **深渊之下小红书包 1.4.1 已发（12-28 19:02 用户要的）**：naiwa 11-20xhs/naiwa-shenyuan-xhs-v1.4.1.zip，9.8MB，61 间全在（图压到一半、曲子 opus 12k、去掉紧张加层、小字用系统字体）；`cd tools/xhs; python3 mk.py shenyuan`，走查 `node sy.cjs 包.zip`；官方校验工具 1.11.1 解在 .claude/minitool-zip-builder/（不进仓库，下载地址 fe-static.xhscdn.com/minitool/20261117152455/minitool-zip-builder-1.11.1.skill），审计 `python3 scripts/audit_artifact.py 包.zip`；没有三连门，接了排行榜、云存档、官方赞赏（9.53.3+）；**在线文档没核对，真机和模拟器没测；上传要勾「用户头像昵称授权」**。旧的 16 款用新工具审过，没有错误。
 - **小红书补一轮（用户 12-27 17:01 要的）**：除人格测试外每款接真排行榜，加官方赞赏、晒成绩发笔记、分享；台球换 1.1；重打包、改 xhs-guide 再发。已让用户先别传，只传人格测试。
 - **12-27 09:48 用户新点的（排在单词包后面，顺序没定）**：哈基米捏陶瓷、哈基米登山（都跟陀螺仪联动）；奶蛙台球、奶蛙星球探索者、奶蛙塔防（参考奔奔王国）。捏陶瓷和单词包进「学习」区。原话在 docs/新项目调研.md 末尾。**12-27 19:14 又加：奶蛙拼豆店（游戏里真的能拼豆），没定顺序。** 台球已做完。
 - **修仙传 1.4.0 已做完、已发（12-26）**，等反馈、真机没测；上线后更新游戏厅版本号。
