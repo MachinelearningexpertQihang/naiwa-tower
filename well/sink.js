@@ -51,12 +51,25 @@ function apeUpd(a,dt){const o=h();a.t+=dt;const ox=a.f<1?C.cam.x-(C.cam.x-0)*1:0
  if(a.s===4){tg=[X+.5,Z-2.0];a.g.position.set(a.A[0].x,V(a.A[0].z-.8),0);a.g.material.opacity=.7+.2*Math.sin(t*9);const far=Math.abs(o.x-X)>4.4;if(a.t>1.5&&far||a.t>6){a.s=0;a.t=-7;G.rem(a.g);C.dark(0);SX.orb();C.mote(o.x,o.z+1.2,0,0,.6)}}
  a.A.forEach((q,i)=>{const id=[X+(i?1.45:-1.45)*a.sc+Math.sin(t*.8+i*2+a.x)*.25,Z-(2.9+.3*Math.sin(t*.6+i))*a.sc],g=i===0&&tg?tg:id,k=i===0&&tg?(a.s===3?9:5):2.2;q.x+=(g[0]-q.x)*Math.min(1,dt*k);q.z+=(g[1]-q.z)*Math.min(1,dt*k);const sx=X+(i?.55:-.55)*a.sc,sz=Z-.95*a.sc,L=2.35*a.sc,dx=q.x-sx,dz=q.z-sz,d=Math.hypot(dx,dz)||1,bn=Math.sqrt(Math.max(0,L*L-d*d*.25))*(i?-1:1)*.62,n=q.m.pts.length;for(let e=0;e<n;e++){const u=e/(n-1),b=Math.sin(u*Math.PI);q.m.pts[e].set(sx+dx*u-dz/d*bn*b*-1,.0,sz+dz*u+dx/d*bn*b*-1)}q.m.upd(u=>(.15-.05*u+.02*Math.sin(u*40))*a.sc);q.h.at(q.x,q.z).turn(Math.atan2(dx,-dz)*.6);q.h.scale.set(a.sc*(tg&&i===0&&a.s!==1&&a.s!==3?.72:1),a.sc,1)})}
 // ---------- 驼兽：走来走去，背上能站；在它背上跑，它会吓得蹲下 ----------
-function herd(r){const[a,b,z]=r.herd;C.room.herd=[0,1].map(i=>{const q={x:mix(a+2.4,b-2.4,i?.80:.12),d:i?-1:1,z,cr:0,p:i*2,wt:0,s:G.sprite('camel',43+i*.4,{br:1.25}),L:[-1.05,.95,-.75,1.25].map((x,k)=>({x,k,s:G.sprite('cleg',k<2?42.8+i*.4:43.1+i*.4,{br:k<2?.8:1.2})}))};q.sh=[0,0,0,'shelf'];C.room.shelf.push(q.sh);H.push(q);return q})}
-function herdUpd(q,dt){const o=h(),[a,b]=R.herd,top=q.z+2.02,on=q===rd;if(on&&Math.abs(o.vx)>2.6){q.fr=(q.fr||0)+dt;if(q.fr>.35&&q.cr<=0){q.cr=2.6;SX.bray();C.buzz(60)}}else q.fr=0;if(on&&!q.on){SX.bray2();q.jl=.16}q.on=on;q.cr-=dt;
- const go=q.cr<=0&&q.wt<=0;if(q.wt>0)q.wt-=dt;q.v=(q.v||0)+((go?1.15*q.d:0)-(q.v||0))*Math.min(1,dt*3);q.x+=q.v*dt;if(q.x<a+1.9&&q.d<0||q.x>b-1.9&&q.d>0){q.d*=-1;q.wt=2.1}if(on)o.x+=q.v*dt;
- q.p+=Math.abs(q.v)*dt*2.5;q.jl=Math.max(0,(q.jl||0)-dt*.5);q.sq=(q.sq||0)+((q.cr>0?1:0)-(q.sq||0))*Math.min(1,dt*5);const bz=q.z-.62*q.sq-q.jl+.05*Math.abs(Math.sin(q.p));q.top=bz+2.02;q.sh[0]=q.x-1.45;q.sh[1]=q.x+1.35;const z0=q.sh[2];q.sh[2]=q.top;if(on)o.z=q.top;q.f=(q.f==null?q.d:q.f)+(q.d-(q.f==null?q.d:q.f))*Math.min(1,dt*3);const fx=Math.abs(q.f)<.15?.15*Math.sign(q.f||1):q.f;q.s.at(q.x,bz).turn(.012*Math.sin(q.p));q.s.scale.set(fx,1,1);
- for(const l of q.L){const ph=q.p+[0,Math.PI,Math.PI,0][l.k],sw=Math.sin(ph)*.24*Math.min(1,Math.abs(q.v)),up=Math.max(0,Math.cos(ph))*.12*Math.min(1,Math.abs(q.v));l.s.at(q.x+l.x*fx,bz+.10+up).turn(sw*Math.sign(q.d||1));l.s.scale.set(Math.sign(fx),1-.34*q.sq,1)}
- if(go&&Math.abs(o.x-q.x)<12&&Math.floor(q.p/Math.PI)!==q.st){q.st=Math.floor(q.p/Math.PI);SX.hoof(cl(1-Math.abs(o.x-q.x)/13,0,1))}}
+// 走路：四条腿按 后左、前左、后右、前右 一条一条迈，脚踩住地就不滑，膝盖自己算；身子起伏、脖子慢半拍跟着
+// 转身：真三维转出来的 9 格，先扭头、再带身子，后半圈镜像倒放
+const CL1=.95,CL2=1,HP=[[-1.02,.34,0],[.92,.34,.25],[-.98,-.36,.5],[.96,-.36,.75]],TNN=9;
+function herd(r){const[a,b,z]=r.herd;C.room.herd=[0,1].map(i=>{const o=43+i*.4,B={br:1.35},D_={br:.95},q={x:mix(a+2.6,b-2.6,i?.80:.12),d:i?-1:1,z,cr:0,p:i*2,v:0,tn:-1,sq:0,jl:0,hd:0,T:0,L:HP.map(([x,y,ph],k)=>({x,y,ph,up:G.sprite('cam_up',o-(k<2?.24:.12),k<2?D_:B),lo:G.sprite('cam_lo',o-(k<2?.23:.11),k<2?D_:B)})),tl:G.sprite('cam_tail',o-.05,B),s:G.sprite('cam_body',o,B),hs:G.sprite('cam_head',o+.05,B),tf:G.sprite('camt0',o+.06,B)};q.tf.visible=false;q.sh=[0,0,0,'shelf'];C.room.shelf.push(q.sh);H.push(q);return q})}
+function herdUpd(q,dt){const o=h(),[a,b]=R.herd,on=q===rd;
+ if(on&&Math.abs(o.vx)>2.6&&q.tn<0){q.fr=(q.fr||0)+dt;if(q.fr>.35&&q.cr<=0){q.cr=2.6;SX.bray();C.buzz(60)}}else q.fr=0;if(on&&!q.on){SX.bray2();q.jl=.16}q.on=on;q.cr-=dt;
+ const edge=q.d<0?q.x<a+2.1:q.x>b-2.1;if(q.tn<0&&edge&&Math.abs(q.v)<.12&&q.cr<=0){q.tn=0;SX.bray2()}
+ if(q.tn>=0){q.tn+=dt/2.1;if(q.tn>=.5&&!q.fl){q.fl=1;q.d*=-1}if(q.tn>=1){q.tn=-1;q.fl=0}}
+ const go=q.cr<=0&&q.tn<0&&!edge;q.v+=((go?1.05*q.d:0)-q.v)*Math.min(1,dt*(go?1.6:3.4));q.x+=q.v*dt;if(on)o.x+=q.v*dt;
+ const sp=Math.abs(q.v),S=.44,w0=Math.min(1,sp/.5);q.p+=sp*dt*.65/(2*S);q.T+=dt;q.jl=Math.max(0,q.jl-dt*.5);q.sq+=((q.cr>0?1:0)-q.sq)*Math.min(1,dt*5);
+ const c4=q.p*Math.PI*4,br=.016*Math.sin(q.T*1.7),bz=q.z-.58*q.sq-q.jl+br+.040*w0*Math.sin(c4),pt=.016*w0*Math.sin(q.p*Math.PI*2+.6)-.03*q.sq;
+ q.top=bz+2.02;q.sh[0]=q.x-1.32;q.sh[1]=q.x+1.18;q.sh[2]=q.top;if(on)o.z=q.top;
+ const tv=q.tn>=0;q.tf.visible=tv;for(const m of[q.s,q.hs,q.tl])m.visible=!tv;for(const l of q.L)l.up.visible=l.lo.visible=!tv;
+ if(tv){const u=q.tn<.5?q.tn*2:2-q.tn*2,e=u*u*(3-2*u),i=Math.min(TNN-1,Math.round(e*(TNN-1)));if(i!==q.ti){q.ti=i;const X=G.PT['camt'+i],U_=q.tf.m.uniforms;U_.tb.value=X[0];U_.ta.value=X[1];U_.tn.value=X[2]}const stp=Math.floor(q.tn*8);if(stp!==q.ts){q.ts=stp;if(stp%2&&Math.abs(o.x-q.x)<12)SX.hoof(cl(.7-Math.abs(o.x-q.x)/16,0,.7))}q.tf.at(q.x,bz).turn(.012*Math.sin(q.tn*12));q.tf.scale.set(q.d,1,1);return}
+ const d=q.d;q.s.at(q.x,bz).turn(d*pt);q.s.scale.set(d,1+br*.5,1);
+ q.hd+=((-.10*w0*Math.sin(c4-1.1)-(q.sq>.3?.30:0)+.04*Math.sin(q.T*.9))-q.hd)*Math.min(1,dt*7);q.hs.at(q.x+d*1.28,bz+1.62+1.28*pt).turn(d*q.hd);q.hs.scale.set(d,1,1);q.tl.at(q.x-d*1.72,bz+1.42-1.72*pt).turn(d*(.16*Math.sin(q.T*1.3)+.10*w0*Math.sin(c4)));q.tl.scale.set(d,1,1);
+ q.L.forEach((l,k)=>{const ph=(q.p+l.ph)%1;let fx,fz=0;if(ph<.65)fx=S-2*S*ph/.65;else{const u=(ph-.65)/.35;fx=-S+2*S*(u*u*(3-2*u));fz=.26*Math.sin(u*Math.PI)}fx*=w0;fz*=w0;if(l.ps>.9&&ph<.2&&w0>.5&&Math.abs(o.x-q.x)<12)SX.hoof(cl(.8-Math.abs(o.x-q.x)/14,0,.8));l.ps=ph;
+  const hx=l.x,hz=bz+.42+l.x*pt,tz=q.z-1.41+fz,dx=fx,dz=tz-hz,D0=Math.min(Math.hypot(dx,dz),CL1+CL2-.002),A_=Math.atan2(dx,-dz),B_=Math.acos(cl((CL1*CL1+D0*D0-CL2*CL2)/(2*CL1*D0),-1,1))*(k%2?1:-1),t1=A_+B_,kx=hx+Math.sin(t1)*CL1,kz=hz-Math.cos(t1)*CL1,t2=Math.atan2(hx+fx-kx,kz-tz),yo=l.y*.14;
+  l.up.at(q.x+d*hx,hz+yo).turn(d*t1);l.lo.at(q.x+d*kx,kz+yo).turn(d*t2);l.up.scale.set(d,1,1);l.lo.scale.set(d,1,1)})}
 // ---------- 装成蘑菇的大嘴：会微微呼吸，孢子往里吸；踩上去先张开，慢一拍就被合住 ----------
 function mimic(r){M=(r.mimic||[]).map(([x,z,sh])=>({x,z,sh,a:0,t:0,k:0,o:.03,b:G.sprite('mimb',sh?41:46.6,{br:1.1}),u:G.sprite('mimt',sh?41.2:47.1,{br:1.15})}))}
 function mimUpd(m,dt){const o=h();m.t+=dt;const d=Math.abs(o.x-m.x),br=.055+.05*Math.sin(m.t*1.9);if(!m.sh&&m.k===0&&d<5&&(m.p=(m.p||0)-dt)<0){m.p=.22;const s=Math.random()<.5?-1:1;C.mote(m.x+s*rnd(1.8,2.8),m.z+rnd(.2,1.1),-s*rnd(1.4,2),rnd(-.1,.1),1)}

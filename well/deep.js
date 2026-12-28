@@ -46,7 +46,7 @@ let paperT;const paper=()=>paperT||(paperT=cvT(96,120,g=>{g.translate(48,60);g.r
 function water(w){const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:Object.assign({top_:{value:0}},G.U),vertexShader:'varying vec2 w,u;void main(){u=uv;vec4 q=modelMatrix*vec4(position,1.);w=q.xy;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:'uniform sampler2D N;uniform float t,top_,amb,sat;uniform vec3 fog,sunc;varying vec2 w,u;void main(){float d=top_-w.y;float r=.035*sin(w.x*2.1+t*1.3)+.02*sin(w.x*5.3-t*2.1);d+=r;if(d<0.)discard;float a=texture2D(N,w*vec2(.10,.22)+vec2(t*.02,t*.012)).r,b=texture2D(N,w*vec2(.13,.19)-vec2(t*.017,-t*.01)).r;float c=smoothstep(.10,.0,abs(a-b))*smoothstep(3.2,.2,d);vec3 col=mix(sunc*.55+fog*.45,fog*.46,smoothstep(0.,3.4,d));col+=sunc*c*.30;float e=smoothstep(.075,.0,d);col+=sunc*e*.9;col=mix(vec3(dot(col,vec3(.34,.5,.16))),col,sat);gl_FragColor=vec4(col*amb,mix(.46,.70,smoothstep(0.,3.6,d))+e*.3);}'}));m.renderOrder=51;m.frustumCulled=false;G.add(m);return m}
 // ---------- 脚下、墙 ----------
 const inW=(x,m=.1)=>P.wa&&P.wa.find(w=>x>w.a+m&&x<w.b-m);
-function top(x,z,r=.2){let v=-99;const up=(a,b,q)=>{if(x+r>a&&x-r<b&&q<=z+.42&&q>v)v=q};for(const s of P.sl||[])up(s.a,s.b,s.z);if(P.light&&P.got)for(const w of P.wa||[])up(w.a,w.b,w.z);if(P.on)for(const b of P.pb||[])up(b.a,b.b,b.z);return Math.max(v,EP.top(x,z,r))}
+function top(x,z,r=.2){let v=-99;const up=(a,b,q)=>{if(x+r>a&&x-r<b&&q<=z+.42&&q>v)v=q};for(const s of P.sl||[])up(s.a,s.b,s.z);if(P.light&&P.got)for(const w of P.wa||[])up(w.a,w.b,w.z-(P.dp||0));if(P.on)for(const b of P.pb||[])up(b.a,b.b,b.z);return Math.max(v,EP.top(x,z,r))}
 function wall(x,z){const b=(c,w)=>Math.abs(x-c)<w?[c-w,c+w]:null;let q=EP.wall(x,z);if(q)return q;if(P.fd&&P.fd.up<1.5&&z<P.fd.z+4&&(q=b(P.fd.x,.55)))return q;if(P.vd&&P.vd.up<1.3&&(q=b(P.vd.x,.62)))return q;for(const d of P.dz||[]){if(d.up<1.3&&d.k!==6&&!(d.k===5&&P.on)&&(q=b(d.x,.6)))return q;if(d.k===6&&!d.open&&(q=b(d.x,.7)))return q}
  for(const l of R.lids||[]){const w=inW(x,0);if(w&&x>l[0]&&x<l[1]&&z>w.z-1.75)return l}return null}
 // ---------- 每帧先给主角加的力 ----------
@@ -55,8 +55,12 @@ function hero(dt){const o=h();o.gk=o.jk=o.sk=1;o.wx=0;if(o.st!=='run')return;
  if(col&&(R.L===3&&P.calm<=0||R.L===4&&P.light&&P.got)){P.lift=1;const f=cl((col[2]-o.z)*1.6,-1,4.6);if(!o.air){o.air=true;o.vz=1.2;SX.gust()}o.vz+=(f-o.vz)*Math.min(1,dt*3.4)+14*dt;o.sq=0}
  if(R.L===4){const w=inW(o.x,-.1),und=w&&o.z<w.z-.12;if(P.got){if(P.light){o.gk=.55;o.jk=.92;if(und){let ce=w.z;for(const l of R.lids||[])if(o.x>l[0]-.2&&o.x<l[1]+.2)ce=w.z-1.8;if(o.z>ce-.15&&ce<w.z)o.vz=Math.min(0,o.vz)+14*.55*dt;else{o.air=true;o.vz+=(3.1-o.vz)*Math.min(1,dt*4)+14*.55*dt}o.sk=.7;if(o.z>w.z-.35&&ce===w.z){o.z=w.z;o.vz=0;o.air=false;SX.splash(.5);ring(o.x,w)}}}else{o.jk=.72;o.sk=und?.62:.86;if(und){o.vz=Math.max(o.vz,-3.4);P.bu=(P.bu||0)-dt;if(P.bu<0){P.bu=.35;bub(o.x,o.z+1.1)}}}}
   if(P.wu!==!!und){if(P.wu!=null&&w)SX.splash(1),ring(o.x,w);P.wu=!!und}
-  if(w&&!und&&P.light&&!o.air&&Math.abs(o.vx)>1){P.rt=(P.rt||0)-dt;if(P.rt<0){P.rt=.32;ring(o.x,w);SX.splash(.12)}}}}
-function ring(x,w){const m=G.glow(1,[.8,.85,.75],.35,53);G.add(m);P.st.push({m,k:'r',x,z:w.z,t:0})}
+  /* 踩在水面上：脚一沉一浮，落下来砸得深，人歪一点点 */{const onW=w&&!und&&P.light&&!o.air&&P.got,v=P.dv||0,tg=onW?.045+.018*Math.sin(t*2.2):0;P.dv=v+((tg-(P.dp||0))*90-v*9)*Math.min(dt,.02);P.dp=cl((P.dp||0)+P.dv*dt,-.02,.10);if(onW){if(P.wasA){P.dv=1.5;foot(o.x,1.6)}o.hx=mix(o.hx||0,.035*Math.sin(t*1.9),Math.min(1,dt*4))}P.wasA=o.air||!onW}}}
+let rgT;const ringT=()=>rgT||(rgT=cvT(256,64,g=>{g.translate(128,32);g.scale(1,.25);for(const[r,l,a]of[[112,7,.95],[92,3,.5],[74,2,.25]]){g.beginPath();g.arc(0,0,r,0,7);g.lineWidth=l;g.strokeStyle='rgba(255,255,255,'+a+')';g.stroke()}}));
+function ring(x,w,k=1){const m=plane(ringT(),1,1,53,{a:.5});P.st.push({m,k:'r',x,z:w.z,t:0,s:k})}
+// 一步：一圈水纹、几滴水珠、往两边推开
+function foot(x,k=1){const w=inW(x,-.1);if(!w)return;ring(x,w,.5+.5*k);SX.wstep(.55*k);const n=2+k*4|0;for(let i=0;i<n;i++){const m=G.glow(.05+Math.random()*.05,[.80,.92,.88],.75,53.5);G.add(m);P.st.push({m,k:'d',x:x+(Math.random()-.5)*.4,z:w.z+.03,vx:(Math.random()-.5)*2.2*k-h().vx*.12,vz:1.1+Math.random()*1.9*k,t:0,z0:w.z})}}
+const gnd=x=>{if(P.leaf&&P.leaf())return'leaf';const w=R.L===4&&P.light&&P.got&&inW(x,-.1);return w&&Math.abs(h().z-w.z)<.2?'water':null};
 function bub(x,z){const m=G.glow(.10,[.8,.9,.85],.5,53);G.add(m);P.st.push({m,k:'b',x,z,t:0})}
 // ---------- 手和遗物 ----------
 function can(){const o=h();if(o.st!=='run')return null;if(R.relic&&!P.got&&near(R.relic[0],1.2)&&Math.abs(o.z-(R.relic[1]||0))<1)return'relic';if(P.cl&&P.cl.a>.5&&near(P.cl.x,1)&&Math.abs(o.z-P.cl.z)<1.6)return'clue';if(P.kt&&near(P.kt.x,1.4)&&o.z>P.kt.z-1&&!o.air)return'kite';for(const l of P.lu||[])if(l.real&&near(l.x,1.3))return'pack';if(P.di&&P.di.s.visible&&near(P.di.x,1.1))return'diary';for(const g of P.tg||[])if(!g.st&&near(g.x,.9))return'tag';if(P.hold)for(const s of P.sf)if(!s.aw&&near(s.x,1.9))return'give';if(R.plaque&&near(R.plaque,1.2))return'plaque';return null}
@@ -79,9 +83,9 @@ function world(dt){t+=dt;P.T0+=dt;const o=h(),run=o.st==='run',D=C.danger;P.cd=M
  for(const s of P.st){if(s.k==='u'){const[a,b,zt]=s.u,ac=R.L===3?1-cm:P.got&&P.light?1:.35;s.y=(s.y+dt*.42*s.v*(.2+.8*ac))%1;const z0=s.u[3]!=null&&s.u[3]>-9?s.u[3]:R.v0+1;s.m.position.set(a+(b-a)*s.x+Math.sin(t*2+s.y*9+s.x*30)*.12,V(z0+(zt+.8-z0)*s.y),0);s.m.scale.set(R.L===4?.9:.07,R.L===4?1.1:1.7*s.v,1);s.m.material.opacity=(R.L===4?.13:.30)*Math.sin(s.y*3.14)*ac}
   if(s.k==='w'){const x0=C.cam.x-13;s.x+=dt*9*s.v*(R.wind)*(1-cm*.97);const X=x0+(((s.x-x0*.9)%26)+26)%26;s.m.position.set(X,C.cam.y-4+s.y+Math.sin(X*.7+s.v*9)*.25,0);s.m.scale.set(2.4*s.v,.045,1);s.m.material.opacity=.20*(1-cm)}
   if(s.k==='s')s.m.position.set(s.x,V(s.z)+.35,0);
-  if(s.k==='r'){s.t+=dt;s.m.position.set(s.x,V(s.z)+.02,0);s.m.scale.set(.6+s.t*3.4,.10+s.t*.14,1);s.m.material.opacity=Math.max(0,.34*(1-s.t/.9))}
+  if(s.k==='r'){s.t+=dt*.8;s.m.position.set(s.x,V(s.z)+.02,0);const q=(.35+3.6*Math.sqrt(s.t))*(s.s||1);s.m.scale.set(q,q*.25,1);s.m.material.opacity=Math.max(0,.62*(1-s.t/.9))}else if(s.k==='d'){s.t+=dt;s.vz-=9*dt;s.x+=s.vx*dt;s.z+=s.vz*dt;s.m.position.set(s.x,V(s.z),0);if(s.z<s.z0)s.t=9}
   if(s.k==='b'){s.t+=dt;s.z+=dt*1.6;const w=inW(s.x);s.m.position.set(s.x+Math.sin(s.t*6)*.06,V(s.z),0);if(!w||s.z>w.z)s.t=9;s.m.material.opacity=s.t>8?0:.5}}
- P.st=P.st.filter(s=>{const d=s.k==='r'&&s.t>.9||s.k==='b'&&s.t>8;if(d)G.rem(s.m);return!d});
+ P.st=P.st.filter(s=>{const d=s.k==='r'&&s.t>.9||s.k==='d'&&s.t>1.2||s.k==='b'&&s.t>8;if(d)G.rem(s.m);return!d});
  // 遗物
  if(P.rs){const[x,z]=R.relic,y=(z||0)+.55+Math.sin(t*1.7)*.05;P.rs.at(x,y);P.rg.position.set(x,V(y+.2),0);P.rs.visible=P.rg.visible=!P.got}
  // 画
@@ -142,4 +146,4 @@ function finale(q,dt,o){const f=P.fs;fire();P.fr.upd(f,dt);if(q<.1)SX.song('last
   else{/* 它走到半路站住了：再往上，就成石头了 */f.vx=0;f.look=q<21?.95:.7;f.hx=.10;f.lift=q>20.2&&q<24?.55+.35*Math.sin(q*8):0;if(q>19.6&&q<22.6){o.vx=0;o.x-=v*dt;o.ph-=dt*6.6;o.look=-1.0;o.lift=q>21.2?.5:0}else o.lift=0}}
  const TE=C.full?19.6:25.2;
  if(q>TE&&!o.fin){o.fin=1;C.fade(1,.55);C.wait(2.4,()=>C.theEnd())}}
-return{build,top,wall,hero,can,act,relic,world,end,say:(...a)=>C.say(...a),plane,cvT,shadow:()=>plane(softT(),1.5,.30,45.2,{a:.55}),ep:EP,get P(){return P},ring,get wa(){return P.wa},get cal(){return P.calm}}};
+return{gnd,foot,build,top,wall,hero,can,act,relic,world,end,say:(...a)=>C.say(...a),plane,cvT,shadow:()=>plane(softT(),1.5,.30,45.2,{a:.55}),ep:EP,get P(){return P},ring,get wa(){return P.wa},get cal(){return P.calm}}};

@@ -31,7 +31,7 @@ function faint(){window.NET&&NET.ev('faint');const o=h();o.st='faint';o.ft=0;o.v
 function faintUpd(dt){const o=h();o.ft+=dt;o.sq=Math.min(1,o.ft*2.4);o.hx=.35;o.vx=0;if(o.air){o.vz=(o.vz||0)-14*dt;o.z=Math.max(o.z+o.vz*dt,F.safe?F.safe[1]:o.z)}
  if(o.ft>.5&&!o.f1){o.f1=1;C.fade(1,1.6)}if(o.ft>1.6){const s=F.safe||[R.spawn,0];o.x=s[0];o.z=s[1]+.02;o.vz=0;o.air=false;o.st='run';o.f1=0;o.hx=0;F.base=o.z;F.cu=F.cv=0;F.tired=1;C.snap();C.fade(0,1.2);if(F.fn=(F.fn||0)+1,F.fn===1)C.say('一口气爬太高了。分几段上，中间站住歇歇',6)}}
 // ---------- 第五层：发作的时候看得见从前的台阶，歇过来就没了 ----------
-function ph(dt,o,c,run){const a=F.gha=(F.gha||0)+((c>.2?1:0)-(F.gha||0))*Math.min(1,dt*(c>.2?4:2.2));for(const g of F.gh||[]){g.s.at((g.a+g.b)/2,g.z);g.s.scale.set((g.b-g.a)/6.2,.75,1);g.s.m.uniforms.al.value=a*(.72+.10*Math.sin(t*3+g.a));g.g.position.set((g.a+g.b)/2,V(g.z)+.1,0);g.g.material.opacity=a*.30}
+function ph(dt,o,c,run){const a=F.gha=(F.gha||0)+((c>.2||C.lens&&R.ghost?1:0)-(F.gha||0))*Math.min(1,dt*(c>.2||C.lens?4:2.2));for(const g of F.gh||[]){g.s.at((g.a+g.b)/2,g.z);g.s.scale.set((g.b-g.a)/6.2,.75,1);g.s.m.uniforms.al.value=a*(.72+.10*Math.sin(t*3+g.a));g.g.position.set((g.a+g.b)/2,V(g.z)+.1,0);g.g.material.opacity=a*.30}
  if(F.pf){const s=F.ps,on=run&&c>.28;F.pa=(F.pa||0)+((on?1:0)-(F.pa||0))*Math.min(1,dt*2);if(F.pa<.04){const d=o.x<R.w/2?1:-1;s.x=cl(o.x+d*5.5,1,R.w-1);s.z=C.floorAt(s.x,o.z+2.2);s.dir=-d;s.look=null;F.pf.vis=false}else{F.pf.vis=true;F.pf.sh.value=.5;F.pf.upd(s,dt);F.pf.ghost(F.pa*.42)}}}
 function top(x,z,r=.2){let v=-99;if((F.gha||0)>.45)for(const g of F.gh||[])if(x+r*.4>g.a&&x-r*.4<g.b&&g.z<=z+.42&&g.z>v)v=g.z;return v}
 // ---------- 人 ----------

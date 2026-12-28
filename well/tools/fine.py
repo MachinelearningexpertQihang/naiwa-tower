@@ -215,10 +215,10 @@ def cam_up():   # 大腿：原点在胯，膝盖在 (0,-.72)
 def cam_lo():   # 小腿和蹄：原点在膝盖，蹄底在 (0,-1.0)
     c=cmc();add(sculpt([('e',1,(0,0,0),(.13,.12,.14)),('c',(0,0,0),(-.02,0,-.50),.115,.082),('c',(-.02,0,-.50),(0,0,-.80),.082,.105)],.024,2,[([(.0,-.10,-.16-.10*i),(.08,-.06,-.18-.10*i)],.012,.02) for i in range(4)],.012,.005,2),c['H3']);fur([c['H'],c['H3'],c['H2']],(-.01,0,-.14),(.115,.11,.26),520,.20,.012,1.1,seed=17);fur([c['H2'],c['H']],(0,0,-.70),(.12,.12,.09),380,.17,.012,1.0,seed=18)
     for q in(-1,1):ball(c['FT'],.13,(.055,q*.068,-.915),(1.35,.66,.68),j=.03,sub=4);tube(c['FT'],[(-.10,q*.07,-.86),(-.15,q*.07,-.93)],.04)
-HIP=[(-1.02,.34),(.92,.34),(-.98,-.36),(.96,-.36)];HZ=.42;L1,L2=.95,1.0;FL=-1.41;NK=(1.28,1.62);TL=(-1.72,1.42)   # 后左 前左 后右 前右；胯高、两截腿长、地面、脖根、尾根
+HIP=[(-1.02,.34),(.92,.34),(-.98,-.36),(.96,-.36)];HPZ=.42;LG1,LG2=.95,1.0;FLZ=-1.41;NKP=(1.28,1.62);TLP=(-1.72,1.42)   # 后左 前左 后右 前右；胯高、两截腿长、地面、脖根、尾根
 def ik(hx,hz,fx,fz,back):
-    dx,dz=fx-hx,fz-hz;d=min(math.hypot(dx,dz),L1+L2-.002);a=math.atan2(dx,-dz);b=math.acos(max(-1,min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))))*(-1 if back else 1)
-    t1=a+b;kx,kz=hx+math.sin(t1)*L1,hz-math.cos(t1)*L1;return t1,math.atan2(fx-kx,-(fz-kz)),kx,kz
+    dx,dz=fx-hx,fz-hz;d=min(math.hypot(dx,dz),LG1+LG2-.002);a=math.atan2(dx,-dz);b=math.acos(max(-1,min(1,(LG1*LG1+d*d-LG2*LG2)/(2*LG1*d))))*(-1 if back else 1)
+    t1=a+b;kx,kz=hx+math.sin(t1)*LG1,hz-math.cos(t1)*LG1;return t1,math.atan2(fx-kx,-(fz-kz)),kx,kz
 def group(f,M):
     n=set(o.name for o in C.objects);f()
     for o in C.objects:
@@ -228,10 +228,10 @@ def camt(i):
     """转身第 i 格：身子转 90*i/(CMF-1) 度，头先走，四条腿轮着挪"""
     u=i/(CMF-1);y=u*math.pi/2;hy=min(math.pi/2-y+.0,.62*math.sin(math.pi*min(1,u*1.0)))+0;R_=Matrix.Rotation(-y,4,'Z');Tr=Matrix.Translation
     group(cam_body,R_@Tr((0,0,.03*math.sin(u*math.pi*2)))@Matrix.Rotation(.03*math.sin(u*math.pi*2),4,'X'))
-    group(cam_head,R_@Tr((NK[0],0,NK[1]))@Matrix.Rotation(-hy,4,'Z'));group(cam_tail,R_@Tr((TL[0],0,TL[1]))@Matrix.Rotation(.5*math.sin(u*math.pi),4,'Z'))
+    group(cam_head,R_@Tr((NKP[0],0,NKP[1]))@Matrix.Rotation(-hy,4,'Z'));group(cam_tail,R_@Tr((TLP[0],0,TLP[1]))@Matrix.Rotation(.5*math.sin(u*math.pi),4,'Z'))
     for k,(hx,hy_) in enumerate(HIP):
-        ph=(u*2+[0,.5,.5,0][k])%1;up=max(0,math.sin(ph*math.tau))*.20*(1 if 0<u<1 else 0);sx=.10*math.cos(ph*math.tau)*(1 if 0<u<1 else 0);t1,t2,kx,kz=ik(hx,HZ,hx+sx,FL+up,k%2==0)
-        # 小腿原点在膝盖，蹄底比 L2 的端点就是脚
-        group(cam_up,R_@Tr((hx,hy_,HZ))@Matrix.Rotation(-t1,4,'Y'));group(cam_lo,R_@Tr((kx,hy_,kz))@Matrix.Rotation(-t2,4,'Y'))
-PF={'cam_body':(-2.3,-.35,4.4,3.4),'cam_head':(-.85,-1.0,2.5,2.9),'cam_tail':(-.75,-1.4,1.0,1.6),'cam_up':(-.6,-1.5,1.2,2.0),'cam_lo':(-.45,-1.2,.9,1.6)}
+        ph=(u*2+[0,.5,.5,0][k])%1;up=max(0,math.sin(ph*math.tau))*.20*(1 if 0<u<1 else 0);sx=.10*math.cos(ph*math.tau)*(1 if 0<u<1 else 0);t1,t2,kx,kz=ik(hx,HPZ,hx+sx,FLZ+up,k%2==0)
+        # 小腿原点在膝盖，蹄底比 LG2 的端点就是脚
+        group(cam_up,R_@Tr((hx,hy_,HPZ))@Matrix.Rotation(-t1,4,'Y'));group(cam_lo,R_@Tr((kx,hy_,kz))@Matrix.Rotation(-t2,4,'Y'))
+PF={'cam_body':(-2.3,-1.05,4.4,4.1),'cam_head':(-.85,-1.0,2.5,2.9),'cam_tail':(-.75,-1.4,1.0,1.6),'cam_up':(-.6,-1.5,1.2,2.0),'cam_lo':(-.45,-1.2,.9,1.6)}
 for i in range(CMF):PF[f'camt{i}']=(-2.9,-1.75,5.8,5.1);globals()[f'camt{i}']=(lambda i=i:camt(i))
