@@ -349,7 +349,23 @@ def sea():
     for b in range(20):
         if r.random()<.6:s.add(bellk(int(r.choice([81,84,86,89,93])),.25+.2*r.random(),0),b*s.bar+int(r.integers(0,8))*s.st,r.uniform(-.8,.8),.26,.95)
     danger(s,38,20,17,.7);return s
-SONGS={k:globals()[k] for k in 'rim fall ear flee mute spore climb gale leaf bone city last town sea'.split()}
+def home():
+    """往上走：两支笛子，一支问一支答，后来叠在一起。竖琴一直往上爬，镇上那支曲子的头两句藏在里头"""
+    s=S(80,6,40,3.4,4900);A_='d3 a3 d4 f4|c3 g3 e4 g4|bb2 f3 d4 f4|f3 c4 f4 a4|g3 d4 g4 bb4|d3 a3 f4 a4|c3 g3 e4 g4|d3 a3 d4 f4';B_='f3 c4 f4 a4|c3 g3 e4 g4|d3 a3 f4 a4|bb2 f3 d4 f4|f3 c4 a4 c5|g3 d4 bb4 d5|c3 g3 e4 g4|d3 a3 d4 f#4'
+    P=['0 1 2 3 2 1','0 2 1 3 1 2'];Q='a4 - d5 - e5 f5|e5 - c5 - - -|. . . . . .|. . . . . .|d5 - g5 - a5 bb5|a5 - f5 - - -|. . . . . .|. . . . . .';W='. . . . . .|. . . g4 a4 c5|d5 - f5 - e5 d5|c5 - - a4 - -|. . . . . .|. . . a4 d5 f5|g5 - e5 - c5 e5|d5 - - - - -'
+    N1='a5 - - c6 a5 f5|g5 - e5 - g5 -|f5 - a5 - d6 -|d6 - bb5 - - -|c6 - a5 - f5 a5|bb5 - - g5 bb5 d6|c6 - g5 - e5 -|d5 - - - - -';N2='f5 - - a5 f5 c5|e5 - c5 - e5 -|d5 - f5 - a5 -|bb5 - f5 - - -|a5 - f5 - c5 f5|g5 - - d5 g5 bb5|g5 - e5 - c5 -|a4 - - - - -'
+    for b,c in((0,A_),(8,A_),(16,B_),(24,B_)):s.arp(harp,c,P,b,.44+.03*(b//8),1.7,pan=.22,vol=.66)
+    for b,c in((8,A_),(16,B_),(24,B_)):s.arp(lute,c,['0 . 2 . 3 2'],b,.42,1.5,pan=-.32,vol=.60)
+    s.arp(harp,A_,['0 . 1 2 . 3'],32,.40,2.4,pan=.2,vol=.62)
+    s.add(flute(s.ev(Q,8,0,.62,.5,.1)+s.ev(N1,16,0,.78,.45)+s.ev(N1,24,0,.84,.45)+s.ev(Q,32,0,.52,.7,.1),s.T),0,-.28,.56,.5)
+    s.add(flute(s.ev(W,8,0,.60,.5,.1)+s.ev(N2,24,0,.74,.45)+s.ev(W,32,0,.52,.7,.1),s.T,.8),0,.30,.50,.5)
+    s.add(voice(s.ev('f4 - - - - -|g4 - - - - -|a4 - - - - -|f4 - - - - -|a4 - - - - -|bb4 - - - - -|g4 - - - - -|f#4 - - - - -',24,0,.8),s.T,'ah',0,6),0,0,.26,.75);s.add(voice(s.ev('f3 - - - - -|c3 - - - - -|d3 - - - - -|bb2 - - - - -|f3 - - - - -|g3 - - - - -|c3 - - - - -|d3 - - - - -',16,0,.7)+s.ev('f3 - - - - -|c3 - - - - -|d3 - - - - -|bb2 - - - - -|f3 - - - - -|g3 - - - - -|c3 - - - - -|d3 - - - - -',24,0,.85),s.T,'oh',1,6),0,0,.26,.7)
+    for b in range(12,32):
+        s.add(fdrum(.55 if b<16 else .8,'d' if b<16 else 'b'),b*s.bar,0,.75,.35);s.add(fdrum(.45,'d'),b*s.bar+3*s.st,-.2,.5,.35)
+        if b>=16:[s.add(fdrum(.38,'t'),b*s.bar+q*s.st,.25,.42,.35) for q in((2,5) if b%2 else (5,))]
+    for b,k in((16,65),(20,62),(24,65),(28,65),(31,62)):s.add(church(k,.6,0),b*s.bar,-.35,.22,.8)
+    danger(s,38,40,19,.7);return s
+SONGS={k:globals()[k] for k in 'rim fall ear flee mute spore climb gale leaf bone city last town sea home'.split()}
 if __name__=='__main__':
     J=json.load(open(O+'len.json')) if os.path.exists(O+'len.json') else {}
     for n in sys.argv[1:] or SONGS:
