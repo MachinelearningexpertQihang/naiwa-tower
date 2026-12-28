@@ -10,7 +10,7 @@ def ringp(cx,cz,r,y,n,f):
     for i in range(n):t=i/n*math.tau;f(cx+math.cos(t)*r,y,cz+math.sin(t)*r,t)
 def vast(L):
     random.seed(L*77)
-    if L in(3,4,5,6,7):pal(L)
+    if L in(3,4,5,6,7,8):pal(L)
     [farm(m) for m in(ST,ST2,MO,BN,BARK,STEM,SOIL,PLA,SLA,CLY,GLD,LF,LF2,CRM,WHT,RUS,OCH)+tuple(CAPS)+(CAP,CAP2)]
     if L==2:
         # 谷里一朵大得盖住天的老菇，盖沿上住着一整座镇子
@@ -96,6 +96,26 @@ def vast(L):
             for s in(-1,1):x=s*U(20,40);tube(ST2,[(x-22,y,-8),(x,y,2),(x+22,y,-8)],1.3);[tube(IR,[(x+q,y,-6),(x+q,y,40)],.18) for q in(-12,0,12)]
         for i in range(70):y=U(60,280);lit(U(-.6,.6)*y,y,U(-24,24),.7,(1,.8,.5),9)
         return dict(sun=(.52,.50),sunc=(1,.70,.36))
+    if L==8:
+        # 深海：海底一条大沟，两边是黑烟囱，中间躺着一副鲸骨，远处有东西游过去，身上一排排灯
+        W_=farm(mat((.07,.10,.12),.8,b=.6,sc=4));B_=farm(mat((.05,.08,.10),.6,b=.5,sc=5))
+        def CH(x,y,z,h,r):
+            k=z
+            while k<z+h:t=(k-z)/h;q=U(3,6);R_=r*(1-.6*t)*U(.85,1.15);cone(random.choice([ST,ST2,W_]),R_,R_*U(.8,1),q+1.5,(x+math.sin(k*.09)*r*.25,y,k+q/2),(U(-.08,.08),U(-.08,.08),U(0,3)),12);k+=q
+            ball(emi((1,.42,.16),6),r*.22,(x+math.sin(k*.09)*r*.25,y-.2*r,k),(1,1,.5),sub=3)
+        for i in range(46):s=-1 if i%2 else 1;y=U(60,340);x=s*(U(26,60)+y*.16*U(.6,1.7));CH(x,y,-70,U(26,96),U(5,12))
+        for i in range(240):y=U(50,320);ball(random.choice([ST,ST2,W_]),U(3,13),(U(-.8,.8)*y,y,-62-y*.03),(1.5,1.3,.45),j=.5,sub=3)
+        for k in range(11):y=130+k*13;r=30-abs(k-4)*2.2;[tube(BN,[(18+s*3,y,-58),(18+s*r*.9,y-1,-44),(18+s*r*.86,y-3,-22),(18+s*r*.30,y-5,-8)],1.5,True) for s in(-1,1)];ball(BN,3.4,(18,y,-58),(1.1,1.4,.8),j=.2,sub=3)
+        # 远处那只：比烟囱林还长
+        X=lambda u:-150+270*u;R2=lambda u:4+30*math.sin(min(1,u*1.10)**.85*3.14)**.8
+        for k in range(70):u=k/69;ball(B_,R2(u),(X(u),300,40+10*math.sin(u*4)),(.5,.6,.72),j=.03,sub=4)
+        for row,(q,c,e) in enumerate(((-.10,(.35,.95,.95),9),(-.44,(.45,.75,1),7),(.25,(1,.72,.38),6))):
+            for k in range(46-row*6):u=.08+k*.0195;lit(X(u),300-R2(u)*.60,40+10*math.sin(u*4)+R2(u)*.72*q,1.5-.25*row,c,e)
+        cone(B_,30,2,50,(-166,300,40),(0,-1.57,0),24);sheet(B_,lambda u,v:(-10-40*v-(u-.5)*34*(1-.5*v),276,26-46*v),16,12,1.0)
+        for i in range(90):y=U(60,260);lit(U(-.7,.7)*y,y,U(-60,-36),U(.4,.9),random.choice([(.35,.95,.9),(.45,.75,1),(1,.6,.3)]),7)
+        for i in range(200):y=U(40,240);ball(emi((.55,.85,.9),1.5),U(.10,.30),(U(-.8,.8)*y,y,U(-50,80)),sub=2)
+        for i in range(24):y=U(70,240);x=U(-.7,.7)*y;tube(GRN,[(x,y,-66),(x+U(-6,6),y,-20),(x+U(-10,10),y,U(10,50))],U(.4,1.0),True)
+        return dict(sun=(.46,.96),sunc=(.35,.66,.78))
     if L==7:
         # 坑底：抬头是很远很远的井口，光落在一只山一样大的石蛙身上
         s=30;x,y,z=14,250,-76;m=ST;ball(m,2.0*s,(x,y,z+1.2*s),(1.02,.8,.86),j=.10,sub=6);ball(m,1.36*s,(x,y-.62*s,z+3.02*s),(1.24,.94,.74),j=.07,sub=6)
@@ -110,9 +130,9 @@ def vast(L):
         for i in range(60):yy=U(60,240);ball(emi((.35,.85,.85),2.4),U(.3,.8),(U(-.7,.7)*yy,yy,U(-30,90)),sub=2)
         return dict(sun=(.55,.98),sunc=(.55,.78,.95))
 def vshoot(L):
-    I=vast(L);json.dump(I,open(f'{OUT}/v{L}.json','w'));sx,sy=I['sun'];w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;b=w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground');b.inputs[0].default_value=(*[.45+.3*c for c in I['sunc']],1);b.inputs[1].default_value=[0,0,.30,.42,.34,.30,.20,.14][L]
+    I=vast(L);json.dump(I,open(f'{OUT}/v{L}.json','w'));sx,sy=I['sun'];w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;b=w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground');b.inputs[0].default_value=(*[.45+.3*c for c in I['sunc']],1);b.inputs[1].default_value=[0,0,.30,.42,.34,.30,.20,.14,.14][L]
     # 主光在画面里的「太阳」那边，逆着照过来，边上勾一圈亮
-    d=Vector(((sx-.5)*1.5,1,(sy-.5)*.84)).normalized();o=light('SUN',[0,0,2.6,5.0,3.6,3.4,2.4,1.6][L],(0,0,0),I['sunc'],angle=.03);o=C.objects[-1];k=(d*1+Vector((0,0,.75))).normalized();o.rotation_euler=(-k).to_track_quat('-Z','Y').to_euler()
+    d=Vector(((sx-.5)*1.5,1,(sy-.5)*.84)).normalized();o=light('SUN',[0,0,2.6,5.0,3.6,3.4,2.4,1.6,1.5][L],(0,0,0),I['sunc'],angle=.03);o=C.objects[-1];k=(d*1+Vector((0,0,.75))).normalized();o.rotation_euler=(-k).to_track_quat('-Z','Y').to_euler()
     if L==7:light('SPOT',3.2e7,(10,150,330),(.60,.82,1),(0,0,0),spot_size=.42,spot_blend=.9,shadow_soft_size=6);q=C.objects[-1];q.rotation_euler=(Vector((14,215,40))-Vector((10,150,330))).to_track_quat('-Z','Y').to_euler()
     light('SUN',.55,(0,0,0),(.55,.65,.85),angle=.5);C.objects[-1].rotation_euler=(math.radians(-52),math.radians(-24),0)
     cd=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',cd);C.objects.link(cam);S.camera=cam;cam.rotation_euler=(math.radians(90 if L!=7 else 94),0,0);cd.lens=24;cd.clip_end=1200

@@ -8,7 +8,7 @@ const atRest=o=>!R.rest||R.rest.some(q=>Math.abs(o.x-q[0])<1.9&&Math.abs(o.z-q[1
 function curse(dt){const o=h();if(!o)return;if(F.base==null)F.base=o.z;const run=o.st==='run';let k=0;
  if(run){const still=Math.abs(o.vx)<.15&&!o.air&&!C.I.x,rate=still?(atRest(o)?1.7:R.rest?0:1.5):R.rest?.05:.22;F.base=Math.min(F.base,o.z+1.4);if(F.base<o.z)F.base=Math.min(o.z,F.base+rate*dt);
   if(!o.air&&(F.cu<.3||F.safe==null)&&!(R.ghost&&(R.ghost.some(g=>Math.abs(g[2]-o.z)<.1)))){F.safe=[o.x,o.z]}
-  F.cu=cl((o.z-F.base-FREE)/LIM,0,1.2);const it=still&&F.cv>.04&&atRest(o);F.rs+=((it?1:0)-F.rs)*Math.min(1,dt*3);
+  F.cu=R.L===8||R.xt||/^[ghtz]/.test(R.id)&&R.id[0]!=='z'||R.id==='z4'?0:cl((o.z-F.base-FREE)/LIM,0,1.2);const it=still&&F.cv>.04&&atRest(o);F.rs+=((it?1:0)-F.rs)*Math.min(1,dt*3);
   if(F.cu>=1&&!C.free){F.over+=dt;if(F.over>2.2)faint()}else F.over=Math.max(0,F.over-dt)}
  else F.rs=0;
  if(o.st==='ride'||o.st==='end')F.cu=o.cue||0;
@@ -37,6 +37,13 @@ function top(x,z,r=.2){let v=-99;if((F.gha||0)>.45)for(const g of F.gh||[])if(x+
 // ---------- 人 ----------
 // 每个人：站哪儿、长什么样、说什么。说完一遍，再说就只剩最后几句
 const WHO={
+ /* 坑边镇：每个人都少一样，没人明说 */
+ v1:{id:'t1',x:6.2,town:1,look:{cl:[.62,.56,.46],sk:[.93,.72,.30],sc:[.72,.60,.40],ker:1,lid:.9,s:1,sq:.05},one:'……',say:['……（她张了张嘴，没有声音）','……（她指指坑，又指指你的灯）'],end:['……（她给你比了个「小心」）']},
+ v2:{id:'t1',x:21.4,town:1,look:{cl:[.34,.44,.52],sk:[.90,.70,.30],sc:[.30,.42,.60],lid:.8,s:1.02,sq:.05},one:'你下去的话，帮我留意个孩子。',say:['戴风车的，个头这么高。','他说影子丢在底下了，要去找回来。','那是……去年？还是前年？'],end:['看见他，叫他回来吃饭。']},
+ v3:{id:'t1',x:33.0,town:1,fl:.55,look:{cl:[.44,.34,.26],sk:[.90,.68,.28],sc:null,hat:1,lid:.7,s:.98,sq:0,nosh:1},one:'别碰那根绳子！',say:['松开我就飘走了。','底下有一片全是荷叶的地方。上来的时候没歇，就轻成这样。','你袋子里要是有石头，留一块给我。'],end:['刮风天我都不敢出门。']},
+ v4:{id:'t1',x:45.0,town:1,look:{cl:[.40,.36,.46],sk:[.86,.66,.32],sc:null,gla:1,lid:1,s:1,sq:.12},one:'生面孔啊，头一回来镇上？',say:['往前走就是坑。别怕，下去容易。','生面孔啊，头一回来镇上？','……我是不是刚问过你？'],end:['生面孔啊，头一回来镇上？']},
+ v5:{id:'t2',x:9.4,town:1,look:{cl:[.30,.28,.26],sk:[.82,.62,.28],sc:null,hat:1,lid:.5,s:1,sq:.2},one:'这一墙都是没人认的牌子。',say:['有我的一块。就是想不起来是哪块。','底下那排鞋，是没上来的人留的。','你看第九双，跟你脚上这双一样大。'],end:['哪天有人喊我一声，我就知道了。']},
+ v6:{id:'t2',x:29.0,town:1,look:{cl:[.36,.27,.17],sk:[.80,.60,.24],sc:[.50,.20,.12],lid:.42,s:1.06,sq:.2},one:'绞盘上好油了。',say:['老规矩，最后一个桶给你。','你每回都是这会儿来。','上来的时候，绳子每回都比放下去的时候重。','……这回早点上来。'],end:['去吧，桶在前头。']},
  old:{id:'r1',x:36.6,look:{cl:[.36,.27,.17],sk:[.80,.60,.24],sc:null,hat:1,lid:.42,s:1.05,sq:.25},one:'又是你啊。',say:['吊桶在上头挂着，拉旁边那根红头杆子就下来。','下去容易。往上走，是要还的。','耳朵一嗡嗡响，就站住歇会儿，别逞能。','……灯带了没？带了就好。'],end:['拉那根红头杆子，绳子我看着。']},
  dye:{id:'k2',x:10.1,look:{cl:[.56,.45,.38],sk:[.66,.60,.55],sc:null,ker:1,lid:.7,s:.98,sq:.45},one:'来得正好，帮我看一眼。',say:['这块红的，染匀了没有？','我自己看不出来喽。年轻时上去过一趟，回来就剩黑白了。','你那盏灯往缸里蘸一蘸，花认颜色，不认人。','你上回也是这样，站着，一句话不说。'],end:['蘸错了不要紧，拿清水涮涮。']},
  kid:{id:'w1',x:8.6,look:{cl:[.30,.42,.50],sk:[.96,.72,.30],sc:null,pin:1,lid:1,s:.74,sq:0,nosh:1},one:'别踩我影子！',say:['……哦，我没有影子，你踩不着。','我在等人。他说上去拿片风车叶子，马上就回来。','等谁来着？你想起来了告诉我一声。','前面有个铃铛，一响风就停，天上的石头会掉下来。'],end:['风停的时候别站在石头底下！']},
@@ -60,9 +67,9 @@ function can(){const o=h();if(o.st!=='run'||o.air)return null;return(F.np||[]).s
 function act(k){if(k!=='talk'||t<(F.ct||0))return;F.ct=t+.28;const o=h(),n=F.np.find(n=>near(n,1.55));if(!n)return;if(F.bn&&F.bi<F.bt.length&&F.bi>0){F.bw=99;return}const w=n.w;o.dir=Math.sign(n.s.x-o.x)||o.dir;
  if(F.meq){F.meq=0;return bub(n,w.end[0])}
  if(!n.hi){n.hi=1;return bub(n,w.one)}
- n.i=(n.i==null?-1:n.i)+1;if(n.n>=99||n.i>=w.say.length){n.n=99;C.kv('n_'+n.k,1);window.NET&&NET.ev('npc',n.k);if(w.ask&&!n.ak&&n.i===w.say.length){n.ak=1;F.meq=1;return bub('me','……')}return bub(n,w.end[0])}
+ n.i=(n.i==null?-1:n.i)+1;if(n.n>=99||n.i>=w.say.length){n.n=99;C.kv('n_'+n.k,1);window.NET&&!w.town&&NET.ev('npc',n.k);if(w.ask&&!n.ak&&n.i===w.say.length){n.ak=1;F.meq=1;return bub('me','……')}return bub(n,w.end[0])}
  bub(n,w.say[n.i]);n.s.lift=.6;if(w.art===n.i)C.wait(1.4,()=>C.art(8,'画的是你'))}
-function world(dt){t+=dt;curse(dt);for(const n of F.np){n.t+=dt;const o=h(),d=o.x-n.s.x,s=n.s,sp=F.bn===n&&F.bi<F.bt.length;if(Math.abs(d)<7)s.dir=Math.sign(d)||-1;s.look=Math.abs(d)<7?null:n.k==='kid'?Math.PI*.9:-.5;s.mouth=sp?.35+.45*Math.abs(Math.sin(t*13)):0;s.lift=Math.max(0,(s.lift||0)-dt*.6);s.hx=(sp?.05*Math.sin(t*6):0)+(n.w.look.sq>.2?.10:0);s.sq=n.w.look.sq+.02*Math.sin(t*1.6);n.o.upd(s,dt);if(n.o.pin)n.o.pin.rotation.y=C.calm()>0?n.o.pin.rotation.y:n.o.pin.rotation.y+dt*7;
+function world(dt){t+=dt;curse(dt);for(const n of F.np){n.t+=dt;const o=h(),d=o.x-n.s.x,s=n.s,sp=F.bn===n&&F.bi<F.bt.length;if(Math.abs(d)<7)s.dir=Math.sign(d)||-1;s.look=Math.abs(d)<7?null:n.k==='kid'?Math.PI*.9:-.5;s.mouth=sp?.35+.45*Math.abs(Math.sin(t*13)):0;s.lift=Math.max(0,(s.lift||0)-dt*.6);s.hx=(sp?.05*Math.sin(t*6):0)+(n.w.look.sq>.2?.10:0);s.sq=n.w.look.sq+.02*Math.sin(t*1.6);if(n.w.fl){s.z=(n.z0==null?(n.z0=s.z):n.z0)+n.w.fl+.10*Math.sin(t*1.1);s.air=true;if(!n.rp){n.rp=G.add(new T.Mesh(new T.PlaneGeometry(.045,1),new T.MeshBasicMaterial({color:0x8a7a5c,depthTest:false,transparent:true})));n.rp.renderOrder=45}n.rp.position.set(s.x,(V(n.z0)+V(s.z))/2+.1,0);n.rp.scale.set(1,V(s.z)-V(n.z0)+.2,1)}n.o.upd(s,dt);if(n.o.pin)n.o.pin.rotation.y=C.calm()>0?n.o.pin.rotation.y:n.o.pin.rotation.y+dt*7;
    if(near(n,3.2)&&!n.hi&&!F.bn&&o.st==='run'){n.hi=1;bub(n,n.n>=99?n.w.end[0]:n.w.one)}
    if(F.bn===n&&(Math.abs(d)>5.4||F.bl>7||o.st!=='run'))bub(null)}
  if(F.bn==='me'&&F.bl>1.8){F.meq=0;const n=F.np[0];bub(n,n.w.end[0])}

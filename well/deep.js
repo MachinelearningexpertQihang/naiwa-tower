@@ -129,8 +129,8 @@ function end(dt){const o=h(),q=o.t+=dt,k=P.endk;o.quiet=false;world(dt);const fi
  if(k==='pack'){// 重量被拿走，一点点飘起来
   o.lift=q<3?sm(.2,1.2,q):.4;o.look=q<3?.9:.2;if(q>3){o.cue=sm(3,9,q);o.air=true;o.z+=dt*Math.min(1.1,(q-3)*.3);o.hx=-.2;o.vx=0;o.ph+=dt*2.2;o.x+=Math.sin(q*.8)*dt*.18}P.lu.forEach(l=>{if(l.real&&q>1.4){l.f.m.uniforms.al.value=Math.max(.0,1-(q-1.4)*.8);l.g.material.opacity=Math.max(0,.75-(q-1.4)*.6)}});fin(10.5,'第四层 完','越往上越轻，最后什么分量都没了')}
  if(k==='diary'){// 字一行行没了
-  o.lift=q<9?.55:0;o.hx=.22;o.look=.35;G.U.sat.value=mix(G.U.sat.value,0,Math.min(1,dt*.5));o.cue=sm(3,9,q)*.8;if(q>2&&!o.pg){o.pg=1;C.page()}fin(11,'第五层 完','爬上来这一趟，记得的事都还掉了')}
- if(k==='plaque'){o.cue=sm(4,10,q)*.8;o.lift=q<3?.8:0;o.hx=q<4?-.2:.2;o.look=q<4?.8:q<7?-.9:.9;P.sf.forEach((s,i)=>{if(q>3+i*.35&&!s.aw){s.aw=1;SX.gong(.5+.1*i,true)}});fin(11.5,'第六层 完','最后还的，是名字')}
+  o.lift=q<9?.55:0;o.hx=.22;o.look=.35;G.U.sat.value=mix(G.U.sat.value,0,Math.min(1,dt*.5));o.cue=sm(3,9,q)*.8;if(q>2&&!o.pg){o.pg=1;C.page()}fin(11,'第六层 完','爬上来这一趟，记得的事都还掉了')}
+ if(k==='plaque'){o.cue=sm(4,10,q)*.8;o.lift=q<3?.8:0;o.hx=q<4?-.2:.2;o.look=q<4?.8:q<7?-.9:.9;P.sf.forEach((s,i)=>{if(q>3+i*.35&&!s.aw){s.aw=1;SX.gong(.5+.1*i,true)}});fin(11.5,'第七层 完','最后还的，是名字')}
  if(k==='fin')finale(q,dt,o)}
 // 坑底：它背对着火。六样东西还回来，两只一起往上走
 function finale(q,dt,o){const f=P.fs;fire();P.fr.upd(f,dt);if(q<.1)SX.song('last',4);const x1=R.friend-1.5;if(q<4.5){const go=o.x<x1;o.vx=go?1.3:0;if(go){o.x+=1.3*dt;o.ph+=dt*6.4}o.look=.95}else if(q<14)o.vx=0;

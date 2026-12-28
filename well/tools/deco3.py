@@ -15,7 +15,7 @@ def strata(x0,x1,z,bot):
 def deep_play():
     w=R['w'];bot=R['v0']-3;L=R['L']
     if L==4:dye(SOIL,(.05,.055,.03),(.13,.13,.07))
-    for x0,x1,z,k in R['solids']:rshelf(x0,x1,z) if k=='shelf' else strata(x0,x1,z,bot) if L==3 else soil(x0,x1,z,bot) if L==4 else ledge(x0,x1,z,bot)
+    for x0,x1,z,k in R['solids']:rshelf(x0,x1,z) if k=='shelf' else deck(x0,x1,z,bot) if k=='wood' else strata(x0,x1,z,bot) if L==3 else soil(x0,x1,z,bot) if L==4 else ledge(x0,x1,z,bot)
     if L==5:
         for x0,x1,z,k in R['solids']:
             for i in range(int((x1-x0)/2.6)):x=U(x0+.6,x1-.6);q=random.random();(ball(BN,U(.25,.5),(x,-1.2,U(-4.6,-.9)),(1.3,.6,.9),(0,U(-1,1),0),j=.25,sub=3) if q<.4 else tube(BN,[(x,-1.2,U(-4,-1)),(x+U(-1,1),-1.34,U(-4,-1)),(x+U(-2,2),-1.2,U(-4,-1))],U(.08,.18),True))
@@ -45,7 +45,7 @@ def deep_play():
             bloom(11,1.5,6.2,5,1);bloom(8.0,1.5,12.6,5,1,PNK);bloom(12.6,1.5,19,6,1.1);bloom(18.6,1.6,0,5,1);statue(16.4,3.6,18.9,.62);[bellp(6+i*1.3,2.4,26.6+.4*math.sin(i*2),.5) or tube(CL,[(6+i*1.3,2.4,27.2),(6+i*1.3,2.4,31)],.012) for i in range(9)]
             fungi(1.6,1.3,.02,5);barrel(10.0,1.8,0,1)
     if L==4:
-        if RM not in('p3','p4','p5','p6'):
+        if RM not in('p3','p4','p5','p6','g4'):
             for x in range(1,int(w),7):reed(x+U(-1,1),2.4,0 if RM=='p1' else (0 if x<8 else 3.6 if 22<x<37 else 8.2 if x>37 else -3.4),6,2.4)
         for a,b,z in R['water']:
             for i in range(int((b-a)/4.2)):x=a+2+i*4.2+U(-.8,.8);pad(x,2.6+U(0,.8),z+.06,U(1.0,1.7),stem=3.4);(lotus(x+U(-.8,.8),2.0,z+.12,U(.7,1.1),i%2==0) if i%2 else 0)
@@ -77,10 +77,10 @@ def deep_play():
             for i in range(3):cone(CRM,.055,.05,.42,(30.8+i*.5,.9,.45),n=12);box(ST2,(.34,.4,.24),(30.8+i*.5,.95,.12),j=.02)
         for i in range(int(w*.8)):tube(BN,[(x:=U(0,w),U(-.9,1.6),.05),(x+U(-.3,.3),U(-.9,1.6),U(.04,.14))],.035,True)
     if L==6:
-        for i in range(int(w/6)+1):x=1.5+i*6+U(-.6,.6);column(x,2.7,0,9.2,.40)
+        for i in range(int(w/6)+1):x=1.5+i*6+U(-.6,.6);column(x,2.7,0 if RM!='g6' or x<6 or x>50 else 4.6,9.2,.40)
         for i in range(0 if RM=='c4' else int(w/4.6)):x=3+i*4.6+U(-1,1);tower(x,3.6,9.4,U(.8,1.15),U(1.8,3.8),-1)
         for i in range(0 if RM=='c4' else int(w/11)+1):chand(5+i*11+U(-1,1),1.9,5.6,U(.8,1.05))
-        for i in range(int(w/7)):x=4+i*7+U(-1.4,1.4);arch(x-1.1,x+1.1,0,1.4,2.7,.42,.8);(box(VOID,(1.9,.05,2.2),(x,3.2,1.1)) if i%2 else (box(PLA,(2.0,.05,2.5),(x,3.5,1.2)),box(AMB,(.40,.05,.46),(x-.42,3.42,1.55)),box(AMB,(.28,.05,.34),(x+.48,3.42,1.02)),box(WD,(.7,.05,1.1),(x+.1,3.40,.45)),light('POINT',34,(x,2.5,2.0),(1,.6,.28),shadow_soft_size=.1)))
+        for i in range(int(w/7) if RM!='g6' else 0):x=4+i*7+U(-1.4,1.4);arch(x-1.1,x+1.1,0,1.4,2.7,.42,.8);(box(VOID,(1.9,.05,2.2),(x,3.2,1.1)) if i%2 else (box(PLA,(2.0,.05,2.5),(x,3.5,1.2)),box(AMB,(.40,.05,.46),(x-.42,3.42,1.55)),box(AMB,(.28,.05,.34),(x+.48,3.42,1.02)),box(WD,(.7,.05,1.1),(x+.1,3.40,.45)),light('POINT',34,(x,2.5,2.0),(1,.6,.28),shadow_soft_size=.1)))
         if RM=='c4':
             for x in(-.5,24.4):[column(x,2.2,z,6.4,.62) for z in(0,6.6,13.2,19.8)]
             for x in(7.6,16.4):[column(x,3.4,z,6.4,.40) for z in(0,6.6,13.2)]

@@ -327,7 +327,29 @@ def last():
     for b in range(10,34):
         if b%2==0:s.add(bellk([86,88,90,93][b//2%4],.4,0),b*s.bar+2*s.st,.5,.22,.7)
     s.pl(harp,'d5 - a5 - - b5|a5 - f#5 - d5 -|g4 - b4 - d5 -|d5 - - - - -|a4 - - - - -|d4 - - - - -',34,-12,.5,2.6,pan=.2,vol=.85,wet=.5);s.arp(harp,'d3 a3 d4 f#4|d3 a3 d4 a4|g2 d3 g3 b3|d3 a3 d4 f#4|d3 a3 d4 f#4|d3 a3 d4 a4',['0 . 1 . 2 .'],34,.4,3,pan=.1,vol=.6);return s
-SONGS={k:globals()[k] for k in 'rim fall ear flee mute spore climb gale leaf bone city last'.split()}
+def town():
+    """坑边镇：傍晚，一把鲁特琴在屋檐底下弹，笛子跟着哼。暖，但每句都往下落"""
+    s=S(72,6,32,3,4600);C1='d3 a3 d4 f4|c3 g3 c4 e4|bb2 f3 bb3 d4|a2 e3 a3 c#4|d3 a3 d4 f4|f3 c4 f4 a4|g3 d4 g4 bb4|a2 e3 a3 e4'
+    M1='a4 - d5 - e5 f5|e5 - c5 - g4 -|f4 - bb4 - d5 -|c#5 - - - a4 -|d5 - f5 - a5 g5|f5 - e5 - c5 -|d5 - bb4 - g4 -|a4 - - - - -';M2='a5 - - g5 f5 e5|g5 - e5 - c5 -|f5 - d5 - bb4 -|e5 - - - - -|d5 e5 f5 - a5 -|c6 - a5 - f5 -|bb5 - g5 - d5 -|c#5 - - d5 - -'
+    for b in(0,8,16,24):s.arp(lute,C1,['0 . 2 1 3 .','0 . 1 2 3 2'],b,.42,1.7,pan=-.3,vol=.74)
+    s.pl(lute,M1,0,0,.52,1.5,pan=-.2,vol=.72);s.pl(harp,M1,16,-12,.42,1.9,pan=.3,vol=.5);s.pl(harp,'d5 - a5 - f5 -|- - e5 - c5 -|d5 - f5 - bb5 -|a5 - - - - -',24,0,.36,1.9,pan=.3,vol=.45)
+    s.add(flute(s.ev(M1,8,0,.58,.5,.1)+s.ev(M2,16,0,.64,.6,.1)+s.ev(M1,24,0,.54,.7,.1),s.T,.9),0,.05,.56,.6)
+    s.add(voice(s.ev('d4 - - - - -|c4 - - - - -|d4 - - - - -|c#4 - - - - -|d4 - - - - -|f4 - - - - -|g4 - - - - -|e4 - - - - -',24,0,.42),s.T,'oo'),0,0,.13,.85)
+    for b,k in((7,57),(15,50),(23,57),(31,50)):s.add(church(k,.55,0),b*s.bar,-.45,.22,.9)
+    danger(s,38,32,16,.6);return s
+def sea():
+    """深海：很慢。竖琴像从水面上漏下来的，笛子很远，底下一直有个很大的东西在哼"""
+    s=S(44,8,20,7,2600);wind(s,.05);s.add(gurdy([(0,38,s.L,.5)],s.T,None,.25,.4),0,0,.20,.8)
+    s.arp(harp,'d3 a3 e4 f4|bb2 f3 d4 a4|g2 d3 bb3 a4|a2 e3 c4 g4|d3 a3 f4 c5|bb2 f3 d4 e5|f2 c3 a3 g4|a2 e3 b3 d4',['0 . . 1 . 2 . 3','0 . 1 . . 3 . .'],0,.38,4.2,pan=.2,vol=.62,wet=.75);s.k=[]
+    for b0 in(8,16):s.arp(harp,'d3 a3 e4 f4|bb2 f3 d4 a4|g2 d3 bb3 a4|a2 e3 c4 g4',['0 . . 1 . 2 . 3','0 . 1 . . 3 . .'],b0,.36,4.2,pan=.2,vol=.60,wet=.75)
+    for b0 in(12,):s.arp(harp,'d3 a3 f4 c5|bb2 f3 d4 e5|f2 c3 a3 g4|a2 e3 b3 d4',['0 . 2 . 3 . 1 .'],b0,.38,4.2,pan=-.2,vol=.60,wet=.75)
+    s.add(flute(s.ev('. . . . . . . .|. . . . a5 - - -|- - f5 - e5 - - -|- - - - - - . .|d5 - - - - - a5 -|- - - - g5 - f5 -|e5 - - - - - - -|- - - - . . . .|f5 - - - - - e5 -|d5 - - - - - - -|bb4 - - - d5 - - -|c5 - - - - - - -|a5 - - - - - c6 -|- - - - bb5 - a5 -|g5 - - - f5 - - -|e5 - - - - - - -|d5 - - - - - - -|- - - - . . . .',2,0,.56,.7,.16),s.T,1.2),0,-.15,.54,.95)
+    s.add(voice(s.ev('d3 - - - - - - -|- - - - - - - -|c3 - - - - - - -|- - - - - - - -|d3 - - - - - - -|- - - - - - - -|bb2 - - - - - - -|a2 - - - - - - -|d3 - - - - - - -|- - - - - - - -|f3 - - - - - - -|- - - - - - - -|g3 - - - - - - -|- - - - - - - -|a3 - - - - - - -|- - - - - - - -',4,0,.55,0,.4),s.T,'oo',1,4),0,0,.24,.95)
+    r=np.random.default_rng(8)
+    for b in range(20):
+        if r.random()<.6:s.add(bellk(int(r.choice([81,84,86,89,93])),.25+.2*r.random(),0),b*s.bar+int(r.integers(0,8))*s.st,r.uniform(-.8,.8),.26,.95)
+    danger(s,38,20,17,.7);return s
+SONGS={k:globals()[k] for k in 'rim fall ear flee mute spore climb gale leaf bone city last town sea'.split()}
 if __name__=='__main__':
     J=json.load(open(O+'len.json')) if os.path.exists(O+'len.json') else {}
     for n in sys.argv[1:] or SONGS:

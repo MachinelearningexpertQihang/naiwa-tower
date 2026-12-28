@@ -57,7 +57,7 @@ U.d4=(q,dt)=>{const o=h(),w=q.w;C.wide(.80,.6);oldU(q.ol);if(!q.in){q.in=1;if(q.
  /* 比屏幕还大的鱼从脚底下游过去 */if(q.k===2&&w.z<31&&w.z>4){if(!gf.k){gf.k=1;SX.call(.5);SX.deep();C.buzz([300])}gf.x+=2.3*dt}if(gf.x>42){gf.x=-16;gf.k=0}gf.s.at(gf.x,w.z-4.6+.5*Math.sin(t*.5)).turn(.05*Math.sin(t*1.1));gf.s.scale.set(2.5,2.5,1);gf.s.visible=!!gf.k&&q.k===2;
  if(up>.5&&(q.dc=(q.dc||0)-dt)<0){q.dc=rnd(.2,.6);const m=glow(.09,[.8,1,.9],.8,58);q.dr.push({m,x:C.cam.x+rnd(-8,8),z:4.9,v:0});if(Math.random()<.3)SX.plip()}q.dr=q.dr.filter(d=>{d.v+=9*dt;d.z-=d.v*dt;put(d.m,d.x,d.z);d.m.scale.set(.05,.22,1);if(d.z<0){G.rem(d.m);return false}return true});
  if(run()&&o.z<w.z-6&&q.k<3){ck.n++;C.hurt('fall')}
- const u=sm(24,5,o.z);cross(u,'p3','b1');G.U.sat.value=mix(1,.42,u);if(u>.5&&!q.sg){q.sg=1;SX.song('bone',5)}if(q.k===3&&!q.s2&&!o.air&&o.z<1){q.s2=1;C.say('湖在头顶上',3)}};
+ const u=sm(24,5,o.z);cross(u,'h5','b1');G.U.sat.value=mix(1,.42,u);if(u>.5&&!q.sg){q.sg=1;SX.song('bone',5)}if(q.k===3&&!q.s2&&!o.air&&o.z<1){q.s2=1;C.say('湖在头顶上',3)}};
 // ================= 五、骨海 → 倒城：脊椎走到一半，天地翻过来 =================
 B.d5=r=>{const z=fromCk();return{k:z?2:0,z0:z,q:0,S:C.room.shelf.filter(s=>s[2]>26&&s[2]<38).map(s=>({s,z:s[2],o:0,v:0,g:glow(1,[.7,.8,1],0,45)})),wn:Array.from({length:9},(_,i)=>({x:1.4+(i%2)*21.2,z:22-i*2.5,a:0,m:glow(2.4,[1,.70,.34],0,42)})),sp:flakes(24,[.80,.86,1]),go:flakes(24,[1,.74,.36]),ol:oldl([[1.4,38.4],[18.4,21]])}};
 U.d5=(q,dt)=>{const o=h();C.wide(.80,.6);oldU(q.ol);if(!q.in){q.in=1;if(q.z0){o.x=19.4;o.z=21;o.air=false}C.snap();C.cut()}
@@ -149,10 +149,11 @@ U.c7=(q,dt)=>{const o=h(),H=zc(q);q.h.forEach((s,i)=>{const up=i!==q.s,x=up?MX(R
  for(const p of q.P){const g=q.k===1?14*sm(.5,.9,q.q/2.6):-14;p.vz+=g*dt;p.z+=p.vz*dt;if(p.z<0){if(p.vz<-3)SX.paper(.5);p.z=0;p.vz=0}if(p.z>H){if(p.vz>3)SX.paper(.5);p.z=H;p.vz=0}p.a=slow(p.a,q.k===1&&q.q>1.2?Math.PI:0,5,dt);p.s.at(p.x,p.z).turn(p.a+.05*Math.sin(t*2+p.x));put(p.g,p.x+.55*Math.cos(p.a),p.z+.9*Math.cos(p.a));p.g.material.opacity=.2}
  if(q.k===1){q.q+=dt;const s=sm(.25,2.45,q.q);C.roll(Math.PI*s);o.rl=Math.PI*s;if(q.q>=2.6){q.k=0;q.s^=1;C.roll(0);o.rl=0;const c=C.cam;c.x=MX(c.x);c.y=2*q.c-c.y;for(const l of G.layers){l.x=MX(l.x);l.ax=MX(l.ax);l.y=2*q.c-l.y;l.ay=2*q.c-l.ay;l.m.rotation.z=l.m.rotation.z?0:Math.PI}C.room.sol=q.sol[q.s].map(s=>s.slice());for(const p of q.P){p.x=MX(p.x);p.z=H-p.z;p.vz*=-1;p.a=0}o.x=MX(o.x);o.z=0;o.st='run';o.air=false;o.vx=0;o.dir*=-1;C.snap();SX.pound(.9);C.shake(.2);C.buzz(160);if(q.s)C.say('往左走',2.4)}}};
 K.c7=(o,dt)=>{const q=Q;o.z=mix(0,zc(q),sm(.45,2.3,q.q));o.vx=0;o.vz=0;o.air=q.q>.4;o.lift=.5};
+const X={C,B,U,K,F,G,T,cl,mix,sm,V,SX,I,h,run,rnd,glow,spr,put,slow,near,plat,mv,say,flakes,drift,cross,back,fromCk,oldl,oldU,get R(){return R},get Q(){return Q},get t(){return t},get ck(){return ck},get dg(){return dg},set dg(v){dg=v}};if(window.LIVE2)LIVE2(X);
 // ----------
-function can(){const o=h();if(R.id==='c7'&&Q&&!Q.k&&Math.abs(o.x-R.crank[Q.s])<1.2&&!o.air)return'flip';if(R.id==='d4'&&Q&&!Q.k&&Math.abs(o.x-R.plug)<1.2&&!o.air&&o.z>38)return'plug';return null}
-function act(k){const o=h();if(k==='flip'){Q.k=1;Q.q=0;o.st='sk';o.vx=0;SX.lever();SX.chain();SX.stone();SX.growl(.7);C.wait(.4,()=>{SX.whoosh(.9)});C.buzz([60,40,60,40,300])}if(k==='plug'){Q.k=1;Q.q=0;o.lift=1;SX.chain();SX.stone();SX.boing();C.buzz(60)}}
-const wall=(x,z)=>R.id==='c7'&&Q&&Q.s&&x>31?[31,40]:null;
-function build(r,cp){R=r;t=0;Q=null;if(r.id!==ck.id)ck={id:'',z:0,n:0};if(B[r.id])Q=B[r.id](r,cp)}
+function can(){const o=h();if(X.can){const k=X.can();if(k)return k}if(R.id==='c7'&&Q&&!Q.k&&Math.abs(o.x-R.crank[Q.s])<1.2&&!o.air)return'flip';if(R.id==='d4'&&Q&&!Q.k&&Math.abs(o.x-R.plug)<1.2&&!o.air&&o.z>38)return'plug';return null}
+function act(k){const o=h();if(X.act)X.act(k);if(k==='flip'){Q.k=1;Q.q=0;o.st='sk';o.vx=0;SX.lever();SX.chain();SX.stone();SX.growl(.7);C.wait(.4,()=>{SX.whoosh(.9)});C.buzz([60,40,60,40,300])}if(k==='plug'){Q.k=1;Q.q=0;o.lift=1;SX.chain();SX.stone();SX.boing();C.buzz(60)}}
+const wall=(x,z)=>R.id==='c7'&&Q&&Q.s&&x>31?[31,40]:X.wall?X.wall(x,z):null;
+function build(r,cp){R=r;t=0;Q=null;if(r.id!==ck.id)ck={id:'',z:0,n:0};if(B[r.id])Q=B[r.id](r,cp);if(r.L===8||r.id==='z4')document.querySelector('#bl').classList.add('off')}
 function world(dt){t+=dt;dg=0;if(Q&&C.hero&&U[R.id])U[R.id](Q,dt);return dg}
 return{build,world,can,act,wall,force:(o,dt)=>{if(Q&&F[R.id])F[R.id](o,dt)},ctl:(o,dt)=>{if(Q&&K[R.id])K[R.id](o,dt);else o.st='run'},fell(){if(R.id){ck.id=R.id;ck.n++}},get Q(){return Q},get ck(){return ck}}};
