@@ -291,7 +291,7 @@ const goRoom=id=>{const z=D.rooms.findIndex(r=>r.id===id);mode='wait';fadeTo=1;f
 const lastCard=()=>goRoom('e1');
 function theEnd(){const full=CL.filter(n=>n<7).length>=6;if(full){if(!CL.includes(7))CL.push(7);NV('draw',7);try{localStorage.setItem(SAVE+'c',JSON.stringify(CL))}catch(e){}showArt(7);dwN=()=>goRoom('z4')}else goRoom('z4')}
 // 真走到头了
-function finalCard(){const got=CL.filter(n=>n<7).length,full=got>=6;fadeTo=.72;fadeS=.5;wait2(1.4,()=>{$('#en h2').textContent='深渊之下';$('#en h2').style.fontSize='46px';$('#en .sb').textContent=full?'下去容易，上来也行':'下去容易，上来也行';$('#en .go2').textContent=full?'谢谢你玩到这儿':`他记得你，可想不起你的名字。还有 ${6-got} 张画没找到`;$('#en').classList.add('on');nextI=-1;sv(null);NV('end',full)})}
+function finalCard(){const got=CL.filter(n=>n<7).length,full=got>=6;fadeTo=.72;fadeS=.5;wait2(1.4,()=>{$('#en h2').textContent='深渊之下';$('#en h2').style.fontSize='46px';$('#en .sb').textContent=full?'下去容易，上来也行':'下去容易，上来也行';$('#en .go2').textContent=full?'谢谢你玩到这儿':`他记住你的名字了，以前的事还没想起来。还有 ${6-got} 张画没找到`;$('#en').classList.add('on');nextI=-1;sv(null);NV('end',full)})}
 const _l=load;load=async function(i,cp){fade=1;fadeTo=1;await _l(i,cp);// 玩着这一间，悄悄把下一间装好
  const n=D.rooms[i+1];clearTimeout(load.t);if(n)load.t=setTimeout(()=>G.pre([...['mid','play'].flatMap(k=>['b','a','n'].map(e=>`${n.of||n.id}_${k}_${e}`)),...((n.vl||n.L)!==(D.rooms[i].vl||D.rooms[i].L)?G.names(n.vl||n.L).concat('far'+(n.vl||n.L)):[])]),4000)};
 const kvs=()=>{try{return JSON.parse(localStorage.getItem('wa4k')||'{}')}catch(e){return{}}},kv=(k,v)=>{const o=kvs();if(v===undefined)return o[k];o[k]=v;try{localStorage.setItem('wa4k',JSON.stringify(o))}catch(e){}};
