@@ -234,4 +234,7 @@ def camt(i):
         # 小腿原点在膝盖，蹄底比 LG2 的端点就是脚
         group(cam_up,R_@Tr((hx,hy_,HPZ))@Matrix.Rotation(-t1,4,'Y'));group(cam_lo,R_@Tr((kx,hy_,kz))@Matrix.Rotation(-t2,4,'Y'))
 PF={'cam_body':(-2.3,-1.05,4.4,4.1),'cam_head':(-.85,-1.0,2.5,2.9),'cam_tail':(-.75,-1.4,1.0,1.6),'cam_up':(-.6,-1.5,1.2,2.0),'cam_lo':(-.45,-1.2,.9,1.6)}
+def cndl():   # 石墩上一簇蜡烛：往回走的路上，每一处能歇脚的地方
+    ball(ST,.52,(0,0,.10),(1.25,1,.42),j=.05,sub=4);ball(ST2,.34,(.16,-.05,.27),(1.3,1,.45),j=.04,sub=4);ball(ST2,.20,(-.62,-.1,.06),(1.2,1,.6),j=.04,sub=3);candles(.05,-.05,.36,7,.34)
+PF['cndl']=(-1.0,-.15,2.0,1.5)
 for i in range(CMF):PF[f'camt{i}']=(-2.9,-1.75,5.8,5.1);globals()[f'camt{i}']=(lambda i=i:camt(i))

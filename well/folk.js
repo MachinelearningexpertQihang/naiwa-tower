@@ -8,7 +8,7 @@ const atRest=o=>!R.rest||R.rest.some(q=>Math.abs(o.x-q[0])<1.9&&Math.abs(o.z-q[1
 function curse(dt){const o=h();if(!o)return;if(F.base==null)F.base=o.z;const run=o.st==='run';let k=0;
  if(run){const still=Math.abs(o.vx)<.15&&!o.air&&!C.I.x,rate=still?(atRest(o)?1.7:R.rest?0:1.5):R.rest?.05:.22;F.base=Math.min(F.base,o.z+1.4);if(F.base<o.z)F.base=Math.min(o.z,F.base+rate*dt);
   if(!o.air&&(F.cu<.3||F.safe==null)&&!(R.ghost&&(R.ghost.some(g=>Math.abs(g[2]-o.z)<.1)))){F.safe=[o.x,o.z]}
-  F.cu=R.L===8||R.xt||/^[ghtz]/.test(R.id)&&R.id[0]!=='z'||R.id==='z4'?0:cl((o.z-F.base-FREE)/LIM,0,1.2);const it=still&&F.cv>.04&&atRest(o);F.rs+=((it?1:0)-F.rs)*Math.min(1,dt*3);
+  F.cu=R.back?C.bk.cu:R.L===8||R.xt||/^[ghtz]/.test(R.id)&&R.id[0]!=='z'||R.id==='z4'?0:cl((o.z-F.base-FREE)/LIM,0,1.2);if(R.back&&C.bk.safe)F.safe=C.bk.safe;const it=still&&F.cv>.04&&atRest(o);F.rs+=((it?1:0)-F.rs)*Math.min(1,dt*3);
   if(F.cu>=1&&!C.free){F.over+=dt;if(F.over>2.2)faint()}else F.over=Math.max(0,F.over-dt)}
  else F.rs=0;
  if(o.st==='ride'||o.st==='end')F.cu=o.cue||0;
@@ -37,6 +37,11 @@ function top(x,z,r=.2){let v=-99;if((F.gha||0)>.45)for(const g of F.gh||[])if(x+
 // ---------- 人 ----------
 // 每个人：站哪儿、长什么样、说什么。说完一遍，再说就只剩最后几句
 const WHO={
+ /* 2.0 往回走：还给它以后，他们慢慢想起来了 */
+ half2:{id:'u_c6',x:35.2,town:1,look:{cl:[.40,.32,.22],sk:[.90,.68,.26],sc:null,lid:.9,s:1.02,sq:0},one:'……能动了。两边都能动了。',say:['底下那些台子上的东西，它都看过了？','它只认得那一样。别的，它让我们自己拿回去。','我叫石生。刚想起来的。'],end:['我叫石生。你也说一遍你的。']},
+ book2:{id:'u_b1',x:4.6,town:1,look:{cl:[.34,.30,.40],sk:[.86,.66,.30],sc:null,gla:1,bk:1,lid:1,s:1,sq:.05},one:'你好，第一次……不对。',say:['我见过你。九回。','本子上每一回都写着：他又一个人来了。','这回我得改一笔，是两个人。'],end:['慢走，阿灯。慢走，小满。']},
+ kid2:{id:'u_w4',x:5.2,town:1,look:{cl:[.30,.42,.50],sk:[.96,.72,.30],sc:null,pin:1,lid:1,s:.74,sq:0},one:'影子！我的影子！',say:['你别踩它。……踩吧，踩一下也行。','上头是不是有人喊我吃饭？','我跟在你们后头，不碍事。'],end:['走呀，我认得路。']},
+ dye2:{id:'u_s2',x:32.4,town:1,look:{cl:[.62,.34,.28],sk:[.86,.70,.42],sc:null,ker:1,lid:.9,s:.98,sq:.4},one:'别动，别动。你那条围巾。',say:['红的。','我染了一辈子红，今天才又看见。','你俩那是一条吧？从中间扯开的。'],end:['回去缝上。我教你怎么缝。']},
  /* 坑边镇：每个人都少一样，没人明说 */
  v1:{id:'t1',x:6.2,town:1,look:{cl:[.62,.56,.46],sk:[.93,.72,.30],sc:[.72,.60,.40],ker:1,lid:.9,s:1,sq:.05},one:'……',say:['……（她张了张嘴，没有声音）','……（她指指坑，又指指你的灯）'],end:['……（她给你比了个「小心」）']},
  v2:{id:'t1',x:21.4,town:1,look:{cl:[.34,.44,.52],sk:[.90,.70,.30],sc:[.30,.42,.60],lid:.8,s:1.02,sq:.05},one:'你下去的话，帮我留意个孩子。',say:['戴风车的，个头这么高。','他说影子丢在底下了，要去找回来。','那是……去年？还是前年？'],end:['看见他，叫他回来吃饭。']},
@@ -72,7 +77,7 @@ function act(k){if(k!=='talk'||t<(F.ct||0))return;F.ct=t+.28;const o=h(),n=F.np.
 function world(dt){t+=dt;curse(dt);for(const n of F.np){n.t+=dt;const o=h(),d=o.x-n.s.x,s=n.s,sp=F.bn===n&&F.bi<F.bt.length;if(Math.abs(d)<7)s.dir=Math.sign(d)||-1;s.look=Math.abs(d)<7?null:n.k==='kid'?Math.PI*.9:-.5;s.mouth=sp?.35+.45*Math.abs(Math.sin(t*13)):0;s.lift=Math.max(0,(s.lift||0)-dt*.6);s.hx=(sp?.05*Math.sin(t*6):0)+(n.w.look.sq>.2?.10:0);s.sq=n.w.look.sq+.02*Math.sin(t*1.6);if(n.w.fl){s.z=(n.z0==null?(n.z0=s.z):n.z0)+n.w.fl+.10*Math.sin(t*1.1);s.air=true;if(!n.rp){n.rp=G.add(new T.Mesh(new T.PlaneGeometry(.045,1),new T.MeshBasicMaterial({color:0x8a7a5c,depthTest:false,transparent:true})));n.rp.renderOrder=45}n.rp.position.set(s.x,(V(n.z0)+V(s.z))/2+.1,0);n.rp.scale.set(1,V(s.z)-V(n.z0)+.2,1)}n.o.upd(s,dt);if(n.o.pin)n.o.pin.rotation.y=C.calm()>0?n.o.pin.rotation.y:n.o.pin.rotation.y+dt*7;
    if(near(n,3.2)&&!n.hi&&!F.bn&&o.st==='run'){n.hi=1;bub(n,n.n>=99?n.w.end[0]:n.w.one)}
    if(F.bn===n&&(Math.abs(d)>5.4||F.bl>7||o.st!=='run'))bub(null)}
- if(F.bn==='me'&&F.bl>1.8){F.meq=0;const n=F.np[0];bub(n,n.w.end[0])}
+ if(F.bn==='me'&&F.bl>1.8&&!R.back){F.meq=0;const n=F.np[0];bub(n,n.w.end[0])}
  for(const c of F.cnd||[]){const f=1+.10*Math.sin(t*9+c.x)+.06*Math.sin(t*21+c.z);c.g.position.set(c.x,V(c.z+.5),0);c.g.material.opacity=.30*f+.18*F.rs}
  bubUpd(dt)}
-return{build,world,hero,top,can,act,faintUpd,get lk(){return F.lk==null?1:F.lk},get cv(){return F.cv||0},get F(){return F},hush(){bub(null)}}};
+return{build,world,hero,top,can,act,faintUpd,bub,get typing(){return!!(F.bn&&F.bi<F.bt.length)},get np_(){return!!(F.bn&&F.np&&F.np.includes(F.bn))},get lk(){return F.lk==null?1:F.lk},get cv(){return F.cv||0},get F(){return F},hush(){bub(null)}}};
