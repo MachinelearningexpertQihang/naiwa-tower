@@ -31,7 +31,7 @@ async function tri(n){return(await Promise.all([load(n+'_b'),load(n+'_a'),load(n
 const PT={};let PB;
 async function props(){PB=await(window.PJ?PJ:fetch(AP+'props.json').then(r=>r.json()))}
 // 每层只装自己要用的道具，换层时把上一层的放掉（手机内存）
-const NEED={1:'esock chime lever arm crate bucketb bucketf wheel gate orb bigbell eye lid door hammer scarf bel drape jar sign',2:'cap frond jar moth mothw oldlamp orb budc budo bucketb bucketf',3:'rbell slab ray fdoor kite whale coatl coatb lever arm',4:'rweight plate lure mawb mawf koi strid',5:'bskull rlens pbridge skull diary plate door stoad bel drape jar',6:'rtag stoad wtoad wheel gate',7:'zdoor fdoor plate stoad wtoad palm eye'};
+const NEED={1:'esock chime lever arm crate bucketb bucketf wheel gate orb bigbell eye lid door hammer hframe scarf bel drape jar sign',2:'cap frond jar moth mothw oldlamp orb budc budo bucketb bucketf',3:'rbell slab ray fdoor kite whale coatl coatb lever arm',4:'rweight plate lure mawb mawf koi strid',5:'bskull rlens pbridge skull diary plate door stoad bel drape jar',6:'rtag stoad wtoad wheel gate',7:'zdoor fdoor plate stoad wtoad palm eye'};
 const names=l=>NEED[l].split(' ').filter(n=>!PT[n]).flatMap(n=>['_b','_a','_n'].map(e=>'p_'+n+e));
 async function need(l){const w=NEED[l].split(' ');for(const n in PT)if(!w.includes(n)){PT[n].forEach(t=>t.dispose());delete PT[n]}await Promise.all(w.map(async n=>{if(!PT[n])PT[n]=await tri('p_'+n)}))}
 // 一个道具：原点在模型原点，pos 用世界坐标 x,z
@@ -89,7 +89,7 @@ function init(cv){
  full(64,`void main(){vec2 q=u-.5;float r=ray(q*1.02+vec2(.03,0.));float m=texture2D(N,w*vec2(.05,.09)+vec2(t*.014,-t*.006)).r;gl_FragColor=vec4(sg(sunc*r*(.10+.22*m)*amb),1.);}`,{},true);
  // 脚前贴地的雾
  fogB=full(80,`uniform float k;void main(){float m=texture2D(N,w*vec2(.05,.10)+vec2(t*.018,0.)).r,m2=texture2D(N,w*vec2(.021,.05)-vec2(t*.011,0.)).r;float a=smoothstep(.55,-.05,u.y)*(.15+.75*m*m2*1.7)*k;gl_FragColor=vec4(sg(fog*(.62+.4*m)*amb),a);}`,{k:{value:.8}});
- post=full(100,`uniform float fade,dan;float r(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}void main(){vec2 q=u-.5;float v=dot(q*vec2(1.0,1.12),q*vec2(1.,1.12));float g=r(floor(gl_FragCoord.xy*.7)+floor(t*14.))-.5;float a=smoothstep(.09,.52,v)*.82;a=max(a,dan*smoothstep(.02,.26,v));vec3 c=vec3(.008,.014,.018)+g*.05;a=clamp(a+abs(g)*.055,0.,1.);gl_FragColor=vec4(c*(1.-fade),mix(a,1.,fade));}`,{fade:{value:1},dan:{value:0}});
+ post=full(100,`uniform float fade,dan,red;float r(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}void main(){vec2 q=u-.5;float v=dot(q*vec2(1.0,1.12),q*vec2(1.,1.12));float g=r(floor(gl_FragCoord.xy*.7)+floor(t*14.))-.5;float a=smoothstep(.09,.52,v)*.82;a=max(a,dan*smoothstep(.02,.26,v));vec3 c=mix(vec3(.008,.014,.018),vec3(.46,.030,.024),red*smoothstep(.06,.34,v))+g*.05;a=clamp(max(a,red*.80*smoothstep(.07,.36,v))+abs(g)*.055,0.,1.);gl_FragColor=vec4(c*(1.-fade),mix(a,1.,fade));}`,{fade:{value:1},dan:{value:0},red:{value:0}});
 }
 // 柔光点（灯晕、浮尘、水母的光）
 let glowT;function glow(r,c,al,ord=60){if(!glowT){const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.25,'rgba(255,255,255,.42)');q.addColorStop(.6,'rgba(255,255,255,.09)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);glowT=new T.CanvasTexture(k)}

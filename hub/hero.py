@@ -141,5 +141,8 @@ def persona():
 def planet():
     """星球扩张：封面的无字版（planet/tools/make_cover.py 去掉写字那行）→ cover/h_planet_src.jpg"""
     c=Image.open(OUT+'h_planet_src.jpg').convert('RGB');c.crop((800,215,1840,800)).resize((640,360),Image.LANCZOS).save(OUT+'planet.webp',quality=86,method=6);q=c.resize((1600,900),Image.LANCZOS).crop((0,20,1600,760));fin(q,'planet',.45)
+def shenyuan():
+    """深渊之下：石蛙托着小蛙，node hub/shenyuan_hero.cjs"""
+    c=Image.open(OUT+'h_shenyuan_src.jpg').convert('RGB');c.crop((560,20,1600,605)).resize((640,360),Image.LANCZOS).save(OUT+'shenyuan.webp',quality=86,method=6);fin(c,'shenyuan',.72)
 if __name__=='__main__':
     for n in(sys.argv[1:] or 'brawl adventure lottery merge survivor cash unbox tower gates poker pusher zhua yongzhe'.split()):globals()[n]();print(n,os.path.getsize(OUT+f'h_{n}.webp')//1024,'KB',flush=True)
