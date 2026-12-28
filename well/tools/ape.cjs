@@ -1,0 +1,7 @@
+const{chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const p=await(await b.newContext({viewport:{width:844,height:390}})).newPage();p.on('pageerror',e=>console.log('错',e.message.slice(0,300)));await p.goto('http://localhost:8978/index.html');await p.waitForFunction(()=>window.GM&&GM.mode==='title',null,{timeout:90000});await p.evaluate(()=>GM.start());await p.waitForFunction(()=>GM.mode==='play',null,{timeout:90000});await p.evaluate(async()=>{window.HOLD=1;await GM.load(1)});
+const sh=async(n,f)=>{const o=await p.evaluate(f=>{const r=eval(f)(GM.sk.A[0],GM.h);GM.fade=0;GM.draw();return[JSON.stringify(r),document.querySelector('#cv').toDataURL('image/jpeg',.9)]},f.toString());fs.writeFileSync('/tmp/sy/a_'+n+'.jpg',Buffer.from(o[1].split(',')[1],'base64'));console.log(n,o[0])};
+await sh(1,(a,h)=>{GM.jel.forEach(j=>j.x=40);h.x=8.6;for(let i=0;i<110;i++){h.x=8.6;h.vx=0;GM.step(1/60)}return[a.s,a.w]});
+await sh(2,(a,h)=>{let k=0;for(;k<200&&a.s!==3;k++){h.x=8.6;h.vx=0;GM.step(1/60)}for(let i=0;i<20;i++)GM.step(1/60);return[a.s,k]});
+await sh(3,(a,h)=>{for(let i=0;i<70;i++){GM.step(1/60)}return[a.s,h.lamp]});
+await sh(4,(a,h)=>{for(let i=0;i<200;i++){GM.keys.ArrowRight=1;GM.step(1/60)}GM.keys.ArrowRight=0;return[a.s,h.lamp,h.x]});
+await sh(5,(a,h)=>{h.x=12;a.t=9;a.s=0;const j=GM.jel.find(j=>j.nr);j.x=a.x-1.6;j.y=4.6;let k=0;for(;k<120&&a.s!==2;k++)GM.step(1/60);for(let i=0;i<45;i++)GM.step(1/60);return[a.s,k]});await b.close()})()
