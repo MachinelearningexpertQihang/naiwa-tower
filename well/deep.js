@@ -127,17 +127,19 @@ function end(dt){const o=h(),q=o.t+=dt,k=P.endk;o.quiet=false;world(dt);const fi
  if(k==='kite'){// 影子自己走了，走到一半回头朝你挥手
   o.lift=q<2.4?sm(.2,1.1,q)*.9:0;o.hx=q<2.6?-.25:.06;o.look=q<2.8?.8:-1.0;P.shg=q>2.8;if(!P.gs){P.gs=G.frog(true);P.g2={x:o.x,z:o.z,vx:0,dir:-1,ph:0,air:false,lamp:0}}const s=P.g2,go=q>4&&q<7.4||q>9.4;s.vx=go?-1.5:0;s.x+=s.vx*dt;if(go)s.ph+=dt*6.4;s.look=q>7.6&&q<9.2?.9:-1.1;s.lift=q>7.8&&q<9.2?.6+.35*Math.sin(q*9):0;P.gs.vis=q>2.8;if(q>2.8){P.gs.sh.value=.02;P.gs.upd(s,dt);P.gs.ghost(.80)}if(q>9.6)o.lift=.5+.3*Math.sin(q*8)*sm(9.6,10,q);fin(12.6,'第三层 完','它的影子，往下面去了')}
  if(k==='pack'){// 重量被拿走，一点点飘起来
-  o.lift=q<3?sm(.2,1.2,q):.4;o.look=q<3?.9:.2;if(q>3){o.air=true;o.z+=dt*Math.min(1.1,(q-3)*.3);o.hx=-.2;o.vx=0;o.ph+=dt*2.2;o.x+=Math.sin(q*.8)*dt*.18}P.lu.forEach(l=>{if(l.real&&q>1.4){l.f.m.uniforms.al.value=Math.max(.0,1-(q-1.4)*.8);l.g.material.opacity=Math.max(0,.75-(q-1.4)*.6)}});fin(10.5,'第四层 完','它的重量，沉在水底了')}
+  o.lift=q<3?sm(.2,1.2,q):.4;o.look=q<3?.9:.2;if(q>3){o.cue=sm(3,9,q);o.air=true;o.z+=dt*Math.min(1.1,(q-3)*.3);o.hx=-.2;o.vx=0;o.ph+=dt*2.2;o.x+=Math.sin(q*.8)*dt*.18}P.lu.forEach(l=>{if(l.real&&q>1.4){l.f.m.uniforms.al.value=Math.max(.0,1-(q-1.4)*.8);l.g.material.opacity=Math.max(0,.75-(q-1.4)*.6)}});fin(10.5,'第四层 完','越往上越轻，最后什么分量都没了')}
  if(k==='diary'){// 字一行行没了
-  o.lift=q<9?.55:0;o.hx=.22;o.look=.35;G.U.sat.value=mix(G.U.sat.value,0,Math.min(1,dt*.5));if(q>2&&!o.pg){o.pg=1;C.page()}fin(11,'第五层 完','它记得的事，写在这儿，又没了')}
- if(k==='plaque'){o.lift=q<3?.8:0;o.hx=q<4?-.2:.2;o.look=q<4?.8:q<7?-.9:.9;P.sf.forEach((s,i)=>{if(q>3+i*.35&&!s.aw){s.aw=1;SX.gong(.5+.1*i,true)}});fin(11.5,'第六层 完','它叫什么，没有人记得了')}
+  o.lift=q<9?.55:0;o.hx=.22;o.look=.35;G.U.sat.value=mix(G.U.sat.value,0,Math.min(1,dt*.5));o.cue=sm(3,9,q)*.8;if(q>2&&!o.pg){o.pg=1;C.page()}fin(11,'第五层 完','爬上来这一趟，记得的事都还掉了')}
+ if(k==='plaque'){o.cue=sm(4,10,q)*.8;o.lift=q<3?.8:0;o.hx=q<4?-.2:.2;o.look=q<4?.8:q<7?-.9:.9;P.sf.forEach((s,i)=>{if(q>3+i*.35&&!s.aw){s.aw=1;SX.gong(.5+.1*i,true)}});fin(11.5,'第六层 完','最后还的，是名字')}
  if(k==='fin')finale(q,dt,o)}
 // 坑底：它背对着火。六样东西还回来，两只一起往上走
 function finale(q,dt,o){const f=P.fs;fire();P.fr.upd(f,dt);if(q<.1)SX.song('last',4);const x1=R.friend-1.5;if(q<4.5){const go=o.x<x1;o.vx=go?1.3:0;if(go){o.x+=1.3*dt;o.ph+=dt*6.4}o.look=.95}else if(q<14)o.vx=0;
  if(q>4&&q<5.6)f.look=mix(Math.PI*.95,-1.0,sm(4,5.4,q));if(q>5.6&&q<14)f.look=-1.0;f.sq=.55*(1-sm(5.4,6.6,q));o.lift=q>6.4&&q<9?sm(6.4,7.2,q)*.9:0;f.lift=q>7&&q<9.4?sm(7,7.8,q)*.8:0;if(q>7.6&&!o.gv){o.gv=1;SX.bloom();C.scarf2&&C.scarf2()}
- P.six.forEach((s,i)=>{const a=sm(8.4+i*.35,9.4+i*.35,q),e=sm(13.2,14.4,q),an=q*1.1+i*TAU/6,rx=mix(3.4,1.7,a)*(1-e),cx=mix(o.x,(o.x+f.x)/2,a);s.m.position.set(cx+Math.cos(an)*rx,V(1.25)+Math.sin(an)*.7*(1-e)+(1-a)*2.4,0);s.m.material.opacity=.9*a*(1-e);if(e>.9&&!s.d){s.d=1;SX.chime(.4)}});
+ P.six.forEach((s,i)=>{const a=sm(8.4+i*.35,9.4+i*.35,q),e=sm(13.2,14.4,q),an=q*1.1+i*TAU/6,rx=mix(3.4,1.7,a)*(1-e),cx=C.full?mix(o.x,(o.x+f.x)/2,a):o.x;s.m.position.set(cx+Math.cos(an)*rx,V(1.25)+Math.sin(an)*.7*(1-e)+(1-a)*2.4,0);s.m.material.opacity=.9*a*(1-e);if(e>.9&&!s.d){s.d=1;SX.chime(.4)}});
  G.U.sat.value=mix(.22,1,sm(9,13.5,q));G.U.amb.value=C.per[1]*mix(1,1.35,sm(9,14,q));if(q>13.6&&!o.pf){o.pf=1;for(let i=0;i<4;i++)C.puff((o.x+f.x)/2,.6,5);SX.fill()}
  if(q>9.5&&q<13){o.fear=f.fear=false;o.mouth=f.mouth=q>10&&q<10.5||q>11.2&&q<11.6?.8:0}
- if(q>15.2){const v=1.45;o.vx=f.vx=v;o.x+=v*dt;f.x+=v*dt;o.ph+=dt*6.6;f.ph+=dt*6.3;f.dir=o.dir=1;o.look=f.look=.85}
- if(q>19.6&&!o.fin){o.fin=1;C.fade(1,.55);C.wait(2.4,()=>C.theEnd())}}
-return{build,top,wall,hero,can,act,relic,world,end,get P(){return P},get cal(){return P.calm}}};
+ if(q>15.2){const v=1.45,F2=C.full,stop=!F2&&q>16.7;o.vx=v;o.x+=v*dt;o.ph+=dt*6.6;o.dir=1;o.look=.85;if(!stop){f.vx=v;f.x+=v*dt;f.ph+=dt*6.3;f.dir=1;f.look=.85}
+  else{/* 它走到半路站住了：再往上，就成石头了 */f.vx=0;f.look=q<21?.95:.7;f.hx=.10;f.lift=q>20.2&&q<24?.55+.35*Math.sin(q*8):0;if(q>19.6&&q<22.6){o.vx=0;o.x-=v*dt;o.ph-=dt*6.6;o.look=-1.0;o.lift=q>21.2?.5:0}else o.lift=0}}
+ const TE=C.full?19.6:25.2;
+ if(q>TE&&!o.fin){o.fin=1;C.fade(1,.55);C.wait(2.4,()=>C.theEnd())}}
+return{build,top,wall,hero,can,act,relic,world,end,say:(...a)=>C.say(...a),plane,cvT,shadow:()=>plane(softT(),1.5,.30,45.2,{a:.55}),get P(){return P},get cal(){return P.calm}}};

@@ -1,7 +1,7 @@
 """试玩网页：一间房的图装一包，文件少、传得动。python3 tools/pub.py 目录"""
 import sys,os,glob,json,base64,shutil,re
 H=os.path.dirname(os.path.abspath(__file__))+'/..';D=sys.argv[1];shutil.rmtree(D,ignore_errors=True);os.makedirs(D+'/pk');os.makedirs(D+'/mus');os.makedirs(D+'/a')
-for f in 'three.min.js gfx.js snd.js deep.js game.js rooms.json'.split():shutil.copy(f'{H}/{f}',D)
+for f in 'three.min.js gfx.js snd.js deep.js folk.js game.js rooms.json'.split():shutil.copy(f'{H}/{f}',D)
 for f in glob.glob(H+'/mus/*'):shutil.copy(f,D+'/mus')
 shutil.copy(H+'/a/title.webp',D+'/a');shutil.copy(H+'/a/props.json',D+'/a')
 NEED={int(k):v.split() for k,v in re.findall(r"(\d):'([a-z ]+)'",re.search(r'const NEED=\{(.*?)\};',open(H+'/gfx.js').read(),re.S)[1])};B={};K={}
