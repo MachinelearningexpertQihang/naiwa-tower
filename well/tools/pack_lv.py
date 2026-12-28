@@ -1,7 +1,7 @@
 """把渲好的层压成 webp：python3 pack_lv.py 渲染目录 [只打哪几个]"""
 import cv2,numpy as np,sys,os,glob,shutil
 from PIL import Image
-D=sys.argv[1];O=os.path.dirname(os.path.abspath(__file__))+'/../a';os.makedirs(O,exist_ok=True);only=sys.argv[2:]
+D=sys.argv[1];O=os.environ.get('PO') or os.path.dirname(os.path.abspath(__file__))+'/../a';os.makedirs(O,exist_ok=True);only=sys.argv[2:]
 def bleed(a):
     al=a[...,3];im=a[...,:3].astype(np.float32);m=(al>40).astype(np.float32);k=im*m[...,None];o=im.copy();done=m>0
     for s in(3,9,27,81):

@@ -142,4 +142,4 @@ function finale(q,dt,o){const f=P.fs;fire();P.fr.upd(f,dt);if(q<.1)SX.song('last
   else{/* 它走到半路站住了：再往上，就成石头了 */f.vx=0;f.look=q<21?.95:.7;f.hx=.10;f.lift=q>20.2&&q<24?.55+.35*Math.sin(q*8):0;if(q>19.6&&q<22.6){o.vx=0;o.x-=v*dt;o.ph-=dt*6.6;o.look=-1.0;o.lift=q>21.2?.5:0}else o.lift=0}}
  const TE=C.full?19.6:25.2;
  if(q>TE&&!o.fin){o.fin=1;C.fade(1,.55);C.wait(2.4,()=>C.theEnd())}}
-return{build,top,wall,hero,can,act,relic,world,end,say:(...a)=>C.say(...a),plane,cvT,shadow:()=>plane(softT(),1.5,.30,45.2,{a:.55}),ep:EP,get P(){return P},get cal(){return P.calm}}};
+return{build,top,wall,hero,can,act,relic,world,end,say:(...a)=>C.say(...a),plane,cvT,shadow:()=>plane(softT(),1.5,.30,45.2,{a:.55}),ep:EP,get P(){return P},ring,get wa(){return P.wa},get cal(){return P.calm}}};
