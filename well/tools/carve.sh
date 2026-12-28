@@ -1,0 +1,1 @@
+cd /tmp/w; (python3 fine_test.py c0 /tmp/w 8; python3 fine_test.py c2 /tmp/w 8;python3 fine_test.py c4 /tmp/w 8)& (python3 fine_test.py c1 /tmp/w 8; python3 fine_test.py c3 /tmp/w 8;python3 fine_test.py c5 /tmp/w 8)& wait; echo ok > /tmp/w/carve.done
