@@ -2,7 +2,7 @@
 // 规矩只有一条：灯里装着它眼里的光。光圈里坑不抓人，藏着的台阶也看得见；光会慢慢变小，烛火边能补
 window.BACK=C=>{const{G,T,cl,mix,sm,V,SX,I}=C;let R={},E=null,t=0;const h=()=>C.hero,run=()=>C.hero&&C.hero.st==='run',rnd=(a,b)=>a+Math.random()*(b-a),sg=Math.sign,slow=(a,b,k,dt)=>a+(b-a)*Math.min(1,dt*k),near=(x,z,d,e=1.2)=>Math.abs(h().x-x)<d&&Math.abs(h().z-z)<e;
 const glow=(r,c,a,o)=>{const m=G.glow(r,c,a,o);G.add(m);return m},put=(m,x,z)=>m.position.set(x,V(z),0),spr=(n,o,k)=>G.sprite(n,o,k||{});
-const kill=o=>{if(!o)return;o.vis=false;G.rem(o.g);o.tails.forEach(G.rem);G.rem(o.gl);G.rem(o.gs)};let FR=[];const frog=op=>{const f=G.frog(true,op);FR.push(f);return f};
+const kill=o=>{if(!o)return;o.vis=false;G.rem(o.g);o.tails.forEach(G.rem);G.rem(o.gl);G.rem(o.gs);for(const m of[o.g,...o.tails,o.gl,o.gs])G.dump(m)};let FR=[];const frog=op=>{const f=G.frog(true,op);FR.push(f);return f};
 const MAN={cl:[.80,.46,.20],sk:[.93,.70,.22],sc:[.60,.13,.09]};
 const S0=(x,z,d=1)=>({x,z,vx:0,dir:d,ph:0,air:false,quiet:false,lamp:0});
 const swim=o=>{o.gk=.36;o.jk=.62;o.sk=(o.sk||1)*.80;E.sc=(E.sc||0)-.016;if(o.air){if(I.jump>0&&E.sc<=0){I.jump=0;o.vz=Math.min(3.3,Math.max(0,o.vz)+2.9);E.sc=.30;o.sq=.5;SX.swim();for(let i=0;i<3;i++)C.mote(o.x+rnd(-.2,.2),o.z+.3,rnd(-.4,.4),rnd(.6,1.4),.9)}o.vz=Math.max(o.vz,-2.2)}};

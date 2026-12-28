@@ -61,7 +61,7 @@ function build(r){for(const n of F.np||[])kill(n.o);if(F.pf)kill(F.pf);R=r;const
  F.cnd=(r.rest||[]).map(q=>{const g=G.glow(2.1,[1,.60,.26],.3,43);G.add(g);return{x:q[0],z:q[1],g}});
  if(r.id==='r1'){F.sg=G.sprite('sign',43.6,{br:1.25});F.sg.at(11.9,0);const m=C.plane(signT(),1.5,1.12,43.7,{a:.92});m.position.set(11.92,V(1.06)+.02,0)}
  bub(null)}
-function kill(o){o.vis=false;G.rem(o.g);o.tails.forEach(G.rem);G.rem(o.gl);G.rem(o.gs)}
+function kill(o){o.vis=false;G.rem(o.g);o.tails.forEach(G.rem);G.rem(o.gl);G.rem(o.gs);for(const m of[o.g,...o.tails,o.gl,o.gs])G.dump(m)}
 let sT;const signT=()=>sT||(sT=C.cvT(384,286,g=>{g.fillStyle='#d8cfb4';g.textAlign='center';g.textBaseline='middle';g.font='66px WT,sans-serif';g.save();g.translate(186,76);g.rotate(.04);g.fillText('下去容易',0,0);g.restore();g.save();g.translate(200,210);g.rotate(-.05);g.fillText('上来要还',0,0);g.restore();g.globalCompositeOperation='destination-out';for(let i=0;i<420;i++){g.globalAlpha=Math.random()*.7;g.fillRect(Math.random()*384,Math.random()*286,Math.random()*9,1.4)}}));
 // 头顶的话：一个字一个字出来
 function bub(n,txt){const e=$('#bb');if(!txt){e.classList.remove('on');F.bn=null;return}F.bn=n;F.bt=txt;F.bi=0;F.bw=0;F.bl=0;e.innerHTML='<b></b><i></i>';e.querySelector('b').textContent=txt;e.classList.toggle('me',n==='me');e.classList.add('on')}
