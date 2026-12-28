@@ -45,7 +45,7 @@ def deep_play():
             bloom(11,1.5,6.2,5,1);bloom(8.0,1.5,12.6,5,1,PNK);bloom(12.6,1.5,19,6,1.1);bloom(18.6,1.6,0,5,1);statue(16.4,3.6,18.9,.62);[bellp(6+i*1.3,2.4,26.6+.4*math.sin(i*2),.5) or tube(CL,[(6+i*1.3,2.4,27.2),(6+i*1.3,2.4,31)],.012) for i in range(9)]
             fungi(1.6,1.3,.02,5);barrel(10.0,1.8,0,1)
     if L==4:
-        if RM!='p3':
+        if RM not in('p3','p4'):
             for x in range(1,int(w),7):reed(x+U(-1,1),2.4,0 if RM=='p1' else (0 if x<8 else 3.6 if 22<x<37 else 8.2 if x>37 else -3.4),6,2.4)
         for a,b,z in R['water']:
             for i in range(int((b-a)/4.2)):x=a+2+i*4.2+U(-.8,.8);pad(x,2.6+U(0,.8),z+.06,U(1.0,1.7),stem=3.4);(lotus(x+U(-.8,.8),2.0,z+.12,U(.7,1.1),i%2==0) if i%2 else 0)
@@ -94,9 +94,10 @@ def deep_play():
         if RM=='c2':[box(ST,(.62,1.9,.78),(44+q,.8,.4+i*.76),j=.06,b=.06) for q in(-.78,.78) for i in range(6)];box(GLD,(2.6,2.0,.5),(44,.8,4.8),j=.03);[banner(x,2.3,6.2,1.1,2.8,m) for x,m in((11,RUS),(21.4,OCH),(31.4,RUS),(40.4,OCH))];candles(4.4,1.6,0,6,.7);candles(38.2,1.6,0,9,1);organ(26.8,2.6,0,5,.7)
         if RM=='c3':[candles(x,1.5,0,4,.5) for x in(10.7,14.1,17.5,20.9)];candles(28,1.6,0,18,1.8);statue(30.6,3.6,0,1.15,GLD);banner(25.2,2.4,6.6,1.2,3.2,RUS);banner(33.6,2.4,6.6,1.2,3.2,RUS);box(ST2,(1.8,1.2,.7),(28,1.1,.35),j=.05,b=.05)
     if L==7:
-        for i in range(int(w/4)):x=U(0,w);roots(x-1,x+1,3.0,1,11,3,.2)
-        for i in range(int(w/3.4)):x=1+i*3.4+U(-1,1);bloom(x,U(1.4,2),0,random.choice([4,6]),U(.8,1.2),random.choice([None,None,PNK]))
-        for i in range(int(w/5)):fungi(2+i*5+U(-1,1),1.2,.02,6,1.2)
+        gap=lambda x:RM=='z3' and 14.6<x<39.4   # 石掌那间中间是空的
+        for i in range(int(w/4)):x=U(0,w);gap(x) or gap(x-1.5) or gap(x+1.5) or roots(x-1,x+1,3.0,1,11,3,.2)
+        for i in range(int(w/3.4)):x=1+i*3.4+U(-1,1);gap(x) or bloom(x,U(1.4,2),0,random.choice([4,6]),U(.8,1.2),random.choice([None,None,PNK]))
+        for i in range(int(w/5)):x=2+i*5+U(-1,1);gap(x) or fungi(x,1.2,.02,6,1.2)
         if RM=='z1':
             for k,x in enumerate(R['doors']):
                 if k==5:column(x-1.5,1.6,0,6,.36);column(x+1.5,1.6,0,6,.36);continue
@@ -110,22 +111,22 @@ CHN=lambda:IR
 def deep_mid():
     w=R['w'];L=R['L'];vert=R['h']>20
     if L==3:
-        n=int(w/5)+1
-        for i in range(n):x=-2+i*(w+4)/n+U(-1,1);stack(x,12+U(-1.5,2.5),-8,U(2,9) if not vert else 32,U(1.2,2.4))
-        for i in range(int(w/9)+(4 if vert else 0)):
-            x=3+i*9+U(-1.5,1.5) if not vert else U(1,21);z=U(.5,6.5) if not vert else 2+i*4.6;s=U(.9,1.4);[cone(random.choice([ST,ST2]),(2.6-.42*k)*s,(2.2-.42*k)*s,.55*s,(x,11,z-.28*s-.5*k*s),(0,.03,U(0,3)),11) for k in range(5)];moss(x-2*s,x+2*s,9.6,12,z,9,1.3);(dwell(x-.2,11.4,z,.72*s) if i%2 else mill(x,10.8,z,1.15*s,U(0,1),6,random.choice([CRM,WHT])));rope((x,11,z+2.5),(x,11,z+15),.04,0,CL)
+        n=int(w/(9 if not vert else 6))+1
+        for i in range(n):x=-2+i*(w+4)/n+U(-1,1);stack(x,12+U(-1.5,2.5),-8,U(1,7) if not vert else 32,U(1.1,1.9))
+        for i in range(int(w/14)+(4 if vert else 0)):
+            x=6+i*14+U(-2.5,2.5) if not vert else U(1,21);z=U(.5,6.5) if not vert else 2+i*4.6;s=U(.9,1.4);[cone(random.choice([ST,ST2]),(2.6-.42*k)*s,(2.2-.42*k)*s,.55*s,(x,11,z-.28*s-.5*k*s),(0,.03,U(0,3)),11) for k in range(5)];moss(x-2*s,x+2*s,9.6,12,z,9,1.3);(dwell(x-.2,11.4,z,.72*s) if i%2 else mill(x,10.8,z,1.15*s,U(0,1),6,random.choice([CRM,WHT])));rope((x,11,z+2.5),(x,11,z+15),.04,0,CL)
         for i in range(int(w/12)+1):a=i*12-2;z=U(6.5,9);flags(a,a+13,10.4,z,1.7,13,[CRM,WHT,RUS])
     if L==4:
-        for i in range(int(w/3.4)+1):x=-1+i*3.4+U(-1.4,1.4);z=U(-1.5,8.4)+(3 if RM=='p2' else 0);r=U(2.0,3.8);pad(x,11.5+U(-1,2.5),z,r,None,18,.08,1.5);(hut(x+U(-.6,.6),10.8,z+.05,U(.8,1.2),1) if i%2==0 else lotus(x,10.6,z+.1,2.0))
+        for i in range(int(w/5.4)+1):x=-1+i*5.4+U(-1.6,1.6);z=U(-1.5,8.4)+(3 if RM=='p2' else 0);r=U(1.8,3.2);pad(x,11.5+U(-1,2.5),z,r,None,18,.08,1.5);(hut(x+U(-.6,.6),10.8,z+.05,U(.8,1.2),1) if i%2==0 else lotus(x,10.6,z+.1,2.0))
         for i in range(int(w/3.6)):x=U(-2,w+2);reed(x,9.6,-6,2,U(6,10))
         for i in range(int(w/14)+1):fall(6+i*14+U(-2,2),14.5,-7,14,U(.8,1.8))
     if L==5:
-        for i in range(int(w/6.4)+1):x=-2+i*6.4;[bigrib(x+q*1.6,11+q,-7,U(13,17),1.5,1) for q in(-.5,.5)]
+        for i in range(int(w/9.6)+1):x=-2+i*9.6;[bigrib(x+q*1.6,11+q,-7,U(13,17),1.5,1) for q in(-.5,.5)]
         spine(-3,13,9.6,int(w*.62),1.9,.8);x0=w*.62;ball(BN,3.6,(x0,12.4,1.6),(1.5,1,.95),(0,.12,0),j=.16,sub=5);[ball(VOID,.95,(x0+q,9.1,2.4),sub=4) for q in(-1.5,1.5)];[cone(BN,.24,.03,1.3,(x0-2+i*.62,9.4,-1.5),(math.pi,0,0),10) for i in range(7)]
         for x,z,q in((w*.18,1.5,.2),(w*.42,4.4,-.15),(w*.88,2.6,.12)):boat(x,10,z,1.6,q,ST2);tube(ST2,[(x,10,z),(x+.3,10,z+3.6)],.08);cloth(CRM,x+.7,9.9,z+3.4,1.4,2.4,.6)
     if L==6:
-        for i in range(int(w/3.4)+1):x=-2+i*3.4+U(-.6,.6);tower(x,11.6+U(-1,2.4),12.6,U(1.2,2.0),U(3.5,8.4),-1);
-        for i in range(int(w/5)+1):x=-1+i*5+U(-1,1);tower(x,12+U(0,2),-7,U(1.2,1.9),U(5,8.5),1)
+        for i in range(int(w/5.6)+1):x=-2+i*5.6+U(-1,1);tower(x,11.6+U(-1,2.4),12.6,U(1.2,2.0),U(2.6,6.6),-1);
+        for i in range(int(w/8)+1):x=1+i*8+U(-1.4,1.4);tower(x,12+U(0,2),-7,U(1.2,1.8),U(4,7),1)
         for i in range(int(w/11)+1):x=2+i*11;arch(x,x+4.4,-6,7,14,.9,1.4)
         for i in range(int(w/12)+1):chand(8+i*12,9.6,3.6+U(-1,2),2.0,9)
     if RM=='b4':
@@ -136,7 +137,7 @@ def deep_mid():
         for z in(9,17):arch(3,8,z,5,14,.9,1.4);arch(14,19,z+3,5,14,.9,1.4)
         [chand(6+i*6,9.6,9+i*5,1.8,9) for i in range(3)]
     if L==7:
-        for i in range(int(w/5)+1):x=-2+i*5+U(-1,1);tube(BARK,[(x,12,-8),(x+U(-1.5,1.5),12,2),(x+U(-3,3),12,14)],U(.6,1.5));fungi(x+1,10,U(-3,1),7,4)
+        for i in range(int(w/8)+1):x=-2+i*8+U(-1.4,1.4);tube(BARK,[(x,12,-8),(x+U(-1.5,1.5),12,2),(x+U(-3,3),12,14)],U(.6,1.5));fungi(x+1,10,U(-3,1),7,4)
         statue(w*.3,12,-5,1.8);statue(w*.8,12.6,-5,2.2);[deadlamp(U(-1,w+1),9.6,U(2,8),6) for _ in range(int(w/3))];[bloom(U(-1,w+1),9.4,-4.4,6,2.4) for _ in range(int(w/4))];fall(w*.55,13,-7,14,1.2)
 # ---------- 远景 3–7 ----------
 def deep_far(L,k):
