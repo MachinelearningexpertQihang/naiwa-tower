@@ -44,7 +44,7 @@ def rock(c,c2,mossy=.5,wet=.35,sc=1.,seed=0):
     big=nz_(1.3*sc);base=mix(ramp(big.outputs[0],.35,.65),c,c2);sp=nz_(16*sc,6,.75);base=mix(.55,base,ramp(sp.outputs[0],.30,.72,(.45,.45,.45,1),(1.35,1.35,1.35,1)),'MULTIPLY')
     base=mix(ramp(g.outputs['Pointiness'],.40,.505,(1,1,1,1),(0,0,0,1)),base,tuple(q*.16 for q in c));base=mix(ma('MULTIPLY',ramp(g.outputs['Pointiness'],.52,.60),.55),base,tuple(min(1,q*2.1) for q in c2))
     st=N.new('ShaderNodeTexNoise');m2=N.new('ShaderNodeMapping');m2.inputs['Scale'].default_value=(3.4*sc,3.4*sc,.22*sc);L.new(tc.outputs['Object'],m2.inputs[0]);L.new(m2.outputs[0],st.inputs[0]);st.inputs['Detail'].default_value=6;base=mix(ma('MULTIPLY',ramp(st.outputs[0],.52,.66),wet),base,tuple(q*.30 for q in c))
-    sx=N.new('ShaderNodeSeparateXYZ');L.new(g.outputs['Normal'],sx.inputs[0]);mn=nz_(3.2*sc,7,.7);mk=ramp(ma('ADD',ma('MULTIPLY',sx.outputs[2],.62),ma('MULTIPLY',mn.outputs[0],.75)),.86-.34*mossy,.98-.30*mossy);mc=mix(ramp(nz_(22*sc,4).outputs[0],.35,.7),(.045,.080,.028),(.13,.185,.060));base=mix(mk,base,mc)
+    sx=N.new('ShaderNodeSeparateXYZ');L.new(g.outputs['Normal'],sx.inputs[0]);mn=nz_(3.2*sc,7,.7);mk=ramp(ma('ADD',ma('MULTIPLY',sx.outputs[2],.62),ma('MULTIPLY',mn.outputs[0],.75)),.86-.34*mossy,.98-.30*mossy);mc=mix(ramp(nz_(22*sc,4).outputs[0],.35,.7),(.045,.080,.028),(.13,.185,.060));base=mix(mk,base,mc) if mossy>0 else base
     L.new(base,p.inputs['Base Color']);bu=N.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.55;bu.inputs['Distance'].default_value=.05/sc;h=ma('ADD',nz_(9*sc,10,.7).outputs[0],ma('MULTIPLY',ma('MULTIPLY',mk,nz_(40*sc,3).outputs[0]),1.4));L.new(h,bu.inputs['Height']);L.new(bu.outputs[0],p.inputs['Normal']);return m
 RKS=None
 def rocks():

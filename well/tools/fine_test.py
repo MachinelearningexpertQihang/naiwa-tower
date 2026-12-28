@@ -3,6 +3,7 @@ AV=sys.argv[4:];sys.argv=['/home/claude/naiwa-tower/well/tools/lv1.py','none','n
 src=open(__file__).read();exec(src[:src.index("if RM=='vast'")])
 from mathutils import Matrix,Euler,Vector
 exec(open(H+'/fine.py').read()) if T!='old' else None
+exec(open(H+'/mons.py').read())
 clear();random.seed(3);ONLYB=1;import time;t=time.time()
 def sun():light('SPOT',5200,(-7,-9,13),(1,.93,.80),(0,0,0),spot_size=1.0,spot_blend=.8,shadow_soft_size=.5);o=C.objects[-1];o.rotation_euler=(Vector((6,0,2))-Vector((-7,-9,13))).to_track_quat('-Z','Y').to_euler();light('AREA',900,(6,-11,6),(.45,.60,.78),(1.2,0,0),shape='RECTANGLE',size=14,size_y=6);light('AREA',900,(6,6,10),(.70,.82,.95),(-.6,0,0),shape='RECTANGLE',size=14,size_y=3)
 if T in('statue','old'):
@@ -19,3 +20,7 @@ if T=='cam':
     [soft(m) for m in(STEM,CAP,CAP2,SOIL,BARK)];os.makedirs(OUT0,exist_ok=True)
     for n in AV or PF:
         clear();random.seed(7);globals()[n]();enrich();plight();ONLYB=0 if FULL else 1;t=time.time();shoot('p_'+n,*PF[n],80);print(n,round(time.time()-t))
+if T=='mon':   # 怪物加细节重渲：names…（框从 props.json 拿）
+    import json;PB=json.load(open(H+'/../a/props.json'));os.makedirs(OUT0,exist_ok=True)
+    for n in AV:
+        clear();random.seed(7);globals()[n]();enrich();plight();ONLYB=0 if FULL else 1;t=time.time();shoot('p_'+n,*PB[n],80);print(n,round(time.time()-t))

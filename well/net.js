@@ -14,9 +14,10 @@ if(S.v<3){const old=S.b>0||S.i>=0;up12(S);if(old)try{const k=JSON.parse(localSto
 if(S.v<4){const old=S.b>0||S.i>=0;up13(S);if(old)try{const k=JSON.parse(localStorage.getItem('wa4')||'null');if(k&&k.i>0)localStorage.setItem('wa4',JSON.stringify({i:m4(k.i)}))}catch(e){}}
 let AT0=S.at||0;/* 开机时本机存到哪一刻；云端还没读回来就开玩，不能拿「刚刚」去压掉云上的进度 */
 const save=()=>ls(LK,JSON.stringify(S));
+const up20=()=>{if((S.e1||S.e2)&&S.b<62)S.b=62};up20();/* 2.0 以前走到过坑底的，选层里直接开「眼睛里」 */
 // ---------- 存档：只往前合并；正在走的那一趟，谁新听谁的 ----------
 const mx=(a,b)=>Math.max(a||0,b||0),un=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
-function merge(c){if(!c||!c.v)return;if((c.at||0)>AT0){for(const k of['i','at','rt','ro','rf'])S[k]=c[k];S.mu=c.mu==null?S.mu:c.mu}for(const k of['b','dt','fa','rs','e1','e2','tm','up','u1','u2','wk','hd','nf'])S[k]=mx(S[k],c[k]);S.bt=S.bt&&c.bt?Math.min(S.bt,c.bt):S.bt||c.bt||0;for(const k of['cl','np','ml','ac','ep'])S[k]=un(S[k],c[k]);save()}
+function merge(c){if(!c||!c.v)return;if((c.at||0)>AT0){for(const k of['i','at','rt','ro','rf'])S[k]=c[k];S.mu=c.mu==null?S.mu:c.mu}for(const k of['b','dt','fa','rs','e1','e2','tm','up','u1','u2','wk','hd','nf'])S[k]=mx(S[k],c[k]);S.bt=S.bt&&c.bt?Math.min(S.bt,c.bt):S.bt||c.bt||0;for(const k of['cl','np','ml','ac','ep'])S[k]=un(S[k],c[k]);up20();save()}
 const CX={h(t){let h=0;for(let i=0;i<t.length;i++)h=h*31+t.charCodeAt(i)|0;return h},enc(s){const t=encodeURIComponent(s).replace(/%22/g,'~').replace(/%2C/g,'!'),n=Math.ceil(t.length/900),K={};for(let i=0;i<n;i++)K['wa'+i]=t.slice(i*900,i*900+900);K.wah=[n,this.h(t),t.length].join(',');return K},dec(h,r){const[n,k,l]=h.split(',').map(Number);let t='';for(let i=0;i<n;i++)t+=r['wa'+i]||'';if(t.length!==l||this.h(t)!==k)throw new Error('没读全');return JSON.parse(decodeURIComponent(t.replace(/~/g,'%22').replace(/!/g,'%2C')))},wait:i=>new Promise(r=>setTimeout(r,Math.min(30000,1500*Math.pow(1.8,i))))};
 const CL={st:'off',at:0,last:'',bs:{},say(){return this.st==='on'?this.at?'存好了 '+new Date(this.at).toTimeString().slice(0,5):'连上了':this.st==='bad'?'没连上，正在重试':this.st==='off'?'正在连':'在 B站 里会自动存'},
  async init(){for(let i=0;i<60&&!window.toy;i++)await new Promise(r=>setTimeout(r,300));if(!window.toy||!toy.getCloudStorage){this.st='none';return}land();
