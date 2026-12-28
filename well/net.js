@@ -1,5 +1,5 @@
 // B站 那一套：云存档、排行榜、信箱、成就、更多。game.js 有事就喊一声 NET.ev(名字, 值)
-window.VER='1.4.0';
+window.VER='1.4.1';
 window.NET=(()=>{const $=q=>document.querySelector(q),LK='wa4s',TO=(p,ms)=>Promise.race([Promise.resolve(p),new Promise((_,j)=>setTimeout(()=>j(new Error('超时')),ms))]),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 // b 走到过第几间（1 起），i 现在在第几间（-1 没开始），at 什么时候动的，rt 这一趟走了几秒，ro 这一趟是不是从头走的
