@@ -12,8 +12,8 @@ function curse(dt){const o=h();if(!o)return;if(F.base==null)F.base=o.z;const run
   if(F.cu>=1&&!C.free){F.over+=dt;if(F.over>2.2)faint()}else F.over=Math.max(0,F.over-dt)}
  else F.rs=0;
  if(o.st==='ride'||o.st==='end')F.cu=o.cue||0;
- F.cv+=(cl(F.cu,0,1)-F.cv)*Math.min(1,dt*2.6);const c=F.cv,L=R.L;
- if(F.rs>.02)o.sq=Math.max(o.sq||0,.62*F.rs);if(c>.15&&run&&!o.fear&&c>.75)o.fear=true;
+ F.cv+=(cl(F.cu,0,1)-F.cv)*Math.min(1,dt*2.6);const c=F.cv,L=R.L,c0=c;
+ if(c0>.3)F.hot=1;if(F.hot&&c0<.04&&run){F.hot=0;window.NET&&NET.ev('rest')}if(F.rs>.02)o.sq=Math.max(o.sq||0,.62*F.rs);if(c>.15&&run&&!o.fear&&c>.75)o.fear=true;
  // 耳鸣 + 喘
  F.ring-=dt;if(c>.22&&F.ring<0&&o.st!=='end'){F.ring=mix(1.5,.75,c);SX.ear(c)}
  if(run&&c>.3&&!F.told){F.told=1;if(!C.kv('cz')){C.kv('cz',1);C.say('耳朵嗡嗡响。站住，歇一会儿',5)}}
@@ -27,7 +27,7 @@ function curse(dt){const o=h();if(!o)return;if(F.base==null)F.base=o.z;const run
  ph(dt,o,c,run)}
 // 走路发沉；第三层影子拖着你，第四层手脚发飘
 function hero(dt){const o=h(),c=F.cv,L=R.L;if(o.st!=='run'||c<.05)return;o.sk=(o.sk||1)*(1-(L===3?.42:.20)*c);if(L===4)o.wx=(o.wx||0)+Math.sin(t*1.35)*1.05*c,o.gk=(o.gk||1)*(1-.12*c)}
-function faint(){const o=h();o.st='faint';o.ft=0;o.vx=0;F.over=0;SX.whoosh(.7)}
+function faint(){window.NET&&NET.ev('faint');const o=h();o.st='faint';o.ft=0;o.vx=0;F.over=0;SX.whoosh(.7)}
 function faintUpd(dt){const o=h();o.ft+=dt;o.sq=Math.min(1,o.ft*2.4);o.hx=.35;o.vx=0;if(o.air){o.vz=(o.vz||0)-14*dt;o.z=Math.max(o.z+o.vz*dt,F.safe?F.safe[1]:o.z)}
  if(o.ft>.5&&!o.f1){o.f1=1;C.fade(1,1.6)}if(o.ft>1.6){const s=F.safe||[R.spawn,0];o.x=s[0];o.z=s[1]+.02;o.vz=0;o.air=false;o.st='run';o.f1=0;o.hx=0;F.base=o.z;F.cu=F.cv=0;F.tired=1;C.snap();C.fade(0,1.2);if(F.fn=(F.fn||0)+1,F.fn===1)C.say('一口气爬太高了。分几段上，中间站住歇歇',6)}}
 // ---------- 第五层：发作的时候看得见从前的台阶，歇过来就没了 ----------
@@ -50,7 +50,7 @@ function build(r){for(const n of F.np||[])kill(n.o);if(F.pf)kill(F.pf);R=r;const
  if(r.id==='r1'){F.sg=G.sprite('sign',43.6,{br:1.25});F.sg.at(11.9,0);const m=C.plane(signT(),1.5,1.12,43.7,{a:.92});m.position.set(11.92,V(1.06)+.02,0)}
  bub(null)}
 function kill(o){o.vis=false;G.rem(o.g);o.tails.forEach(G.rem);G.rem(o.gl);G.rem(o.gs)}
-let sT;const signT=()=>sT||(sT=C.cvT(384,286,g=>{g.fillStyle='#d8cfb4';g.textAlign='center';g.textBaseline='middle';g.font='700 66px "Songti SC","Noto Serif SC","Noto Serif CJK SC",serif';g.save();g.translate(186,76);g.rotate(.04);g.fillText('下去容易',0,0);g.restore();g.save();g.translate(200,210);g.rotate(-.05);g.fillText('上来要还',0,0);g.restore();g.globalCompositeOperation='destination-out';for(let i=0;i<420;i++){g.globalAlpha=Math.random()*.7;g.fillRect(Math.random()*384,Math.random()*286,Math.random()*9,1.4)}}));
+let sT;const signT=()=>sT||(sT=C.cvT(384,286,g=>{g.fillStyle='#d8cfb4';g.textAlign='center';g.textBaseline='middle';g.font='700 66px WA,"Songti SC","Noto Serif SC","Noto Serif CJK SC",serif';g.save();g.translate(186,76);g.rotate(.04);g.fillText('下去容易',0,0);g.restore();g.save();g.translate(200,210);g.rotate(-.05);g.fillText('上来要还',0,0);g.restore();g.globalCompositeOperation='destination-out';for(let i=0;i<420;i++){g.globalAlpha=Math.random()*.7;g.fillRect(Math.random()*384,Math.random()*286,Math.random()*9,1.4)}}));
 // 头顶的话：一个字一个字出来
 function bub(n,txt){const e=$('#bb');if(!txt){e.classList.remove('on');F.bn=null;return}F.bn=n;F.bt=txt;F.bi=0;F.bw=0;F.bl=0;e.innerHTML='<b></b><i></i>';e.querySelector('b').textContent=txt;e.classList.toggle('me',n==='me');e.classList.add('on')}
 function bubUpd(dt){const e=$('#bb');if(!F.bn)return;const o=h(),me=F.bn==='me',x=me?o.x:F.bn.s.x,z=me?o.z:F.bn.s.z,s=me?1:F.bn.w.look.s;if(F.bi<F.bt.length){F.bw+=dt*17;const n=Math.min(F.bt.length,F.bw|0);if(n!==F.bi){F.bi=n;e.querySelector('i').textContent=F.bt.slice(0,n);if(n%2&&!/[，。？！…]/.test(F.bt[n-1]))SX.talk(me?1:F.bn.w.look.s,F.bn.k)}}else F.bl+=dt;
@@ -60,7 +60,7 @@ function can(){const o=h();if(o.st!=='run'||o.air)return null;return(F.np||[]).s
 function act(k){if(k!=='talk'||t<(F.ct||0))return;F.ct=t+.28;const o=h(),n=F.np.find(n=>near(n,1.55));if(!n)return;if(F.bn&&F.bi<F.bt.length&&F.bi>0){F.bw=99;return}const w=n.w;o.dir=Math.sign(n.s.x-o.x)||o.dir;
  if(F.meq){F.meq=0;return bub(n,w.end[0])}
  if(!n.hi){n.hi=1;return bub(n,w.one)}
- n.i=(n.i==null?-1:n.i)+1;if(n.n>=99||n.i>=w.say.length){n.n=99;C.kv('n_'+n.k,1);if(w.ask&&!n.ak&&n.i===w.say.length){n.ak=1;F.meq=1;return bub('me','……')}return bub(n,w.end[0])}
+ n.i=(n.i==null?-1:n.i)+1;if(n.n>=99||n.i>=w.say.length){n.n=99;C.kv('n_'+n.k,1);window.NET&&NET.ev('npc',n.k);if(w.ask&&!n.ak&&n.i===w.say.length){n.ak=1;F.meq=1;return bub('me','……')}return bub(n,w.end[0])}
  bub(n,w.say[n.i]);n.s.lift=.6;if(w.art===n.i)C.wait(1.4,()=>C.art(8,'画的是你'))}
 function world(dt){t+=dt;curse(dt);for(const n of F.np){n.t+=dt;const o=h(),d=o.x-n.s.x,s=n.s,sp=F.bn===n&&F.bi<F.bt.length;if(Math.abs(d)<7)s.dir=Math.sign(d)||-1;s.look=Math.abs(d)<7?null:n.k==='kid'?Math.PI*.9:-.5;s.mouth=sp?.35+.45*Math.abs(Math.sin(t*13)):0;s.lift=Math.max(0,(s.lift||0)-dt*.6);s.hx=(sp?.05*Math.sin(t*6):0)+(n.w.look.sq>.2?.10:0);s.sq=n.w.look.sq+.02*Math.sin(t*1.6);n.o.upd(s,dt);if(n.o.pin)n.o.pin.rotation.y=C.calm()>0?n.o.pin.rotation.y:n.o.pin.rotation.y+dt*7;
    if(near(n,3.2)&&!n.hi&&!F.bn&&o.st==='run'){n.hi=1;bub(n,n.n>=99?n.w.end[0]:n.w.one)}

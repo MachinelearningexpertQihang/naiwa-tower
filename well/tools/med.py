@@ -205,7 +205,126 @@ def city():
     for b in range(24):
         if b%4==3:s.add(bellk(86 if b%8==3 else 89,.4,0),b*s.bar+5*s.st,.5,.18,.8)
     danger(s,38,24);return s
-SONGS={'rim':rim,'city':city}
+def wind(s,vol=.10,x=0):
+    n=int(s.T*SR);t=np.arange(n)/SR;z=rng.normal(0,1,n);a=bp(z,250,900,1)*(1+.7*np.sin(2*np.pi*.07*t))+.5*bp(z,900,2600,1)*(1+.9*np.sin(2*np.pi*.043*t+2));s.add(a*.5,0,0,vol,.6,x)
+def sweep(s,t,tones,up=1,v=.42,dt=.055,**k):
+    for i,m in enumerate(tones if up else tones[::-1]):s.add(harp(m,v*(.6+.5*i/len(tones)),1.6),t+i*dt,**k)
+def fall():
+    """坐吊桶往下：人声、大鼓、钟全上，片名出来的那一下"""
+    s=S(72,6,24,4.4,4600);s.arp(harp,HB_+'|'+HA+'|'+HB_,P1,0,.6,pan=.25,vol=.62)
+    s.add(flute(s.ev(MB,0,0,.8,.4)+s.ev(MA,8,0,.8,.4)+s.ev(MB,16,0,.9,.4),s.T),0,-.15,.46,.5)
+    lo='d3 - - - - -|c3 - - g3 - -|d3 - - - - -|a2 - - e3 - -|f3 - - - - -|g3 - - d3 - -|c3 - - - - -|d3 - - - - -';hi='a4 - - - f4 -|g4 - - - e4 -|a4 - - - f4 -|e4 - - - - -|a4 - - - c5 -|b4 - - - g4 -|g4 - - - e4 -|a4 - - - - -'
+    s.add(voice(s.ev(lo,0,0,.9)+s.ev(lo,8,0,.7)+s.ev(lo,16,0,1),s.T,'oh',1,6),0,0,.30,.7);s.add(voice(s.ev(lo,0,7,.8)+s.ev(lo,16,7,.9),s.T,'oh',1,5),0,0,.20,.7);s.add(voice(s.ev(hi,0,0,.8)+s.ev(hi,8,0,.55)+s.ev(hi,16,0,.95),s.T,'ah',0,6),0,0,.30,.75)
+    s.pl(lute,MB,16,-12,.6,1.4,pan=-.35,vol=.8);s.add(gurdy([(0,38,s.L,.6)],s.T,None,1.2),0,.1,.26,.4)
+    for b in range(24):
+        s.add(fdrum(.95,'b'),b*s.bar,0,.9,.35);s.add(fdrum(.6,'d'),b*s.bar+3*s.st,-.2,.7,.35)
+        if b%2:[s.add(fdrum(.5,'t'),b*s.bar+q*s.st,.25,.6,.35) for q in(4,5)]
+        if b%4==0:s.add(church([50,57,53,55,50,57][b//4],.9,0),b*s.bar,-.3,.34,.7)
+    return s
+def ear():
+    """石廊：它在听。低音竖琴一下一下，远处的钟，手摇琴几乎听不见"""
+    s=S(58,8,20,5,2800);s.add(gurdy([(0,40,s.L,.5)],s.T,None,.4,.8),0,-.2,.20,.55)
+    s.arp(harp,'e2 b2 e3 g3|e2 b2 f3 a3|d2 a2 d3 f3|e2 b2 e3 g3',['0 . . 1 . . 2 .','0 . . . 3 . . .'],0,.5,3,pan=.2,vol=.62,wet=.45);s.k=[]
+    for b0 in(4,12):s.arp(harp,'e2 b2 e3 g3|c3 g3 c4 e4|d2 a2 d3 f3|e2 b2 e3 g3|a2 e3 a3 c4|f2 c3 f3 a3|d2 a2 f3 b3|e2 b2 e3 g3',['0 . . 1 . . 2 .','0 . . 1 . 3 . .'],b0,.5,3,pan=.2,vol=.62,wet=.45)
+    s.pl(harp,'b4 - - - e5 - - -|g5 - - f5 e5 - - -|f5 - - d5 a4 - - -|b4 - - - - - - -|c5 - - e5 a5 - - -|a5 - g5 - f5 - e5 -|d5 - - f5 b4 - - -|e5 - - - - - - -',4,0,.45,2.4,pan=.35,vol=.62,wet=.55)
+    s.add(flute(s.ev('b4 - - - e5 - - -|g5 - - f5 e5 - - -|f5 - - d5 a4 - - -|b4 - - - - - - -|c5 - - e5 a5 - - -|a5 - g5 - f5 - e5 -|d5 - - f5 b4 - - -|e5 - - - - - - -',12,0,.5,.3),s.T,.9),0,-.25,.34,.75)
+    for b,k in((0,52),(3,59),(8,52),(11,57),(16,52),(19,59)):s.add(church(k,.7,0),b*s.bar+4*s.st,.35,.30,.8)
+    danger(s,40,20,11);return s
+def spore():
+    """菌林：竖琴绕圈，小铃铛从菌盖上往下掉"""
+    s=S(76,6,32,3.6,5200);C1='g3 d4 g4 b4|f3 c4 f4 a4|e3 b3 e4 g4|g3 d4 g4 b4|c3 g3 c4 e4|d3 a3 d4 f4|f3 c4 f4 a4|g3 d4 g4 d5';P=['0 2 3 1 3 2','0 1 3 2 3 1']
+    for b in(0,8,16,24):s.arp(harp,C1,P,b,.42 if b<16 else .5,pan=.2,vol=.62)
+    M1='d5 - g5 - a5 b5|c6 - a5 - f5 -|g5 - - e5 b4 -|d5 - - - - -|e5 - g5 - c6 -|b5 - a5 - f5 d5|c5 - f5 - a5 -|g5 - - - - -';M2='b5 - d6 - c6 b5|a5 - c6 - a5 f5|g5 - b5 - e5 -|g5 - a5 b5 d6 -|e6 - d6 - c6 g5|a5 - d6 - a5 f5|c6 - a5 - f5 e5|g5 - - - - -'
+    s.add(flute(s.ev(M1,8,0,.55,.5)+s.ev(M2,16,0,.65,.5)+s.ev(M1,24,0,.55,.6),s.T),0,-.2,.42,.55)
+    r=np.random.default_rng(4);T=[79,81,83,86,88,91,93]
+    for b in range(32):
+        for q in range(6):
+            if r.random()<.30:s.add(bellk(int(r.choice(T)),.35+.3*r.random(),0),b*s.bar+q*s.st,r.uniform(-.7,.7),.34,.65)
+    s.add(voice(s.ev('d4 - - - - -|c4 - - - - -|b3 - - - - -|d4 - - - - -|e4 - - - - -|f4 - - - - -|f4 - - - - -|g4 - - - - -',16,0,.5)+s.ev('d4 - - - - -|c4 - - - - -|b3 - - - - -|d4 - - - - -|e4 - - - - -|f4 - - - - -|f4 - - - - -|d4 - - - - -',24,0,.45),s.T,'oo'),0,0,.15,.85);danger(s,43,32,12);return s
+def gale():
+    """风喉：一支笛子站在很高的地方吹，竖琴像风一样往上扫"""
+    s=S(60,8,24,5.6,4600);wind(s,.12);s.add(gurdy([(0,45,s.L,.5)],s.T,None,.35,.6),0,.1,.20,.55)
+    A='a5 - - - e6 - - d6|c6 - b5 - a5 - - -|g5 - - a5 c6 - b5 g5|a5 - - - - - - -|a5 - - - e6 - - g6|f6 - e6 - d6 - b5 -|c6 - - b5 a5 - g5 -|a5 - - - - - - -';B='e6 - - - d6 e6 c6 -|b5 - - g5 a5 - - -|f5 - a5 - c6 - - e6|d6 - - - - - - -|e6 - - f6 e6 d6 c6 -|b5 - c6 - d6 - g5 -|a5 - - e5 g5 - - -|a5 - - - - - - -'
+    s.add(flute(s.ev(A,2,0,.62,.7,.12)+s.ev(B,10,0,.72,.7,.12)+s.ev(A,18-0,0,.66,.8,.12)[:0]+s.ev(A,18,0,.64,.8,.12)[:18],s.T,1.0),0,-.1,.50,.7)
+    G=[(57,60,64,69,72,76,81,84),(53,57,60,65,69,72,77,81),(55,59,62,67,71,74,79,83),(57,62,64,69,74,76,81,86)]
+    for b in range(24):
+        if b%2==1:sweep(s,b*s.bar+4*s.st,G[(b//2)%4],1,.40,.07,pan=.3,vol=.62,wet=.55)
+        s.add(harp([45,41,43,45][(b//2)%4],.6,4),b*s.bar,.1,.7,.45)
+        if b%8==0:s.add(church(57,.6,0),b*s.bar,-.4,.24,.85)
+    danger(s,45,24,13);return s
+def leaf():
+    """叶盘：鲁特琴和竖琴，全游戏最温柔的一层"""
+    s=S(70,6,32,3.4,4800);C1='f3 c4 f4 a4|c3 g3 e4 g4|d3 a3 d4 f4|a2 e3 c4 e4|bb2 f3 bb3 d4|f3 c4 f4 a4|g3 d4 g4 b4|c3 g3 c4 e4';M1='a4 - c5 - f5 -|e5 - - d5 c5 -|d5 - f5 - a5 g5|e5 - - - - -|d5 - f5 - g5 -|a5 - g5 f5 c5 -|b4 - d5 - g5 f5|e5 - - - - -';M2='f5 - a5 - c6 -|b5 - g5 - e5 -|f5 - - a5 d6 -|c6 - - b5 a5 -|bb5 - a5 - f5 d5|c5 - f5 - a5 -|g5 - f5 e5 d5 -|c5 - - - - -'
+    for b in(0,8,16,24):s.arp(lute,C1,['0 . 1 2 3 2','0 . 2 1 3 .'],b,.42,1.8,pan=-.3,vol=.72)
+    s.pl(lute,M1,0,0,.58,1.6,pan=-.2,vol=.75)
+    s.pl(harp,M1,8,0,.6,1.8,pan=.25,vol=.80);s.pl(harp,M2,16,0,.62,1.8,pan=.25,vol=.80);s.pl(harp,'c5 - e5 - g5 -|g4 - c5 - e5 -',30,0,.4,1.8,pan=.3,vol=.5)
+    s.pl(lute,M1,24,0,.55,1.6,pan=-.2,vol=.8);s.arp(harp,C1,['0 . . 3 . 2'],24,.36,2.4,pan=.3,vol=.55)
+    s.add(voice(s.ev('f4 - - - - -|g4 - - - - -|a4 - - - - -|g4 - - - - -|f4 - - - - -|a4 - - - - -|g4 - - - - -|e4 - - - - -',16,0,.5)+s.ev('c4 - - - - -|c4 - - - - -|d4 - - - - -|e4 - - - - -|d4 - - - - -|c4 - - - - -|d4 - - - - -|e4 - - - - -',24,0,.45),s.T,'oo'),0,0,.16,.85);danger(s,41,32,14);return s
+def bone():
+    """骨海：只剩竖琴单音和人声。主题想起一半，又断了"""
+    s=S(50,8,16,6,3000)
+    s.pl(harp,'d5 - - - a5 - - -|- - - - g5 . . .|a5 - - - . . . .|c6 - b5 - . . . .|a5 - - g5 - - . .|. . f5 - e5 - - -|d5 - - - . . . .|. . . . a4 - - -|d5 - - - a5 - - -|a5 - - c6 . . . .|d6 - - - . . c6 -|a5 - - - . . . .|b5 - - - g5 - - -|. . a5 - - - . .|f5 - - e5 . . . .|d5 - - - - - - -',0,0,.55,3.5,pan=.2,vol=1.0,wet=.55)
+    s.pl(harp,'d3 - - - - - - -|. . . . a3 - - -|f3 - - - - - - -|. . . . . . . .|c3 - - - g3 - - -|. . . . . . . .|bb2 - - - - - - -|a2 - - - - - - -|d3 - - - a3 - - -|. . . . . . . .|f3 - - - - - - -|c3 - - - - - - -|g3 - - - - - - -|a2 - - - e3 - - -|bb2 - - - - - - -|d3 - - - - - - -',0,0,.5,4,pan=.1,vol=.8,wet=.5)
+    s.add(voice(s.ev('. . . . . . . .|. . . . d4 - - -|f4 - - - e4 - - -|- - . . . . . .|e4 - - - g4 - - -|f4 - - - - - . .|f4 - - - d4 - - -|e4 - - - - - . .|. . . . . . . .|a4 - - - g4 - - -|f4 - - - - - - -|g4 - - - e4 - - -|d4 - - - - - . .|e4 - - - c4 - - -|d4 - - - - - - -|- - - - . . . .',0,0,.6,0,.3),s.T,'oo',0,4),0,0,.28,.9)
+    s.add(voice(s.ev('d3 - - - - - - -|- - - - . . . .|c3 - - - - - - -|- - - - - - . .|d3 - - - - - - -|- - - - - - . .|bb2 - - - - - - -|a2 - - - - - - -',8,0,.5,0,.3),s.T,'oo',1,4),0,0,.17,.9)
+    danger(s,38,16,15,.8);return s
+def mute():
+    """往上走，声音一样样没了：一把竖琴，一个人哼"""
+    s=S(58,6,20,5,3600);s.pl(harp,MA,2,0,.5,2.4,pan=.2,vol=.9,wet=.5);s.arp(harp,'d3 a3 d4 f4|d3 a3 d4 e4',['0 . 1 . 2 .'],0,.38,3,pan=.1,vol=.6,wet=.45);s.arp(harp,HA+'|'+HB_,['0 . . 1 . .','0 . . . 2 .'],2,.4,3,pan=.1,vol=.6,wet=.45)
+    s.pl(harp,'d3 - - a3 - -|d3 - - - - -',18,0,.4,3,pan=.1,vol=.6,wet=.5);s.add(voice(s.ev(MB,10,-12,.6,0,.12),s.T,'oo',0,2),0,0,.55,.85);return s
+def flee():
+    """追：手鼓狂奔，手摇琴咬着跑，人声喊"""
+    s=S(198,6,48,2.4,4600);R=['d3 d4 a3 d4 d3 a3','d3 d4 a3 d4 c4 a3'];C1=[38,38,36,38,41,43,45,38]
+    M1='d5 - a5 - g5 f5|e5 - f5 d5 - -|c5 - e5 - g5 e5|d5 - - a4 - -|f5 - a5 - c6 a5|b5 - g5 d6 - b5|a5 - e5 - c#5 e5|d5 - - - - -';M2='d6 - - a5 - d6|f6 - e6 d6 - -|e6 - - c6 - g5|a5 - - d6 - -|c6 - a5 f5 - a5|b5 - d6 g6 - f6|e6 - c#6 a5 - e5|d5 - - - - -'
+    for b0 in range(0,48,8):
+        for b in range(8):
+            rt=C1[b]
+            for q,k in enumerate((0,12,7,12,0,7)):s.add(lute(rt+k,.5+(q%3==0)*.25,s.st*1.2),(b0+b)*s.bar+q*s.st,-.35,.52,.25)
+    s.add(gurdy(s.ev(M1,0,-12,.8)+s.ev(M1,8,0,.85)+s.ev(M2,16,-12,.9)+s.ev(M1,24,-12,.8)+s.ev(M2,32,0,.8)+s.ev(M1,40,0,.9),s.T,[(b*s.bar+q*s.st,.6+.4*(q==0),s.st*.8) for b in range(48) for q in(0,3)],3),0,.2,.62,.25)
+    s.add(flute(s.ev(M2,16,0,.7,.2)+s.ev(M2,32,0,.8,.2)+s.ev(M2,40,0,.8,.2),s.T),0,-.2,.34,.4);s.add(gurdy([(0,38,s.L,.7)],s.T,None,2),0,0,.34,.3)
+    v='d3 - - - - -|d3 - - - - -|c3 - - - - -|d3 - - - - -|f3 - - - - -|g3 - - - - -|a3 - - - - -|d3 - - - - -';s.add(voice(s.ev(v,16,0,.9)+s.ev(v,32,0,1)+s.ev(v,40,0,1),s.T,'oh',1,6),0,0,.32,.5);s.add(voice(s.ev(v,16,19,.8)+s.ev(v,32,19,.9)+s.ev(v,40,19,.9),s.T,'ah',0,5),0,0,.24,.5)
+    for b in range(48):
+        s.add(fdrum(1,'b'),b*s.bar,0,1.0,.22);s.add(fdrum(.75,'d'),b*s.bar+3*s.st,-.15,.85,.25)
+        for q in(1,2,4,5):s.add(fdrum(.55 if q in(2,5) else .35,'t'),b*s.bar+q*s.st,.3*(-1)**q,.75,.25)
+        if b%16==0:s.add(church(50,.9,0),b*s.bar,-.3,.36,.5)
+    danger(s,38,48,16);return s
+def climb():
+    """蛾子在底下追，往上爬：鼓越来越急，调子越来越高"""
+    s=S(132,8,40,2.8,4600);K=[0]*16+[2]*12+[5]*12;C1=[38,38,36,41];M1='d5 - a5 - g5 f5 e5 -|f5 - g5 a5 - - e5 -|c5 - e5 g5 f5 - e5 -|f5 - d5 - a4 - - -';M2='d6 - c6 a5 d6 - f6 -|e6 - d6 c6 a5 - - -|g5 - c6 - e6 - d6 c6|a5 - f5 - d5 - - -'
+    G=[];F=[];Vm=[];Vh=[]
+    for b0 in range(0,40,4):
+        k=K[b0];up=(b0//4)%2
+        for b in range(4):
+            r=C1[b]+k
+            for q,z in enumerate((0,7,12,7,0,7,14,12)):s.add(harp(r+z+12,.42+.2*(q%4==0),s.st*1.6),(b0+b)*s.bar+q*s.st,.3,.62,.3)
+        G+=s.ev(M2 if up else M1,b0,k-12,.8);
+        if b0>=8:F+=s.ev(M2 if up else M1,b0,k,.72,.2)
+        if b0>=16:Vm+=s.ev('d3 - - - - - - -|d3 - - - - - - -|c3 - - - - - - -|f3 - - - - - - -',b0,k,.9);Vh+=s.ev('a4 - - - f4 - - -|a4 - - - - - - -|g4 - - - e4 - - -|a4 - - - - - - -',b0,k,.8)
+    s.add(gurdy(G,s.T,None,2.6),0,-.2,.46,.3);s.add(flute(F,s.T),0,-.1,.36,.4);s.add(voice(Vm,s.T,'oh',1,6),0,0,.30,.55);s.add(voice(Vh,s.T,'ah',0,5),0,0,.24,.6)
+    for b in range(40):
+        s.add(fdrum(1,'b'),b*s.bar,0,.95,.25);s.add(fdrum(.7,'d'),b*s.bar+3*s.st,-.15,.8,.25);s.add(fdrum(.8,'d'),b*s.bar+6*s.st,.1,.8,.25)
+        for q in range(8):
+            if b>=8 or q%2:s.add(fdrum(.45 if q%2 else .3,'t'),b*s.bar+q*s.st,.3*(-1)**q,.65,.25)
+        if b in(0,16,28):s.add(church(50+K[b],.9,0),b*s.bar,-.3,.36,.55)
+    danger(s,38,40,17);return s
+def last():
+    """坑底，东西一样样还回来：竖琴、长笛、鲁特琴、鼓、人声、钟，最后全在一起"""
+    s=S(72,6,40,4.4,5000);NA='d5 - a5 - - g5|f#5 - - - g5 a5|b5 - a5 - g5 e5|d5 - - - - -|d5 - a5 - - b5|a5 - c6 - d6 -|c6 - a5 b5 g5 -|a5 - - - - -';NB='d6 - - e6 f#6 -|g6 - f#6 e6 d6 -|e6 - - d6 b5 -|a5 - - - - -|b5 - c6 d6 g6 -|f#6 - e6 - d6 a5|b5 - a5 - e5 g5|d5 - - - - -'
+    CA_='d3 a3 d4 f#4|d3 a3 d4 a4|g3 d4 g4 b4|d3 a3 d4 f#4|d3 a3 f#4 a4|a2 e3 c4 e4|c3 g3 e4 g4|a2 e3 a3 c#4';CB_='d3 a3 f#4 a4|g3 d4 g4 b4|e3 b3 e4 g4|a2 e3 a3 c#4|g3 d4 g4 b4|d3 a3 d4 a4|g3 d4 b3 e4|d3 a3 d4 f#4'
+    s.pl(harp,'d5 - a5 - - g5|f5 - e5 - d5 -',0,-12,.5,2.4,pan=.2,vol=.85,wet=.5);s.arp(harp,'d3 a3 d4 a4|d3 a3 d4 a4',['0 . . 1 . .'],0,.4,3,pan=.1,vol=.6);s.arp(harp,CA_,P1,2,.44,pan=.25,vol=.6);s.pl(harp,'d5 - a5 - - g5|f#5 - - - g5 a5',2,-12,.55,1.8,pan=.2,vol=.7)
+    Fl=s.ev(NA,2,0,.7,.4)[3:];Fl+=s.ev(NB,10,0,.85,.4)+s.ev(NA,18,0,.8,.5)+s.ev(NB,26,0,.9,.5);s.add(flute(Fl,s.T),0,-.18,.48,.5)
+    for b,c in((10,CB_),(18,CA_),(26,CB_)):s.arp(harp,c,P1,b,.55,pan=.25,vol=.62);s.arp(lute,c,['0 1 2 3 2 1'],b,.45,1.5,pan=-.35,vol=.62)
+    s.arp(lute,'|'.join(CA_.split('|')[4:]),['0 . 1 2 3 2'],6,.45,1.6,pan=-.35,vol=.7);s.pl(lute,NB,26,-12,.6,1.4,pan=-.3,vol=.8)
+    hi='a4 - - - - -|b4 - - - - -|g4 - - - - -|a4 - - - - -|b4 - - - d5 -|a4 - - - - -|g4 - - - e4 -|f#4 - - - - -';lo='d3 - - - - -|g3 - - - - -|e3 - - - - -|a2 - - - - -|g3 - - - - -|d3 - - - - -|g3 - - - - -|d3 - - - - -';ha='f#4 - - - - -|a4 - - - - -|b4 - - - - -|a4 - - - - -|a4 - - - - -|c5 - - - - -|c5 - - - b4 -|a4 - - - - -';la='d3 - - - - -|d3 - - - - -|g3 - - - - -|d3 - - - - -|d3 - - - - -|a2 - - - - -|c3 - - - - -|a2 - - - - -'
+    s.add(voice(s.ev(hi,10,0,.8)+s.ev(ha,18,0,.75)+s.ev(hi,26,0,1),s.T,'ah',0,6),0,0,.28,.75);s.add(voice(s.ev(lo,10,0,.85)+s.ev(la,18,0,.8)+s.ev(lo,26,0,1),s.T,'oh',1,6),0,0,.30,.7);s.add(gurdy([(10*s.bar,38,24*s.bar,.55)],s.T,None,1.2),0,.1,.20,.4)
+    for b in range(6,34):
+        s.add(fdrum(.5 if b<10 else .9,'d' if b<10 else 'b'),b*s.bar,0,.85,.35)
+        if b>=10:s.add(fdrum(.55,'d'),b*s.bar+3*s.st,-.2,.6,.35);[s.add(fdrum(.45,'t'),b*s.bar+q*s.st,.25,.5,.35) for q in((4,5) if b%2 else (4,))]
+    for b,k in((10,62),(14,57),(18,62),(22,57),(26,62),(28,64),(30,67),(32,62)):s.add(church(k,.85,0),b*s.bar,-.3,.32,.7)
+    for b in range(10,34):
+        if b%2==0:s.add(bellk([86,88,90,93][b//2%4],.4,0),b*s.bar+2*s.st,.5,.22,.7)
+    s.pl(harp,'d5 - a5 - - b5|a5 - f#5 - d5 -|g4 - b4 - d5 -|d5 - - - - -|a4 - - - - -|d4 - - - - -',34,-12,.5,2.6,pan=.2,vol=.85,wet=.5);s.arp(harp,'d3 a3 d4 f#4|d3 a3 d4 a4|g2 d3 g3 b3|d3 a3 d4 f#4|d3 a3 d4 f#4|d3 a3 d4 a4',['0 . 1 . 2 .'],34,.4,3,pan=.1,vol=.6);return s
+SONGS={k:globals()[k] for k in 'rim fall ear flee mute spore climb gale leaf bone city last'.split()}
 if __name__=='__main__':
     J=json.load(open(O+'len.json')) if os.path.exists(O+'len.json') else {}
     for n in sys.argv[1:] or SONGS:
