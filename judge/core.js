@@ -1,6 +1,6 @@
 /* 舞台（横屏）、存档、小工具、拼贴字 */
 "use strict";
-const VER='2.1.0',SK='hjjudge1',$=s=>document.querySelector(s),app=$('#app');let W=800,H=390,EM=10,ROT=false;
+const VER='2.1.1',SK='hjjudge1',$=s=>document.querySelector(s),app=$('#app');let W=800,H=390,EM=10,ROT=false;
 function size(){const w=innerWidth,h=innerHeight;ROT=h>w;W=ROT?h:w;H=ROT?w:h;const sf=window.SAFE?SAFE().t:0,sl=ROT?Math.max(0,sf-14):0,sr=!ROT&&window.toy&&h<520?84:0;EM=Math.min(H/40,(W-sl-sr)/72);const s=app.style;s.setProperty('--sl',sl+'px');s.setProperty('--sr',sr+'px');s.width=W+'px';s.height=H+'px';s.fontSize=EM+'px';s.transform=`translate(-50%,-50%)${ROT?' rotate(90deg)':''}`}
 addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,200));size();
 const XY=e=>{const x=e.clientX-innerWidth/2,y=e.clientY-innerHeight/2;return ROT?[y+W/2,-x+H/2]:[x+W/2,y+H/2]};
