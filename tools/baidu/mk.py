@@ -7,9 +7,10 @@ import cv2,numpy as np
 H=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dirname(H));CK=ROOT+'/.claude/aiapp-package-check-6/aiapp-package-check/scripts/'
 VP='<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">'
 BAN=['B站','b站','哔哩','bilibili','hdslb','toy','Toy','赞赏','投币','三连','UP 主','UP主','主播','关注','云存档','云端','全服','抖音','微信','TapTap','FOLLOW','收藏','排行榜','zanshang','zan.jpg']
+HJ=dict(hajimi='hajimi',racing='hajimi-racing',snooker='hajimi-snooker',judge='naiwa-judge')
 class Pk:
     def __init__(s,g):
-        s.g=g;zs=sorted(glob.glob(f'{ROOT}/naiwa 6-10/naiwa-{dict(merge="jijile").get(g,g)}-bilibili-v*.zip' if g in('survivor','coudaqian','merge') else f'{ROOT}/naiwa 11-20/{"hajimi" if g=="hajimi" else "naiwa-"+g}-v*.zip'),key=lambda z:[int(x) for x in re.findall(r'\d+',os.path.basename(z).split('-v')[1])]);s.zip=zs[-1];s.ver=os.path.basename(s.zip).split('-v')[1][:-4]
+        s.g=g;zs=sorted(glob.glob(f'{ROOT}/naiwa 6-10/naiwa-{dict(merge="jijile").get(g,g)}-bilibili-v*.zip' if g in('survivor','coudaqian','merge') else f'{ROOT}/naiwa 11-20/{HJ.get(g,"naiwa-"+g)}-v*.zip'),key=lambda z:[int(x) for x in re.findall(r'\d+',os.path.basename(z).split('-v')[1])]);s.zip=zs[-1];s.ver=os.path.basename(s.zip).split('-v')[1][:-4]
         s.D=f'/tmp/bd2/{g}';shutil.rmtree(s.D,ignore_errors=True);os.makedirs(s.D);zipfile.ZipFile(s.zip).extractall(s.D);s.F={};s.allow=[];s.jpgbg=True;s.raw=set()
         for r,_,q in os.walk(s.D):
             for f in q:
@@ -121,7 +122,7 @@ def write(s):
                 if n<60:print('  !!',f,w,'|',c)
     return n
 def pack(s,n):
-    o=f'{ROOT}/naiwa 11-20baidu/{"hajimi" if s.g=="hajimi" else "naiwa-"+s.g}-baidu-v{s.ver}.zip'
+    o=f'{ROOT}/naiwa 11-20baidu/{HJ.get(s.g,"naiwa-"+s.g)}-baidu-v{s.ver}.zip'
     if os.path.exists(o):os.remove(o)
     with zipfile.ZipFile(o,'w',zipfile.ZIP_DEFLATED) as z:
         for r,ds,q in os.walk(s.D):
