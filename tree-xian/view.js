@@ -10,11 +10,11 @@ let kn=-1;function realm(r,k=2){r=Math.min(13,r);if(r===rn&&k===kn)return;rn=r;k
 /* 弹出的零件 */
 const chip=(n,x,y,C,v=1)=>{for(let i=0;i<n&&P.length<140;i++)P.push({x,y,vx:rnd(-46,-8)*v,vy:rnd(-70,-10)*v,g:190,l:rnd(.35,.8),c:C[Math.random()*C.length|0],s:Math.random()<.4?2:1})};
 const leaf=n=>{const C=sc.t.T.lf;for(let i=0;i<n&&P.length<140;i++)P.push({x:TX+rnd(-42,42),y:G-rnd(56,110),vx:rnd(-9,9),vy:rnd(6,18),g:7,l:rnd(1.4,2.8),c:C[1+(Math.random()*4|0)],s:2,w:rnd(0,6)})};
-const txt=(s,x,y,c,b)=>{if(b)T.length=0;if(T.length>6)T.shift();T.push({s,x,y,c,l:b?.95:.7,b})};
+const txt=(s,x,y,c,b)=>{/* 砍得快时小数字别摞成一团：数字太长就隔开冒 */if(!b&&/^\d/.test(s)&&String(s).length>5){if(t-tnT<.34&&t>=tnT)return;tnT=t}if(b)T.length=0;if(T.length>6)T.shift();T.push({s,x,y,c,l:b?.95:.7,b})};
 /* 掉东西：蹦一下 → 换上的飞进格子，换不上的碎成木头 */
 const drop=(slot,q,up,w,e)=>{if(D.length>7)D.shift();D.push({slot,q,up,w,e,x:TX-14,y:G-46,vx:rnd(-62,-26),vy:rnd(-95,-60),t:0})};
 /* 护眼：整屏的白光两秒半最多一次，淡淡一层、慢慢退；砍得快时抖动、大字也隔开。每次暴击都刷一层白，砍快了整屏全白（用户 12-29） */
-let flT=-9,shT=-9,bgT_=-9,hfT=-9,hf=0;const fl=v=>{if(t-flT<2.5)return;flT=t;flash=v},shk=v=>{if(t-shT<.5&&v<.3||t-shT<.22)return;shT=t;shake=v};
+let tnT=-9,flT=-9,shT=-9,bgT_=-9,hfT=-9,hf=0;const fl=v=>{if(t-flT<2.5)return;flT=t;flash=v},shk=v=>{if(t-shT<.5&&v<.3||t-shT<.22)return;shT=t;shake=v};
 let burnT=0,me=0;/* 头顶血条：k 0~1 */const hpB=(x,y,k,c,n)=>{const w=34;R_("#120c22",x-w/2-2,y-2,w+4,8);R_("#4a1a24",x-w/2,y,w,4);R_(c,x-w/2,y,Math.round(w*Math.max(0,k)),4);if(n)for(let i=1;i<n;i++)R_("#120c22",x-w/2+Math.round(w*i/n),y,1,4)},R_=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};const FC=()=>typeof S!=="undefined"&&S.fa>=0?N.FR[S.fa][2]:["#ff8a20","#ffe060"];
 function swing(d){sw=0;swD=d}
 function hitFx(o,S){const T0=sc.t.T.tr;treeX=o.crit?3:2;face=o.crit?.5:.16;chip(o.crit?12:5,TX-17,G-30+rnd(-4,4),[T0[2],T0[3],"#f0c888"],o.crit?1.5:1);if(Math.random()<.35)leaf(1);if(o.crit){if(t-shT>.5)leaf(5);shk(.2)}if(o.e&&o.crit&&t-bgT_>.3&&(bgT_=t))txt(N.fmt(o.e),TX-22+rnd(-10,10),G-52+rnd(-8,4),o.crit?"#ffe14a":"#fff",o.crit)}
@@ -76,6 +76,6 @@ function draw(S,J){if(!sc)return;const R=ART.R;g.font=FT;g.textAlign="center";g.
   if(me>0){g.globalAlpha=me*1.4;g.fillStyle="#ff1c1c";g.fillRect(-3,-3,W+6,H+6);g.globalAlpha=1}
   if(MO&&MO.hit>0)MO.hit=Math.max(0,MO.hit-.05)}
  for(const p of P){g.fillStyle=p.c;g.fillRect(p.x|0,p.y|0,p.s,p.s)}for(const d of D){if(d.q>3){g.globalAlpha=.35;g.fillStyle=N.Q[d.q][1];g.fillRect(d.x-1|0,d.y-1|0,26,26);g.globalAlpha=1}icon(d.slot,d,d.x,d.y)}
- for(const q of T){if(q.b){g.font="24px PX";outl(q.s,q.x,q.y,q.c);g.font=FT}else outl(q.s,q.x,q.y,q.c)}
+ /* 飘字：单位太长就写「万无量」，不许冲出屏幕 */for(const q of T){g.font=q.b?"24px PX":FT;const s=String(q.s).replace("无量大数","无量");const w=g.measureText(s).width/2+3;outl(s,w*2>W?W/2:Math.max(w,Math.min(q.x,W-w)),q.y,q.c)}g.font=FT;
  if(flash>0){g.fillStyle="rgba(255,244,214,"+Math.min(.12,flash*.3).toFixed(3)+")";g.fillRect(-3,-3,W+6,H+6)}}
 return{fim:()=>im.f_nw,allies,allyHit,blank,heal,size,realm,mon:m=>{MO=m?{in:0,hurt:0,hit:0,...m}:null},get MO(){return MO},burn:n=>{if(MO)MO.fire=n;else burnT=n},step,draw,swing,hitFx,drop,leaf,chip,txt,scale,hitMe:()=>me=.35,burst:()=>{leaf(30);shk(.4);fl(.4)},get W(){return W},get H(){return H},get G(){return G},get TX(){return TX},shakeIt:v=>shk(v),face:v=>face=v}})();

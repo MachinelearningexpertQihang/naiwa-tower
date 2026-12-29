@@ -29,8 +29,8 @@ const CHOP=s=>s<9?[20,55,110,180,250,330,410,500,600][s]:s<18?1300*Math.pow(1.42
 /* 经验表：tools/calib.cjs 算的，先定每一阶要砍多少斧，再乘机器人砍到那时候的力气；40 阶以后按比例往上推 */
 const NEED=/*N*/[247,17300,80300,2050000,6620000,12000000,35300000,68700000,129000000,3760000000,16500000000,56200000000,157000000000,396000000000,1200000000000,3470000000000,8510000000000,23600000000000,4720000000000000,18200000000000000,39300000000000000,68800000000000000,137000000000000000,303000000000000000,579000000000000000,1060000000000000000,2390000000000000000,9790000000000000000,23700000000000000000,42000000000000000000,90000000000000000000,200000000000000000000,400000000000000000000,939000000000000000000,1.59e+21,5.04e+21,3.67e+22,7.4e+22]/*N*/;
 /* ---------- 1.7 蛙之大陆：虚空真神、永恒真神。段位存成 400 起，一阶分 11 小层（外面只看得见阶）。
-   虚空一阶 = 1.1e43（八阶界兽那么强），每阶 ×1000；法宝、灵木的成色接着来的时候的层数往上走（LO），所以战力全带得过去 */
-const DS=400,DN_=11,stdD=s=>1.1e43*Math.pow(10,3*(s-DS)/DN_),CLd=s=>6000*Math.pow(1.012,s-DS);let LO=120;const efS=s=>s>=DS?s-DS+LO:s,syncLO=S=>{if(S.lu&&S.lu.o)LO=S.lu.o};
+   虚空一阶 = 1.1e43（八阶界兽那么强），每阶 ×56，永恒九阶正好亿无量大数（用户 12-29：永恒 = 亿、混沌 = 京、神王 = 涧无量大数）；法宝、灵木的成色接着来的时候的层数往上走（LO），所以战力全带得过去 */
+const DS=400,DN_=11,stdD=s=>1.1e43*Math.pow(10,1.75*(s-DS)/DN_),CLd=s=>6000*Math.pow(1.012,s-DS);let LO=120;const efS=s=>s>=DS?s-DS+LO:s,syncLO=S=>{if(S.lu&&S.lu.o)LO=S.lu.o};
 const need=s=>s>=DS?stdD(s)/10*CLd(s):s<NEED.length?NEED[s]:NEED[NEED.length-1]*Math.pow(NG,Math.min(s,62)-NEED.length+1)*Math.pow(1.95,Math.max(0,s-62)),NG=/*G*/2.545/*G*/;
 const lv=s=>Math.pow(1.32,efS(s)),wl=s=>Math.pow(1.2,efS(s));
 const fresh=()=>({s:0,x:0,w:0,g:{},bag:{},c:[0,0,0,0,0,0],m:1,kd:0,wish:-1,up:{tree:0,str:0,spd:0,life:0},n:0,age:0,d:0,lx:0,sh:0,ev:[],fl:{},pr:0,tc:0,sl:{},sb:0,inv:{},sc:[0,0]});
@@ -65,7 +65,7 @@ const E={
  /* 1.1.0：自动砍快四倍，挂着也能涨（用户：挂机修仙，自动很重要） */rate:S=>((S.max>=9?4.4:3.2)+S.run.up.spd*.24)*(1+palSum(S,"spd")+.004*ds(S,0))*(1+.5*ef(S.run.c[1]))*(1+.5*gem(S,1))*x6("rate",S,1),
  wood:S=>(syncLO(S),wl(S.run.s))*(1+palSum(S,"wood"))*(1+palSum(S,"all"))*(1+.25*S.fruit)*(1+1.5*ef(S.run.c[2]))*(1+2*gem(S,2))*(1+.1*clanW(S))*x6("wood",S,1),
  /* 1.5：自动砍能关（老存档没这一项，当开着） */auto:S=>!(S.af&&S.af.c===0),
- power:S=>Math.round(E.exp(S)*(1+E.crit(S)*(E.cd(S)-1))*10)};
+ critMul:S=>1+E.crit(S)*(E.cd(S)-1),power:S=>Math.round(E.exp(S)*E.critMul(S)*10)};
 const UP={tree:["引灵浇灌","掉的法宝品级更高",30,1.62,40],str:["淬体","每一斧都更重",18,1.42,999],spd:["御斧诀","斧头自己飞得更快",70,1.75,20],life:["延寿丹","寿元上限 +6%",120,2.6,10]};
 const cost=(S,k)=>Math.round(UP[k][2]*Math.pow(UP[k][3],S.run.up[k])),palCost=(S,i)=>Math.round(400*Math.pow(1.2,PAL[i][2])*Math.pow(1.7,S.pal[PAL[i][0]]||0));
 const buy=(S,k)=>{const c=cost(S,k);if(S.run.w<c||S.run.up[k]>=UP[k][4])return false;S.run.w-=c;S.run.up[k]++;return true};
