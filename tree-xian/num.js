@@ -30,7 +30,7 @@ const CHOP=s=>s<9?[20,55,110,180,250,330,410,500,600][s]:s<18?1300*Math.pow(1.42
 const NEED=/*N*/[247,17300,80300,2050000,6620000,12000000,35300000,68700000,129000000,3760000000,16500000000,56200000000,157000000000,396000000000,1200000000000,3470000000000,8510000000000,23600000000000,4720000000000000,18200000000000000,39300000000000000,68800000000000000,137000000000000000,303000000000000000,579000000000000000,1060000000000000000,2390000000000000000,9790000000000000000,23700000000000000000,42000000000000000000,90000000000000000000,200000000000000000000,400000000000000000000,939000000000000000000,1.59e+21,5.04e+21,3.67e+22,7.4e+22]/*N*/;
 /* ---------- 1.7 蛙之大陆：虚空真神、永恒真神。段位存成 400 起，一阶分 11 小层（外面只看得见阶）。
    虚空一阶 = 1.1e43（八阶界兽那么强），每阶 ×1000；法宝、灵木的成色接着来的时候的层数往上走（LO），所以战力全带得过去 */
-const DS=400,DN_=11,stdD=s=>1.1e43*Math.pow(10,3*(s-DS)/DN_),CLd=s=>9000*Math.pow(1.015,s-DS);let LO=120;const efS=s=>s>=DS?s-DS+LO:s,syncLO=S=>{if(S.lu&&S.lu.o)LO=S.lu.o};
+const DS=400,DN_=11,stdD=s=>1.1e43*Math.pow(10,3*(s-DS)/DN_),CLd=s=>6000*Math.pow(1.012,s-DS);let LO=120;const efS=s=>s>=DS?s-DS+LO:s,syncLO=S=>{if(S.lu&&S.lu.o)LO=S.lu.o};
 const need=s=>s>=DS?stdD(s)/10*CLd(s):s<NEED.length?NEED[s]:NEED[NEED.length-1]*Math.pow(NG,Math.min(s,62)-NEED.length+1)*Math.pow(1.95,Math.max(0,s-62)),NG=/*G*/2.545/*G*/;
 const lv=s=>Math.pow(1.32,efS(s)),wl=s=>Math.pow(1.2,efS(s));
 const fresh=()=>({s:0,x:0,w:0,g:{},bag:{},c:[0,0,0,0,0,0],m:1,kd:0,wish:-1,up:{tree:0,str:0,spd:0,life:0},n:0,age:0,d:0,lx:0,sh:0,ev:[],fl:{},pr:0,tc:0,sl:{},sb:0,inv:{},sc:[0,0]});
@@ -94,7 +94,7 @@ const stdAt=s=>s>=DS?stdD(s):need(s)/Math.max(8,CHOP(s))*10,sc2=S=>{const s=Math
 const ready=S=>S.run.s<MAX&&S.run.s%9===8&&S.run.x>=need(S.run.s);
 /* 品质封顶：学徒级最多紫，每升一个大境界多开一档 */
 const mkA=(q,R)=>{const n=AFN[q],P=[...AF],L=[];for(let i=0;i<n;i++){const a=P.splice(Math.floor(R()*P.length),1)[0];L.push([a[0],+(a[2]*(.8+q*.22)*(.8+R()*.4)).toFixed(3)])}return L};
-const qcap=S=>Math.min(7,3+(S.run.s/9|0));
+const /* 1.7.1（玩家：学徒级的传说一件都不掉，图鉴收不齐）：第一世学徒最多出史诗；走过学徒的人转世回来，照样出得了传说 */qcap=S=>Math.min(7,Math.max(S.max>=9?4:0,3+(S.run.s/9|0)));
 /* 一身装备值多少：力气 × 凑法 × 暴击 × 速度，用来比哪身强 */
 function score(S,g){let p=2;for(const k in g)p+=g[k].p*(1+.08*(S.run.sl[k]||0));const c=cnt(g),cr=Math.min(.9,.06+palSum(S,"crit")+.15*ef(c[0]));return p*Math.pow(mul(c)*(same(g)?3:1),E.dao(S))*(1+cr*(2+5*ef(c[4])))*(1+.5*ef(c[1])*(E.auto(S)?.6:0))}
 function wear(S,g){S.run.g=g;S.run.af={};for(const k in g)for(const[a,v]of g[k].a||[])S.run.af[a]=(S.run.af[a]||0)+v;S.run.c=cnt(g);S.run.kd=kind(S.run.c);S.run.m=mul(S.run.c)*(same(g)?3:1);const n=!S.kinds[S.run.kd]&&S.run.kd>0;if(n)S.kinds[S.run.kd]=1;return n}
@@ -112,6 +112,7 @@ function hit(S,R){R=R||Math.random;syncLO(S);const r=S.run,o={};S.hits++;r.n++;/
  /* 1.5（玩家：轮回瞬间疯狂升级，来不及压境打天骄）：走过的路，一斧最多涨这一小阶的六十分之一；没走过的不管 */const od_=r.s<S.max;if(r.s>=DS){/* 人在大陆：冒出来的数就是真涨的修为；回了原来的宇宙一点不涨 */if(S.lu&&S.lu.at)r.x+=o.e=Math.min(o.e,od_?need(r.s)/60:capD(S)*(c?2:1))}else r.x+=od_?Math.min(o.e,need(r.s)/Math.max(20,Math.min(60,CHOP(r.s)))):o.e;r.w+=E.wood(S)*.25;
  if(r.n<=3||R()<E.drop(S)){const slot=r.n<=3?r.n-1:Math.floor(R()*slots(S)),u=E.luck(S);let q=0;const top=qcap(S);while(q<top&&R()<u)q++;const k=SLOT[slot][0],x=pick(S,R),e=ri(r.s),g={q,e,p:lv(r.s)*QM[q]*(.85+R()*.3),k:x,a:mkA(q,R)};o.slot=slot;o.q=q;o.e2=e;o.k=x;
   /* 每个部位每一套各留最好的一件在衣柜里；放上去整身更强就自动换 */const b=r.bag[k]||(r.bag[k]={});if(!b[x]||g.p>b[x].p){if(b[x]){o.w=E.wood(S)*SCR[b[x].q];r.sc[0]++;r.sc[1]+=o.w}b[x]={q,p:g.p,e,a:g.a};o.bag=1;o.g=g;const n={...r.g,[k]:g};if(!r.g[k]||score(S,n)>score(S,r.g)){const od=r.kd;o.nk=wear(S,n);o.up=1;if(r.kd!==od)o.kd=r.kd}}else{o.w=E.wood(S)*SCR[q];r.sc[0]++;r.sc[1]+=o.w}if(o.w)r.w+=o.w}
+ /* 旧物：以前境界里没见过的法宝，偶尔从树里掉出来，只进图鉴。到了大陆、不入轮回的人也收得齐 */if(o.slot!=null&&S.max>=18&&R()<1/900){const top=Math.min(ri(S.max)-1,RN-1),L=[];for(let e=0;e<=top;e++)for(let i=0;i<SLOT.length;i++)for(const q of[1,4])if(!S.seen[itK(i,{q,e})])L.push([i,{q,e}]);if(L.length){const x=L[R()*L.length|0];S.seen[itK(x[0],x[1])]=1;o.old=x}}
  for(let T;r.x>=(T=tgt(S));){if(r.s%9===8&&r.s<MAX||lGate(S)){r.x=T;break}if(r.pr&&r.s<MAX){r.tc|=1<<r.s%9;o.tc=1}r.x-=T;r.s++;if(r.s<DS||(r.s-DS)%DN_===0)o.lvl=1;if(r.s>=DS&&!od_){r.x=Math.min(r.x,need(r.s)*.5);break}/* 走过的路一斧只升一阶，多出来的最多带半阶 */if(od_){if(r.s<S.max)r.x=Math.min(r.x,need(r.s)*.5);break}}if(r.s%9===8&&r.s<MAX&&r.x>need(r.s)*PRS)r.x=need(r.s)*PRS;czR(S);if(chkInv(S))o.inv=1;
  if(r.s>S.max){S.max=r.s}return o}
 function ascend(S){if(!ready(S))return false;czR(S);chkInv(S);for(const k in S.run.sl)S.run.sb+=S.run.sl[k];S.run.sl={};S.run.tc=0;S.run.x=0;S.run.s++;S.run.age=0;S.run.lx*=.5;S.run.sh=0;S.run.d+=.03;if(S.run.s===MAX&&S.lu&&S.lu.on){S.run.s=DS;S.lu.at=1}if(S.run.s>S.max)S.max=S.run.s;S.run.pr=wantP(S);return true}
@@ -164,7 +165,7 @@ const skN=(S,i)=>SK[i][3]*(1+.25*((S.sk[i]||1)-1))*(i===2?1+.12*Object.keys(S.fr
 /* 选一项：返回 {ok, t:发生了什么, L:得失} */
 function choose(S,e,i,R){const c=e.c[i],ok=(R||Math.random)()<oddOf(S,c);const o=ok?c.y:c.n;if(N.X6)N.X6(S).dn++;if(!S.run.ev.includes(e.id))S.run.ev.push(e.id);S.evs[e.id]=(S.evs[e.id]||0)+1;return{ok,t:o[0],L:give(S,o[1]||{})}}
 const name=s=>s>=DS?(k=>`${k>8?"永恒":"虚空"}真神 ${NUM[k%9]}阶`)(Math.min(17,(s-DS)/DN_|0)):s>=MAX?`真神 第${s-MAX+1}层`:s>=63&&s<72?`${["初等","中等","高等"][(s-63)/3|0]}宇宙尊者 ${NUM[(s-63)%3]}阶`:`${REALM[s/9|0]} ${NUM[s%9]}阶`;
-const fmt=v=>{const v0=v;if(v>=1e299)return"永恒";if(v<1e4)return String(Math.floor(v));const U=["万","亿","兆","京","垓","秭","穰","沟","涧","正","载","极","恒河沙","阿僧祇","那由他","不可思议","无量大数"];let i=-1;while(v>=1e4&&i<U.length-1){v/=1e4;i++}if(v>=1e4)return v0.toExponential(2).replace("e+","×10^");return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+U[i]};
+const fmt=v=>{const v0=v;if(v>=1e299)return"永恒";if(v<1e4)return String(Math.floor(v));const U=["万","亿","兆","京","垓","秭","穰","沟","涧","正","载","极","恒河沙","阿僧祇","那由他","不可思议","无量大数"];let i=-1;while(v>=1e4&&i<U.length-1){v/=1e4;i++}if(v>=1e4)return fmt(v)+"无量大数";/* 再往上没有单位了，就往上叠：万无量大数、亿无量大数（用户 12-29） */return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+U[i]};
 const N={DS,DN_,stdD,CLd,efS,syncLO,capD,ex1,lGate,lFull,lp4,lo4,wl,SCR,wAvg,critAvg,chopE,winT,dur,gain,gem,ttl,ttls,mlN,ds,PERM,perm,base,dsoft,cz9,clanW,mAt,wantP,palSum,UPD:null,MS,MON,SK,FR,ri,RN,bon,relic,rollMon,gk,bosses,monT,monS,monPw,STG,monHp,monHit,win,skN,ITEMS,itN,itD,itK,lg,PRS,tgt,bits,marks,isInv,slFull,slCost,temper,chkInv,RI,sc1,un1,sc4,un4,sc2,un2,stdAt,easy,stay,LIFE,YR,CHOP,dead,setEV,eta,rollEv,choose,oddOf,std,give,get EV(){return EV},SO,SETO,SM,slots,sets,mul,SET,CB,kind,cnt,score,wear,best,same,ef,qcap,NEED,REALM,PLACE,NUM,Q,QM,SLOT,PAL,MAX,UP,need,E,cost,palCost,buy,buyPal,ready,hit,ascend,fruits,rebirth,name,fmt,mk,fresh};
 if(typeof module!=="undefined")module.exports=N;else G.N=N;
 })(typeof window!=="undefined"?window:globalThis);

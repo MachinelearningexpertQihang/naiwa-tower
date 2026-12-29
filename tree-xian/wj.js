@@ -33,16 +33,16 @@ const venge=(S,m,R=Math.random)=>{if(m.sp||m.rv||m.rep||R()>.16)return null;cons
 const rvM=v=>({...MON[v.r2][v.i],r2:v.r2,i:v.i,rv:v.rv,n:v.n,d:v.d,up:v.up,h:MON[v.r2][v.i].h*1.5,pk:1.8,hue:v.k});
 /* ---------- 奶蛙族：不朽以后开宗立族，从万族榜第 16 名往上打 ---------- */
 const WAR=["jun","ye","chong","zhi","huo","yin","shi","ji","lei","yao","sha","jing","hun","yan","shou"],WN=["第一","第二","第三","第四","第五","第六","第七","第八","第九","第十","第十一","第十二","第十三","第十四","第十五","第十六"];
-const clanCap=S=>Math.floor(100*Math.pow(10,.45*S.clan.lv+(Math.min(120,S.max)-54)/18)),clanUp=(S,dt)=>{const c=S.clan;if(!c.on)return;const m=clanCap(S);if(c.n<m)c.n=Math.min(m,c.n+Math.max(.05,m/2400)*dt)};
+const clanCap=S=>Math.floor(100*Math.pow(10,.45*S.clan.lv+(Math.min(120,S.max)-54)/18)),clanUp=(S,dt)=>{const c=S.clan;if(!c.on)return;const m=clanCap(S);if(c.n<m)c.n=Math.min(m,c.n+Math.max(.05,m/1200)*dt)};
 const clanPw=S=>E.power(S)*(1+.1*N.clanW(S))*(1+.01*S.dis.reduce((a,d)=>a+d.lv,0))*(N.hrW?Math.sqrt(N.hrW(S)):1),warPw=i=>stdAt(56+i*4)*1.6;
 /* 庇护：你比来的人强三倍，他到山门口看一眼就走；不然族人要遭殃 */const guard=(S,m)=>E.power(S)>=3*N.monPw(m);
 /* ---------- 弟子 ---------- */
 const DN="小满 阿柴 青苗 豆包 石头 小雨 半夏 阿荣 米粒 麦子 小寒 木生 阿光 团子 竹节 十七".split(" "),DK=[["砍法","自动砍",.004],["悟性","暴击倍数",.02],["心法","修为",.004]],AP=["平平","尚可","聪慧","天才","妖孽"],DMAX=40;
-const disMax=S=>S.clan.on?1+Math.min(3,Math.floor(S.clan.lv/4)):0,disCost=S=>Math.round(E.wood(S)*900),disNeed=l=>Math.round(30*Math.pow(1.12,l));
+const disMax=S=>S.clan.on?1+Math.min(3,Math.floor(S.clan.lv/4)):0,disCost=S=>Math.round(E.wood(S)*900),disNeed=l=>Math.round(30*Math.pow(1.08,l))/* 1.7.1（玩家：全收集快完了第一个还没出师）：总修为砍到三分之一，师父境界越高教得越快 */,disSp=S=>1+Math.max(0,Math.min(150,S.max)-54)/45;
 const disNew=(S,k,R=Math.random)=>{const u=R(),ap=u<.3?1:u<.62?2:u<.86?3:u<.97?4:5,L=DN.filter(n=>!S.dis.some(d=>d.n===n));return{n:L[R()*L.length|0],ap,k,lv:1,x:0,cd:0}};
 const disX=(S,d,v)=>{let u=0;d.x+=v;while(d.lv<DMAX&&d.x>=disNeed(d.lv)){d.x-=disNeed(d.lv);d.lv++;u++}return u};
-const disTick=(S,dt)=>{for(const d of S.dis){d.cd=Math.max(0,(d.cd||0)-dt);if(d.lv<DMAX)disX(S,d,dt*(.6+.2*d.ap))}};
+const disTick=(S,dt)=>{for(const d of S.dis){d.cd=Math.max(0,(d.cd||0)-dt);if(d.lv<DMAX)disX(S,d,dt*(.6+.2*d.ap)*disSp(S))}};
 const TEACH=[["斧头别握太死。","明白了，手松一点。"],["先看哪儿有裂缝。","好像真的有。"],["砍不动就歇会儿。","师父你也歇会儿？"],["你站太近了。","……退好了。"],["这一斧不错。","再来一斧！"],["别学我，我当年乱砍的。","那我也乱砍试试。"],["闭上眼，听声音。","听见肚子叫了。"],["今天到这儿。","再练十下！"]];
 /* 渡劫的几样帮手 */const pillCost=S=>Math.round(E.wood(S)*500*Math.pow(3,S.run.pill||0));
-Object.assign(N,{walkOk,seaOk,TJN,TJW,tjPw,RN2,TTN,top,sc3,un3,STEP,stepMiss,stepOpen,stepM,mlCost,mlUp,BE,beast,beOpen,ASP,aspOk,shell,GEM,JD,jdOpen,jdM,venge,rvM,WAR,WN,clanCap,clanUp,clanPw,warPw,guard,DN,DK,AP,DMAX,disMax,disCost,disNeed,disNew,disX,disTick,TEACH,pillCost,K9,me:S=>S.vd>=3&&S.run.s>=N.MAX?`虚空真神 第${S.run.s-N.MAX+1}层`:N.name(S.run.s)});
+Object.assign(N,{walkOk,seaOk,TJN,TJW,tjPw,RN2,TTN,top,sc3,un3,STEP,stepMiss,stepOpen,stepM,mlCost,mlUp,BE,beast,beOpen,ASP,aspOk,shell,GEM,JD,jdOpen,jdM,venge,rvM,WAR,WN,clanCap,clanUp,clanPw,warPw,guard,DN,DK,AP,DMAX,disMax,disCost,disNeed,disSp,disNew,disX,disTick,TEACH,pillCost,K9,me:S=>S.vd>=3&&S.run.s>=N.MAX?`虚空真神 第${S.run.s-N.MAX+1}层`:N.name(S.run.s)});
 if(typeof module!=="undefined")module.exports=N})(typeof window!=="undefined"?window:globalThis);
