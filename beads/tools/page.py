@@ -1,6 +1,6 @@
 """单个 HTML 试玩页：python3 tools/page.py 输出.html"""
 import re,sys,base64,os
-R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(R);rd=lambda f:open(f,encoding='utf8').read();J=['vox.js','pat.js','snd.js','bead.js','core.js','game.js','shop.js','ui.js','net.js']
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(R);rd=lambda f:open(f,encoding='utf8').read();J=['vox.js','pat.js','mus.js','snd.js','bead.js','core.js','game.js','shop.js','ui.js','net.js']
 need={ord(c) for f in ['index.html','style.css','pat.js','core.js','game.js','shop.js','ui.js','net.js'] for c in rd(f)}|set(range(32,127));css=[]
 for m in re.finditer(r'@font-face\s*\{([^}]*)\}',rd('../words/fonts.css')):
     b=m.group(1)

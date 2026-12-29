@@ -104,7 +104,7 @@ function step(dt){T+=dt;if(!P)return;for(const a of P.an){a.t+=dt;if(a.t>.13&&!a
  for(const f of P.fx){f.t+=dt;if(f.k==='sp'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=420*dt}else if(f.k==='cf'){f.x+=(f.vx+Math.sin(f.t*3+f.r)*40)*dt;f.y+=f.vy*dt}}P.fx=P.fx.filter(f=>f.t<f.l)}
 let lt=0;function loop(t){const dt=Math.min(.05,(t-lt)/1000||0);lt=t;if(!window.HOLD){step(dt);P?draw(dt):SH.draw(dt)}requestAnimationFrame(loop)}
 // ---------- 页面 ----------
-function show(id){for(const p of document.querySelectorAll('.pg'))p.classList.toggle('on',p.id===id)}
+function show(id){for(const p of document.querySelectorAll('.pg'))p.classList.toggle('on',p.id===id);SX.room(id==='play'?'bead':id==='home'?(typeof SH!=='undefined'&&SH.mode==='deco'?'deco':'shop'):SX.now)}
 let tipT;function tip(s,d=3){const e=$('#tip');e.textContent=s;e.style.opacity=s?1:0;clearTimeout(tipT);tipT=setTimeout(()=>e.style.opacity=0,d*1000)}
 function ui(){const m=P.mode,b=$('#go'),t=$('#tools');if(m==='put'){$('#pb').style.width=(P.free?0:P.put/P.tot*100)+'%';$('.ttl i').style.display=P.free?'none':'';b.className='big'+(P.free?'':P.full?' pop':' hid');b.disabled=P.free&&P.put<1;b.textContent='盖上烫纸'}else{$('.ttl i').style.display='';b.className='big'+(m==='iron'?'':' hid');b.textContent='揭开烫纸'}
  if(P.free&&m==='put'){if(!t.children.length){t.innerHTML='<button data-t="put">放豆子</button><button data-t="rub">镊子夹走</button><button data-t="un">退一步</button>'}for(const x of t.children)x.classList.toggle('on',x.dataset.t===P.tool)}else t.innerHTML=''}

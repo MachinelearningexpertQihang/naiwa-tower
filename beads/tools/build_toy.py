@@ -1,8 +1,10 @@
 """python3 tools/build_toy.py 版本号 → ../naiwa 11-20/naiwa-beads-v*.zip"""
 import os,re,sys,shutil,zipfile
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));V=sys.argv[1];rd=lambda f:open(f,encoding='utf8').read();assert f"VER='{V}'" in rd('core.js')
-T=['index.html','style.css','bili.js','vox.js','pat.js','snd.js','bead.js','core.js','game.js','shop.js','ui.js','net.js','follow.js'];ref=re.findall(r'src="([\w.]+\.js)"',rd('index.html'));assert set(ref)<=set(T),set(ref)-set(T)
-need={ord(c) for f in T if f!='vox.js' for c in rd(f)}|set(range(32,127));keep=[];fs=set()
+import base64,json
+open('mus.js','w').write('window.__MUS={len:'+rd('mus/len.json')+','+','.join(k+':"'+base64.b64encode(open(f'mus/{k}.mp3','rb').read()).decode()+'"' for k in('shop','bead','deco'))+'}')
+T=['index.html','style.css','bili.js','vox.js','pat.js','mus.js','snd.js','bead.js','core.js','game.js','shop.js','ui.js','net.js','follow.js'];ref=re.findall(r'src="([\w.]+\.js)"',rd('index.html'));assert set(ref)<=set(T),set(ref)-set(T)
+need={ord(c) for f in T if f not in('vox.js','mus.js') for c in rd(f)}|set(range(32,127));keep=[];fs=set()
 for m in re.finditer(r'@font-face\s*\{([^}]*)\}',rd('../words/fonts.css')):
     b=m.group(1);u=re.search(r'unicode-range:([^;}]+)',b);f=re.search(r'url\(["\']?(fonts/[^)"\']+)',b)
     if not f or "'NW Black'" not in b:continue

@@ -1,7 +1,7 @@
 /* 店里的按钮和一页一页的东西 */
 let toT;function toast(s,d=1.8){const e=$('#toast');e.textContent=s;e.className='on';clearTimeout(toT);toT=setTimeout(()=>e.className='',d*1000)}
 const EL=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
-function hud(){$('#hc').innerHTML=`<s></s>${coin()}`;const s=stage(),n=STG[s+1];$('#hr').innerHTML=`${STG[s][1]}<small>${n?S.rep+'/'+n[0]:'口碑 '+S.rep}</small>`;$('#hm').classList.toggle('red',!!(window.RED&&RED()))}
+function hud(){$('#hc').innerHTML=`<s></s>${coin()}`;const s=stage(),n=STG[s+1];$('#hr').innerHTML=`${STG[s][1]}<small>${n?S.rep+'/'+n[0]:'口碑 '+S.rep}</small>`;$('#hm').classList.toggle('red',!!(window.RED&&RED()));if(typeof LET!=='undefined')$('#hl').classList.toggle('red',LET.some(l=>!S.ml.includes(l.id)))}
 function gate(f){S.made>=1&&window.FOLLOW_GATE?FOLLOW_GATE({ok:f,no:()=>{}}):f()}
 function home(){P=null;SX.siz(0);show('home');SH.mode='shop';hud();panel();if(!S.done_)SH.call()}
 function panel(){const p=$('#panel'),o=S.q[S.qi];hud();
@@ -13,7 +13,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;if(!n)return;SX.tap();
  if(n==='take'){const o=S.q[S.qi];gate(()=>{SX.pour();open_(o.r,{ord:1})})}else if(n==='skip'){const f=()=>{S.qi++;save();panel();SH.call()};b.disabled=true;SH.go('那我下次再来。',f)}else if(n==='day'){S.day++;newDay();panel();SH.call()}
  else if(n==='free')pFree();else if(n==='book')pBook();else if(n==='buy')pBuy();else if(n==='deco'){SH.mode='deco';deco()}});
-$('#hm').onclick=()=>{SX.tap();pMore()};$('#hc').onclick=()=>{SX.tap();pBuy()};$('#hr').onclick=()=>{SX.tap();const s=stage(),n=STG[s+1];toast(n?`口碑到 ${n[0]} 就是「${n[1]}」，客人出价更高`:'已经是最有名的店了',2.6)};
+$('#hl').onclick=()=>{SX.tap();pMail(1)};$('#hk').onclick=()=>{SX.tap();pRank(1)};$('#hm').onclick=()=>{SX.tap();pMore()};$('#hc').onclick=()=>{SX.tap();pBuy()};$('#hr').onclick=()=>{SX.tap();const s=stage(),n=STG[s+1];toast(n?`口碑到 ${n[0]} 就是「${n[1]}」，客人出价更高`:'已经是最有名的店了',2.6)};
 function open_(r,op={}){close();if(r.t==='p')start(PID[r.id],0,{...op,ref:r});else{const w=S.works.find(w=>w.i===r.id);start({id:'w'+w.i,n:w.n,g:rows(UR(w.g),w.s)},0,{...op,ref:r})}}
 // ---------- 拼完：记下来 ----------
 function draft(){if(!P||P.mode!=='put')return;if(P.free&&P.put>0){keep(0);return}if(P.put>0&&P.put<=P.tot){S.dr[P.key]=RL(P.cell.map(c=>c||'.').join(''));const k=Object.keys(S.dr);if(k.length>8)delete S.dr[k[0]]}save()}

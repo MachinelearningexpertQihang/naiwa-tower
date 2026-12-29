@@ -1,5 +1,5 @@
 /* 存档、价钱、客人、口碑 */
-const VER='1.0.0',SK='nwbeads1',CMAP={};PAL.forEach(([k,n,h])=>CMAP[k]=n);const PID={};PAT.forEach((p,i)=>{p.i=i;p.cs=[...new Set(p.g.join(''))].filter(c=>c!=='.');p.cnt=p.g.join('').replace(/\./g,'').length;PID[p.id]=p});
+const VER='1.1.0',SK='nwbeads1',CMAP={};PAL.forEach(([k,n,h])=>CMAP[k]=n);const PID={};PAT.forEach((p,i)=>{p.i=i;p.cs=[...new Set(p.g.join(''))].filter(c=>c!=='.');p.cnt=p.g.join('').replace(/\./g,'').length;PID[p.id]=p});
 const FREEC='acdghHjkEAyxvtuzbe';
 const CPR={f:30,i:30,o:35,p:40,B:35,C:40,s:45,G:45,m:55,l:55,q:60,w:60,r:70,D:50,n:70,F:80};   // 没有的颜色，一罐多少钱
 const TOOL=[{k:'pen',n:'豆笔',d:l=>['一次一小排','划得更宽','再宽一点','一扫一大片','想多快有多快'][l],c:[60,180,500,1200]},{k:'iron',n:'大熨斗',d:l=>['普通的','大一圈','再大一圈','巨无霸'][l],c:[80,240,700]},{k:'pad',n:'隔热纸',d:l=>['停久了会糊','没那么容易糊','很难糊','想糊都难'][l],c:[100,300,800]},{k:'lamp',n:'工作灯',d:l=>['小费照常','小费多一成','小费多两成','小费多三成','小费多四成'][l],c:[120,360,800,1500]}];
