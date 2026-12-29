@@ -2,7 +2,9 @@
 import glob,os,re,sys
 D=os.path.dirname(os.path.abspath(__file__))+'/../'
 for f in sorted(glob.glob(D+'cases2/[0-9][0-9].txt')):
-    n=os.path.basename(f);old=open(D+'cases1/'+n,encoding='utf8').read().split('\n');new=open(f,encoding='utf8').read().split('\n')
+    n=os.path.basename(f)
+    if not os.path.exists(D+'cases1/'+n):open(D+'cases/'+n,'w',encoding='utf8').write('\n'.join(x for x in open(f,encoding='utf8').read().split('\n') if x.strip())+'\n');continue
+    old=open(D+'cases1/'+n,encoding='utf8').read().split('\n');new=open(f,encoding='utf8').read().split('\n')
     sec={};k=''
     for l in old:
         if l[:1]=='#':k=l.split(' ')[0];sec[k]=[l];continue

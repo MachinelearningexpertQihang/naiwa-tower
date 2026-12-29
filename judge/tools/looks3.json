@@ -1,528 +1,570 @@
 {
-"yan": {
-"tp": "tired",
-"w": "tie",
-"tc": 2771600
-},
-"fang": {
-"tp": "stern",
-"w": "tie",
-"tc": 12590128,
-"gl": "red"
-},
-"lu": {
-"tp": "sly",
-"w": "bow",
-"tc": 15249440
-},
-"yuan": {
-"tp": "eager",
-"w": "bell",
-"tc": 14704672,
-"hat": "fl",
-"hc": 16747088
-},
-"xiong": {
-"tp": "plain",
-"hat": "cap",
-"hc": 2375786,
-"fat": 0.7
-},
-"jia": {
-"tp": "timid",
-"w": "scarf",
-"tc": 3108751
-},
-"su": {
-"tp": "tired",
-"w": "hanky",
-"tc": 9386570
-},
-"ba": {
-"tp": "stern",
-"w": "chain",
-"scar": 1
-},
-"du": {
-"tp": "sad",
-"w": "pearl",
-"tc": 13152480
-},
-"song": {
-"tp": "tired",
-"hat": "cap",
-"hc": 2375786,
-"fat": 0.4
-},
-"sun": {
-"tp": "sad",
-"w": "flower",
-"tc": "#6a5a3a"
-},
-"ye": {
-"tp": "timid",
-"w": "scarf",
-"tc": 5929562,
-"gl": "black"
-},
-"qin": {
-"tp": "tired",
-"w": "steth"
-},
-"pang": {
-"tp": "smug",
-"w": "tie",
-"tc": 2775690,
-"gl": "black",
-"fat": 0.6
-},
-"he": {
-"tp": "stern",
-"w": "hanky",
-"tc": 10507834
-},
-"liao": {
-"tp": "plain",
-"w": "scarf",
-"tc": 5925498,
-"hat": "flat"
-},
-"tong": {
-"tp": "eager",
-"w": "tag",
-"tx": "快递",
-"tc": 13666858
-},
-"xu": {
-"tp": "timid",
-"hat": "helmet",
-"hc": 16171040,
-"w": "hanky",
-"tc": 14708784
-},
-"hang": {
-"tp": "smug",
-"w": "tie",
-"tc": 2783818,
-"fat": 0.8
-},
-"bao": {
-"tp": "tired",
-"hat": "cap",
-"hc": 3820138,
-"w": "tag",
-"tx": "保安",
-"tc": 3820138
-},
-"guo": {
-"tp": "sly",
-"hat": "helmet",
-"hc": 14708784
-},
-"mei": {
-"tp": "sad",
-"w": "pearl",
-"tc": 15245488
-},
-"wei": {
-"tp": "eager",
-"w": "tag",
-"tx": "维修",
-"tc": 4876938,
-"gl": "black"
-},
-"lin": {
-"tp": "tired",
-"w": "tag",
-"tx": "收银",
-"tc": 8030874
-},
-"yao": {
-"tp": "sad",
-"w": "bell",
-"tc": 4876954,
-"hat": "bowr",
-"hc": 4881088
-},
-"gao": {
-"tp": "smug",
-"w": "flower",
-"tc": "#9a3a4a",
-"fat": 0.6
-},
-"zhou": {
-"tp": "sad",
-"w": "flower",
-"tc": "#3a3a44"
-},
-"jie": {
-"tp": "timid",
-"hat": "cap",
-"hc": 2837114
-},
-"an": {
-"tp": "tired",
-"w": "steth",
-"gl": "black"
-},
-"yang": {
-"tp": "stern",
-"w": "tie",
-"tc": 4881050,
-"gl": "black"
-},
-"tian": {
-"tp": "sad",
-"w": "flower",
-"tc": "#6a5a4a"
-},
-"duan": {
-"tp": "stern",
-"w": "chain"
-},
-"wu": {
-"tp": "sly",
-"w": "tag",
-"tx": "物业",
-"tc": 4872810
-},
-"ma": {
-"tp": "smug",
-"w": "steth",
-"gl": "black"
-},
-"qiao": {
-"tp": "eager",
-"w": "scarf",
-"tc": 12618330,
-"hat": "fl",
-"hc": 14704768
-},
-"zhao": {
-"tp": "sad",
-"w": "hanky",
-"tc": 12603466
-},
-"li": {
-"tp": "eager",
-"w": "tag",
-"tx": "鉴定",
-"tc": 6987952,
-"gl": "black"
-},
-"kang": {
-"tp": "stern",
-"hat": "cap",
-"hc": 1716304,
-"fat": 0.5
-},
-"lao": {
-"tp": "sly",
-"hat": "flat",
-"hc": 8022586
-},
-"nan": {
-"tp": "stern",
-"w": "scarf",
-"tc": 5929626
-},
-"ding": {
-"tp": "smug",
-"w": "tie",
-"tc": 9071146,
-"gl": "black",
-"fat": 0.6
-},
-"fan": {
-"tp": "sad",
-"w": "scarf",
-"tc": 6974042
-},
-"feng": {
-"tp": "timid",
-"w": "tie",
-"tc": 4876938,
-"gl": "black"
-},
-"qi": {
-"tp": "eager",
-"w": "flower",
-"tc": "#7a3a6a",
-"fat": 0.4
-},
-"ge": {
-"tp": "smug",
-"w": "tie",
-"tc": 9058858,
-"fat": 0.9
-},
-"mo": {
-"tp": "tired",
-"w": "steth"
-},
-"fan2": {
-"tp": "sly",
-"w": "chain"
-},
-"peng": {
-"tp": "timid",
-"w": "tag",
-"tx": "空调",
-"tc": 13666858
-},
-"xu8": {
-"tp": "stern",
-"w": "flower",
-"tc": "#5a3a4a"
-},
-"xuz": {
-"tp": "smug",
-"hat": "cap",
-"hc": 2832986,
-"fat": 0.5
-},
-"chen": {
-"tp": "plain",
-"w": "scarf",
-"tc": 8022602
-},
-"si": {
-"tp": "tired",
-"hat": "cap",
-"hc": 4872778
-},
-"ji": {
-"tp": "eager",
-"hat": "cap",
-"hc": 2837114
-},
-"yao9": {
-"tp": "sad",
-"w": "scarf",
-"tc": 10506330
-},
-"du9": {
-"tp": "tired",
-"w": "pearl",
-"tc": 9085120
-},
-"ce": {
-"tp": "sad",
-"w": "scarf",
-"tc": 6978186
-},
-"guo9": {
-"tp": "stern",
-"w": "chain"
-},
-"yuan9": {
-"tp": "smug",
-"w": "tie",
-"tc": 5929530,
-"gl": "black"
-},
-"hu": {
-"tp": "timid",
-"w": "steth"
-},
-"hao": {
-"tp": "tired",
-"hat": "helmet",
-"hc": 16764928,
-"w": "tag",
-"tx": "外卖",
-"tc": 14721056
-},
-"hao2": {
-"tp": "stern",
-"w": "pearl",
-"tc": 12611712
-},
-"shen": {
-"tp": "stern",
-"w": "bow",
-"tc": 3820122,
-"gl": "black"
-},
-"bo": {
-"tp": "smug",
-"w": "chain",
-"hat": "flat",
-"hc": 12599434
-},
-"luo": {
-"tp": "plain",
-"w": "flower",
-"tc": "#5a4a5a"
-},
-"wuye": {
-"tp": "sly",
-"w": "tie",
-"tc": 4876938,
-"fat": 0.5
-},
-"tie": {
-"tp": "eager",
-"w": "bell",
-"tc": 4885178
-},
-"wen": {
-"tp": "sad",
-"w": "bow",
-"tc": 8034938,
-"gl": "black"
-},
-"wen2": {
-"tp": "stern",
-"w": "scarf",
-"tc": 4868682,
-"gl": "black"
-},
-"chang": {
-"tp": "stern",
-"w": "pearl",
-"tc": 14704768,
-"hat": "bowr",
-"hc": 12603498
-},
-"hu11": {
-"tp": "smug",
-"w": "tie",
-"tc": 15251488,
-"gl": "black",
-"fat": 0.7
-},
-"mao": {
-"tp": "timid",
-"hat": "bowr",
-"hc": 14688314,
-"w": "bell",
-"tc": 5933744
-},
-"shu": {
-"tp": "sly",
-"w": "scarf",
-"tc": 3815994,
-"gl": "black"
-},
-"yans": {
-"tp": "tired",
-"w": "tag",
-"tx": "0418",
-"tc": 14184490
-},
-"wang12": {
-"tp": "sly",
-"w": "tag",
-"tx": "2207",
-"tc": 14184490,
-"scar": 1
-},
-"lei": {
-"tp": "stern",
-"w": "tie",
-"tc": 3816010,
-"scar": 1,
-"fat": 0.3
-},
-"cheng": {
-"tp": "tired",
-"w": "jabot",
-"gl": "black"
-},
-"qiu": {
-"tp": "stern",
-"w": "hanky",
-"tc": 4864580
-},
-"gu": {
-"tp": "tired",
-"w": "steth",
-"gl": "black"
-},
-"liu": {
-"tp": "timid",
-"w": "hanky",
-"tc": 5921378,
-"br": 12
-},
-"wu1": {
-"tp": "smug",
-"w": "tie",
-"tc": 11569696,
-"br": 13,
-"fat": 0.6
-},
-"mao1": {
-"tp": "timid",
-"w": "steth",
-"br": 30
-},
-"hui": {
-"tp": "timid",
-"hat": "cap",
-"hc": 2837114,
-"br": 11
-},
-"yu": {
-"tp": "smug",
-"w": "tie",
-"tc": 6965914,
-"gl": "black"
-},
-"shan": {
-"tp": "sly",
-"w": "tie",
-"tc": 4868730,
-"fat": 0.5
-},
-"hai": {
-"tp": "stern",
-"hat": "cap",
-"hc": 1716304,
-"fat": 0.4
-},
-"jing": {
-"tp": "timid",
-"w": "tag",
-"tx": "经理",
-"tc": 5917242
-},
-"qing8": {
-"tp": "tired",
-"w": "steth"
-},
-"qian9": {
-"tp": "plain",
-"w": "scarf",
-"tc": 6974042,
-"hat": "flat"
-},
-"mm10": {
-"tp": "sad",
-"w": "hanky",
-"tc": 11561594
-},
-"xiaof": {
-"tp": "timid",
-"w": "tag",
-"tx": "剪辑",
-"tc": 4885098
-},
-"xz11": {
-"tp": "smug",
-"w": "bow",
-"tc": 4872842,
-"gl": "black"
-},
-"wu12": {
-"tp": "sad",
-"w": "flower",
-"tc": "#8a6a3a"
-},
-"zhou12": {
-"tp": "tired",
-"hat": "cap",
-"hc": 3820122
-}
+ "yan": {
+  "tp": "tired",
+  "w": "tie",
+  "tc": 2771600
+ },
+ "fang": {
+  "tp": "stern",
+  "w": "tie",
+  "tc": 12590128,
+  "gl": "red"
+ },
+ "lu": {
+  "tp": "sly",
+  "w": "bow",
+  "tc": 15249440
+ },
+ "yuan": {
+  "tp": "eager",
+  "w": "bell",
+  "tc": 14704672,
+  "hat": "fl",
+  "hc": 16747088
+ },
+ "xiong": {
+  "tp": "plain",
+  "hat": "cap",
+  "hc": 2375786,
+  "fat": 0.7
+ },
+ "jia": {
+  "tp": "timid",
+  "w": "scarf",
+  "tc": 3108751
+ },
+ "su": {
+  "tp": "tired",
+  "w": "hanky",
+  "tc": 9386570
+ },
+ "ba": {
+  "tp": "stern",
+  "w": "chain",
+  "scar": 1
+ },
+ "du": {
+  "tp": "sad",
+  "w": "pearl",
+  "tc": 13152480
+ },
+ "song": {
+  "tp": "tired",
+  "hat": "cap",
+  "hc": 2375786,
+  "fat": 0.4
+ },
+ "sun": {
+  "tp": "sad",
+  "w": "flower",
+  "tc": "#6a5a3a"
+ },
+ "ye": {
+  "tp": "timid",
+  "w": "scarf",
+  "tc": 5929562,
+  "gl": "black"
+ },
+ "qin": {
+  "tp": "tired",
+  "w": "steth"
+ },
+ "pang": {
+  "tp": "smug",
+  "w": "tie",
+  "tc": 2775690,
+  "gl": "black",
+  "fat": 0.6
+ },
+ "he": {
+  "tp": "stern",
+  "w": "hanky",
+  "tc": 10507834
+ },
+ "liao": {
+  "tp": "plain",
+  "w": "scarf",
+  "tc": 5925498,
+  "hat": "flat"
+ },
+ "tong": {
+  "tp": "eager",
+  "w": "tag",
+  "tx": "快递",
+  "tc": 13666858
+ },
+ "xu": {
+  "tp": "timid",
+  "hat": "helmet",
+  "hc": 16171040,
+  "w": "hanky",
+  "tc": 14708784
+ },
+ "hang": {
+  "tp": "smug",
+  "w": "tie",
+  "tc": 2783818,
+  "fat": 0.8
+ },
+ "bao": {
+  "tp": "tired",
+  "hat": "cap",
+  "hc": 3820138,
+  "w": "tag",
+  "tx": "保安",
+  "tc": 3820138
+ },
+ "guo": {
+  "tp": "sly",
+  "hat": "helmet",
+  "hc": 14708784
+ },
+ "mei": {
+  "tp": "sad",
+  "w": "pearl",
+  "tc": 15245488
+ },
+ "wei": {
+  "tp": "eager",
+  "w": "tag",
+  "tx": "维修",
+  "tc": 4876938,
+  "gl": "black"
+ },
+ "lin": {
+  "tp": "tired",
+  "w": "tag",
+  "tx": "收银",
+  "tc": 8030874
+ },
+ "yao": {
+  "tp": "sad",
+  "w": "bell",
+  "tc": 4876954,
+  "hat": "bowr",
+  "hc": 4881088
+ },
+ "gao": {
+  "tp": "smug",
+  "w": "flower",
+  "tc": "#9a3a4a",
+  "fat": 0.6
+ },
+ "zhou": {
+  "tp": "sad",
+  "w": "flower",
+  "tc": "#3a3a44"
+ },
+ "jie": {
+  "tp": "timid",
+  "hat": "cap",
+  "hc": 2837114
+ },
+ "an": {
+  "tp": "tired",
+  "w": "steth",
+  "gl": "black"
+ },
+ "yang": {
+  "tp": "stern",
+  "w": "tie",
+  "tc": 4881050,
+  "gl": "black"
+ },
+ "tian": {
+  "tp": "sad",
+  "w": "flower",
+  "tc": "#6a5a4a"
+ },
+ "duan": {
+  "tp": "stern",
+  "w": "chain"
+ },
+ "wu": {
+  "tp": "sly",
+  "w": "tag",
+  "tx": "物业",
+  "tc": 4872810
+ },
+ "ma": {
+  "tp": "smug",
+  "w": "steth",
+  "gl": "black"
+ },
+ "qiao": {
+  "tp": "eager",
+  "w": "scarf",
+  "tc": 12618330,
+  "hat": "fl",
+  "hc": 14704768
+ },
+ "zhao": {
+  "tp": "sad",
+  "w": "hanky",
+  "tc": 12603466
+ },
+ "li": {
+  "tp": "eager",
+  "w": "tag",
+  "tx": "鉴定",
+  "tc": 6987952,
+  "gl": "black"
+ },
+ "kang": {
+  "tp": "stern",
+  "hat": "cap",
+  "hc": 1716304,
+  "fat": 0.5
+ },
+ "lao": {
+  "tp": "sly",
+  "hat": "flat",
+  "hc": 8022586
+ },
+ "nan": {
+  "tp": "stern",
+  "w": "scarf",
+  "tc": 5929626
+ },
+ "ding": {
+  "tp": "smug",
+  "w": "tie",
+  "tc": 9071146,
+  "gl": "black",
+  "fat": 0.6
+ },
+ "fan": {
+  "tp": "sad",
+  "w": "scarf",
+  "tc": 6974042
+ },
+ "feng": {
+  "tp": "timid",
+  "w": "tie",
+  "tc": 4876938,
+  "gl": "black"
+ },
+ "qi": {
+  "tp": "eager",
+  "w": "flower",
+  "tc": "#7a3a6a",
+  "fat": 0.4
+ },
+ "ge": {
+  "tp": "smug",
+  "w": "tie",
+  "tc": 9058858,
+  "fat": 0.9
+ },
+ "mo": {
+  "tp": "tired",
+  "w": "steth"
+ },
+ "fan2": {
+  "tp": "sly",
+  "w": "chain"
+ },
+ "peng": {
+  "tp": "timid",
+  "w": "tag",
+  "tx": "空调",
+  "tc": 13666858
+ },
+ "xu8": {
+  "tp": "stern",
+  "w": "flower",
+  "tc": "#5a3a4a"
+ },
+ "xuz": {
+  "tp": "smug",
+  "hat": "cap",
+  "hc": 2832986,
+  "fat": 0.5
+ },
+ "chen": {
+  "tp": "plain",
+  "w": "scarf",
+  "tc": 8022602
+ },
+ "si": {
+  "tp": "tired",
+  "hat": "cap",
+  "hc": 4872778
+ },
+ "ji": {
+  "tp": "eager",
+  "hat": "cap",
+  "hc": 2837114
+ },
+ "yao9": {
+  "tp": "sad",
+  "w": "scarf",
+  "tc": 10506330
+ },
+ "du9": {
+  "tp": "tired",
+  "w": "pearl",
+  "tc": 9085120
+ },
+ "ce": {
+  "tp": "sad",
+  "w": "scarf",
+  "tc": 6978186
+ },
+ "guo9": {
+  "tp": "stern",
+  "w": "chain"
+ },
+ "yuan9": {
+  "tp": "smug",
+  "w": "tie",
+  "tc": 5929530,
+  "gl": "black"
+ },
+ "hu": {
+  "tp": "timid",
+  "w": "steth"
+ },
+ "hao": {
+  "tp": "tired",
+  "hat": "helmet",
+  "hc": 16764928,
+  "w": "tag",
+  "tx": "外卖",
+  "tc": 14721056
+ },
+ "hao2": {
+  "tp": "stern",
+  "w": "pearl",
+  "tc": 12611712
+ },
+ "shen": {
+  "tp": "stern",
+  "w": "bow",
+  "tc": 3820122,
+  "gl": "black"
+ },
+ "bo": {
+  "tp": "smug",
+  "w": "chain",
+  "hat": "flat",
+  "hc": 12599434
+ },
+ "luo": {
+  "tp": "plain",
+  "w": "flower",
+  "tc": "#5a4a5a"
+ },
+ "wuye": {
+  "tp": "sly",
+  "w": "tie",
+  "tc": 4876938,
+  "fat": 0.5
+ },
+ "tie": {
+  "tp": "eager",
+  "w": "bell",
+  "tc": 4885178
+ },
+ "wen": {
+  "tp": "sad",
+  "w": "bow",
+  "tc": 8034938,
+  "gl": "black"
+ },
+ "wen2": {
+  "tp": "stern",
+  "w": "scarf",
+  "tc": 4868682,
+  "gl": "black"
+ },
+ "chang": {
+  "tp": "stern",
+  "w": "pearl",
+  "tc": 14704768,
+  "hat": "bowr",
+  "hc": 12603498
+ },
+ "hu11": {
+  "tp": "smug",
+  "w": "tie",
+  "tc": 15251488,
+  "gl": "black",
+  "fat": 0.7
+ },
+ "mao": {
+  "tp": "timid",
+  "hat": "bowr",
+  "hc": 14688314,
+  "w": "bell",
+  "tc": 5933744
+ },
+ "shu": {
+  "tp": "sly",
+  "w": "scarf",
+  "tc": 3815994,
+  "gl": "black"
+ },
+ "yans": {
+  "tp": "tired",
+  "w": "tag",
+  "tx": "0418",
+  "tc": 14184490
+ },
+ "wang12": {
+  "tp": "sly",
+  "w": "tag",
+  "tx": "2207",
+  "tc": 14184490,
+  "scar": 1
+ },
+ "lei": {
+  "tp": "stern",
+  "w": "tie",
+  "tc": 3816010,
+  "scar": 1,
+  "fat": 0.3
+ },
+ "cheng": {
+  "tp": "tired",
+  "w": "jabot",
+  "gl": "black"
+ },
+ "qiu": {
+  "tp": "stern",
+  "w": "hanky",
+  "tc": 4864580
+ },
+ "gu": {
+  "tp": "tired",
+  "w": "steth",
+  "gl": "black"
+ },
+ "liu": {
+  "tp": "timid",
+  "w": "hanky",
+  "tc": 5921378,
+  "br": 12
+ },
+ "wu1": {
+  "tp": "smug",
+  "w": "tie",
+  "tc": 11569696,
+  "br": 13,
+  "fat": 0.6
+ },
+ "mao1": {
+  "tp": "timid",
+  "w": "steth",
+  "br": 30
+ },
+ "hui": {
+  "tp": "timid",
+  "hat": "cap",
+  "hc": 2837114,
+  "br": 11
+ },
+ "yu": {
+  "tp": "smug",
+  "w": "tie",
+  "tc": 6965914,
+  "gl": "black"
+ },
+ "shan": {
+  "tp": "sly",
+  "w": "tie",
+  "tc": 4868730,
+  "fat": 0.5
+ },
+ "hai": {
+  "tp": "stern",
+  "hat": "cap",
+  "hc": 1716304,
+  "fat": 0.4
+ },
+ "jing": {
+  "tp": "timid",
+  "w": "tag",
+  "tx": "经理",
+  "tc": 5917242
+ },
+ "qing8": {
+  "tp": "tired",
+  "w": "steth"
+ },
+ "qian9": {
+  "tp": "plain",
+  "w": "scarf",
+  "tc": 6974042,
+  "hat": "flat"
+ },
+ "mm10": {
+  "tp": "sad",
+  "w": "hanky",
+  "tc": 11561594
+ },
+ "xiaof": {
+  "tp": "timid",
+  "w": "tag",
+  "tx": "剪辑",
+  "tc": 4885098
+ },
+ "xz11": {
+  "tp": "smug",
+  "w": "bow",
+  "tc": 4872842,
+  "gl": "black"
+ },
+ "wu12": {
+  "tp": "sad",
+  "w": "flower",
+  "tc": "#8a6a3a"
+ },
+ "zhou12": {
+  "tp": "tired",
+  "hat": "cap",
+  "hc": 3820122
+ },
+ "menx": {
+  "tp": "tired",
+  "w": "scarf",
+  "tc": 3108784
+ },
+ "menh": {
+  "tp": "tired",
+  "w": "scarf",
+  "tc": 3108784
+ },
+ "menm": {
+  "tp": "sad",
+  "w": "flower",
+  "tc": "#6a4a5a",
+  "hat": "flat",
+  "hc": 8018538
+ },
+ "xiul": {
+  "tp": "timid",
+  "w": "pearl",
+  "tc": 15245472,
+  "fat": 0.5
+ },
+ "geng": {
+  "tp": "tired",
+  "w": "hanky",
+  "tc": 6978138,
+  "hat": "cap",
+  "hc": 4868666
+ },
+ "jinl": {
+  "tp": "smug",
+  "w": "chain",
+  "gl": "black",
+  "fat": 0.8
+ },
+ "daiw": {
+  "tp": "stern",
+  "w": "tie",
+  "tc": 2837114,
+  "fat": 0.3
+ }
 }
