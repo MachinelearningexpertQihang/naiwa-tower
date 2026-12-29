@@ -1,0 +1,340 @@
+{
+"yan": {
+"tp": "tired",
+"tie": "c02030"
+},
+"fang": {
+"tp": "stern",
+"gl": "red"
+},
+"lu": {
+"tp": "sly",
+"tie": "e8b820",
+"tie2": "#6a2a3a"
+},
+"yuan": {
+"tp": "eager",
+"sex": "f"
+},
+"xiong": {
+"tp": "plain",
+"fat": 1.0
+},
+"jia": {
+"tp": "timid"
+},
+"su": {
+"tp": "tired",
+"sex": "f"
+},
+"ba": {
+"tp": "stern",
+"scar": 1,
+"chain": 1,
+"fat": 0.6
+},
+"du": {
+"tp": "sad",
+"sex": "f"
+},
+"song": {
+"tp": "tired",
+"fat": 0.5,
+"age": 1
+},
+"sun": {
+"tp": "sad",
+"sex": "f",
+"age": 1
+},
+"ye": {
+"tp": "timid",
+"gl": "round"
+},
+"qin": {
+"tp": "tired",
+"gl": "sq"
+},
+"pang": {
+"tp": "smug",
+"gl": "tiny",
+"fat": 0.7,
+"tie": "3a6a9a"
+},
+"he": {
+"tp": "stern",
+"sex": "f"
+},
+"liao": {
+"tp": "plain",
+"age": 1
+},
+"tong": {
+"tp": "eager"
+},
+"xu": {
+"tp": "timid",
+"head": "helmet"
+},
+"hang": {
+"tp": "smug",
+"fat": 0.9,
+"tie": "2a7a4a",
+"tie2": "#e8d080"
+},
+"bao": {
+"tp": "tired",
+"fat": 0.4
+},
+"guo": {
+"tp": "sly"
+},
+"mei": {
+"tp": "sad",
+"sex": "f"
+},
+"wei": {
+"tp": "eager",
+"gl": "round"
+},
+"lin": {
+"tp": "tired",
+"sex": "f"
+},
+"yao": {
+"tp": "sad",
+"sex": "f",
+"kid": 1
+},
+"gao": {
+"tp": "smug",
+"sex": "f",
+"fat": 0.7
+},
+"zhou": {
+"tp": "sad",
+"sex": "f",
+"age": 1
+},
+"jie": {
+"tp": "timid"
+},
+"an": {
+"tp": "tired",
+"gl": "round"
+},
+"yang": {
+"tp": "stern",
+"gl": "sq"
+},
+"tian": {
+"tp": "sad",
+"sex": "f",
+"age": 1
+},
+"duan": {
+"tp": "stern"
+},
+"wu": {
+"tp": "sly"
+},
+"ma": {
+"tp": "smug",
+"gl": "tiny"
+},
+"qiao": {
+"tp": "eager",
+"sex": "f"
+},
+"zhao": {
+"tp": "sad",
+"sex": "f"
+},
+"li": {
+"tp": "eager",
+"gl": "round"
+},
+"kang": {
+"tp": "stern",
+"fat": 0.5
+},
+"lao": {
+"tp": "sly",
+"age": 1
+},
+"nan": {
+"tp": "stern",
+"sex": "f"
+},
+"ding": {
+"tp": "smug",
+"gl": "tiny",
+"fat": 0.8,
+"age": 1,
+"tie": "8a6a2a"
+},
+"fan": {
+"tp": "sad"
+},
+"feng": {
+"tp": "timid",
+"gl": "sq"
+},
+"qi": {
+"tp": "eager",
+"sex": "f",
+"fat": 0.5
+},
+"ge": {
+"tp": "smug",
+"fat": 1.0,
+"tie": "8a3a2a",
+"tie2": "#e8d080"
+},
+"mo": {
+"tp": "tired",
+"sex": "f"
+},
+"fan2": {
+"tp": "sly"
+},
+"peng": {
+"tp": "timid"
+},
+"xu8": {
+"tp": "stern",
+"sex": "f",
+"age": 1
+},
+"xuz": {
+"tp": "smug",
+"fat": 0.6
+},
+"chen": {
+"tp": "plain"
+},
+"si": {
+"tp": "tired",
+"age": 1
+},
+"ji": {
+"tp": "eager"
+},
+"yao9": {
+"tp": "sad",
+"sex": "f"
+},
+"du9": {
+"tp": "tired",
+"sex": "f"
+},
+"ce": {
+"tp": "sad"
+},
+"guo9": {
+"tp": "stern"
+},
+"yuan9": {
+"tp": "smug",
+"gl": "sq",
+"tie": "5a7a3a"
+},
+"hu": {
+"tp": "timid",
+"sex": "f",
+"age": 1
+},
+"hao": {
+"tp": "tired",
+"head": "helmet"
+},
+"hao2": {
+"tp": "stern",
+"sex": "f"
+},
+"shen": {
+"tp": "stern",
+"gl": "round",
+"age": 1
+},
+"bo": {
+"tp": "smug",
+"chain": 1
+},
+"luo": {
+"tp": "plain",
+"sex": "f",
+"age": 1
+},
+"wuye": {
+"tp": "sly",
+"gl": "tiny",
+"fat": 0.7,
+"tie": "4a6a8a"
+},
+"tie": {
+"tp": "eager",
+"kid": 1
+},
+"wen": {
+"tp": "sad",
+"sex": "f",
+"gl": "round"
+},
+"wen2": {
+"tp": "stern",
+"gl": "sq",
+"age": 1
+},
+"chang": {
+"tp": "stern",
+"hair": "bow",
+"sex": "f"
+},
+"hu11": {
+"tp": "smug",
+"gl": "tiny",
+"fat": 0.8,
+"chain": 1,
+"tie": "e8b820"
+},
+"mao": {
+"tp": "timid",
+"kid": 1,
+"hair": "bow",
+"sex": "f"
+},
+"shu": {
+"tp": "sly",
+"gl": "round"
+},
+"yans": {
+"tp": "tired",
+"age": 1
+},
+"wang12": {
+"tp": "sly",
+"scar": 1
+},
+"lei": {
+"tp": "stern",
+"scar": 1,
+"age": 1,
+"fat": 0.4,
+"tie": "3a3a4a"
+},
+"cheng": {
+"tp": "tired",
+"gl": "tiny",
+"age": 1
+},
+"qiu": {
+"tp": "stern",
+"sex": "f"
+},
+"gu": {
+"tp": "tired",
+"gl": "round",
+"age": 1
+}
+}
