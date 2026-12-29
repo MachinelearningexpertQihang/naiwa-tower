@@ -7,7 +7,7 @@ def go(s):
     s.sub(N,'for(let i=0;i<60&&!window.BX;i++)','for(let i=0;i<0;i++)')
     s.sub(N,'在 B站 里会自动存','存在这台手机上');s.sub(N,'在 B站 里才看得到别人。','更新小红书 App 就能看到别人。')
     s.sub(N,'setInterval(()=>CL.up(),15000);setInterval(()=>CL.sc(),30000)','setInterval(()=>CL.up(),60000);setInterval(()=>CL.sc(),60000)')
-    s.sub(N,"+r('up','home','群星工作室','去主页看看')+r('zan','heart','赞赏','请奶蛙喝奶')","+(window.BX&&BX.canReward&&BX.canReward()?r('zan','heart','赞赏','<span id=\"zs\">喜欢就支持一下</span>'):'')")
+    s.sub(N,"+r('up','home','群星工作室','去主页看看')+r('zan','heart','赞赏','请奶蛙喝奶')","+r('xn','home','发笔记','晒晒成绩')+(window.BX&&BX.canReward&&BX.canReward()?r('zan','heart','赞赏','<span id=\"zs\">喜欢就支持一下</span>'):'')")
     s.sub(N,",up(){SX.vox('andi',.7);nav({type:'space',id:'411229659'})}",'')
     s.cut(N,'function zan(){','let RB=1',"let zb=0;function zan(){if(zb)return;zb=1;const e=$('#zs'),t=x=>{if(e)e.textContent=x};SX.vox('andi',.7);TO(BX.reward(),6000).then(()=>t('谢谢你'),()=>t('现在打不开，晚点再试')).then(()=>{zb=0})}\n")
     s.cut(N,'const gate=','\n','const gate=(i,go,no)=>go();')
@@ -55,7 +55,7 @@ cv.addEventListener("webglcontextrestored",function(){setTimeout(function(){wind
 def enc(a):
     f,sc,q,aq,mx=a;im=Image.open(f);w,h=im.size;k=min(sc,mx/max(w,h));im=im.resize((max(2,round(w*k)),max(2,round(h*k))),Image.LANCZOS);b=io.BytesIO();im.save(b,'webp',quality=q,alpha_quality=aq,method=6);open(f,'wb').write(b.getvalue());return b.tell()
 # 种类: (缩放, 画质, 透明边画质)
-KQ={'play_b':(.5,44,40),'play_a':(.36,34,40),'play_n':(.36,38,40),'mid_b':(.44,42,30),'mid_a':(.32,32,30),'mid_n':(.32,34,30),'prop_b':(.68,54,55),'prop_a':(.5,42,40),'prop_n':(.5,44,40),'other':(.6,50,50),'far':(.55,48,40)}
+KQ={'play_b':(.46,42,38),'play_a':(.34,32,36),'play_n':(.36,38,40),'mid_b':(.41,40,28),'mid_a':(.32,32,30),'mid_n':(.32,34,30),'prop_b':(.68,54,55),'prop_a':(.5,42,40),'prop_n':(.5,44,40),'other':(.6,50,50),'far':(.55,48,40)}
 MK=12
 def opus(b,k):
     return subprocess.run(['ffmpeg','-v','error','-i','-','-map','0:a','-ac','1','-af','highpass=f=70','-c:a','libopus','-b:a',f'{k}k','-vbr','on','-application','audio','-frame_duration','60','-f','ogg','-'],input=b,capture_output=True,check=True).stdout
