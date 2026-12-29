@@ -1,0 +1,12 @@
+/* 每种页面各拍一张：node tools/pages.cjs 844x390 [页名,…] → /tmp/jd/g_宽_页.jpg */
+const{chromium}=require('/opt/npm-tools/node_modules/playwright');const[vw,vh]=(process.argv[2]||'844x390').split('x').map(Number),only=(process.argv[3]||'').split(',').filter(Boolean);
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:vw,height:vh},deviceScaleFactor:1.3,hasTouch:true})).newPage();p.on('pageerror',e=>console.log('错',e.message));await p.goto('http://localhost:8961/');await p.waitForTimeout(1200);
+const P={home:()=>home(),cases:()=>{for(let i=1;i<9;i++)S.best[i]=[95,88,76,61,50,33,92,20][i-1];cases()},
+say:()=>{run_++;$('#pan').className='';C=CID(1);R={v:2,id:1,i:0,cl:Object.keys(C.clue),new:[],ask:{},crk:{},vis:{},hot:{},tr:4,rule:[2,4],pc:0,used:0,f:{}};S.tut=2;S.spd=99;stage();show(['lu','n','法官，我的当事人那天晚上只是想出去报个警。门口站了十一个人，他没有第二条路。'])},
+shout:()=>{run_++;stage();show(['fang','a','法官，请您看看这份伤情！'])},judge:()=>{run_++;stage();face('yan','e');show(['我','','你再说一遍，刀是谁放在那儿的？'])},
+word:()=>{run_++;stage();word(C.seq.findIndex(q=>q.t==='word'&&!q.w2))},wordon:()=>{document.querySelectorAll('.st')[1].click()},duo:()=>{run_++;stage();word(C.seq.findIndex(q=>q.w2))},cut:()=>{run_++;$('#ui').innerHTML='';stage();face('su','e');cutin('现场照片','lu')},
+recall:()=>{run_++;stage();R.i=C.seq.length-1;recall()},pick:()=>{run_++;stage();choose(C.seq.find(q=>q.t==='pick'))},map:()=>{run_++;R.i=C.seq.map(q=>q.t).lastIndexOf('walk');walk(C.seq[R.i])},talk:()=>{run_++;talk(C.seq.find(q=>q.t==='walk').P.find(p=>p.t==='talk'),'0_9')},
+clue:()=>{run_++;stage();pClue()},ham:()=>{$('#pan').className='';$('#pan').innerHTML='';run_++;hammer({t:'一审宣判'})},hamx:()=>{for(let i=0;i<70;i++)$('#hm').dispatchEvent(new PointerEvent('pointerdown'))},
+vd:()=>{run_++;$('#fx').innerHTML='';BGM.set('');mode('vd');bg('court','dim');$('#hud').innerHTML='';$('#ui').innerHTML=por('fang','n','dp l')+por('lu','x','dp r')+'<div class="doc dd"><h2>'+scrap('终审判决')+'</h2><h3>讨债那晚</h3><p class="v">防卫过当，<b>5 年</b></p></div>'},
+score:()=>{run_++;score({y:5},{t:92,a:38,b:28,e:15,g:11,pn:0,c:{},wild:0},null,false)}};
+for(const k in P){if(only.length&&!only.includes(k)&&k!=='say')continue;try{await p.evaluate('('+P[k]+')()')}catch(e){console.log(k,e.message.slice(0,200))}await p.waitForTimeout(k==='cut'?650:k==='score'?2800:k==='hamx'?300:1900);await p.screenshot({path:`/tmp/jd/g_${vw}_${k}.jpg`,type:'jpeg',quality:82})}await b.close()})()

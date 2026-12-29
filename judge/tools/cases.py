@@ -11,8 +11,15 @@ def line(l,ids,f):
     m=re.match(r'^([a-z0-9]+)([!~_]?) (.+)$',l)
     if not m or m[1] not in ids:err(f,'看不懂',l);return['.','',l]
     return[m[1],{'!':'a','~':'e','_':'s','':'n'}[m[2]],m[3]]
+ALL=set()
+for f in glob.glob(D+'cases/*.txt'):
+    on=0
+    for l in open(f,encoding='utf8').read().split('\n'):
+        if l=='#人':on=1;continue
+        if l[:1]=='#':on=0
+        if on and l:ALL.add(l.split('|')[0])
 for f in sorted(glob.glob(D+'cases/*.txt')):
-    n=os.path.basename(f)[:2];C=dict(id=int(n),ppl={},clue={},open=[],seq=[],charge=[],who=[],fix=[],truth=[],after={},visit=[]);ids=set(CAST);mode='';cur=None;sec=None
+    n=os.path.basename(f)[:2];C=dict(id=int(n),ppl={},clue={},open=[],seq=[],charge=[],who=[],fix=[],truth=[],after={},visit=[]);ids=set(CAST)|ALL;mode='';cur=None;sec=None
     for ln,l in enumerate(open(f,encoding='utf8').read().split('\n'),1):
         if not l.strip():continue
         w=f'{n}:{ln}'
@@ -25,11 +32,14 @@ for f in sorted(glob.glob(D+'cases/*.txt')):
         if l[0]=='@':
             mode='seq';k=l[1:].split(' ')[0];r=l[len(k)+2:]
             if k=='庭':cur=dict(t='court',n=r,L=[]);C['seq'].append(cur);sec=cur['L']
-            elif k=='词':a=r.split(' ',1);assert a[0] in ids,w;cur=dict(t='word',w=a[0],n=a[1].split('：')[-1],S=[]);C['seq'].append(cur);sec=None
+            elif k=='词':a=r.split(' ',1);assert a[0] in ids,w;cur=dict(t='word',w=a[0],n=a[1] if a[1].startswith('改口') else a[1].split('：')[-1],L=[],S=[]);C['seq'].append(cur);sec=cur['L']
+            elif k=='对':a=r.split(' ',2);[x in ids or err(w,x) for x in a[:2]];cur=dict(t='word',w=a[0],w2=a[1],n=a[2],L=[],S=[]);C['seq'].append(cur);sec=cur['L']
+            elif k=='闪':cur=dict(t='slam',n=r,L=[]);C['seq'].append(cur);sec=cur['L']
+            elif k=='选':cur=dict(t='pick',n=r,O=[]);C['seq'].append(cur);sec=None
             elif k=='判':cur=dict(t='rule',n=r,L=[],R={});C['seq'].append(cur);sec=cur['L']
-            elif k=='走':a=r.split('|');cur=dict(t='walk',n=a[0],k=int(a[1]),P=[]);C['seq'].append(cur);sec=None
+            elif k=='走':a=r.split('|');cur=dict(t='walk',n=a[0],k=int(a[1]),L=[],P=[]);C['seq'].append(cur);sec=cur['L']
             elif k=='地':a=r.split('|');walk=[s for s in C['seq'] if s['t']=='walk'][-1];cur=dict(t='place',s=a[0],n=a[1],H=[]);walk['P'].append(cur);sec=None;a[0] in HOT or err(w,'没有这个场景',a[0])
-            elif k=='人':a=r.split(' ',1);walk=[s for s in C['seq'] if s['t']=='walk'][-1];a[0] in ids or err(w,'没这个人',a[0]);cur=dict(t='talk',w=a[0],n=a[1],Q=[],G=[]);walk['P'].append(cur);sec=None
+            elif k=='人':a=r.split(' ',1);walk=[s for s in C['seq'] if s['t']=='walk'][-1];a[0] in ids or err(w,'没这个人',a[0]);cur=dict(t='talk',w=a[0],n=a[1],L=[],Q=[],G=[]);walk['P'].append(cur);sec=cur['L']
             elif k=='例':cur=dict(t='prec',p=r,use=[],non=[],opt=[]);C['seq'].append(cur);sec=None
             elif k=='终':cur=dict(t='final',L=[]);C['seq'].append(cur);sec=cur['L']
             else:err(w,l)
@@ -45,7 +55,11 @@ for f in sorted(glob.glob(D+'cases/*.txt')):
         if mode=='访':a=l.split(' ',1);q=a[1].split('|');a[0] in ids or err(w,a[0]);C['visit'].append([a[0]]+q);len(q)==2 or err(w,'访要两句');continue
         t=cur['t'];h=l.split(' ')[0]
         if t=='word':
-            if l.startswith('- '):S=dict(s=l[2:],q=[],c=None,a=[]);cur['S'].append(S);sec=None
+            if l.startswith('- ') or l.startswith('-! '):
+                x=l.split(' ',1)[1];S=dict(s=x,q=[],c=None,a=[]);cur['S'].append(S);sec=None
+                if l[1]=='!':S['key']=1
+                m=re.match(r'^([a-z0-9]+)[:：](.+)$',x)
+                if m and m[1] in ids:S['w']=m[1];S['s']=m[2]
             elif l=='问':sec=S['q']
             elif h=='证':S['c']=l[2:].split(',');sec=S['a'];[c in C['clue'] or err(w,'没这条证',c) for c in S['c']]
             else:
@@ -53,13 +67,20 @@ for f in sorted(glob.glob(D+'cases/*.txt')):
                 sec.append(line(l,ids,w))
         elif t=='rule':
             if h in('轻','中','重'):cur['R'][h]=line(l[2:],ids,w)
+            elif sec is None:err(w,'悬空',l)
             else:sec.append(line(l,ids,w))
         elif t=='place':
             if h=='点':a=l[2:].split(' ',1);cur['H'].append(dict(o=a[0],n=a[1],L=[]));sec=cur['H'][-1]['L'];a[0] in HOT[cur['s']]['h'] or err(w,cur['s'],'没这个东西',a[0])
+            elif sec is None:err(w,'悬空',l)
             else:sec.append(line(l,ids,w))
         elif t=='talk':
             if h=='话':cur['Q'].append(dict(n=l[2:],L=[]));sec=cur['Q'][-1]['L']
             elif h=='给':cur['G'].append(dict(c=l[2:],L=[]));sec=cur['G'][-1]['L'];l[2:] in C['clue'] or err(w,l)
+            elif sec is None:err(w,'悬空',l)
+            else:sec.append(line(l,ids,w))
+        elif t=='pick':
+            if l.startswith('* '):a=l[2:].split('|');cur['O'].append(dict(s=a[0],t=int(a[1]) if len(a)>1 else 0,L=[]));sec=cur['O'][-1]['L']
+            elif sec is None:err(w,'悬空',l)
             else:sec.append(line(l,ids,w))
         elif t=='prec':
             if h in('用','没'):cur['use' if h=='用' else 'non'].append(line(l[2:],ids,w))
@@ -79,16 +100,21 @@ for f in sorted(glob.glob(D+'cases/*.txt')):
             if x[0]=='+':have.add(x[1])
     for q in C['seq']:
         if q['t']=='word':
+            walkL(q['L'])
             for S in q['S']:
                 walkL(S['q'])
             for S in q['S']:
+                if S.get('key') and not S['c']:err(n,'要紧的一句没写证据',S['s'])
+                if S.get('key') and S['c'] and not any(c in have for c in S['c']):err(n,'要紧的一句，那时候还没有证据',S['s'])
                 if S['c'] and not any(c in have for c in S['c']):late.append((n,q['w'],S))
                 walkL(S['a'])
         elif q['t']=='walk':
             for P in q['P']:
                 for H in P.get('H',[])+P.get('Q',[])+P.get('G',[]):walkL(H['L'])
-        elif q['t']in('court','rule','final'):walkL(q['L'])
-    now=sum(1 for q in C['seq'] if q['t']=='word' for S in q['S'] if S['c']);print(' ',n,C['n'],'能戳穿',now,'句，其中要回头再问',len(late),'句');[any(c in have for c in S['c']) or err(n,'到最后也戳不穿',S['s']) for _,_,S in late]
+        elif q['t']in('court','rule','final','slam'):walkL(q['L'])
+        elif q['t']=='pick':
+            for O in q['O']:walkL(O['L'])
+    now=sum(1 for q in C['seq'] if q['t']=='word' for S in q['S'] if S['c']);ln_=sum(1 for _ in re.finditer(r'\["[^"]*", "[^"]*", "',json.dumps([C['open'],C['seq']],ensure_ascii=False)));tx=sum(len(m) for m in re.findall(r'\["[^"]*", "[^"]*", "([^"]*)"',json.dumps([C['open'],C['seq']],ensure_ascii=False)));print(' ',n,C['n'],ln_,'句',tx,'字','能戳穿',now,'句，其中要回头再问',len(late),'句');[any(c in have for c in S['c']) or err(n,'到最后也戳不穿',S['s']) for _,_,S in late]
     for k in '放轻中重冤':k in C['after'] or err(n,'缺结局',k)
     len(C['visit'])==3 or err(n,'来访不是三个');best=[c for c in C['charge'] if c['g']>=.9];len(best)>=2 or err(n,'能到 S 的判法不到两种');OUT.append(C)
 open(D+'cases.js','w',encoding='utf8').write('const PE='+json.dumps(PE,ensure_ascii=False,separators=(',',':'))+',HOT='+json.dumps(HOT,separators=(',',':'))+',CS='+json.dumps(OUT,ensure_ascii=False,separators=(',',':'))+';\n')
