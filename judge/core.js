@@ -10,7 +10,7 @@ const def=()=>({v:1,rev:0,best:{},first:{},pr:{},run:null,ml:[],ac:[],kn:0,yr:0,
 let S=def();try{const o=JSON.parse(localStorage.getItem(SK));if(o&&o.v===1)S=Object.assign(def(),o)}catch(e){}
 if(S.run&&S.run.v!==2)S.run=null;/* 1.0 审到一半的案子，剧本换了，对不上 */
 function save(){S.rev++;try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
-const CID=id=>CS[id-1],GR=[['S',90],['A+',82],['A',72],['B',60],['C',45],['C-',30],['D',0]],grade=s=>GR.find(g=>s>=g[1])[0],done=()=>CS.filter(c=>S.best[c.id]!=null).length,total=()=>CS.reduce((a,c)=>a+(S.best[c.id]||0),0),total1=()=>CS.reduce((a,c)=>a+(S.first[c.id]||0),0),opened=id=>id===1||S.best[id-1]!=null;
+const CID=id=>CS[id-1],GR=[['S',90],['A+',82],['A',72],['B',60],['C',45],['C-',30],['D',0]],grade=s=>GR.find(g=>s>=g[1])[0],done=()=>CS.filter(c=>S.best[c.id]!=null).length,total=()=>CS.reduce((a,c)=>a+(S.best[c.id]||0),0),total1=()=>CS.reduce((a,c)=>a+(S.first[c.id]||0),0),/* 总评榜按评级给分（用户 12-29 定）：S 12、A 10、C 3、D 1；同分的，第一次就判得好的排前面 */PTS={S:12,'A+':11,A:10,B:6,C:3,'C-':2,D:1},pts=o=>CS.reduce((a,c)=>a+(o[c.id]!=null?PTS[grade(o[c.id])]:0),0),PT=()=>pts(S.best),PTM=()=>CS.length*12,opened=id=>id===1||S.best[id-1]!=null;
 /* ---------- 拼贴字：一个字一张纸片，从不同的报纸上剪下来 ---------- */
 let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,sd=s=>{seed=7;for(const c of String(s))seed=(seed*31+c.charCodeAt(0))%2147483647;for(let i=0;i<3;i++)rnd()};
 const SC_=[['#f4efe4','#16110f'],['#16110f','#f4efe4'],['var(--r)','#fff'],['#e8d8b0','#16110f'],['#fff','var(--r)'],['#2a2422','var(--y)'],['var(--y)','#16110f']];
