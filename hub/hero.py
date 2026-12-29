@@ -144,5 +144,8 @@ def planet():
 def shenyuan():
     """深渊之下：石蛙托着小蛙，node hub/shenyuan_hero.cjs"""
     c=Image.open(OUT+'h_shenyuan_src.jpg').convert('RGB');c.crop((560,20,1600,605)).resize((640,360),Image.LANCZOS).save(OUT+'shenyuan.webp',quality=86,method=6);fin(c,'shenyuan',.72)
+def beads():
+    """奶蛙拼豆店：真豆子摆的，node hub/beads_hero.cjs"""
+    c=Image.open(OUT+'h_beads_src.jpg').convert('RGB');c.crop((560,78,1600,663)).resize((640,360),Image.LANCZOS).save(OUT+'beads.webp',quality=86,method=6);fin(c,'beads',.66)
 if __name__=='__main__':
     for n in(sys.argv[1:] or 'brawl adventure lottery merge survivor cash unbox tower gates poker pusher zhua yongzhe'.split()):globals()[n]();print(n,os.path.getsize(OUT+f'h_{n}.webp')//1024,'KB',flush=True)
