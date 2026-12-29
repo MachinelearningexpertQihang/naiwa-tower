@@ -103,3 +103,34 @@
 .wd.pk{right:calc(14em / 1.75 + var(--sr))}
 #act.wv .in.d1{bottom:-1.2em}
 .ws.n6~.op{bottom:.5em}
+
+/* ===== 2.1：立体法庭 ===== */
+#fg{z-index:0;pointer-events:none}#fg>*{pointer-events:none!important}
+#bg.hall{background:#120d0e!important;filter:none!important;background-blend-mode:normal!important;overflow:hidden}
+.hv_{position:absolute;inset:0;animation:hvin .3s}
+@keyframes hvin{from{opacity:0}}
+.hv_.out{opacity:0;transition:opacity .25s}
+.hl{position:absolute;inset:-5% -7%;background:center/cover no-repeat;will-change:transform}
+#bg.hall.dim,#bg.hall.dim~#fg{filter:brightness(.5)!important}
+#bg.hall::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 72% 42%,transparent 42%,rgba(18,6,8,.62) 100%)}
+#bg.hall~#act .slab{display:none}
+#act.wv~#fg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,6,8,.78) 0 34%,transparent 66%)}
+#bg.hall~#act .in,#bg.hall~#act.wv .in{height:33em!important;bottom:4.3em;right:calc(3.6em + var(--sr)*.4);clip-path:inset(0 0 8.6% 0);filter:none}
+#bg.hall~#act.wv{filter:none}
+#bg.hall~#act.wv .in.d1{height:28em!important;right:calc(16.5em + var(--sr)*.3);bottom:4.7em}
+#bg.hall~#act.wv .in.d2{height:28em!important;right:calc(-.6em + var(--sr)*.3);bottom:4.7em}
+#bg.hall~#act .in.kid,#bg.hall~#act.wv .in.kid{bottom:-7.4em;height:33em!important;clip-path:none}
+#bg.hall~#act.wv .in.kid.d1,#bg.hall~#act.wv .in.kid.d2{height:28em!important;bottom:-5.4em}
+/* 右上角：威信、卷宗一排，笔录和菜单靠边竖着，不压猫脸 */
+.hb{top:.75em;right:calc(13.2em + var(--sr))}
+.hb.s{top:5em;right:calc(1.2em + var(--sr))!important}
+.hb.s+.hb.s{top:9.2em}
+.lf{right:calc(24em + var(--sr))}
+.fb{display:none}
+#bg.hall~#act .fb{display:block;position:absolute;left:auto;right:-7em;top:-7em;width:52em;height:50em;opacity:0;scale:.3;transition:scale .18s cubic-bezier(.2,1.7,.4,1),opacity .1s;animation:none}
+#bg.hall~#act.mad_ .fb{opacity:1;scale:1}
+#ui>.bl{position:absolute;left:-8%;top:-20%;width:44%;height:150%;background:var(--k);transform:skewX(-13deg);box-shadow:.8em 0 0 var(--w),1.5em 0 0 var(--k);pointer-events:none}
+#bg,#fg{isolation:isolate}
+
+[data-m=home] .h1{right:23em;height:33em!important;bottom:3em}[data-m=home] .h2{right:-3em;height:34em!important;bottom:2.6em}[data-m=home] .h3{right:8.5em;height:40em!important;bottom:1.2em}
+#bg.hall~#act .in.kid:not(.d1):not(.d2),#bg.hall~#act.wv .in.kid:not(.d1):not(.d2){right:calc(9em + var(--sr)*.4)}

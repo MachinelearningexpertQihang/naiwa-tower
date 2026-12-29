@@ -1,0 +1,12 @@
+// 法庭几个机位：node tools/hall.cjs 机位,…|all 次数 宽 [1=分层]  → /tmp/ct/机位_层.png
+const{chromium}=require('/opt/npm-tools/node_modules/playwright'),fs=require('fs');const[,,q='all',n='24',w='700',lay='']=process.argv;
+const VW={wit:{cam:[1.75,2.75,-6.0],at:[1.75,2.35,1],fov:44,foc:5.6,ap:.045,key:{p:[1.5,7.6,-4.5],t:[0,1,.2],i:1.9,a:.5},rim:{p:[-6,6,5],t:[0,1.5,1],i:1.1}},
+jud:{cam:[-2.9,1.25,-1.6],at:[-1.9,2.5,-8],fov:52,foc:5.4,ap:.045,key:{p:[-2.5,7.8,-3],t:[0,1.9,-7.6],i:2.0,a:.5},rim:{p:[6,6.5,-6],t:[0,2,-7.5],i:1.3}},
+ttl:{cam:[-2.7,2.55,-2.7],at:[-2.05,2.62,-8],fov:52,foc:4.6,ap:.04,key:{p:[-2.5,7.8,-3],t:[0,1.9,-7.6],i:1.9,a:.5},rim:{p:[6,6.5,-6],t:[0,2,-7.5],i:1.3}},
+clk:{mp:{j:'c'},cam:[.55,2.05,-.6],at:[1.75,1.95,-5],fov:46,foc:4.2,ap:.045,key:{p:[1.0,7.6,-1.6],t:[3,1,-4.4],i:1.9,a:.5},rim:{p:[6,6.5,-7],t:[3,1.5,-4],i:1.2}},
+pro:{cam:[1.3,2.5,-4.6],at:[-4.7,2.25,1.7],fov:42,foc:6.6,ap:.045,key:{p:[-1.5,7.6,-4],t:[-5,1,-1],i:1.9,a:.55},rim:{p:[-3,6,6],t:[-5,1.5,0],i:1.1}},
+def:{mp:{j:'c'},cam:[-2.0,2.5,-.4],at:[4.6,2.25,-4.4],fov:42,foc:6.6,ap:.045,key:{p:[1.5,7.6,-4],t:[5,1,-1],i:1.9,a:.55},rim:{p:[3,6,6],t:[5,1.5,0],i:1.0,c:0xff9a60}},
+wide:{mp:{j:'c'},cam:[2.4,4.3,8.6],at:[.4,2.3,-6],fov:46,foc:13,ap:.07,key:{p:[2,7.8,-2],t:[0,1.5,-6.5],i:2.4,a:.6},rim:{p:[-6,6.5,2],t:[0,1,0],i:1.2}}};
+(async()=>{const ids=JSON.parse(fs.readFileSync(__dirname+'/looks3.json')),K=Object.keys(ids).filter(k=>!['yan','fang','lu','xiong','yans','wang12','yao','tie','wen','mao'].includes(k)),C=[];K.forEach((k,i)=>{const f=`/tmp/jd/c_${k}.png`;if(fs.existsSync(f))C.push('data:image/png;base64,'+fs.readFileSync(f).toString('base64'))});
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']}),p=await b.newPage();p.setDefaultTimeout(3e6);p.on('pageerror',e=>console.log('错',e.message));p.on('console',m=>/rror/.test(m.text())&&console.log(m.text().slice(0,300)));await p.setContent('<body></body>');await p.addScriptTag({path:__dirname+'/../../racing/three.min.js'});await p.addScriptTag({path:__dirname+'/hall_page.js'});await p.evaluate(c=>hall(c),C);
+for(const k of q==='all'?Object.keys(VW):q.split(',')){const t=Date.now();const W=+w,o={...VW[k],n:+n,w:W,h:W/2,mp:VW[k].mp,ls:lay?['b','c','f']:['b']};const u=await p.evaluate(o=>shoot(o),o);for(const l in u)fs.writeFileSync(`/tmp/ct/${k}${lay?'_'+l:''}.png`,Buffer.from(u[l].split(',')[1],'base64'));console.log(k,(Date.now()-t)/1e3|0,'秒')}await b.close()})()

@@ -2,11 +2,22 @@
 "use strict";
 let R=null,C=null,busy=0;/* R 是这一案的进度，C 是案子 */
 const mode=m=>app.dataset.m=m;
-function bg(n,c){$('#bg').style.backgroundImage=bgi(n);$('#bg').className=c||'';if(HOT[n])app.style.setProperty('--ac',n==='court'?'#ffd23a':HOT[n].c)}
+/* ---------- 立体法庭：一个机位三层（后墙 / 旁听席 / 前面的桌子），猫夹在中间；镜头一动，每层走得不一样快 ---------- */
+const HV={fang:'pro',lu:'def',yan:'clk'},CAM={v:'',x:0,y:0,z:0,tx:0,k:0,t:0,on:0};
+const hl=(v,l)=>`<i class="hl l_${l}" style="background-image:url(art/h/${v}_${l}.webp)"></i>`;
+function hall(v,o={}){const b=$('#bg'),f=$('#fg');if(CAM.v===v)return;const od=[...b.children,...f.children],w=!CAM.v;CAM.v=v;b.classList.add('hall');b.style.backgroundImage='none';b.insertAdjacentHTML('beforeend',`<div class="hv_">${hl(v,'b')}${hl(v,'c')}</div>`);f.insertAdjacentHTML('beforeend',`<div class="hv_">${hl(v,'f')}</div>`);for(const e of od){e.classList.add('out');setTimeout(()=>e.remove(),w?0:260)}
+ CAM.x=o.x!=null?o.x:{pro:-7,def:7,clk:4,wit:-4}[v]||0;CAM.z=o.z!=null?o.z:.05;if(!CAM.on){CAM.on=1;CAM.t=performance.now();requestAnimationFrame(cam_)}}
+function hallOff(){if(!CAM.v)return;CAM.v='';$('#bg').innerHTML='';$('#fg').innerHTML='';$('#bg').classList.remove('hall');const a=$('#act .in');if(a)a.style.translate=''}
+setTimeout(()=>{for(const v of['wide','wit','pro','def','clk','jud'])for(const l of'bcf'){const i=new Image();i.src=`art/h/${v}_${l}.webp`;(hall.K=hall.K||[]).push(i)}},1200);
+const punch=(z=.06)=>{CAM.z=Math.max(CAM.z,z)};
+function cam_(t){if(!CAM.v){CAM.on=0;return}requestAnimationFrame(cam_);const d=Math.min(.05,(t-CAM.t)/1e3);if(d<.012)return;CAM.t=t;CAM.x*=Math.exp(-d*4.2);CAM.z*=Math.exp(-d*(CAM.v==='wide'?.35:3));const w=CAM.v==='wide'?1.6:1,x=(CAM.x+Math.sin(t/4300)*1.15*w)*EM,y=Math.sin(t/3100+1)*.32*w*EM,z=CAM.z+.012*Math.sin(t/5200);
+ for(const e of document.querySelectorAll('.hl')){const k=e.classList.contains('l_b')?.28:e.classList.contains('l_c')?.55:1.05;e.style.transform=`translate3d(${(x*k).toFixed(1)}px,${(y*k).toFixed(1)}px,0) scale(${(1+z*(.5+k*.6)).toFixed(4)})`}
+ const a=$('#act');if(a)a.style.transform=`translate3d(${(x*.8).toFixed(1)}px,${(y*.8).toFixed(1)}px,0) scale(${(1+z*.98).toFixed(4)})`}
+function bg(n,c){if(n==='court'){$('#bg').className='hall '+(c||'');app.style.setProperty('--ac','#ffd23a');if(!CAM.v)hall(c?'jud':'wide',{x:0,z:.10});return}hallOff();$('#act').style.transform='';$('#bg').style.backgroundImage=bgi(n);$('#bg').className=c||'';if(HOT[n])app.style.setProperty('--ac',n==='court'?'#ffd23a':HOT[n].c)}
 /* ---------- 首页 ---------- */
-function home(){R=C=null;mode('home');bg('chamber','dim');BGM.set('home');$('#dlg').innerHTML='';$('#hud').innerHTML='';
- $('#act').innerHTML=`<div class="hbk"><div class="rays"></div><div class="burst"></div><div class="gh">有罪 无罪</div>${por('lu','n','h1')}${por('yan','e','h2')}${por('fang','a','h3')}<div class="bl"></div></div>`;const r=S.run;
- $('#ui').innerHTML=`<div class="logo"><small>${scrap('哈基米')}</small><h1>${scrap('大法官')}</h1><p>这个案子，你来判</p></div><div class="mn"><button class="mb big" data-k="go"><b>${r?'接着审':done()?'开庭':'第一案'}</b><small>${r?CID(r.id).n:done()?`${done()} / 12 案`:CS[0].n}</small></button><button class="mb" data-k="cs"><b>卷宗柜</b></button><button class="mb" data-k="rk"><b>排行榜</b></button><button class="mb ${RED()?'dot':''}" data-k="mo"><b>更多</b></button></div><button class="ham" id="ham" aria-label="敲槌">${HAM}</button><div class="vs">总评 <b>${total()}</b> / 1200</div>`;
+function home(){R=C=null;mode('home');hallOff();bg('court');hall('ttl',{x:9,z:.12});BGM.set('home');$('#dlg').innerHTML='';$('#hud').innerHTML='';
+ $('#act').innerHTML=`<div class="hbk"><div class="burst"></div><div class="gh">有罪 无罪</div>${por('lu','n','h1')}${por('yan','e','h2')}${por('fang','a','h3')}</div>`;const r=S.run;
+ $('#ui').innerHTML=`<div class="bl"></div><div class="logo"><small>${scrap('哈基米')}</small><h1>${scrap('大法官')}</h1><p>这个案子，你来判</p></div><div class="mn"><button class="mb big" data-k="go"><b>${r?'接着审':done()?'开庭':'第一案'}</b><small>${r?CID(r.id).n:done()?`${done()} / 12 案`:CS[0].n}</small></button><button class="mb" data-k="cs"><b>卷宗柜</b></button><button class="mb" data-k="rk"><b>排行榜</b></button><button class="mb ${RED()?'dot':''}" data-k="mo"><b>更多</b></button></div><button class="ham" id="ham" aria-label="敲槌">${HAM}</button><div class="vs">总评 <b>${total()}</b> / 1200</div>`;
  $('#ui').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;SX.tap();const k=b.dataset.k;if(k==='go'){if(r)resume();else{const n=CS.find(c=>S.best[c.id]==null);n?enter(n.id):cases()}}else if(k==='cs')cases();else if(k==='rk')pRank(home);else pMore()};hamBind(1)}
 const HAM='<img src="art/gavel.webp" alt="">';
 /* ---------- 随时能敲的槌 ---------- */
@@ -29,15 +40,19 @@ function enter(id){const go=()=>{C=CID(id);R={v:2,id,i:0,cl:Object.keys(C.clue).
 function resume(){R=S.run;C=CID(R.id);if(!C)return home();wipe(()=>{stage();step()})}
 async function intro(){await wipe(()=>{mode('news');bg(cS(C),'dim red');$('#act').innerHTML='';$('#hud').innerHTML='';$('#dlg').innerHTML='';BGM.set('case');$('#ui').innerHTML=`<div class="news"><i class="no">第 ${C.id} 案</i>${C.news.map((t,i)=>`<div class="nw n${i}" style="--i:${i}">${scrap(t)}</div>`).join('')}<h1>${scrap(C.n)}</h1><p>${C.sub}</p></div><div class="nx">点一下，开卷</div>`});await tapUI();await wipe(()=>stage());await say(C.open);R.i=0;save();step()}
 const tapUI=()=>new Promise(r=>{const u=$('#ui');u.onclick=()=>{u.onclick=null;SX.tap();r()}});
+/* 第几天，配哪首：第一天稳，第二天紧，第三天最燃；戳穿要紧的那句就切「追问到底」，一直追到这个人问完 */
+let PUSH=0;const day=()=>Math.max(1,C.seq.slice(0,R.i+1).filter(q=>q.t==='court').length),SAD=L=>{const n=L.filter(l=>l[0]!=='+');return n.length>3&&n.filter(l=>l[1]==='s').length/n.length>.4};
+function tune(){if(!R||!C)return;const q=C.seq[R.i]||{};if(q.t!=='word')PUSH=0;BGM.set(PUSH?'push':q.t==='word'&&q.w2?'duel':q.t==='slam'?'twist':q.t==='final'||q.t==='word'&&SAD([...q.L,...q.S.flatMap(s=>[...s.q,...s.a])])?'sad':q.t==='pick'?'case':'court'+Math.min(3,day()))}
 function stage(){mode('court');bg('court');$('#ui').innerHTML='';$('#act').innerHTML='';$('#dlg').innerHTML='';hud()}
 function hud(){$('#hud').innerHTML=`<div class="tr" title="威信"><small>威信</small>${Array.from({length:5},(_,i)=>`<i class="${i<R.tr?'':'x'}"></i>`).join('')}</div><button class="hb" data-h="clue"><b>卷宗</b><em>${R.cl.length}</em></button><button class="hb s" data-h="log"><b>笔录</b></button><button class="hb s" data-h="ex"><b>≡</b></button><button class="ham" id="ham" aria-label="敲槌">${HAM}</button>`;hamBind();$('#hud').onclick=e=>{const b=e.target.closest('[data-h]');if(!b||b.disabled)return;SX.tap();const k=b.dataset.h;if(k==='clue')pClue();else if(k==='log')pLog();else pExit()}}
 function pExit(){const p=panel('歇一会儿',`<div class="ak"><p>案子会停在这儿，下回接着审。</p><div class="row"><button class="bt r" data-k="h">回首页</button><button class="bt" data-k="m">${S.mute?'打开声音':'关掉声音'}</button><button class="bt" data-k="s">字${S.spd>1?'慢':'快'}一点</button></div></div>`,{c:'sm'});p.onclick=e=>{const k=e.target.dataset.k;if(!k)return;SX.tap();if(k==='h'){run_++;closeP();wipe(home)}else if(k==='m'){SX.toggle();closeP();pExit()}else{S.spd=S.spd>1?1:2.2;save();closeP();toast(S.spd>1?'字出得快了':'字出得慢了')}}}
 function trust(d,t){if(!R)return;R.tr=cl(R.tr+d,0,5);save();const e=$('.tr');if(e){e.outerHTML=e.outerHTML.replace(/<i class="[^"]*"><\/i>/g,'§').replace(/(§)+/,Array.from({length:5},(_,i)=>`<i class="${i<R.tr?'':'x'}"></i>`).join(''));$('.tr').classList.add(d<0?'dn':'up')}if(t)toast((d<0?'威信 -1　':'')+t)}
+const AMB=[[/鼓掌|掌声/,'clap'],[/有人笑|笑出了声|哄堂/,'giggle'],[/有人喊了一声|倒吸/,'gasp'],[/炸开|哗然|「嚯」|旁听席里有人喊/,'uproar'],[/有人小声|嘀咕|议论|交头接耳|看彼此/,'murmur'],[/没有人(说话|答|出声)|法庭里很静|全场静/,'heart']];/* 只在庭上响；难过的地方别放笑声 */
 /* ---------- 说话 ---------- */
 let run_=0,LOG=[],curW='';
-function face(w,m){const a=$('#act');if(!w){a.innerHTML='';curW='';return}if(curW===w){const i=a.querySelector('.por');if(i){const z=a.querySelector('.spd');if(m==='a'&&!z)i.insertAdjacentHTML('beforebegin','<div class="spd"></div>');else if(m!=='a'&&z)z.remove();i.src=`art/p/${w}_${m}.webp`;i.classList.remove('pop');void i.offsetWidth;i.classList.add('pop');if(m==='a')i.classList.add('mad');else i.classList.remove('mad');return}}curW=w;a.innerHTML=`<div class="slab"></div>${m==='a'?'<div class="spd"></div>':''}${por(w,m,'in'+(m==='a'?' mad':''))}`}
+function face(w,m){const a=$('#act'),ct=app.dataset.m==='court'&&CAM.v;if(!w){a.innerHTML='';curW='';return}if(ct&&curW!==w)hall(HV[w]||'wit');if(ct&&m==='a')punch(.07);a.classList.toggle('mad_',m==='a');if(curW===w){const i=a.querySelector('.por');if(i){const z=a.querySelector('.spd');if(m==='a'&&!z)i.insertAdjacentHTML('beforebegin','<div class="spd"></div>');else if(m!=='a'&&z)z.remove();i.src=`art/p/${w}_${m}.webp`;i.classList.remove('pop');void i.offsetWidth;i.classList.add('pop');if(m==='a')i.classList.add('mad');else i.classList.remove('mad');return}}curW=w;a.innerHTML=`<div class="slab"></div><div class="burst fb"></div>${m==='a'?'<div class="spd"></div>':''}${por(w,m,'in'+KID(w)+(m==='a'?' mad':''))}`}
 function show(l){return new Promise(res=>{const me=run_,d=$('#dlg'),[w,m,t]=l,ju=w==='我',na=w==='.';if(ju){$('#act').classList.add('back')}else{$('#act').classList.remove('back');if(!na)face(w,m)}$('#act').classList.remove('wv');
- if(!na&&!ju&&m==='a'){shake(.8);SX.slam(.5)}LOG.push([ju?'审判长':na?'':nm(w),t]);if(LOG.length>160)LOG.shift();
+ if(!na&&!ju&&m==='a'){shake(.8);SX.slam(.5)}if(na&&CAM.v){for(const[re,f]of AMB)if(re.test(t)){SX[f]();break}}LOG.push([ju?'审判长':na?'':nm(w),t]);if(LOG.length>160)LOG.shift();
  d.innerHTML=`<div class="box ${ju?'ju':na?'na':''} q${m==='s'?'s_':m||'n'}">${na?'':`<div class="nm">${scrap(ju?'审判长':nm(w))}<small>${ju?'你':PE[w][1]}</small></div>`}<p></p><i class="ar"></i></div>`;const p=d.querySelector('p'),ch=[...t];let i=0,dn=0,tm=0;const tp=$('#act .in');if(!na&&!ju&&tp&&S.spd<9)tp.classList.add('tk');const fin=()=>{dn=1;tp&&tp.classList.remove('tk');p.textContent=t;clearTimeout(tm);d.firstChild.classList.add('end')};
  const tick=()=>{if(run_!==me)return;if(i>=ch.length)return fin();i++;p.textContent=ch.slice(0,i).join('');if(i%2)SX.blip(na?'':ju?'me':w,m);tm=setTimeout(tick,(/[，。？！……：]/.test(ch[i-1])?105:27)/S.spd)};tick();
  const go=e=>{if(popen())return;if(e&&e.target&&e.target.closest('#hud,#pan'))return;if(!dn)return fin();app.removeEventListener('click',go);if(run_!==me)return;res()};setTimeout(()=>app.addEventListener('click',go),60);show.kill=()=>{clearTimeout(tm);app.removeEventListener('click',go)}})}
@@ -51,27 +66,29 @@ function pLog(){const b=panel('笔录',`<div class="lg">${LOG.slice(-90).map(l=>
 /* 这一段和下一段要露脸的，照片先取来，不然换脸会闪一下 */
 const PRE=new Map();function pre(q){if(!q)return;const A=new Set();for(const m of JSON.stringify(q).matchAll(/\["([a-z0-9]+)","([naes])","/g))A.add(m[1]+'_'+m[2]);if(q.t==='word')for(const w of[q.w,q.w2])if(w)for(const m of'nex')A.add(w+'_'+m);for(const k of A)if(!PRE.has(k)){const i=new Image();i.src=`art/p/${k}.webp`;PRE.set(k,i);if(PRE.size>70)PRE.delete(PRE.keys().next().value)}}
 async function step(){const me=run_,q=C.seq[R.i];if(!q)return;pre(q);pre(C.seq[R.i+1]);const nx=()=>{if(run_!==me)return;R.i++;R.sub=0;save();step()};
- if(q.t==='court'){await wipe(()=>{stage();BGM.set(C.seq.slice(R.i).some(x=>x.t==='word')?'court':'case')},q.n);await say(q.L);if(/^第[二三]天/.test(q.n))await recall();nx()}
- else if(q.t==='slam'){stage();SX.slam();shake(1.6);slam(q.n,'',1500);await slp(1750);await say(q.L);nx()}
- else if(q.t==='pick'){stage();await choose(q);nx()}
- else if(q.t==='word'){stage();BGM.set('court');await word(R.i);nx()}
- else if(q.t==='prec'){stage();await prec(q);nx()}
- else if(q.t==='rule'){stage();await say(q.L);await rule(q);nx()}
+ if(q.t==='court'){await wipe(()=>{stage();tune();hall('wide',{x:0,z:.16})},q.n);await say(q.L);if(/^第[二三]天/.test(q.n))await recall();nx()}
+ else if(q.t==='slam'){stage();tune();SX.twist();SX.uproar(1);punch(.14);shake(1.6);slam(q.n,'',1500);await slp(1750);await say(q.L);nx()}
+ else if(q.t==='pick'){stage();tune();await choose(q);nx()}
+ else if(q.t==='word'){stage();tune();await word(R.i);nx()}
+ else if(q.t==='prec'){stage();tune();await prec(q);nx()}
+ else if(q.t==='rule'){stage();tune();await say(q.L);await rule(q);nx()}
  else if(q.t==='walk'){await walk(q);nx()}
- else if(q.t==='final'){await wipe(()=>{stage();BGM.set('court')},'终审');await say(q.L);if(Object.values(left()).some(a=>a.some(([i,j])=>C.seq[i].S[j].c.some(c=>R.cl.includes(c)))))await recall();final()}}
+ else if(q.t==='final'){await wipe(()=>{stage();tune();hall('jud',{x:0,z:.14})},'终审');await say(q.L);if(Object.values(left()).some(a=>a.some(([i,j])=>C.seq[i].S[j].c.some(c=>R.cl.includes(c)))))await recall();final()}}
 /* 庭外：碰上点事，选一个 */
 async function choose(q){const me=run_;mode('court');bg('street');face('yan','n');await new Promise(res=>{$('#dlg').innerHTML='';$('#ui').innerHTML=`<div class="wt">${scrap('庭外')}</div><p class="wd pk">${esc(q.n)}</p><div class="ws pr pko">${q.O.map((o,j)=>`<button class="st" data-j="${j}" style="--i:${j};${torn('k'+j+C.id)}"><span>${esc(o.s)}</span></button>`).join('')}</div>`;$('#ui').onclick=async e=>{const b=e.target.closest('[data-j]');if(!b)return;$('#ui').onclick=null;$('#ui').innerHTML='';SX.paper();const o=q.O[+b.dataset.j];if(o.t>0&&R.tr<5)trust(1,'威信 +1');else if(o.t<0)trust(-1,'这话传出去不好听');await say(o.L);if(run_===me)res()}})}
 /* 证词：一句一张纸条，可以追问，可以拿证据戳穿 */
 const wk=(i,j)=>i+'_'+j,left=()=>{const o={};C.seq.slice(0,R.i).forEach((q,i)=>{if(q.t==='word')q.S.forEach((s,j)=>{if(s.c&&!R.crk[wk(i,j)]){const w=s.w||q.w;(o[w]=o[w]||[]).push([i,j])}})});return o};
 /* 对质：两个人并排站着 */
-const duo=q=>{curW='';$('#act').innerHTML=`<div class="slab"></div>${por(q.w,'n','in d1')}${por(q.w2,'n','in d2')}`};
+/* 小猫够不着台子，只露个脑袋 */
+const KID=w=>/^(yao|tie|mao|wen)$/.test(w)?' kid':'';
+const duo=q=>{curW='';hall('wit');$('#act').innerHTML=`<div class="slab"></div>${por(q.w,'n','in d1'+KID(q.w))}${por(q.w2,'n','in d2'+KID(q.w2))}`};
 async function word(i,only){const q=C.seq[i],me=run_,ch=q.n.startsWith('改口'),T=q.n.replace(/^改口：/,''),two=q.w2&&!only,fc=()=>two?duo(q):face(only&&q.S[only[0]].w||q.w,'n');fc();
- if(!only){if(two){slam('对质','sm',900);SX.slam()}else if(ch){slam('改口','sm',900);SX.crack()}else slam(T.length<9?T:nm(q.w),'sm',800);await slp(1000);if(q.L.length&&!R.f['o'+i]){R.f['o'+i]=1;await say(q.L)}}
+ if(!only){if(two){slam('对质','sm',900);SX.slam();SX.murmur(.4)}else if(ch){slam('改口','sm',900);SX.whip();SX.slam(1)}else slam(T.length<9?T:nm(q.w),'sm',800);await slp(1000);if(q.L.length&&!R.f['o'+i]){R.f['o'+i]=1;await say(q.L)}}
  if(S.tut<2){S.tut=2;save();await say([['yan','n','证词一句一张条。点一句，可以追问，也可以拿证据戳穿他。'],['yan','n','有的话是整段证词的顶梁柱，戳穿了，他就得改口。不戳穿，他是不会往下说的。'],['yan','n','拿错了证据，旁听席会笑，您的威信就少一格。有些话今天戳不穿，等您出去查完回来，还能再叫他。'],['yan','n','右下角那把槌随时能敲。敲多久……看您。']])}
  const J=q.S.map((s,j)=>j).filter(j=>!only||only.includes(j)),miss=()=>J.filter(j=>q.S[j].key&&!R.crk[wk(i,j)]),brief=t=>t.length>13?t.slice(0,12)+'…':t;
  return new Promise(async res=>{
   const end=()=>{$('#ui').onclick=null;$('#ui').innerHTML='';res()};
-  const hit=async(j,c)=>{const k=wk(i,j),s=q.S[j];busy=1;$('#ui').innerHTML='';R.crk[k]=1;S.ck++;save();await cutin(C.clue[c].n,s.w||q.w);curW='';await say(s.a);if(C.clue[c].k&&R.tr<5)trust(1);busy=0;draw()};
+  const hit=async(j,c)=>{const k=wk(i,j),s=q.S[j];busy=1;$('#ui').innerHTML='';R.crk[k]=1;S.ck++;save();if(s.key){PUSH=1;tune()}await cutin(C.clue[c].n,s.w||q.w,s.key);curW='';await say(s.a);if(C.clue[c].k&&R.tr<5)trust(1);busy=0;draw()};
   /* 顶梁柱那句没戳穿：小严先点出是哪句，再说拿哪条，再不行就替你递上去 */
   const nudge=async j=>{const k=wk(i,j),s=q.S[j],n=R.f['h'+k]=(R.f['h'+k]||0)+1,has=s.c.find(c=>R.cl.includes(c));save();
    if(n===1||!has){busy=1;$('#ui').innerHTML='';await say([['yan','n',`法官，${nm(s.w||q.w)}有一句没说实话：「${brief(s.s)}」`],...(has?[]:[['yan','n','您手里没有对得上的东西。我这儿有一份，刚送到的。'],['+',s.c[0]]])]);busy=0;return draw(j)}
@@ -86,7 +103,7 @@ async function word(i,only){const q=C.seq[i],me=run_,ch=q.n.startsWith('改口')
     d.onclick=async v=>{const o=v.target.dataset.o;if(!o)return;v.stopPropagation();SX.tap();if(o==='q'){$('#ui').innerHTML='';busy=1;if(s.q.length)await say(s.q);else await say([['我','n','你刚才说的，再说一遍。'],[w,'n',s.s]]);busy=0;R.ask[k]=1;save();draw()}
      else pClue(async c=>{if(s.c&&s.c.includes(c))return hit(j,c);busy=1;$('#ui').innerHTML='';S.wr++;await say([['我','n',`这份「${C.clue[c].n}」，你怎么解释？`],[w,'e',pick(['……这跟我刚才说的，有关系吗？','法官，您拿错了吧。','这个我没话说，可我刚才说的也不是这个。'])],['.','',pick(['旁听席有人笑了一声。','书记员的笔停了一下，没往下记。','检察官低头翻了翻自己的卷宗。'])]]);trust(-1,'这条证据对不上这句话');busy=0;draw()},'拿哪一条')}}};draw()})}
 /* 戳穿的一下 */
-const CUT=['慢着','不对吧','再说一遍','站不住','等一下'];async function cutin(n,w){SX.crack();const e=document.createElement('div');e.className='cutin';e.innerHTML=`<div class="cb"></div><div class="spd"></div>${por(w,'x')}<h1>${scrap(pick(CUT),1.5)}</h1><div class="cn">${n}</div>`;$('#fx').appendChild(e);shake(1.6);await slp(1250);e.classList.add('out');setTimeout(()=>e.remove(),300)}
+const CUT=['慢着','不对吧','再说一遍','站不住','等一下'];async function cutin(n,w,key){if(key){SX.key();SX.uproar(1)}else{SX.crack();SX.gasp(.5)}punch(.12);const e=document.createElement('div');e.className='cutin';e.innerHTML=`<div class="cb"></div><div class="spd"></div>${por(w,'x')}<h1>${scrap(pick(CUT),1.5)}</h1><div class="cn">${n}</div>`;$('#fx').appendChild(e);shake(1.6);await slp(1250);e.classList.add('out');setTimeout(()=>e.remove(),300)}
 /* 二审、终审开头：手里有了新东西，把上回没问倒的叫回来 */
 async function recall(){const me=run_;let first=1;for(;;){const o=left(),K=Object.keys(o);if(!K.length)return;const r=await new Promise(res=>{curW='';$('#act').innerHTML='';$('#dlg').innerHTML='';$('#ui').innerHTML=`<div class="wt">${scrap('还想问谁')}</div><p class="wd">上回没戳穿的话，现在可以再问。手里的证据比上回多了。</p><div class="rc">${K.map((w,i)=>`<button data-w="${w}" style="--i:${i}">${por(w,'n')}<b>${nm(w)}</b><small>${o[w].length} 句</small></button>`).join('')}</div><button class="ok" data-e="1">往下审</button>`;$('#ui').onclick=e=>{const b=e.target.closest('[data-w]');if(e.target.closest('[data-e]')){SX.tap();res(0)}else if(b){SX.paper();res(b.dataset.w)}}});if(run_!==me)return new Promise(()=>{});$('#ui').onclick=null;$('#ui').innerHTML='';if(!r)return;const by={};o[r].forEach(([i,j])=>(by[i]=by[i]||[]).push(j));for(const i in by)await word(+i,by[i])}}
 /* 判例：前面怎么判的，会被翻出来 */

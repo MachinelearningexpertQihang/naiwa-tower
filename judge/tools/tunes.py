@@ -90,7 +90,7 @@ def out(s,name,vol=-15.5,sc=.25):
     m=m+.25*flt(m.T,'bandpass',(700,3200)).T;r=np.sqrt((m**2).mean());m=np.tanh(m/r*10**(vol/20)*1.25)/1.02
     x=np.concatenate([m[-int(.15*SR):],m,m[:int(.4*SR)]]);p=f'/tmp/{name}.wav'
     import wave;w=wave.open(p,'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(x,-1,1)*32000).astype('<i2').tobytes());w.close()
-    subprocess.run(['ffmpeg','-v','error','-y','-i',p,'-ac','2','-b:a','64k',D+f'mus/{name}.mp3'],check=True);J=json.load(open(D+'mus/len.json')) if os.path.exists(D+'mus/len.json') else {};J[name]=round(L/SR,5);json.dump(J,open(D+'mus/len.json','w'));print(name,round(s.L,1),'秒',os.path.getsize(D+f'mus/{name}.mp3')//1024,'KB')
+    subprocess.run(['ffmpeg','-v','error','-y','-i',p,'-ac','2','-b:a','72k',D+f'mus/{name}.mp3'],check=True);J=json.load(open(D+'mus/len.json')) if os.path.exists(D+'mus/len.json') else {};J[name]=round(L/SR,5);json.dump(J,open(D+'mus/len.json','w'));print(name,round(s.L,1),'秒',os.path.getsize(D+f'mus/{name}.mp3')//1024,'KB')
 def funk(s,bars,ch_,o):
     B=s.beats;sw=.018
     for b in range(bars):
@@ -128,14 +128,6 @@ def home():
         c=C[b%8].split()[0];_,v=ch(c);s.add('str',strs([x+12 for x in v],4*s.b),b*4,.8);mel(s,'fl',fl,['D6:.5 C6:.5 A5:1 F5:.5 A5:1.5','B5:1 A5:.5 G5:1.5 D5:1','D6:1.5 C6:.5 C#6:2','A5:3 -:1'][b%4],b*4,.9,.2)
     for b in(3,7,11,15,23):[s.add('br',brass([62,65,69,72],.1,.9),b*4+t,1,.3) for t in(2.5,3.25)]
     out(s,'home')
-def court():
-    s=T(98,24);C=['Am9','Am9','F^7','E7#9','Am9','D13','Bm7 E7b9','Am9'];funk(s,24,C,dict(soft=1,b1=[(0,0,.5),(1,7,.2),(1.5,10,.3)],b2=[(0,0,.3),(.5,12,.2),(1,10,.2),(1.5,7,.3)],k=[0,1.75,2.5],ep=[(0,.9,.8),(1.5,.4,.6)]))
-    P=['A4:.5 C5:.5 E5:1 -:.5 D5:.5 C5:1','B4:1.5 C5:.5 A4:2','A4:.5 C5:.5 F5:1 E5:1 C5:1','D5:1 C5:.5 B4:.5 G#4:2','E5:.5 G5:.5 A5:1 -:.5 G5:.5 E5:1','F#5:1.5 E5:.5 D5:2','D5:.5 F5:.5 A5:1 G#5:1 E5:1','A5:3 -:1']
-    for b in range(24):
-        if b>=8:mel(s,'pn',pn,P[b%8],b*4,.85,-.15)
-        if b>=16:mel(s,'fl',fl,P[b%8],b*4,.6,.3,12);_,v=ch(C[b%8].split()[0]);s.add('str',strs(v,4*s.b,1,.4),b*4,.55)
-        for t in(0,1,2,3):s.add('shk',shk(.6),b*4+t+.5,1,-.4)
-    out(s,'court',-17)
 def walk():
     s=T(88,24);C=['Em9','A13','C^7','B7#9','Em9','A13','F#m7 B7b9','Em9'];funk(s,24,C,dict(gtr=1,gin=8,soft=1,b1=[(0,0,.7),(1.25,7,.2),(1.5,10,.35)],b2=[(0,12,.3),(.75,10,.2),(1.25,7,.4)],k=[0,1.5,2.75],ep=[(.5,1,.8)]))
     P=['B5:1.5 G5:.5 E5:2','F#5:1 E5:.5 C#5:.5 A4:2','G5:1.5 E5:.5 B5:2','A5:1 G5:.5 F#5:.5 D#5:2','E5:.5 G5:.5 B5:1 D6:2','C#6:1.5 B5:.5 A5:2','A5:.5 G5:.5 E5:1 F#5:1 D#5:1','E5:3 -:1']
@@ -166,6 +158,65 @@ def truth():
         q=b*4;c=C[b%8].split();lo,v=ch(c[0]);[s.add('pn',pn(x,1.4*s.b,.55),q+i*.5,1,-.3+.15*i) for i,x in enumerate([lo+12]+v[:3])];mel(s,'pn',pn,P[b%8],q,1,.1);s.add('str',strs(v,4*s.b,1,1.2),q,.28+.03*(b//4))
         if b>=8:mel(s,'fl',fl,P[b%8],q,.55,.3,12)
     out(s,'truth',-19,0)
-A=dict(home=home,court=court,walk=walk,case=case,verdict=verdict,truth=truth)
+# ---------- 2.1：庭审分三天，戳穿、对质、反转、难过各有各的 ----------
+def dayrun(s,C,P,n0,n1,tr,fn,**k):
+    for b in range(n0,n1):mel(s,tr,fn,P[b%len(P)],b*4,**k)
+def court1():# 第一天：稳，指头敲桌子的感觉，慢慢加人
+    s=T(98,32);C=['Am9','Am9','F^7','E7#9','Am9','D13','Bm7 E7b9','Am9','F^7','G13','Em9','Am9','F^7','D13','Bm7','E7b9'];funk(s,32,C,dict(soft=1,b1=[(0,0,.5),(1,7,.2),(1.5,10,.3)],b2=[(0,0,.3),(.5,12,.2),(1,10,.2),(1.5,7,.3)],k=[0,1.75,2.5],ep=[(0,.9,.8),(1.5,.4,.6)]))
+    P=['A4:.5 C5:.5 E5:1 -:.5 D5:.5 C5:1','B4:1.5 C5:.5 A4:2','A4:.5 C5:.5 F5:1 E5:1 C5:1','D5:1 C5:.5 B4:.5 G#4:2','E5:.5 G5:.5 A5:1 -:.5 G5:.5 E5:1','F#5:1.5 E5:.5 D5:2','D5:.5 F5:.5 A5:1 G#5:1 E5:1','A5:3 -:1','C5:.5 E5:.5 A5:1.5 G5:.5 E5:1','D5:1.5 E5:.5 B4:2','G5:1 F#5:.5 E5:.5 B5:2','A5:1 G5:.5 E5:.5 C5:2','F5:.5 A5:.5 C6:1 B5:.5 A5:.5 E5:1','F#5:1 A5:1 D6:2','D6:.5 C6:.5 B5:1 A5:1 F5:1','G#5:2 B5:1 -:1']
+    dayrun(s,C,P,8,16,'pn',pn,v=.85,pan=-.15);dayrun(s,C,P,16,24,'fl',fl,v=.8,pan=.2);dayrun(s,C,P,24,32,'pn',pn,v=.85,pan=-.15)
+    for b in range(32):
+        if b>=16:_,v=ch(C[b%16].split()[0]);s.add('str',strs(v,4*s.b,1,.4),b*4,.5)
+        for t in range(4):s.add('shk',shk(.6),b*4+t+.5,1,-.4)
+    out(s,'court1',-17)
+def court2():# 第二天：紧，贝斯一直往前拱
+    s=T(112,32);C=['Dm9','Dm9','Bb^7','A7#9','Gm7','C13','Em7 A7b9','Dm9','Bb^7','C13','Am9','Dm9','Gm7','Bb^7','Em7','A7b9'];funk(s,32,C,dict(gtr=1,gin=8,b1=[(0,0,.2),(.5,0,.2),(1,0,.2),(1.5,12,.2)],b2=[(0,0,.2),(.5,0,.2),(1,10,.2),(1.5,7,.2)],k=[0,1.5,2,2.75],ep=[(.5,.3,.9),(1.75,.3,.7)]))
+    P=['D5:.5 D5:.5 F5:.5 A5:1 G5:.5 F5:1','E5:1 F5:.5 E5:.5 D5:2','D5:.5 F5:.5 Bb5:1 A5:1 F5:1','G5:1 E5:.5 C#5:.5 A4:2','Bb5:.5 A5:.5 G5:1 D5:.5 F5:.5 G5:1','E5:1.5 G5:.5 C6:2','Bb5:1 G5:1 C#5:1 E5:1','D5:3 -:1','F5:.5 A5:.5 D6:1.5 C6:.5 Bb5:1','C6:1 G5:1 E5:2','E5:.5 A5:.5 C6:1 B5:1 G5:1','A5:1.5 F5:.5 D5:2','G5:.5 Bb5:.5 D6:1 F6:1 D6:1','D6:1.5 C6:.5 Bb5:2','B5:1 G5:1 E5:1 D5:1','C#5:1 E5:1 G5:1 -:1']
+    dayrun(s,C,P,8,16,'lead',lead,v=.8);dayrun(s,C,P,16,24,'pn',pn,v=.9,pan=-.1);dayrun(s,C,P,24,32,'lead',lead,v=.8)
+    for b in range(32):
+        r=ch(C[b%16].split()[0])[0]+24
+        for i in range(8):s.add('str',strs([r+(12 if i in(3,6) else 0)],.16,.8,.006),b*4+i*.5,.6 if b>=8 else .35,-.35)
+        if b>=16:_,v=ch(C[b%16].split()[0]);s.add('str',strs([x+12 for x in v[:3]],4*s.b,1,.2),b*4,.45)
+        if b%8==7:[s.add('br',brass([57,61,64,67],.12,.9),b*4+t,1,.3) for t in(2.5,3.25)]
+    out(s,'court2',-16)
+def court3():# 第三天：最燃，铜管顶主旋律
+    s=T(128,32);C=['Em9','Em9','C^7','B7#9','Em9','A13','C^7 B7b9','Em9','C^7','D13','Bm7','Em9','Am9','C^7','F#m7','B7b9'];funk(s,32,C,dict(gtr=1,clap=1,b1=[(0,0,.2),(.5,0,.2),(1,12,.2),(1.5,10,.2),(1.75,7,.15)],b2=[(0,0,.2),(.5,7,.2),(1,10,.2),(1.5,12,.3)],k=[0,.75,2,2.5]))
+    P=['E5:.5 G5:.5 B5:.5 E6:1.5 D6:1','B5:1 A5:.5 G5:.5 B5:2','C6:1.5 B5:.5 E6:2','D#6:1 B5:.5 A5:.5 F#5:2','G5:.5 B5:.5 E6:1 F#6:.5 G6:1.5','E6:1 C#6:.5 A5:.5 G5:2','E6:1 C6:1 D#6:1 F#6:1','E6:3 -:1','G5:.5 C6:.5 E6:1.5 D6:.5 C6:1','D6:1 A5:1 F#5:2','F#5:.5 B5:.5 D6:1 C#6:1 A5:1','B5:1.5 G5:.5 E5:2','C6:.5 E6:.5 A6:1 G6:1 E6:1','G6:1.5 E6:.5 C6:2','C#6:1 E6:1 A5:1 F#5:1','D#6:1 F#6:1 A6:1 -:1']
+    dayrun(s,C,P,0,8,'br',lambda m,d,v:brass([m-12,m-24],d,v),v=.8);dayrun(s,C,P,8,16,'lead',lead,v=.85);dayrun(s,C,P,16,32,'br',lambda m,d,v:brass([m,m-12],d,v),v=.8);dayrun(s,C,P,16,32,'str',lambda m,d,v:strs([m,m+12],d,v*1.5,.03),pan=.3)
+    for b in range(32):
+        c=C[b%16].split()[0];_,v=ch(c);s.add('str',strs([x+12 for x in v[:3]],4*s.b,1,.06),b*4,.6)
+        for i in range(16):s.add('str',strs([ch(c)[0]+24+(12 if i%4==3 else 0)],.1,.9,.006),b*4+i*.25,.6,-.4)
+    out(s,'court3',-15)
+def push():# 戳穿要紧的那句：曲子当场切过来，一路追到底
+    s=T(150,24);C=['Dm9','Dm9','Bb^7','C13','Dm9','F^7','Gm7','A7#9'];funk(s,24,C,dict(gtr=1,clap=1,b1=[(0,0,.18),(.5,0,.18),(1,0,.18),(1.5,12,.18)],b2=[(0,0,.18),(.5,0,.18),(1,10,.18),(1.5,12,.18)],k=[0,.5,2,2.5],ep=[(0,.3,.9),(1.5,.3,.9)]))
+    P=['D5:1 A5:1.5 G5:.5 F5:1','E5:.5 F5:.5 G5:1 A5:2','Bb5:1.5 A5:.5 D6:2','C6:1 G5:1 E5:1 G5:1','D6:1.5 C6:.5 A5:1 F5:1','A5:1 C6:1 F6:2','F6:1 D6:1 Bb5:1 G5:1','A5:1 C#6:1 E6:1.5 -:.5']
+    dayrun(s,C,P,0,24,'br',lambda m,d,v:brass([m,m-5],d,v),v=.9);dayrun(s,C,P,8,24,'str',lambda m,d,v:strs([m+12,m],d,v*1.7,.02),pan=.25);dayrun(s,C,P,16,24,'lead',lead,v=.7,pan=-.2)
+    for b in range(24):
+        r=ch(C[b%8])[0]+24
+        for i in range(16):s.add('str',strs([r+(0,0,12,0,7,0,12,0)[i%8]],.09,1,.005),b*4+i*.25,.7,-.4)
+        for t in(0,1,2,3):s.add('kick',kick(.7),b*4+t,1)
+    out(s,'push',-14)
+def duel():# 对质：两边一人一句，左右耳朵来回
+    s=T(120,16);C=['Gm7','Gm7','Eb^7','D7#9','Cm9','F13','Am7 D7b9','Gm7'];funk(s,16,C,dict(gtr=1,b1=[(0,0,.2),(.75,0,.15),(1,12,.2),(1.5,10,.2)],b2=[(0,0,.2),(.5,7,.2),(1.25,10,.2),(1.5,12,.2)],k=[0,.75,1.5,2.5],clap=1))
+    for b in range(0,16,2):
+        L=['G5:.5 Bb5:.5 D6:1 C6:.5 Bb5:.5 G5:1','G5:.5 G5:.5 Bb5:1 A5:1 G5:1','C6:.5 Eb6:.5 D6:1 C6:1 G5:1','C6:1 A5:1 F#5:1 D5:1'][b//2%4];Q=['D5:.5 F5:.5 G5:1 F5:.5 D5:.5 C5:1','D5:1 F#5:.5 A5:.5 C6:2','A4:.5 C5:.5 F5:1 Eb5:1 C5:1','G4:.5 Bb4:.5 D5:1 G5:2'][b//2%4]
+        mel(s,'br',lambda m,d,v:brass([m,m-12],d,v),L,b*4,.9,-.7);mel(s,'lead',lead,Q,b*4+4,1,.7)
+    out(s,'duel',-15)
+def twist():# 大反转：心跳 + 往上爬的弦
+    s=T(84,8);C=['Cm9','Ab^7','Fm7','G7b9']*2
+    for b in range(8):
+        lo,v=ch(C[b]);q=b*4
+        for t in(0,.35,2,2.35):s.add('kick',kick(.9 if t%1==0 else .55),q+t,1)
+        s.add('bass',bass(lo,3.6*s.b,.9),q);s.add('str',strs(v,4*s.b,1,.6),q,.7);s.add('str',strs([x+12 for x in v[1:]],4*s.b,1,1.4),q,.2+.07*b,.3)
+        for i in range(16):s.add('str',strs([(72,75,79,80)[i%4]+(b%4==3)*-1],.12,1,.01),q+i*.25,.18+.05*b,-.5)
+        mel(s,'pn',pn,['G5:2 Eb5:1 C5:1','C6:3 Ab5:1','F5:2 Ab5:2','B5:3 -:1'][b%4],q,.8)
+    out(s,'twist',-16,0)
+def sad():# 难过：一架钢琴，后头一点弦
+    s=T(66,16);C=['F^7','C^7','Dm9','Am9','Bb^7','F^7','Gm7','C9']*2;P=['A5:2 G5:1 F5:1','E5:3 G5:1','F5:1.5 E5:.5 D5:2','C5:3 E5:1','D5:1 F5:1 A5:2','G5:1.5 F5:.5 C5:2','Bb4:1 D5:1 G5:1 F5:1','E5:3 -:1']
+    for b in range(16):
+        q=b*4;lo,v=ch(C[b]);[s.add('pn',pn(x,1.5*s.b,.5),q+i*.5,1,-.3+.1*i) for i,x in enumerate([lo+12,v[0],v[1],v[2],v[3],v[2],v[1],v[2]])];mel(s,'pn',pn,P[b%8],q,1,.1);s.add('str',strs(v,4*s.b,1,1.1),q,.22+.02*b)
+        if b>=8:mel(s,'fl',fl,P[b%8],q,.45,.3)
+    out(s,'sad',-18.5,0)
+A=dict(home=home,court1=court1,court2=court2,court3=court3,push=push,duel=duel,twist=twist,sad=sad,walk=walk,case=case,verdict=verdict,truth=truth)
 for k in(sys.argv[1:] or A):A[k]()
 J=json.load(open(D+'mus/len.json'));open(D+'mus.js','w').write('window.__MUS={len:'+json.dumps(J)+','+','.join(k+':"'+base64.b64encode(open(D+f'mus/{k}.mp3','rb').read()).decode()+'"' for k in A)+'}')
