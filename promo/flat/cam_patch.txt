@@ -1,0 +1,1 @@
+(function(t){return t.replace("cam=new THREE.PerspectiveCamera(20,W/HH,.1,30);cam.position.set(hd.x*.6,hd.y+(cat?.16:-.10),hd.z+3.6);cam.lookAt(hd.x*.6,hd.y-(cat?.135:.19),hd.z);","cam=new THREE.PerspectiveCamera(20,W/HH,.1,30);cam.position.set(0,.95,6.0);cam.lookAt(0,.82,0);").replace("(1.7,1.2,1.1)","(1.0,1.05,1.1)")})

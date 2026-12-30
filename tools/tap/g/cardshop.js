@@ -1,0 +1,1 @@
+{const M=()=>20+upSum()*12;window.ADC={n:4,at:"left:12px;bottom:12px",home:()=>S.stats.packs>0&&!L&&!document.querySelector(".ov.on,#ov.on"),txt:()=>"领 "+M()+" 金币",ok(){const m=M();S.coins+=m;save();try{UI.render?UI.render():UI.home&&UI.home()}catch(e){}return"金币 +"+m}}}

@@ -1,0 +1,1 @@
+window.ADC={n:5,at:"left:10px;top:42%",home:()=>G.ips!==Z&&G.stats.play>120&&!document.querySelector("#ov.on,.ov.on")&&!document.querySelector(".box"),txt:()=>"领 10 分钟收益",ok(){earn(G.ips+Math.log10(600));save();return"+"+F(G.ips+Math.log10(600))+" 奶滴"}};

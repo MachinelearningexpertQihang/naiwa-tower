@@ -1,0 +1,1 @@
+{const M=()=>R10(200*mul(S.tier));window.ADC={n:4,at:"left:10px;bottom:302px",home:()=>UI.scr==="home"&&!!S.H.length&&S.n>0&&!document.querySelector("#pop").className,txt:()=>"领 "+fmt(M())+" 金币",ok(){const m=M();S.co+=m;save();UI.home();return"金币 +"+fmt(m)}}}

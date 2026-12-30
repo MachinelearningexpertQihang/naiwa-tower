@@ -1,0 +1,1 @@
+{const M=()=>40+cleared()*9;window.ADC={n:4,at:"left:10px;bottom:285px",home:()=>!G&&!!document.querySelector("#ui .home, .home")&&cleared()>0&&!document.querySelector("#pop").className,txt:()=>"领 "+M()+" 金币",ok(){const m=M();earn(m);save();UI.home();return"金币 +"+m}}}

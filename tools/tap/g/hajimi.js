@@ -1,0 +1,1 @@
+{const M=()=>Math.max(20,Math.round(coin(Math.max(1,SV.pr))*.6));window.ADC={n:4,at:"left:12px;top:52px",home:()=>!!document.querySelector("#ui .hm")&&SV.pr>0,txt:()=>"领 "+M()+" 鱼罐",ok(){const m=M();SV.fish+=m;save();home();return"鱼罐 +"+m}}}

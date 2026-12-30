@@ -1,0 +1,1 @@
+{const M=()=>Math.max(400,Math.floor((S.run.w||0)*.08));window.ADC={n:4,at:"left:10px;bottom:192px",home:()=>playing&&!F&&!J&&S.hits>60&&!DU&&(!document.querySelector("#mo")||document.querySelector("#mo").hidden!==false),txt:()=>"领一捆灵木",ok(){const m=M();S.run.w+=m;AU.k("coins",.8);save();head();return"灵木到手了"}}}
