@@ -1,0 +1,13 @@
+/* 1.1 走查：血、体力、墙外的怪打国王、路通到断桥、每天补子弹、开镜补子弹、胶囊不压按钮 */
+const{open}=require('./page.cjs');(async()=>{const{b,p,er}=await open({dir:process.argv[2],dpr:2,vp:{width:852,height:393},wait:900,sdk:'window.toy={}'});let bad=0;const ck=(t,v,x='')=>{if(!v)bad++;console.log(v?'✓':'✗',t,x)},E=(f,a)=>p.evaluate(f,a);
+await E(()=>{window.requestAnimationFrame=()=>0;window.sim=s=>{for(let i=0;i<s*60;i++){tick(1/60)}flush()};TU.on=0;S.tut=1;begin(0,'b');W.t=20;W.mon=W.mon.filter(m=>m.wild)});
+let r=await E(()=>{W.wall[0].lv=1;W.wall[0].hp=999;for(const w of W.wall)if(w.k===0){w.lv=2;w.hp=9999}const x=WX[0]+200;W.king.x=x;W.co=10;mk(SI.chao,x+120,{shiny:0,sd:1,def:1}).hp=1e6;const h=W.king.hp;sim(8);return[h,W.king.hp,W.co]});ck('墙外的怪会打国王、扣血',r[1]<r[0],r.join());
+r=await E(()=>{W.mon=[];for(let i=0;i<9;i++){W.king.inv=0;hitKing({x:W.king.x+9})}return[W.king.hp,!!W.crown]});ck('血光了掉王冠',r[0]===0&&r[1]);
+r=await E(()=>{sim(1);W.crown.x=W.king.x;W.crown.y=0;sim(.1);return[!!W.crown,W.king.hp]});ck('捡回来还有两格血',!r[0]&&r[1]===2);
+r=await E(()=>{W.hall=2;W.king.x=20;W.king.hu=0;sim(10);return W.king.hp});ck('火边回血',r>=4,r);
+for(const m of['che0','niao'])r=await E(m=>{S.mount=m;const k=W.king;k.x=-2000;k.st=STM();k.tired=0;k.v=0;W.nest.forEach(n=>n.al=0);IN.mv=1;let ch=0,lt=0,T=0,first=0,mn=1e9;for(let i=0;i<60*22;i++){tick(1/60);if(k.tired!==lt){lt=k.tired;ch++;if(!first)first=i/60}if(i>60)mn=Math.min(mn,k.v)}IN.mv=0;flush();return[m,'第一次累 '+first.toFixed(1)+' 秒','最慢 '+mn.toFixed(0)+' / '+MOUNT[m].v].join('，')},m),ck('体力',1,r);
+r=await E(()=>{W.king.x=NX-200;W.king.st=999;IN.mv=1;sim(20);IN.mv=0;const a=W.king.x;W.nest.forEach(n=>n.al=1);W.king.x=NX-200;IN.mv=1;sim(8);IN.mv=0;return[a,W.king.x,FAR,W.chest.map(c=>c.o).join('')]});ck('平了能走到断桥，没平堵着，箱子开了',Math.abs(r[0]-r[2])<2&&r[1]<2400&&r[3].includes('1'),r.join());
+r=await E(()=>{packW();const a=JSON.stringify(S.run.ch2);loadW(S.run);return[a,W.chest.map(c=>c.o).join(''),W.king.hp]});ck('箱子记得住',r[1].includes('1'),r.join());
+r=await E(()=>{TU.on=0;S.tal={pack:2};begin(0,'s');W.am=0;W.mag=0;W.t=DAYL-.1;W.mon=[];sim(.5);return[W.am+W.mag,AMF()]});ck('早上补满',r[0]>=r[1],r.join());
+r=await E(()=>{W.hall=1;W.king.x=0;W.co=5;W.am=2;openS();hud(1);hudS();return $('#sa').textContent});await p.waitForTimeout(400);await p.tap('#sa');r=[r,await E('W.am+","+W.co')];ck('开着镜点一下补 8 发',r[1]==='10,3',r.join(' '));await E(()=>closeS());
+await p.waitForTimeout(300);for(const s of['#ps','#hr'])r=await E(s=>{if(s==='#hr')home();const q=$(s).getBoundingClientRect();return Math.round(q.right)},s),ck(s+' 不压 B站 胶囊（胶囊左边 693）',r<=690,r);ck('没报错',!er.length,er.join('\n'));console.log(bad?'有 '+bad+' 条不过':'全过');await b.close()})()
