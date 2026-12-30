@@ -154,5 +154,8 @@ def judge():
         a=Image.open(J+f'p/{n}.webp').convert('RGBA');a=a.crop(a.getchannel('A').getbbox());return a.resize((int(a.width*h/a.height),h),Image.LANCZOS)
     glow(c,1140,300,460,(255,200,120),.35);put(c,q('lu_x',430),905,752,0,(255,190,120));put(c,q('yan_x',450),1375,752,0,(255,190,120));put(c,q('fang_a',610),1140,790,0,(255,225,170))
     c.convert('RGB').crop((560,120,1600,705)).resize((640,360),Image.LANCZOS).save(OUT+'judge.webp',quality=86,method=6);fin(c,'judge',.6)
+def kingdom():
+    """奶蛙守护王国：真游戏里拍，node hub/kingdom_hero.cjs"""
+    c=Image.open(OUT+'h_kingdom_src.jpg').convert('RGB');c.crop((640,40,1600,580)).resize((640,360),Image.LANCZOS).save(OUT+'kingdom.webp',quality=86,method=6);fin(c,'kingdom',.6)
 if __name__=='__main__':
     for n in(sys.argv[1:] or 'brawl adventure lottery merge survivor cash unbox tower gates poker pusher zhua yongzhe'.split()):globals()[n]();print(n,os.path.getsize(OUT+f'h_{n}.webp')//1024,'KB',flush=True)

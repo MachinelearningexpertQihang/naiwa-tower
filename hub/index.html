@@ -5,7 +5,7 @@
 <title>群星游戏厅</title>
 <script async src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <style>
-/* ===== 群星游戏厅 7.1：一屏只放一个游戏，左右滑一张换一张 =====
+/* ===== 群星游戏厅 7.2：一屏只放一个游戏，左右滑一张换一张 =====
    画布高约 400（手机横屏就这么高，几乎 1:1），宽度跟着屏幕走、铺满不留黑边。竖着拿就整块转 90°。
    上：分区 + 三个按钮；中：一排大方块；下：名字、一句话、启动。背景是选中游戏的封面。圣诞装饰 1 月 7 日自动收。 */
 :root{--ink:#F5F5F7;--ink2:rgba(235,235,245,.66);--ink3:rgba(235,235,245,.4);--bg:#06070a;--c1:120,90,255;--c2:255,110,170;--ease:cubic-bezier(.22,1,.36,1);
@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
  <section class="log" id="log" hidden><div class="logIn" id="logIn"></div></section>
  <div class="zbox" id="zbox" hidden><div class="card"><img src="zanshang.jpg" alt="微信赞赏码"><h3>请作者喝杯奶茶</h3><p>在微信里打开：长按二维码识别<br>在别的地方：截图后用微信扫一扫，从相册选图</p><button class="go2" id="zX">好的</button></div></div>
  <div class="toast" id="toast"></div>
- <div class="ver">v7.1</div>
+ <div class="ver">v7.2</div>
 </div>
 <script src="vox.js"></script><script src="sx.js"></script><script src="audio.js"></script>
 <script>
@@ -98,7 +98,11 @@ const GAMES=[
  /* 奶蛙跳动：顶上单独一个标签，不混在「全部」里；toy 过审拿到链接后填 */
  {k:"jump",n:"奶蛙跳动",v:"0.3.0",nw:"新",hot:1,toy:"7dRdGsWCONE5fJ6G",q:"奶蛙跳动",cat:["jump"],go:"开始刷",gn:"上下滑 · 120 款奶蛙游戏",dt:"12-23",
   ds:"上下滑着刷游戏，滑到就能玩。B站 上的奶蛙游戏，收了 120 多款。",up:"0.3.0：刷的时候有音乐了，下一款提前装好。0.2.1：收进奶蛙数字门 2。0.2.0：120 款奶蛙游戏，滑到哪个玩哪个；双击喜欢，中间那只奶蛙随便挑一款"},
- {k:"judge",n:"哈基米大法官",v:"2.2.0",nw:"新游戏",hot:1,toy:"judge",q:"哈基米大法官",cat:["hajimi","new"],go:"去开庭",gn:"猫咪法庭 · 查案 · 自己写判决",dt:"12-30",
+ {k:"kingdom",n:"奶蛙守护王国",v:"1.0.4",nw:"新游戏",hot:1,toy:"kingdom",q:"奶蛙守护王国",cat:["new","act"],go:"去守城",gn:"横屏 · 经营守城 · 狙击",dt:"12-30",
+  hl:"世界早就塌了，灯还亮着一盏。白天招人修墙，天一黑，外面什么都会长出腿来。",
+  ds:"一枚金币招一个人，国土一点点往外推。夜里提刀冲出去，或者上塔开镜一枪。",
+  up:"1.0：五座岛、五位领主、六十种怪，稀有的会发金光，打到了收进图鉴；狙击流和刀枪流两种打法；成就，排行榜，云存档。"},
+ {k:"judge",n:"哈基米大法官",v:"2.2.0",nw:"新",hot:1,toy:"judge",q:"哈基米大法官",cat:["hajimi","new"],go:"去开庭",gn:"猫咪法庭 · 查案 · 自己写判决",dt:"12-30",
   hl:"猫城的案子，都归你判。听他们各说各的，去现场找线索，拿证据戳穿假话，最后由你写判决。",
   ds:"当一回猫城的法官：听证词、查现场、当庭对质，判几年你说了算。",
   up:"2.2：安卓手机上画面发黑、闪烁、卡顿，都修了。2.1：立体法庭，旁听席坐满猫；十三首曲子。2.0：案子长了三四倍，要开三天庭，中间夹着两次查案；证人被戳穿会改口。"},
