@@ -147,5 +147,12 @@ def shenyuan():
 def beads():
     """奶蛙拼豆店：真豆子摆的，node hub/beads_hero.cjs"""
     c=Image.open(OUT+'h_beads_src.jpg').convert('RGB');c.crop((560,78,1600,663)).resize((640,360),Image.LANCZOS).save(OUT+'beads.webp',quality=86,method=6);fin(c,'beads',.66)
+def judge():
+    """哈基米大法官：游戏里的立体法庭 + 三只真猫（检察官拍桌，两边吓一跳）"""
+    J=H+'naiwa-tower/judge/art/';c=bgi(J+'h/ttl_b.webp',2.5,.92,fy=.25).convert('RGBA')
+    def q(n,h):
+        a=Image.open(J+f'p/{n}.webp').convert('RGBA');a=a.crop(a.getchannel('A').getbbox());return a.resize((int(a.width*h/a.height),h),Image.LANCZOS)
+    glow(c,1140,300,460,(255,200,120),.35);put(c,q('lu_x',430),905,752,0,(255,190,120));put(c,q('yan_x',450),1375,752,0,(255,190,120));put(c,q('fang_a',610),1140,790,0,(255,225,170))
+    c.convert('RGB').crop((560,120,1600,705)).resize((640,360),Image.LANCZOS).save(OUT+'judge.webp',quality=86,method=6);fin(c,'judge',.6)
 if __name__=='__main__':
     for n in(sys.argv[1:] or 'brawl adventure lottery merge survivor cash unbox tower gates poker pusher zhua yongzhe'.split()):globals()[n]();print(n,os.path.getsize(OUT+f'h_{n}.webp')//1024,'KB',flush=True)
