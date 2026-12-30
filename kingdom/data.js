@@ -1,5 +1,5 @@
 /* 数据：怪物、岛、能耐、价钱。长度单位都是画面单位，2 个单位 = 1 米 */
-const VER='1.0.0',M2=.5,PX=2;
+const VER='1.0.1',M2=.5,PX=2;
 // 怪：id 名字 岛 品级(0普通 1稀有 2特别稀有 3巨兽) 样子 样子参数 大小 血 速度 力气 本事 从前是什么 / 本事一句话
 const SP=[];const _s=(id,n,isl,r,a,p,h,hp,v,d,ab,was,how)=>SP.push({id,n,isl,r,a,p,h,hp,v,d,ab:ab?ab.split(' '):[],was,how});
 // ---- 一 旧城

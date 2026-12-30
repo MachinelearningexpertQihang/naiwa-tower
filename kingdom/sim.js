@@ -87,12 +87,12 @@ function tick(dt){if(!W||W.over)return;const T0=W.t;W.t+=dt;W.buy-=dt;const A=(a
  for(const c of W.crit){c.t-=dt;if(c.t<0){c.t=rnd(1,5);c.v=rnd()<.5?0:rnd(20,c.k?46:36)*(rnd()<.5?-1:1);if(c.v)c.dir=sg(c.v)}if(Math.abs(c.x-W.king.x)<70){c.v=sg(c.x-W.king.x)*110;c.dir=sg(c.v);c.t=1}c.x+=c.v*dt;if(Math.abs(c.x)>1650)c.x*=.99;if(Math.abs(c.x)<120)c.x+=sg(c.x)*60*dt}W.crit=W.crit.filter(c=>!c.dead);
  // 盖房子
  if(W.hp.h&&W.hp.w>=1){W.hp={};hallUp()}
- if(W.lum>0)W.lum-=dt}
+ if(W.lum>0)W.lum-=dt;if(W.milk>0)W.milk-=dt}
 const towerAt=x=>{if(W.hall>=1&&Math.abs(x)<40)return{x:0,up:96};for(const t of W.tow)if(t.lv&&t.off<=0&&Math.abs(t.x-x)<30)return{x:t.x,up:58+t.lv*20,t};return null};
 function kingT(dt){const k=W.king,M=MOUNT[S.mount]||MOUNT.che0;k.inv-=dt;k.cd-=dt;k.at-=dt;k.cbt-=dt;if(k.cbt<0)k.cb=0;
  if(W.rl>0){W.rl-=dt;if(W.rl<=0){const n=Math.min(MAG()-W.mag,W.am);W.mag+=n;W.am-=n;EV.push(['loaded'])}}if(W.mag<=0&&W.rl<=0&&W.am>0){W.rl=RLD();EV.push(['reload'])}
  if(W.sc){k.v=0;W.pay=null;return}
- const mx=[100,140,190,260][tlv('legs')]*M.st;if(IN.mv){const run=k.st>0&&!k.tired,sp=M.v*(run?1:.52);if(run){k.st-=dt*13;if(k.st<=0)k.tired=1}k.v+=(IN.mv*sp-k.v)*Math.min(1,dt*7);k.dir=sg(IN.mv);if(M.ram&&run&&Math.abs(k.v)>90)for(const m of W.mon)if(!m.dead&&!m.hid&&!(m.rm>0)&&(m.y||0)<30&&Math.abs(m.x-k.x-k.dir*26)<20+hw(m)*.5){m.rm=1.4;hurt(m,M.ram*(8+W.isl*4),'bl',{dir:k.dir*4})}}else k.v*=Math.max(0,1-dt*9);if(Math.abs(k.v)<20||!IN.mv||k.tired){k.st=Math.min(mx,k.st+dt*(IN.mv?9:24));if(k.tired&&k.st>mx*.45)k.tired=0}k.mx=mx;
+ const mx=[100,140,190,260][tlv('legs')]*M.st;if(IN.mv){const run=k.st>0&&!k.tired,sp=M.v*(run?1:.52);if(run){if(!(W.milk>0))k.st-=dt*13;if(k.st<=0)k.tired=1}k.v+=(IN.mv*sp-k.v)*Math.min(1,dt*7);k.dir=sg(IN.mv);if(M.ram&&run&&Math.abs(k.v)>90)for(const m of W.mon)if(!m.dead&&!m.hid&&!(m.rm>0)&&(m.y||0)<30&&Math.abs(m.x-k.x-k.dir*26)<20+hw(m)*.5){m.rm=1.4;hurt(m,M.ram*(8+W.isl*4),'bl',{dir:k.dir*4})}}else k.v*=Math.max(0,1-dt*9);if(Math.abs(k.v)<20||!IN.mv||k.tired){k.st=Math.min(mx,k.st+dt*(IN.mv?9:24));if(k.tired&&k.st>mx*.45)k.tired=0}k.mx=mx;
  k.x=cl(k.x+k.v*dt,-NX-40,NX+40);
  // 手下交钱
  for(const p of W.ppl)if(p.c>0&&!p.hold&&Math.abs(p.x-k.x)<42&&!(p.up>0)){const n=Math.min(p.c,bag()-W.co);if(n>0){p.c-=n;gain(n);EV.push(['give',p,n])}}
