@@ -566,5 +566,88 @@
   "w": "tie",
   "tc": 2837114,
   "fat": 0.3
+ },
+ "wend": {
+  "tp": "tired",
+  "w": "steth",
+  "br": 24
+ },
+ "lumin": {
+  "tp": "stern",
+  "w": "scarf",
+  "tc": 5917290
+ },
+ "axing": {
+  "tp": "timid",
+  "w": "hanky",
+  "tc": 15249568
+ },
+ "dach": {
+  "tp": "tired",
+  "w": "hanky",
+  "tc": 9067066,
+  "hat": "cap",
+  "hc": 5921354,
+  "fat": 0.6
+ },
+ "ou14": {
+  "tp": "timid",
+  "w": "steth",
+  "hat": "bowr",
+  "hc": 16185078
+ },
+ "gao14": {
+  "tp": "smug",
+  "w": "tie",
+  "tc": 2767450,
+  "gl": "black",
+  "fat": 0.7
+ },
+ "heku": {
+  "tp": "timid",
+  "w": "tag",
+  "tc": 4872810,
+  "tx": "库"
+ },
+ "feng15": {
+  "tp": "tired",
+  "w": "tag",
+  "tc": 3108784,
+  "tx": "工"
+ },
+ "luosh": {
+  "tp": "sad",
+  "w": "hanky",
+  "tc": 16742944
+ },
+ "xie15": {
+  "tp": "sly",
+  "w": "bow",
+  "tc": 1714762
+ },
+ "gu15": {
+  "tp": "stern",
+  "w": "scarf",
+  "tc": 5933690,
+  "gl": "black",
+  "br": 2
+ },
+ "zhang15": {
+  "tp": "timid",
+  "w": "bell",
+  "tc": 12601978
+ },
+ "nian": {
+  "tp": "plain",
+  "w": "hanky",
+  "tc": 16742944,
+  "hat": "cap",
+  "hc": 16742944
+ },
+ "kong15": {
+  "tp": "smug",
+  "w": "tie",
+  "tc": 6974058,
+  "fat": 1
  }
 }

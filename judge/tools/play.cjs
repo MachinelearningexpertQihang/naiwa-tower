@@ -1,5 +1,5 @@
 /* 真点一遍：node tools/play.cjs best|mid|wild 案号,案号 [shot] [宽x高]。先在 judge/ 开 8961 */
-const{chromium}=require('/opt/npm-tools/node_modules/playwright'),fs=require('fs');const[,,mode='best',ids='1,2,3,4,5,6,7,8,9,10,11,12,13',shot='',vp='844x390']=process.argv;const[vw,vh]=vp.split('x').map(Number);
+const{chromium}=require('/opt/npm-tools/node_modules/playwright'),fs=require('fs');const[,,mode='best',ids='1,2,3,4,5,6,7,8,9,10,11,12,13,14,15',shot='',vp='844x390']=process.argv;const[vw,vh]=vp.split('x').map(Number);
 (async()=>{const b=await chromium.launch(),cx=await b.newContext({viewport:{width:vw,height:vh},deviceScaleFactor:1.4,hasTouch:true}),p=await cx.newPage();let bad=0;p.on('pageerror',e=>{bad++;console.log('错',e.message,(e.stack||'').split('\n').slice(1,3).join('|'))});
 await p.route('**/core.js*',async r=>{let t=fs.readFileSync(__dirname+'/../core.js','utf8');if(!shot)t=t.replace('setTimeout(r,ms))','setTimeout(r,ms/14))');r.fulfill({contentType:'text/javascript',body:t})});
 await p.goto('http://localhost:8961/');await p.waitForTimeout(1200);await p.addStyleTag({content:shot?'a{}':'*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}'});

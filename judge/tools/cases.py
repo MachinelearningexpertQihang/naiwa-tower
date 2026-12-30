@@ -43,7 +43,7 @@ for f in sorted(glob.glob(D+'cases/*.txt')):
             elif k=='选':cur=dict(t='pick',n=r,O=[]);C['seq'].append(cur);sec=None
             elif k=='判':cur=dict(t='rule',n=r,L=[],R={});C['seq'].append(cur);sec=cur['L']
             elif k=='走':a=r.split('|');cur=dict(t='walk',n=a[0],k=int(a[1]),L=[],P=[]);C['seq'].append(cur);sec=cur['L']
-            elif k=='地':a=r.split('|');walk=[s for s in C['seq'] if s['t']=='walk'][-1];cur=dict(t='place',s=a[0],n=a[1],H=[],**({'r':a[2]} if len(a)>2 else {}));walk['P'].append(cur);sec=None;a[0] in HOT or err(w,'没有这个场景',a[0])
+            elif k=='地':a=r.split('|');walk=[s for s in C['seq'] if s['t']=='walk'][-1];os.path.exists(D+'art/s/'+a[0]+'.webp') or err(w,'现场图没出，跑 print.py',a[0]);cur=dict(t='place',s=a[0],n=a[1],H=[],**({'r':a[2]} if len(a)>2 else {}));walk['P'].append(cur);sec=None;a[0] in HOT or err(w,'没有这个场景',a[0])
             elif k=='人':a=r.split(' ',1);n_=a[1].split('|');walk=[s for s in C['seq'] if s['t']=='walk'][-1];a[0] in ids or err(w,'没这个人',a[0]);cur=dict(t='talk',w=a[0],n=n_[0],L=[],Q=[],G=[],**({'r':n_[1]} if len(n_)>1 else {}));walk['P'].append(cur);sec=cur['L']
             elif k=='例':cur=dict(t='prec',p=r,use=[],non=[],opt=[]);C['seq'].append(cur);sec=None
             elif k=='终':cur=dict(t='final',L=[]);C['seq'].append(cur);sec=cur['L']

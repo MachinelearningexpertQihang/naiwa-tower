@@ -68,7 +68,7 @@
 [data-m=court] #bg{filter:contrast(1.4) brightness(.42)}[data-m=talk] #bg{filter:contrast(1.4) brightness(.6)}
 .doc{padding:.8em 2.6em}.doc h2{font-size:2.5em}.doc h3{margin:.25em 0 0}.doc ol{gap:.25em;margin:.4em 0}.doc li{padding:.34em .8em;font-size:1.3em}.doc .w,.doc .o{font-size:1.25em;margin-top:.2em;padding:0 8em 0 0;text-align:left;line-height:1.35}.doc.dd::after{font-size:4.2em}.sg{display:none}.nx{z-index:6}
 .tw{top:8.4em}.tw h4{margin-bottom:.5em}.tw button{padding:.55em 1em;margin-bottom:.5em}.own{top:11em}.wd{top:6.4em}.rc{top:9.6em}.tray{bottom:6em}[data-m=fin] .pp2{padding-right:9em}
-.mp{right:calc(12.6em + var(--sr))}.mp .por{height:28em;top:.5em}.mp.lg3 .por{height:18em;top:.2em}.rc button{max-width:17em}.rc .por{height:30em;bottom:-5em}.rc b,.rc small{z-index:1}[data-m=map] .ok{bottom:1.6em}
+.mp{right:calc(12.6em + var(--sr))}.mp .por{height:21em;top:-1.2em}.mp.lg3 .por{height:18em;top:.2em}.rc button{max-width:17em}.rc .por{height:30em;bottom:-5em}.rc b,.rc small{z-index:1}[data-m=map] .ok{bottom:1.6em}
 .crw.c1{left:calc(8em + var(--sl))}.crw.c2{right:calc(10em + var(--sr))}.crw.c3{right:calc(-6em + var(--sr))}
 .ws{width:46em}#act.wv .in{transition:right .2s;right:calc(-7em + var(--sr))}.st{padding-right:5.4em}
 .n4{right:auto;left:7%;top:58%}.news h1{font-size:7.6em}
